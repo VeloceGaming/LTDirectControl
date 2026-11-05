@@ -33,6 +33,7 @@
 //! rings are gone; the wheel's slots are the spec's intents.
 #[cfg(feature = "research")]
 pub mod battle_help;
+pub(crate) mod disengage;
 mod gesture;
 mod intent;
 mod mark;

@@ -1,6 +1,6 @@
 // Reuse the supplied SVG geometry; deterministic rasterization, no image generation.
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
-const sharp=require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp=require('./node_module.cjs')('sharp');
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'design/cursor/index_ping.html'),'utf8'); // 1.7.1-dev15: the set with the two ping cursors (ping, pingLock)
 const code=html.slice(html.indexOf('const C='),html.indexOf('/* Sheet */'));

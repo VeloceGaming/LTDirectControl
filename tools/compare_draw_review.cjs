@@ -27,7 +27,7 @@
 const fs=require('fs'),path=require('path');
 // The author's Node modules and browser, as the other review tools use them;
 // override with LT_NODE_MODULES (a folder ending in /) and LT_EDGE.
-const MODULES=process.env.LT_NODE_MODULES||'C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/';
+const MODULES=require('./node_module.cjs').dir+'/';
 const EDGE=process.env.LT_EDGE||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const {chromium}=require(MODULES+'playwright');
 const sharp=require(MODULES+'sharp');

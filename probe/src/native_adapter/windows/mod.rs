@@ -357,6 +357,16 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                     == expected;
             (family::SESSION, *rva, holds)
         }));
+        // The camera update's two margin loads and the game's floats they
+        // read (`camera_margin`).
+        let holds = |rva: usize, expected: &[u8]| {
+            !on(family::CAMERA)
+                || std::slice::from_raw_parts((base + rva) as *const u8, expected.len()) == expected
+        };
+        for (rva, bytes, data, value) in &CAMERA_MARGIN_LOADS {
+            spots.push((family::CAMERA, *rva, holds(*rva, bytes)));
+            spots.push((family::CAMERA, *data, holds(*data, value)));
+        }
         if on(family::OUTLINE) {
             spots.extend(OUTLINE_SITES.iter().map(|(rva, expected)| {
                 (family::OUTLINE, *rva, read_call(base + rva) == *expected)
@@ -507,7 +517,25 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
         } else {
             None
         };
+        // The mod's own two margin floats, written each frame by the viewer
+        // hook on the client thread (so writable, and not in `constants`).
+        let margins = if on(family::CAMERA) {
+            let block = allocate_near(base + CAMERA_MARGIN_LOADS[0].0)?;
+            for (i, value) in crate::camera_margin::values(false).into_iter().enumerate() {
+                std::ptr::write_volatile((block + 4 * i) as *mut f32, value);
+            }
+            Some(block)
+        } else {
+            None
+        };
         let mut patches: Vec<(usize, Vec<u8>, Vec<u8>)> = Vec::new();
+        if let Some(block) = margins {
+            for (i, (rva, bytes, _, _)) in CAMERA_MARGIN_LOADS.iter().enumerate() {
+                let site = base + rva;
+                let patch = crate::camera_margin::repoint(site, *bytes, block + 4 * i)?;
+                patches.push((site, bytes.to_vec(), patch.to_vec()));
+            }
+        }
         for (_, rva, expected, destination, jump) in &specs {
             let site = base + rva;
             let target = relay(site, *destination)?;
@@ -633,6 +661,12 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                 ));
             }
             shared.logger.write(&format!("NATIVE PATCH_READBACK families={families:#x} sites={} worker_rva={WORKER_SITE:x} worker_extra_rvas={:x?} view_delay_rvas={:x?} viewer_rva={VIEW_SITE:x} move_rva={MOVE_SITE:x} input_rva={INPUT_SITE:x} attack_rva={ATTACK_SITE:x} auto_attack_rva={AUTO_ATTACK_SITE:x} skill_rvas={SKILL_SITES:x?} steering_rva={STEER_SITE:x} aim_rva={AIM_SITE:x} outline_sites={} verified=true", patches.len(), WORKER_EXTRA_SITES.iter().map(|(rva, _)| *rva).collect::<Vec<_>>(), VIEW_DELAY_SITES.iter().map(|(rva, _, _)| *rva).collect::<Vec<_>>(), outline_sites.len()));
+        }
+        if let Some(block) = margins {
+            CAMERA_MARGINS.store(block, Ordering::Release);
+            if let Some(shared) = SHARED.get() {
+                shared.logger.write("CAMERA MARGIN installed: the camera update's map margin reads the mod's floats (the game's 90 and 360 unless a takeover session owns the camera)");
+            }
         }
         OUTLINE_READY.store(on(family::OUTLINE), Ordering::Release);
         if shop {

@@ -58,6 +58,38 @@ pub struct Keys {
     pub champion_only: bool,
     /// Client coordinates mapped to the native 1920x1080 UI surface.
     pub cursor: Option<(f32, f32)>,
+    /// Mouse presses from the window messages since the last update
+    /// (`mouse_presses`); filled by the client before the battlefield input.
+    pub presses: Presses,
+}
+/// One update's mouse presses for the battlefield orders (`mouse_presses`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Presses {
+    /// A move (or attack-move click) press the poll did not show.
+    pub right: bool,
+    /// A left press the poll did not show.
+    pub left: bool,
+    /// That press made the attack-move click chord.
+    pub attack_click: bool,
+    /// Where the latest press of this update was (native UI pixels).
+    pub at: Option<(f32, f32)>,
+    /// When its button went down, by its window message.
+    pub pressed: Option<std::time::Instant>,
+    /// When the message hook handled its message.
+    pub handled: Option<std::time::Instant>,
+    /// When the update took it.
+    pub seen: Option<std::time::Instant>,
+}
+impl Presses {
+    /// `keys` for an order given from this press: at its point, with its
+    /// attack-move chord.
+    pub fn applied(self, keys: Keys) -> Keys {
+        Keys {
+            attack_click: keys.attack_click || self.attack_click,
+            cursor: self.at.or(keys.cursor),
+            ..keys
+        }
+    }
 }
 
 #[derive(Default)]

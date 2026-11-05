@@ -115,7 +115,8 @@ pub(super) unsafe fn check_setter(base: usize) -> String {
     let matches = |at: usize, prologue: &[u8]| {
         std::slice::from_raw_parts(base.wrapping_add(at) as *const u8, prologue.len()) == prologue
     };
-    let replace = SIGNAL_PLAN_SIZE == PLAN_BUFFER * 8
+    let replace = PLAN_BUFFER > 0
+        && SIGNAL_PLAN_SIZE == PLAN_BUFFER * 8
         && matches(SIGNAL_PLAN_REPLACE, &SIGNAL_PLAN_REPLACE_PROLOGUE);
     REPLACE_OK.store(replace, Ordering::Release);
     let rebuild = if replace {
@@ -132,8 +133,9 @@ pub(super) unsafe fn check_setter(base: usize) -> String {
         )
     }
 }
-/// The plan buffer the helper copies, in u64 words (0x400 bytes).
-const PLAN_BUFFER: usize = 128;
+/// The plan buffer the helper copies, in u64 words: the version's plan
+/// size (0x400 bytes on 0.7.0, 0x4c8 on 0.7.1).
+const PLAN_BUFFER: usize = SIGNAL_PLAN_SIZE / 8;
 /// One plan rebuild through the game's helper: ForcePassive, which the
 /// handler rebuilds from the objective after the cascade. Never on a
 /// Battle plan, never while tracing is on. The plan's raw tag before.

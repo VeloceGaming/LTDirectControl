@@ -1,9 +1,10 @@
 //! "Show input delay" (Advanced > Debug, Off by default): the measured time
-//! from the mod reading one of your commands (a click or a key) to the client
-//! frame that plays the simulation tick carrying it, averaged over your last
-//! commands. Not included: Windows' handling before the mod reads the input,
-//! and rendering and the display after the frame. Measured by the existing
-//! command traces (`native_timing`, `input_trace`); display only.
+//! from one of your commands to the client frame that plays the simulation
+//! tick carrying it, averaged over your last commands. A mouse click counts
+//! from the moment its button went down (its window message, 1.7.2-dev4); a
+//! key, or a click the poll saw before its message, from the mod reading
+//! it. Not included: rendering and the display after the frame. Measured by
+//! the existing command traces (`native_timing`, `input_trace`); display only.
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;

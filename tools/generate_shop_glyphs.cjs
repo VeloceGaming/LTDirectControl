@@ -1,7 +1,7 @@
 // Shop window and strip glyphs from Lucide sources (ISC) in design/hud/endfield-assets/icons.
 // White masks: the native renderer applies the exact tint. Fails if any visible pixel is not white.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const sharp=require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp=require('./node_module.cjs')('sharp');
 const root=path.resolve(__dirname,'..'),source=path.join(root,'design/hud/endfield-assets/icons');
 const names={star:'star',grid:'layout-grid',bag:'shopping-bag'};
 (async()=>{const files={},sources={};

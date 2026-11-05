@@ -109,7 +109,9 @@ impl Client {
     }
     /// `paused`: the match is paused for this player, so only the plain
     /// left-click (select a unit, clear the selection, close the shop) works.
-    fn gameplay_input(&self, keys: platform_input::Keys, active: bool, paused: bool) {
+    fn gameplay_input(&self, mut keys: platform_input::Keys, active: bool, paused: bool) {
+        // Every update takes the presses, so none waits to fire later.
+        crate::mouse_presses::take(&mut keys);
         camera::publish_vision(self.camera.vision());
         let action = self
             .abilities

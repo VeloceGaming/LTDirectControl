@@ -75,6 +75,21 @@ impl CameraFrame {
         }
         Some(((x * 1000.0).round() as u64, (y * 1000.0).round() as u64))
     }
+    /// The ground point of a move or attack-move order at `point`: like
+    /// `unproject`, but a point past the map's border is the nearest point
+    /// on the map (League: a click past the edge still walks towards it).
+    /// The HUD, the minimap and outside the viewport stay no order.
+    pub fn unproject_order(self, point: (f32, f32)) -> Option<(u64, u64)> {
+        if !self.valid() || !self.viewport.contains(point) || self.minimap.contains(point) {
+            return None;
+        }
+        let x = self.center.0
+            + (point.0 - self.viewport.x - self.viewport.w / 2.0) * self.extent.0 / 2048.0;
+        let y = self.center.1
+            + (point.1 - self.viewport.y - self.viewport.h / 2.0) * self.extent.1 / 2048.0;
+        let (x, y) = on_map((x, y));
+        Some(((x * 1000.0).round() as u64, (y * 1000.0).round() as u64))
+    }
     pub fn project(self, point: (u64, u64)) -> Option<(f32, f32)> {
         if !self.valid() {
             return None;
@@ -93,7 +108,52 @@ impl CameraFrame {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Request {
     Free((f32, f32)),
-    Follow(usize),
+    /// Follow this player: the camera centred exactly on their champion
+    /// (a hard lock, as in League). Since 1.7.2-dev8 the game's own follow
+    /// mode with its easing skipped (`windows/view.rs`), so the centre is
+    /// the champion as the viewer draws him; the point is the simulation's
+    /// position, used only where no drawn one is (tests, the log).
+    ///
+    /// Superseded 2026-11-05 (1.7.2-dev8): 1.7.2-dev4 to dev7 wrote this
+    /// point as the game's free-mode target; the simulation's position moves
+    /// at the tick rate while the champion is drawn between ticks, so the
+    /// champion jittered on screen (seen in game by the author on 0.7.1,
+    /// 1.7.2-dev7).
+    Follow(usize, (f32, f32)),
+}
+impl Request {
+    fn on_map(self) -> Self {
+        match self {
+            Self::Free(at) => Self::Free(on_map(at)),
+            Self::Follow(player, at) => Self::Follow(player, on_map(at)),
+        }
+    }
+}
+/// `at` kept on the map (0..=960 world units each way). The mod owns the
+/// game's camera clamp while it owns the camera (`camera_margin`), so every
+/// centre it writes is kept on the map here: the camera may centre a
+/// champion at the map's edge, never a point past it.
+pub fn on_map(at: (f32, f32)) -> (f32, f32) {
+    let axis = |v: f32| {
+        if v.is_finite() {
+            v.clamp(0., 960.)
+        } else {
+            480.
+        }
+    };
+    (axis(at.0), axis(at.1))
+}
+/// The game's camera selection as the viewer hook read it: the mode (1 is
+/// free) and, in free mode, the target the game last centred on.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct NativeCamera {
+    pub mode: u32,
+    pub target: Option<(f32, f32)>,
+}
+impl From<u32> for NativeCamera {
+    fn from(mode: u32) -> Self {
+        Self { mode, target: None }
+    }
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Vision {
@@ -301,7 +361,7 @@ impl CameraControl {
     pub fn step(
         &self,
         frame: CameraFrame,
-        native_mode: u32,
+        native: impl Into<NativeCamera>,
         keys: Keys,
         player: usize,
         champion: impl Into<Option<(u64, u64)>>,
@@ -313,6 +373,8 @@ impl CameraControl {
             return None;
         }
         let champion = champion.into();
+        let native = native.into();
+        let native_mode = native.mode;
         let mut s = self.state.lock().ok()?;
         let mut recenter = !s.engaged || running && !s.centred;
         if !s.engaged {
@@ -323,7 +385,13 @@ impl CameraControl {
             && !keys.emote_capture
             && keys.left
             && keys.cursor.is_some_and(|p| frame.minimap.contains(p));
-        if s.expected_follow && native_mode == 1 && minimap_navigation && !recenter {
+        // Following keeps the game's follow mode (2), so the game turning it
+        // into free mode (1) means it moved the camera itself: the minimap
+        // click navigated (as until 1.7.2-dev3; dev4 to dev7 compared the
+        // free-mode target the mod had written). A left press on the
+        // minimap that the game did not act on (a ping) keeps the lock.
+        let navigated = native_mode == 1;
+        if s.expected_follow && navigated && minimap_navigation && !recenter {
             s.locked = false;
             s.expected_follow = false;
             s.interrupted_space = keys.space;
@@ -373,7 +441,8 @@ impl CameraControl {
         let following =
             champion.is_some() && (s.locked || keys.focused && keys.space && !s.interrupted_space);
         if following && !drag {
-            request = Some(Request::Follow(player));
+            let at = champion.map_or(frame.center, |c| (c.0 as f32 / 1000.0, c.1 as f32 / 1000.0));
+            request = Some(Request::Follow(player, at));
         } else if let Some(champion) = champion.filter(|_| recenter) {
             request = Some(Request::Free((
                 champion.0 as f32 / 1000.0,
@@ -445,6 +514,7 @@ impl CameraControl {
             )));
         }
         s.expected_follow = following && !drag;
+        let request = request.map(Request::on_map);
         s.previous_y = keys.camera_toggle;
         s.previous_middle = keys.middle;
         s.previous_cursor = keys.cursor;
@@ -509,7 +579,7 @@ mod tests {
         camera.suspend(keys);
         assert_eq!(
             camera.step(f, 1, keys, 4, (500_000, 600_000), true, 0.016, &log),
-            Some(Request::Follow(4))
+            Some(Request::Follow(4, (500., 600.)))
         );
     }
     #[test]
@@ -684,6 +754,35 @@ mod tests {
             .unproject((100., 100.)),
             None
         );
+    }
+    #[test]
+    fn an_order_past_the_border_goes_to_the_nearest_point_on_the_map() {
+        // The camera at the map's top-left corner: half the view is past it.
+        let f = CameraFrame {
+            center: (0., 0.),
+            ..frame()
+        };
+        assert_eq!(f.unproject((100., 100.)), None);
+        assert_eq!(f.unproject_order((100., 100.)), Some((0, 0)));
+        assert_eq!(f.unproject_order((960., 100.)), Some((0, 0)));
+        assert_eq!(f.unproject_order((1060., 100.)), Some((50_000, 0)));
+        let far = CameraFrame {
+            center: (960., 960.),
+            ..frame()
+        };
+        assert_eq!(
+            far.unproject_order((1500., 1000.)),
+            Some((960_000, 960_000))
+        );
+        // On the map it is the same point as `unproject`.
+        assert_eq!(
+            frame().unproject_order((1060., 637.)),
+            frame().unproject((1060., 637.))
+        );
+        // The HUD above the viewport, the minimap and bad input stay no order.
+        assert_eq!(f.unproject_order((960., 20.)), None);
+        assert_eq!(f.unproject_order((1600., 800.)), None);
+        assert_eq!(f.unproject_order((f32::NAN, 100.)), None);
     }
     #[test]
     fn paused_drag_unlocks_and_survives_crossing_hud() {
@@ -902,7 +1001,7 @@ mod tests {
         assert_eq!(camera.step(f, 1, keys, 7, None, true, 0.016, &log), None);
         assert_eq!(
             camera.step(f, 1, keys, 7, (900_000, 30_000), true, 0.016, &log),
-            Some(Request::Follow(7))
+            Some(Request::Follow(7, (900., 30.)))
         );
         camera.reset();
         camera.set_blocked(&[Rect {
@@ -965,7 +1064,7 @@ mod tests {
                     0.016,
                     &log
                 ),
-                Some(Request::Follow(7))
+                Some(Request::Follow(7, (200., 300.)))
             );
         }
         assert_eq!(
@@ -1063,7 +1162,7 @@ mod tests {
                 0.016,
                 &log
             ),
-            Some(Request::Follow(7))
+            Some(Request::Follow(7, (200., 300.)))
         );
     }
     #[test]
@@ -1195,7 +1294,7 @@ mod tests {
                 0.016,
                 &log
             ),
-            Some(Request::Follow(7))
+            Some(Request::Follow(7, (200., 300.)))
         );
         assert_eq!(
             camera.step(f, 2, k, 7, (200_000, 300_000), true, 0.016, &log),
@@ -1215,21 +1314,44 @@ mod tests {
                 0.016,
                 &log
             ),
-            Some(Request::Follow(7))
+            Some(Request::Follow(7, (200., 300.)))
         );
         assert_eq!(
             camera.step(f, 2, k, 7, (200_000, 300_000), true, 0.016, &log),
-            Some(Request::Follow(7))
+            Some(Request::Follow(7, (200., 300.)))
         );
+        let on_minimap = Keys {
+            left: true,
+            cursor: Some((1600., 800.)),
+            ..k
+        };
+        // A left press on the minimap the game did not act on (still the
+        // follow mode the mod wrote) keeps the lock.
+        let kept = NativeCamera::from(2);
         assert_eq!(
             camera.step(
                 f,
-                1,
-                Keys {
-                    left: true,
-                    cursor: Some((1600., 800.)),
-                    ..k
-                },
+                kept,
+                on_minimap,
+                7,
+                (200_000, 300_000),
+                true,
+                0.016,
+                &log
+            ),
+            Some(Request::Follow(7, (200., 300.)))
+        );
+        assert_eq!(camera.describe(), "camera locked");
+        // The game moved the camera to the clicked point: unlocked there.
+        let moved = NativeCamera {
+            mode: 1,
+            target: Some((600., 700.)),
+        };
+        assert_eq!(
+            camera.step(
+                f,
+                moved,
+                on_minimap,
                 7,
                 (200_000, 300_000),
                 true,
@@ -1239,5 +1361,36 @@ mod tests {
             None
         );
         assert_eq!(camera.describe(), "camera free");
+    }
+    #[test]
+    fn following_centres_exactly_on_the_champion_and_stays_on_the_map() {
+        let camera = CameraControl::default();
+        let log = crate::test_support::logger("camera-hard-lock");
+        let f = frame();
+        let k = Keys {
+            focused: true,
+            ..Keys::default()
+        };
+        camera.step(f, 1, k, 7, (200_000, 300_000), true, 0.016, &log);
+        camera.set_locked(true);
+        // Every frame the request is the champion's own position, however
+        // far the camera is from it (no easing).
+        for (champion, at) in [
+            ((200_000, 300_000), (200., 300.)),
+            ((900_500, 12_250), (900.5, 12.25)),
+            ((0, 960_000), (0., 960.)),
+        ] {
+            assert_eq!(
+                camera.step(f, 1, k, 7, champion, true, 0.016, &log),
+                Some(Request::Follow(7, at))
+            );
+        }
+        // A centre past the map is never asked for.
+        assert_eq!(
+            camera.step(f, 1, k, 7, (990_000, 1_200_000), true, 0.016, &log),
+            Some(Request::Follow(7, (960., 960.)))
+        );
+        assert_eq!(on_map((-5., 1e9)), (0., 960.));
+        assert_eq!(on_map((f32::NAN, 12.)), (480., 12.));
     }
 }

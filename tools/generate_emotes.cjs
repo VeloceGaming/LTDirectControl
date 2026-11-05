@@ -1,7 +1,7 @@
 // Original code-native vector faces, rasterized for the existing native image
 // runner. No reference art. Run with LT_SHARP_MODULE or the bundled runtime.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const sharp = require(process.env.LT_SHARP_MODULE || 'C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp = require(process.env.LT_SHARP_MODULE || require('./node_module.cjs').path('sharp'));
 const root = path.resolve(__dirname, '..');
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const ink = '#201d19', ivory = '#fff6dd', yellow = '#fdee00';

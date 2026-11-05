@@ -362,6 +362,49 @@ impl Answer {
         }
     }
 }
+/// The scene opener's "too far" limit in clock words (read from the code
+/// on 0.7.0, `0xe662f0` step 5, docs/investigation-ai-signals.md): travel
+/// above 5 x `[state + 0x12f8]` (300 ticks, 5 s) is too far.
+pub(crate) const TOO_FAR_CLOCKS: u64 = 5;
+/// What the game's "too far" rule reads for one teammate at the mod's
+/// call, read before it: the target's unit position, the teammate's unit
+/// position and move speed, and the receiver's clock word.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Reach {
+    pub target: Option<(u64, u64)>,
+    pub unit: Option<(u64, u64)>,
+    pub speed: Option<u64>,
+    pub clock: Option<u64>,
+}
+impl Reach {
+    /// Within the game's own limit, in its integer arithmetic:
+    /// `isqrt(dx² + dy²)` (the squares wrapping as its `imul` does) divided by the
+    /// speed, not above [`TOO_FAR_CLOCKS`] x the clock. None when anything
+    /// is unread, or the speed is 0 (the game would divide by it).
+    pub(crate) fn near(self) -> Option<bool> {
+        let speed = self.speed.filter(|s| *s != 0)?;
+        let squared = super::ping_orders::squared_distance(self.target?, self.unit?);
+        let travel = squared.isqrt() / speed;
+        Some(travel <= self.clock?.saturating_mul(TOO_FAR_CLOCKS))
+    }
+}
+/// The fight call's answer as the stack shows it, and its log word
+/// (1.7.2-dev6). The game answers "in battle" for any teammate whose plan
+/// is a Battle, without saying whom he fights. He is on it (`Join`,
+/// `on_it`) when his Battle targets the pinged enemy, or when he is near
+/// the enemy by the game's own "too far" rule for this call ([`Reach`]);
+/// else, or when that cannot be read, busy. Other answers unchanged.
+pub(crate) fn fight_answer(
+    answer: Answer,
+    targets_him: bool,
+    reach: Reach,
+) -> (Answer, &'static str) {
+    match answer {
+        Answer::InBattle if targets_him || reach.near() == Some(true) => (Answer::Join, "on_it"),
+        Answer::InBattle => (answer, "busy"),
+        _ => (answer, answer.text()),
+    }
+}
 /// The answer from the counters before and after the call, and every
 /// counter that changed (`recv+1,join+1`, or `none`). One call can raise
 /// several: `in_battle` goes on to the later checks, and dev7 saw
@@ -647,5 +690,105 @@ mod tests {
             "SIGNAL env vtable=0x40398e0 kind=wrapper inner=0x40a2530 inner_kind=0"
         );
         assert!(env_line(0x99, None, None).ends_with("kind=unknown"));
+    }
+
+    /// A teammate `distance` world units right of the target, speed 1000
+    /// a tick, the clock word 60.
+    fn reach(distance: u64) -> Reach {
+        Reach {
+            target: Some((10_000, 20_000)),
+            unit: Some((10_000 + distance, 20_000)),
+            speed: Some(1_000),
+            clock: Some(60),
+        }
+    }
+
+    #[test]
+    fn a_teammate_in_battle_near_the_target_is_on_it() {
+        // 250 ticks of travel, under 5 x 60.
+        assert_eq!(
+            fight_answer(Answer::InBattle, false, reach(250_000)),
+            (Answer::Join, "on_it")
+        );
+        // Exactly the limit: the game's test is "above".
+        assert_eq!(reach(300_000).near(), Some(true));
+        assert_eq!(reach(300_999).near(), Some(true));
+        // The integer square root of a diagonal: 3-4-5.
+        let diagonal = Reach {
+            unit: Some((10_000 + 180_000, 20_000 + 240_000)),
+            ..reach(0)
+        };
+        assert_eq!(diagonal.near(), Some(true));
+    }
+
+    #[test]
+    fn a_teammate_in_battle_too_far_is_busy() {
+        assert_eq!(reach(301_000).near(), Some(false));
+        assert_eq!(
+            fight_answer(Answer::InBattle, false, reach(301_000)),
+            (Answer::InBattle, "busy")
+        );
+    }
+
+    #[test]
+    fn a_teammate_whose_battle_targets_the_enemy_is_on_it() {
+        assert_eq!(
+            fight_answer(Answer::InBattle, true, reach(900_000)),
+            (Answer::Join, "on_it")
+        );
+        assert_eq!(
+            fight_answer(Answer::InBattle, true, Reach::default()),
+            (Answer::Join, "on_it")
+        );
+    }
+
+    #[test]
+    fn an_unread_reach_keeps_him_busy() {
+        let cases = [
+            Reach::default(),
+            Reach {
+                target: None,
+                ..reach(0)
+            },
+            Reach {
+                unit: None,
+                ..reach(0)
+            },
+            Reach {
+                speed: None,
+                ..reach(0)
+            },
+            Reach {
+                speed: Some(0),
+                ..reach(0)
+            },
+            Reach {
+                clock: None,
+                ..reach(0)
+            },
+        ];
+        for r in cases {
+            assert_eq!(r.near(), None, "{r:?}");
+            assert_eq!(
+                fight_answer(Answer::InBattle, false, r),
+                (Answer::InBattle, "busy")
+            );
+        }
+    }
+
+    #[test]
+    fn other_answers_are_unchanged() {
+        for a in [
+            Answer::Join,
+            Answer::TooFar,
+            Answer::Ignored,
+            Answer::NoHelp,
+            Answer::LowHp,
+            Answer::Bail,
+            Answer::None,
+        ] {
+            assert_eq!(fight_answer(a, true, reach(0)), (a, a.text()));
+            assert_eq!(fight_answer(a, false, reach(0)), (a, a.text()));
+        }
     }
 }

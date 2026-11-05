@@ -258,8 +258,18 @@ def site_fields(code, sites, index, constants):
                     holders.add(m[1])
         assert any(re.match(rf'mov \w+, qword ptr \[({"|".join(holders)}) \+ {constants[trace]:#x}\]$', t)
                    for t in near), f'{where}: the traced word is not read near the producer'
-        return [('frame', f'{memory(store).mem.disp:#x}'),
-                ('caster', f'Caster::Field {{ reg: {reg(found[1])}, offset: {name} }}'), ('trace', trace)]
+        caster = f'Caster::Field {{ reg: {reg(found[1])}, offset: {name} }}'
+        # 0.7.1: the id is loaded through a volatile register and saved to a
+        # frame slot before a call; after the call the register is gone, so
+        # the caster is that slot (`[rbp + slot]` holds the id itself).
+        load = max(n for n, t in enumerate(back) if re.match(r'mov rdx, qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$', t))
+        if found[1] in ('rax', 'rcx', 'rdx', 'r8', 'r9', 'r10', 'r11') and \
+                any(t.startswith('call') for t in back[load + 1:]):
+            saved = [m for m in (re.match(r'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], rdx$', t)
+                                 for t in back[load + 1:]) if m]
+            assert saved, f'{where}: the caster id is not kept across the call'
+            caster = f'Caster::Field {{ reg: R::Rbp, offset: {saved[0][1]} }}'
+        return [('frame', f'{memory(store).mem.disp:#x}'), ('caster', caster), ('trace', trace)]
     if kind == 'DodgingProducer':
         # Dodging x 150 (0.6.4) or x 200 (0.6.5): the table's factor, which
         # the hook uses to write a neutral athlete's value.

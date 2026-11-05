@@ -12,9 +12,13 @@ use std::time::{Duration, Instant};
 const LANES: [&str; 5] = ["top", "jungle", "mid", "bottom", "support"];
 pub(crate) const ATTACK_CLICK_DURATION: Duration = Duration::from_millis(120);
 /// While right-click is held after a move (or Shift + right-click
-/// attack-move), the order is re-issued to the cursor this often, like
-/// League (the author, 2026-10-19).
-pub(crate) const HOLD_REPEAT: Duration = Duration::from_millis(100);
+/// attack-move), the order is re-issued to the cursor this often: 250 ms,
+/// League's rate as players estimate it, about four a second (the author,
+/// 2026-11-05: "the same speed as League"; Riot publishes no number).
+/// Single clicks are not limited by it.
+///
+/// Superseded 2026-11-05 (1.7.2-dev8): 100 ms (the author, 2026-10-19).
+pub(crate) const HOLD_REPEAT: Duration = Duration::from_millis(250);
 #[derive(Clone, Copy)]
 pub struct CosmeticAnchor {
     pub key: MatchKey,
@@ -1250,13 +1254,16 @@ impl Movement {
         s.champion_only = keys.champion_only;
         let focus_returned = keys.focused && !s.mouse_focused;
         let right_down = keys.right || keys.attack_click;
-        let click = right_down && !s.previous_right && !focus_returned;
+        // A press the poll missed is a click too (`mouse_presses`).
+        let presses = keys.presses;
+        let click = (right_down && !s.previous_right || presses.right) && !focus_returned;
         let held = right_down && s.previous_right && !focus_returned;
         if !held {
             s.right_hold = None;
         }
         let stop = keys.stop && !s.previous_stop && !focus_returned;
-        let left_click = keys.left && !s.previous_left && !focus_returned && !left_reserved;
+        let left_click =
+            (keys.left && !s.previous_left || presses.left) && !focus_returned && !left_reserved;
         let arm = keys.attack_move && !s.previous_attack_move && !focus_returned;
         let recall = keys.recall && !s.previous_recall && !focus_returned;
         s.mouse_focused = keys.focused;
@@ -1265,6 +1272,7 @@ impl Movement {
         s.previous_left = keys.left;
         s.previous_attack_move = keys.attack_move;
         s.previous_recall = keys.recall;
+        let keys = presses.applied(keys);
         if !active || !keys.focused || keys.emote_capture || stop || keys.escape || recall {
             s.right_hold = None;
         }
@@ -1361,7 +1369,7 @@ impl Movement {
                 let target = minimap_target.or_else(|| {
                     keys.cursor
                         .filter(|p| !camera.command_blocked(*p))
-                        .and_then(|p| frame.and_then(|f| f.unproject(p)))
+                        .and_then(|p| frame.and_then(|f| f.unproject_order(p)))
                 });
                 // An enemy under the cursor of a held move is attacked, as a
                 // click on it would be; attack-move picks its own targets.
@@ -1399,7 +1407,7 @@ impl Movement {
             let target = minimap_target.or_else(|| {
                 keys.cursor
                     .filter(|p| !camera.command_blocked(*p))
-                    .and_then(|p| frame.and_then(|f| f.unproject(p)))
+                    .and_then(|p| frame.and_then(|f| f.unproject_order(p)))
             });
             if let Some(target) = target {
                 let hit = minimap_target
@@ -1460,11 +1468,12 @@ impl Movement {
                     Order::Attack(id) => Some((id, Instant::now())),
                     _ => None,
                 };
-                s.command_stamp = Some(crate::input_trace::Stamp::new(if attack_move {
+                let label = if attack_move {
                     "A-click"
                 } else {
                     "right-click"
-                }));
+                };
+                s.command_stamp = Some(crate::input_trace::Stamp::press(label, &presses));
                 s.route.clear();
                 if matches!(order, Order::Move(_)) {
                     if let (Some(grid), Some(start)) = (&s.navigation, s.champion_position) {
@@ -1780,6 +1789,32 @@ mod tests {
         m.update_mouse(click, true, &camera, &log);
         assert!(m.take_command_stamp().is_none());
         assert!(stamp > 0);
+    }
+    #[test]
+    fn a_press_released_before_the_poll_still_orders_at_its_point() {
+        let (m, log, camera) = (movement(), logger("missed-press"), recall_camera());
+        start(&m, &log, 0);
+        m.update_mouse(keys(0, 0), true, &camera, &log);
+        let pressed = Some(std::time::Instant::now());
+        let presses = crate::platform_input::Presses {
+            right: true,
+            at: Some((1160., 537.)),
+            pressed,
+            ..Default::default()
+        };
+        let up = Keys {
+            presses,
+            cursor: Some((1300., 700.)),
+            ..keys(0, 0)
+        };
+        m.update_mouse(up, true, &camera, &log);
+        let goal = camera
+            .frame()
+            .and_then(|f| f.unproject_order((1160., 537.)));
+        assert_eq!(m.state.lock().unwrap().target, goal.map(Order::Move));
+        assert_eq!(m.take_command_stamp().unwrap().pressed, pressed);
+        m.update_mouse(keys(0, 0), true, &camera, &log);
+        assert!(m.take_command_stamp().is_none());
     }
     #[test]
     fn holding_right_click_follows_the_cursor_and_attacks_an_enemy_under_it() {

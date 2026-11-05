@@ -714,40 +714,55 @@ unsafe extern "system" fn fake_input(
     ];
 }
 #[test]
-fn follow_payload_uses_team_and_lane_instead_of_sdk_player_id() {
-    for side in 0..2 {
-        for lane in 0..5 {
-            let mut config = [0xccu8; 0x60];
-            let addr = config.as_mut_ptr() as usize;
-            unsafe {
-                set_follow_config(addr, side, lane);
-            }
-            assert_eq!(
-                u32::from_le_bytes(config[CONFIG_CAMERA..CONFIG_CAMERA + 4].try_into().unwrap()),
-                2
-            );
-            assert_eq!(
-                u32::from_le_bytes(
-                    config[CONFIG_CAMERA + 4..CONFIG_CAMERA + 8]
-                        .try_into()
-                        .unwrap()
-                ),
-                lane
-            );
-            assert_eq!(
-                usize::from_le_bytes(
-                    config[CONFIG_CAMERA + 8..CONFIG_CAMERA + 16]
-                        .try_into()
-                        .unwrap()
-                ),
-                side
-            );
-            assert!(config[..CONFIG_CAMERA]
-                .iter()
-                .chain(config[CONFIG_CAMERA + 16..].iter())
-                .all(|b| *b == 0xcc));
+fn camera_target_is_free_mode_on_the_map_and_touches_nothing_else() {
+    for (at, kept) in [
+        ((200., 300.), (200., 300.)),
+        ((-40., 1200.), (0., 960.)),
+        ((960., 0.), (960., 0.)),
+    ] {
+        let mut config = [0xccu8; 0x60];
+        let addr = config.as_mut_ptr() as usize;
+        unsafe {
+            set_free_config(addr, at);
         }
+        let word = |at: usize| {
+            config[CONFIG_CAMERA + at..CONFIG_CAMERA + at + 4]
+                .try_into()
+                .unwrap()
+        };
+        assert_eq!(u32::from_le_bytes(word(0)), 1);
+        assert_eq!(f32::from_le_bytes(word(4)), kept.0);
+        assert_eq!(f32::from_le_bytes(word(8)), kept.1);
+        assert!(config[..CONFIG_CAMERA]
+            .iter()
+            .chain(config[CONFIG_CAMERA + 12..].iter())
+            .all(|b| *b == 0xcc));
     }
+}
+#[test]
+fn following_is_the_follow_mode_with_the_snap_flag_set() {
+    // 1.7.2-dev8: mode 2 on (side, lane), the view's snap flag set so the
+    // update skips its easing; nothing else written.
+    let mut config = [0xccu8; 0x60];
+    let mut view = vec![0xccu8; VIEW_FOLLOW_SNAP + 8];
+    unsafe {
+        set_follow_config(
+            view.as_mut_ptr() as usize,
+            config.as_mut_ptr() as usize,
+            1,
+            2,
+        );
+    }
+    let at = |n: usize| &config[CONFIG_CAMERA + n..];
+    assert_eq!(u32::from_le_bytes(at(0)[..4].try_into().unwrap()), 2);
+    assert_eq!(u32::from_le_bytes(at(4)[..4].try_into().unwrap()), 2);
+    assert_eq!(usize::from_le_bytes(at(8)[..8].try_into().unwrap()), 1);
+    assert!(config[CONFIG_CAMERA + 16..].iter().all(|b| *b == 0xcc));
+    assert_eq!(view[VIEW_FOLLOW_SNAP], 1);
+    assert!(view
+        .iter()
+        .enumerate()
+        .all(|(i, b)| i == VIEW_FOLLOW_SNAP || *b == 0xcc));
 }
 #[test]
 fn spectator_filter_covers_press_release_and_preserves_mouse_zoom() {
@@ -1230,8 +1245,7 @@ fn the_assets_check_covers_the_fields_each_version_reads() {
     // 0.7.0: the getter and its callee are Beta 2's instruction for
     // instruction, so the same fields (docs/migration-0.7.0.md).
     let furthest_getter_field = match GAME {
-        "0.6.5" => 0x50,
-        "0.7.0" => 0x4b8,
+        "0.7.0" | "0.7.1" => 0x4b8,
         other => panic!("no Assets measurement for {other}"),
     };
     let size = TOOLTIP_ASSETS_READ_SIZE;

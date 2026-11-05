@@ -78,7 +78,7 @@ claimed equivalent to the browser reference.
 
 ## Purchase tracker failure
 
-Evidence: `C:/Users/j9010/AppData/Local/LTDirectControl/probe.log`:
+Evidence: `%USERPROFILE%/AppData/Local/LTDirectControl/probe.log`:
 
 - Line 458: registered-item reader rejects the live catalogue with the combined
   error `AI bridge, registered item bounds, getter data or upgrade links unsupported`.

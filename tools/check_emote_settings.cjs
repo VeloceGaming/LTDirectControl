@@ -1,7 +1,7 @@
 // Layout approximation from the exported native template and Rust geometry fixtures.
 // This checks bounds/asset paths; it does not verify native game rendering or input.
 const fs = require('fs'), path = require('path');
-const { chromium } = require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require('./node_module.cjs')('playwright');
 const root = path.resolve(__dirname, '..');
 const out = process.env.LT_HUD_EXPORT_DIR || path.join(root, 'research/emote-settings-80.0');
 function close(s, start) {

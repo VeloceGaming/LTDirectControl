@@ -47,6 +47,31 @@ pub(crate) const CONFIG_PAUSED: usize = 0x50;
 pub(crate) const CONFIG_VISION: usize = 0x53;
 pub(crate) const VIEW_FRAME_CLOCK: usize = 0x2f0;
 pub(crate) const VIEW_PAN_VELOCITY: usize = 0x3f0;
+/// The camera update's snap flag (u8): copied at the update's start; in
+/// follow mode, set means no easing (`or bpl, r8b` at 0x2f24a9f); the update
+/// rewrites it at its end. The camera family sets it while following
+/// (1.7.2-dev8); guarded by `VIEW_LAYOUT_FOLLOW_SNAP_*` in identity.rs.
+pub(crate) const VIEW_FOLLOW_SNAP: usize = 0x2f8;
+/// The camera update (0x2f23c00, called only by the viewer) keeps the camera
+/// centre inside the map plus a margin: `movss xmm3, [rip+disp]` (disp at
+/// +4) loads 90.0 for the normal layout or 360.0 for full width, then the
+/// margin is divided by max(zoom, 1) (read from the code, 1.7.2-dev4). The
+/// camera family points both loads at the mod's own two floats
+/// (`camera_margin`): (rva, the instruction, its data rva, the data's bytes).
+pub(crate) const CAMERA_MARGIN_LOADS: [(usize, [u8; 8], usize, [u8; 4]); 2] = [
+    (
+        0x2f249a3,
+        [0xf3, 0x0f, 0x10, 0x1d, 0x9d, 0x96, 0x0d, 0x01],
+        0x3ffe048,
+        [0x00, 0x00, 0xb4, 0x42],
+    ),
+    (
+        0x2f249ad,
+        [0xf3, 0x0f, 0x10, 0x1d, 0xcb, 0xce, 0x0b, 0x01],
+        0x3fe1880,
+        [0x00, 0x00, 0xb4, 0x43],
+    ),
+];
 // Player record fields the shop reads: the owned items (pointer, length)
 // and the build plan (capacity, pointer, length); as on 0.6.5.
 pub(crate) const PLAYER_ITEMS_PTR: usize = 0x330;

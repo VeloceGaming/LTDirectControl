@@ -1,5 +1,5 @@
 // Browser validation of the HTML proposal, not native game verification.
-const {chromium}=require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require('./node_module.cjs')('playwright');
 const path=require('path'),fs=require('fs');
 const out=path.resolve(__dirname,'../research/endfield-preview');fs.mkdirSync(out,{recursive:true});
 (async()=>{

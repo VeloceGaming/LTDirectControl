@@ -441,6 +441,8 @@ struct Act {
     serial: u64,
     to: (u8, u8),
     target: u64,
+    /// The target's brain (side, index), when known (1.7.2-dev6).
+    target_brain: Option<(u8, u8)>,
     now: u64,
 }
 /// Whether the heard call is the mod's own and wants its scene now (see the
@@ -463,7 +465,7 @@ unsafe fn plan_act(player: usize, pair: usize, sender: usize, at: usize) -> Opti
         target: s.target,
         word: s.word,
     };
-    let serial = call::act_on(now, to, heard, SIGNAL_MARK)?;
+    let (serial, target_brain) = call::act_on(now, to, heard, SIGNAL_MARK)?;
     let slot = probe::slot(u64::from(to.0), u32::from(to.1))?;
     MEMORY.with(|m| {
         if let Ok(mut m) = m.try_borrow_mut() {
@@ -474,6 +476,7 @@ unsafe fn plan_act(player: usize, pair: usize, sender: usize, at: usize) -> Opti
         serial,
         to,
         target: s.target,
+        target_brain,
         now,
     })
 }
@@ -484,14 +487,17 @@ unsafe fn plan_act(player: usize, pair: usize, sender: usize, at: usize) -> Opti
 /// hooked scene site does not see this call, so its line is written here.
 ///
 /// Since 1.7.1-dev8 the brain and the teammate's unit are read before and
-/// after the call (`before`, `after_lines`), through the same guarded reads.
+/// after the call (`before`, `after_lines`), through the same guarded reads;
+/// since 1.7.2-dev6 also what the game's "too far" rule reads (`reach`).
 unsafe fn open_scene(act: &Act, args: [usize; 7]) {
     let [brain, context, unknown, player, pair, sender, extra] = args;
     let original: NineFn = std::mem::transmute(SCENE.load(Ordering::Acquire));
     let mark = enter();
     let before = mark.and_then(|_| {
         catch_unwind(AssertUnwindSafe(|| {
-            (snapshot(brain), teammate(pair, act.to))
+            let unit = teammate(pair, act.to);
+            let reach = reach(pair, act.target_brain, &unit);
+            (snapshot(brain), unit, reach)
         }))
         .ok()
     });
@@ -514,22 +520,39 @@ unsafe fn open_scene(act: &Act, args: [usize; 7]) {
         leave(mark, lines);
     }
 }
-/// Busy means fighting someone else (1.7.1-dev15): a teammate the game
-/// answered "in battle" whose Battle now targets the pinged enemy (the
-/// game re-pointed him) is on it, accepted. The answer and its log word
-/// (`on_it` for that case).
+/// "In battle" near the enemy is on it (1.7.2-dev6, the author's rule): a
+/// teammate the game answered "in battle" is on it, accepted (`on_it`),
+/// when his Battle now targets the pinged enemy or when he is near the
+/// enemy by the game's own "too far" rule for this call (`fate::Reach`);
+/// else busy. The answer and its log word (`fate::fight_answer`).
+///
+/// Superseded 2026-11-05 (1.7.2-dev6): "Busy means fighting someone else
+/// (1.7.1-dev15): a teammate the game answered "in battle" whose Battle
+/// now targets the pinged enemy (the game re-pointed him) is on it,
+/// accepted." In a teamfight that rarely matched at that instant, so
+/// teammates fighting next to the target showed busy (seen in game by the
+/// author on 0.7.1, 1.7.2-dev5).
 unsafe fn repointed(
     brain: usize,
     target: u64,
     answer: fate::Answer,
+    reach: fate::Reach,
 ) -> (fate::Answer, &'static str) {
-    if answer == fate::Answer::InBattle && super::signal_send::battle_target(brain) == Some(target)
-    {
-        (fate::Answer::Join, "on_it")
-    } else if answer == fate::Answer::InBattle {
-        (answer, "busy")
-    } else {
-        (answer, answer.text())
+    let targets_him = super::signal_send::battle_target(brain) == Some(target);
+    fate::fight_answer(answer, targets_him, reach)
+}
+/// What the "too far" rule reads, before the call: the target's unit
+/// position (through the units table, as the teammate's), the teammate's
+/// position and speed, and the receiver's clock word.
+unsafe fn reach(pair: usize, target: Option<(u8, u8)>, unit: &Teammate) -> fate::Reach {
+    let sim = word(pair, 0).map(|s| s as usize);
+    fate::Reach {
+        target: sim
+            .zip(target)
+            .and_then(|(sim, (side, index))| super::ping_step::position(sim, side, index)),
+        unit: unit.pos,
+        speed: unit.speed,
+        clock: pair_reads(pair).2,
     }
 }
 /// The lines after the mod's scene call: the scene (by=mod), the scene
@@ -540,15 +563,20 @@ unsafe fn after_lines(
     act: &Act,
     brain: usize,
     _sender: u32,
-    before: Option<(Snapshot, Teammate)>,
+    before: Option<(Snapshot, Teammate, fate::Reach)>,
 ) -> Vec<(String, bool)> {
     let (side, index) = act.to;
     let after = snapshot(brain);
-    let answer = match before.and_then(|b| b.0.counters).zip(after.counters) {
+    let answer = match before
+        .as_ref()
+        .and_then(|b| b.0.counters)
+        .zip(after.counters)
+    {
         Some((b, a)) => fate::answer(&b, &a).0,
         None => fate::Answer::None,
     };
-    let (answer, word) = repointed(brain, act.target, answer);
+    let reach = before.map_or_else(fate::Reach::default, |b| b.2);
+    let (answer, word) = repointed(brain, act.target, answer, reach);
     let stored = call::answered(act.to, answer, act.now);
     vec![(
         format!(
@@ -563,7 +591,7 @@ unsafe fn after_lines(
     act: &Act,
     brain: usize,
     sender: u32,
-    before: Option<(Snapshot, Teammate)>,
+    before: Option<(Snapshot, Teammate, fate::Reach)>,
 ) -> Vec<(String, bool)> {
     let (side, index) = act.to;
     let mut lines = vec![(
@@ -579,7 +607,7 @@ unsafe fn after_lines(
         true,
     )];
     let after = snapshot(brain);
-    if let Some((before, unit)) = before {
+    if let Some((before, unit, reach)) = before {
         lines.push((
             fate::scene_state_line(act.to, act.serial, &before.state, &after.state),
             true,
@@ -588,7 +616,7 @@ unsafe fn after_lines(
             (Some(b), Some(a)) => fate::answer(&b, &a),
             _ => (fate::Answer::None, "?".to_owned()),
         };
-        let (answer, word) = repointed(brain, act.target, answer);
+        let (answer, word) = repointed(brain, act.target, answer, reach);
         let delta = format!("{delta} answer={word}");
         let stored = (before.counters.is_some() && after.counters.is_some())
             .then(|| call::answered(act.to, answer, act.now));

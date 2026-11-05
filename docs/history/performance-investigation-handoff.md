@@ -31,7 +31,7 @@ There are 1,800 `INPUT TRACE` lines. These are observations, not evidence that
 logging caused the stutter. Logger limits reset between sessions, so the total
 file line count is not itself proof that the cap failed.
 
-Live log: `C:\Users\j9010\AppData\Local\LTDirectControl\probe.log`.
+Live log: `%USERPROFILE%\AppData\Local\LTDirectControl\probe.log`.
 Previous-launch log: same folder, `probe.previous.log`. Launching the game
 rotates logs; preserve evidence before further launches. Session-result JSONs
 are under that folder's `research` subdirectory. In a sandbox, `%LOCALAPPDATA%`

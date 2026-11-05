@@ -368,6 +368,26 @@ def draft_profile(draft, profile, tooltip_result, new_version, ident):
                     status['MINIMAP_' + op['name']] = 'likely: the immediate instruction changed'
             operands.append(row)
         out['minimap'] = dict(profile['minimap'], reviewed=False, operands=operands)
+    if 'camera' in profile:
+        loads = []
+        for op in profile['camera']['margin_loads']:
+            rva = int(op['rva'], 16)
+            where, state, how = draft.resolve(rva)
+            status['CAMERA_' + op['name']] = f'{state}: {how}'
+            row = dict(op)
+            if where is None:
+                row['rva'] = None
+            else:
+                value, _ = draft.carried_bytes(rva, 8)
+                row.update(rva=hex(where), bytes=value.hex())
+                if len(value) == 8:
+                    target = where + 8 + struct.unpack_from('<i', value, 4)[0]
+                    data = draft.new.pe.get_data(target, 4)
+                    row.update(data_rva=hex(target), data_bytes=data.hex())
+                    if data.hex() != op['data_bytes']:
+                        status['CAMERA_' + op['name']] = 'likely: the margin constant changed value'
+            loads.append(row)
+        out['camera'] = dict(profile['camera'], reviewed=False, margin_loads=loads)
     out['draft'] = status
     return out
 

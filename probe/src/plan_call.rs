@@ -8,8 +8,15 @@
 //!
 //! - Poke: `object_battle` and `tower_press` Poking.
 //! - All-in: `object_battle` Initiating and `object_buildup` Gather.
-//! - Take here at a pit (and the click on a pit monster): `object_finish`
-//!   KillPriority; Defend here at a pit: `object_finish` BattlePriority.
+//! - Take here at a pit (and the click on a pit monster, 1.7.2-dev10):
+//!   Serpen `early_serpen` and (1.7.2-dev11, so the top laner may join
+//!   before the first Serpen) `early_serpen_top` Must, Morgard
+//!   `morgard_use` Gather, both
+//!   `object_buildup` Gather and `object_finish` KillPriority; the take is
+//!   the team play's, no objective is planted (`pings::walk` brings them).
+//!   Superseded 2026-11-05: `object_finish` KillPriority alone, with the
+//!   objective planted (until dev9). Defend here at a pit: `object_finish`
+//!   BattlePriority.
 //!
 //! Each call is a window of [`WINDOW`]. At its end the fields it changed
 //! get back the values the viewed match started with (read at its first
@@ -53,16 +60,29 @@ pub fn fields(call: PlanCall) -> &'static [(&'static str, &'static str)] {
             ("object_battle", "Initiating"),
             ("object_buildup", "Gather"),
         ],
-        PlanCall::KillFirst => &[("object_finish", "KillPriority")],
+        PlanCall::TakeSerpen => &[
+            ("early_serpen", "Must"),
+            ("early_serpen_top", "Must"),
+            ("object_buildup", "Gather"),
+            ("object_finish", "KillPriority"),
+        ],
+        PlanCall::TakeMorgard => &[
+            ("morgard_use", "Gather"),
+            ("object_buildup", "Gather"),
+            ("object_finish", "KillPriority"),
+        ],
         PlanCall::FightFirst => &[("object_finish", "BattlePriority")],
     }
 }
 /// Every field a call can change: saved at the match's first tick.
-const SAVED: [&str; 4] = [
+const SAVED: [&str; 7] = [
     "object_battle",
     "tower_press",
     "object_buildup",
     "object_finish",
+    "early_serpen",
+    "morgard_use",
+    "early_serpen_top",
 ];
 /// Requests and answers kept at most (a few calls per second at most).
 const KEPT: usize = 8;
@@ -179,7 +199,7 @@ struct Match {
     key: MatchKey,
     team: usize,
     /// Each saved field's JSON at the match's first tick.
-    saved: [Option<String>; 4],
+    saved: [Option<String>; SAVED.len()],
     running: Vec<Running>,
 }
 static MATCH: Mutex<Option<Match>> = Mutex::new(None);
@@ -287,7 +307,8 @@ mod tests {
         for call in [
             PlanCall::Poke,
             PlanCall::AllIn,
-            PlanCall::KillFirst,
+            PlanCall::TakeSerpen,
+            PlanCall::TakeMorgard,
             PlanCall::FightFirst,
         ] {
             for (field, _) in fields(call) {
@@ -296,10 +317,16 @@ mod tests {
         }
         assert_eq!(fields(PlanCall::Poke)[1], ("tower_press", "Poking"));
         assert_eq!(fields(PlanCall::AllIn)[0], ("object_battle", "Initiating"));
+        assert_eq!(fields(PlanCall::TakeSerpen)[0], ("early_serpen", "Must"));
         assert_eq!(
-            fields(PlanCall::KillFirst),
-            &[("object_finish", "KillPriority")]
+            fields(PlanCall::TakeSerpen)[1],
+            ("early_serpen_top", "Must")
         );
+        assert_eq!(fields(PlanCall::TakeMorgard)[0], ("morgard_use", "Gather"));
+        for take in [PlanCall::TakeSerpen, PlanCall::TakeMorgard] {
+            assert!(fields(take).contains(&("object_buildup", "Gather")));
+            assert!(fields(take).contains(&("object_finish", "KillPriority")));
+        }
         assert_eq!(
             fields(PlanCall::FightFirst),
             &[("object_finish", "BattlePriority")]
@@ -313,11 +340,24 @@ mod tests {
             call,
             until,
         };
-        // All-in running; Take at a pit: both run, nothing put back.
+        // All-in running; Take at a pit (1.7.2-dev10, both set
+        // object_buildup): All-in ends, object_battle put back, the take's
+        // fields not.
         let running = [run(1, PlanCall::AllIn, 1300)];
-        let (ended, calls) = plan(&running, &[Ask::Call(2, PlanCall::KillFirst)], 200);
-        assert!(ended.is_empty());
-        assert_eq!(calls, [(2, PlanCall::KillFirst)]);
+        let (ended, calls) = plan(&running, &[Ask::Call(2, PlanCall::TakeSerpen)], 200);
+        assert_eq!(
+            ended,
+            [(
+                running[0],
+                vec![
+                    "early_serpen",
+                    "early_serpen_top",
+                    "object_buildup",
+                    "object_finish"
+                ]
+            )]
+        );
+        assert_eq!(calls, [(2, PlanCall::TakeSerpen)]);
         // Poke over All-in: All-in ends, object_battle not put back (Poke
         // sets it next), object_buildup put back.
         let (ended, calls) = plan(&running, &[Ask::Call(3, PlanCall::Poke)], 200);
@@ -325,14 +365,14 @@ mod tests {
         assert_eq!(calls, [(3, PlanCall::Poke)]);
         // Defend over Take at the same tick: only Defend is set.
         let asks = [
-            Ask::Call(4, PlanCall::KillFirst),
+            Ask::Call(4, PlanCall::TakeSerpen),
             Ask::Call(5, PlanCall::FightFirst),
         ];
         assert_eq!(plan(&[], &asks, 10).1, [(5, PlanCall::FightFirst)]);
         // The end of a window, and a released control.
         let both = [
             run(1, PlanCall::AllIn, 1300),
-            run(2, PlanCall::KillFirst, 1400),
+            run(2, PlanCall::TakeSerpen, 1400),
         ];
         let (ended, _) = plan(&both, &[], 1300);
         assert_eq!(ended, [(both[0], vec![])]);
@@ -344,7 +384,7 @@ mod tests {
     fn the_rows_wait_then_show_whether_the_team_took_it() {
         let to = [false, true, true, false, false];
         let n = request(PlanCall::Poke);
-        let other = request(PlanCall::KillFirst);
+        let other = request(PlanCall::TakeSerpen);
         assert_eq!(
             answers(n, to)[1],
             Some(Status::Pending),

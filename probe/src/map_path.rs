@@ -107,7 +107,8 @@ impl Grid {
         } else {
             Self::cell(start)
         };
-        let g = Self::cell(end);
+        let mut g = Self::cell(end);
+        let mut end = end;
         let mut costs = vec![u32::MAX; SIDE * SIDE];
         let mut parent = vec![usize::MAX; SIDE * SIDE];
         let mut heap = BinaryHeap::new();
@@ -140,7 +141,21 @@ impl Grid {
             }
         }
         if costs[g] == u32::MAX {
-            return None;
+            // The goal's open area cannot be reached from here (walls all
+            // round it): walk to the reachable cell nearest the goal instead
+            // (1.7.2-dev4, as a click past the map's border does).
+            let nearest = (0..SIDE * SIDE)
+                .filter(|i| costs[*i] != u32::MAX)
+                .min_by_key(|i| {
+                    let p = Self::point(*i);
+                    u128::from(p.0.abs_diff(goal.0)).pow(2)
+                        + u128::from(p.1.abs_diff(goal.1)).pow(2)
+                })?;
+            g = nearest;
+            end = Self::point(g);
+            if g == s {
+                return Some(vec![end]);
+            }
         }
         let mut path = vec![end];
         let mut at = g;
@@ -212,6 +227,31 @@ mod tests {
         for y in 0..30 {
             g.blocked[y * 30 + 2] = true;
         }
-        assert!(g.route(start, end).is_none());
+        // Walled off: the reachable cell nearest the goal instead.
+        let route = g.route(start, end).unwrap();
+        assert_eq!(route.last(), Some(&(48_000, 16_000)));
+    }
+    #[test]
+    fn a_goal_on_or_past_the_border_routes_to_the_nearest_open_cell() {
+        // A wall ring round the map, as the border has.
+        let mut g = Grid {
+            blocked: vec![false; 900],
+        };
+        for i in 0..30 {
+            for cell in [i, 29 * 30 + i, i * 30, i * 30 + 29] {
+                g.blocked[cell] = true;
+            }
+        }
+        let start = (480_000, 480_000);
+        // The map's corner and edge (a click past it is clamped onto it).
+        assert_eq!(
+            g.route(start, (960_000, 960_000)).unwrap().last(),
+            Some(&(912_000, 912_000))
+        );
+        assert_eq!(
+            g.route(start, (480_000, 0)).unwrap().last(),
+            Some(&(464_000, 48_000))
+        );
+        assert!(g.route(start, (960_001, 0)).is_none());
     }
 }

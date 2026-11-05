@@ -4,18 +4,21 @@
 //! The wheel speaks about *here*, the place at the press point: a pit
 //! while its monster is alive, the own base, a lane, or the ground (with
 //! the nearest enemy champion within [`NEAR_ENEMY`], if any). Its eight
-//! slots never change: the right half is personal, the left the team's.
+//! slots never change: the four main slots (right, down, left, up) are
+//! personal, the four sub slots between them the team's calls (1.7.2-dev7,
+//! League's layout; until dev6 the right half was personal, the left the
+//! team's, superseded 2026-11-05).
 //!
 //! | Slot | Order |
 //! | --- | --- |
-//! | Assist me (right, up) | the fight call on the enemy champion nearest the **player** within `NEAR_ENEMY`, to everyone; none: a mark at the player |
-//! | On my way (right, up-and-out) | hold the wave: a driven window on the laner of the point's lane nearest the point (`ping_orders::Drive::Hold`) |
-//! | Enemy missing (right, down-and-out) | the fog ping's vision write to everyone, and a regroup window on every other lane's laners ([`Team::others`]) |
-//! | Retreat (right, down) | a retreat window on the allies within [`RETREAT_NEAR`] of the point |
-//! | Take here (left, up) | pit: Setup without battle; lane: Nexus(lane); base: push its nearest lane; ground: the fight call on a near enemy, else a mark |
-//! | Defend here (left, up-and-out) | pit: Setup with battle; lane: DefenseLine(lane); base: Defense; ground: a mark |
-//! | Poke (left, down-and-out) | the team strategy's window (`plan_call`): `object_battle` and `tower_press` Poking |
-//! | All-in (left, down) | the team strategy's window: `object_battle` Initiating, `object_buildup` Gather |
+//! | Assist me (main, down) | the fight call on the enemy champion nearest the **player** within `NEAR_ENEMY`, to everyone; none: a mark at the player |
+//! | On my way (main, right) | hold the wave: a driven window on the laner of the point's lane nearest the point (`ping_orders::Drive::Hold`) |
+//! | Enemy missing (main, left) | the fog ping's vision write to everyone, and a regroup window on every other lane's laners ([`Team::others`]) |
+//! | Retreat (main, up) | a retreat window on the allies within [`RETREAT_NEAR`] of the point |
+//! | Take here (sub, up-right) | pit: the team strategy's take (1.7.2-dev10, `plan_call`) and the walk; lane: Nexus(lane); base: push its nearest lane; ground: the fight call on a near enemy, else a mark |
+//! | Defend here (sub, down-left) | pit: Setup with battle; lane: DefenseLine(lane); base: Defense; ground: a mark |
+//! | Poke (sub, up-left) | the team strategy's window (`plan_call`): `object_battle` and `tower_press` Poking |
+//! | All-in (sub, down-right) | the team strategy's window: `object_battle` Initiating, `object_buildup` Gather |
 //!
 //! Lane orders go to that lane's laners, or everyone when it is the
 //! controlled athlete's own lane ([`Team::crew`]); pit orders to everyone.
@@ -28,7 +31,7 @@
 //! | --- | --- |
 //! | an enemy champion the team sees | the fight call |
 //! | an enemy the team cannot see | the fog ping at the click point (the vision write) |
-//! | a pit monster, alive | take: Setup without battle, to all |
+//! | a pit monster, alive | take, as Take here at that pit |
 //! | a tower | push its lane: Nexus to its laner |
 //! | an ally | nothing yet (reserved) |
 //! | anything else or nothing | Take here at the click point |
@@ -69,19 +72,22 @@ pub enum Slot {
     AllIn,
 }
 impl Slot {
-    /// By half (right personal, left team) and the gesture's slot order:
-    /// up, up-and-out, down-and-out, down.
-    pub const HALVES: [[Slot; 4]; 2] = [
-        [
-            Slot::AssistMe,
-            Slot::OnMyWay,
-            Slot::EnemyMissing,
-            Slot::Retreat,
-        ],
-        [Slot::TakeHere, Slot::DefendHere, Slot::Poke, Slot::AllIn],
+    /// By the gesture's direction (`gesture::slot_at_degrees`: 45° each,
+    /// clockwise on screen from right): right, down-right, down, down-left,
+    /// left, up-left, up, up-right. The even ones are the main (personal)
+    /// slots, the odd ones the sub (team) slots.
+    pub const RING: [Slot; 8] = [
+        Slot::OnMyWay,
+        Slot::AllIn,
+        Slot::AssistMe,
+        Slot::DefendHere,
+        Slot::EnemyMissing,
+        Slot::Poke,
+        Slot::Retreat,
+        Slot::TakeHere,
     ];
-    pub fn at(half: usize, n: usize) -> Option<Slot> {
-        Self::HALVES.get(half)?.get(n).copied()
+    pub fn at(n: usize) -> Option<Slot> {
+        Self::RING.get(n).copied()
     }
     /// Its name, the tooltip's words.
     pub fn word(self) -> &'static str {
@@ -96,7 +102,7 @@ impl Slot {
             Slot::AllIn => crate::lang::tr("All-in"),
         }
     }
-    /// Its glyph on the fan.
+    /// Its glyph on the wheel.
     pub fn glyph(self) -> Glyph {
         match self {
             Slot::AssistMe => Glyph::Assist,
@@ -150,8 +156,8 @@ pub fn lane_word(lane: u8) -> &'static str {
 /// The pixel glyphs (design/pings/glyphs-pixel.svg and glyphs-pixel-extra.svg,
 /// matched by their labels; pictures: `tools/generate_ping_assets.py`,
 /// `wheel_draw::stem`). The fight call's focus has no glyph of its own: it
-/// shows the crossed swords, contest's; "all in" shows them too until the
-/// author's sheet has an `all in` label (the generator takes it by label).
+/// shows the crossed swords, contest's. "All in" is the extra sheet's green
+/// banner (label `all in (banner)`; 1.7.2-dev6, until then the swords).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Glyph {
     Go,
@@ -168,24 +174,20 @@ pub enum Glyph {
     Assist,
     Poke,
     AllIn,
-    /// The halves' markers: personal (me), team (everyone).
-    Personal,
-    Team,
 }
 impl Glyph {
     /// The glyph's one colour (0xRRGGBBAA), the answer stack's top line
     /// (the generator's record keeps the same values; a test compares).
     pub fn color(self) -> u32 {
         match self {
-            Glyph::Go | Glyph::Coming | Glyph::Accepted => 0x5bd16eff,
+            Glyph::Go | Glyph::Coming | Glyph::Accepted | Glyph::AllIn => 0x5bd16eff,
             Glyph::Defend => 0x4fa3e6ff,
             Glyph::Missing | Glyph::Busy => 0xfdee00ff,
             Glyph::Leave | Glyph::Declined => 0xff4d5eff,
             Glyph::Take => 0xb77cffff,
-            Glyph::Contest | Glyph::AllIn | Glyph::Poke => 0xff9640ff,
+            Glyph::Contest | Glyph::Poke => 0xff9640ff,
             Glyph::Push => 0xff7ac8ff,
             Glyph::Assist => 0x46d6d0ff,
-            Glyph::Personal | Glyph::Team => 0xeeececff,
         }
     }
 }
@@ -369,9 +371,16 @@ impl Team {
 pub enum PlanCall {
     Poke,
     AllIn,
-    /// `object_finish` KillPriority: Take here at a pit, the click on a
-    /// pit monster (1.7.1-dev18, spec section 11.5).
-    KillFirst,
+    /// Take here at Serpen's pit, the click on Serpen (1.7.2-dev10, the
+    /// author's choice "A"): `early_serpen` Must (and since dev11
+    /// `early_serpen_top` Must), `object_buildup` Gather,
+    /// `object_finish` KillPriority, so the game's own team play takes it.
+    /// Superseded 2026-11-05: `KillFirst`, `object_finish` alone (1.7.1-dev18,
+    /// spec section 11.5), with the objective planted natively.
+    TakeSerpen,
+    /// The same at Morgard's pit: `morgard_use` Gather instead of
+    /// `early_serpen`.
+    TakeMorgard,
     /// `object_finish` BattlePriority: Defend here at a pit.
     FightFirst,
 }
@@ -381,7 +390,8 @@ impl PlanCall {
         match self {
             PlanCall::Poke => "poke",
             PlanCall::AllIn => "all_in",
-            PlanCall::KillFirst => "kill_first",
+            PlanCall::TakeSerpen => "take_serpen",
+            PlanCall::TakeMorgard => "take_morgard",
             PlanCall::FightFirst => "fight_first",
         }
     }
@@ -399,8 +409,10 @@ pub fn finish(order: Order, reach: PingReach) -> Option<PlanCall> {
     let battle = o.pit_battle().filter(|_| reach.calls)?;
     Some(if battle {
         PlanCall::FightFirst
+    } else if o.tag() == Objective::SERPEN {
+        PlanCall::TakeSerpen
     } else {
-        PlanCall::KillFirst
+        PlanCall::TakeMorgard
     })
 }
 
@@ -657,7 +669,11 @@ mod tests {
         tag: Objective::SERPEN,
         at: (610_000, 610_000),
     };
-    const ALL: [Glyph; 16] = [
+    const MORGARD: Pit = Pit {
+        tag: Objective::MORGARD,
+        at: (288_000, 288_000),
+    };
+    const ALL: [Glyph; 14] = [
         Glyph::Go,
         Glyph::Defend,
         Glyph::Missing,
@@ -672,8 +688,6 @@ mod tests {
         Glyph::Assist,
         Glyph::Poke,
         Glyph::AllIn,
-        Glyph::Personal,
-        Glyph::Team,
     ];
 
     #[test]
@@ -688,10 +702,16 @@ mod tests {
     }
 
     #[test]
-    fn the_eight_slots_sit_on_their_halves_with_their_words() {
-        assert_eq!(Slot::at(0, 1), Some(Slot::OnMyWay));
-        assert_eq!(Slot::at(1, 3), Some(Slot::AllIn));
-        assert_eq!(Slot::at(2, 0), None);
+    fn the_eight_slots_sit_on_their_directions_with_their_words() {
+        assert_eq!(Slot::at(0), Some(Slot::OnMyWay), "right");
+        assert_eq!(Slot::at(1), Some(Slot::AllIn), "down-right");
+        assert_eq!(Slot::at(2), Some(Slot::AssistMe), "down");
+        assert_eq!(Slot::at(3), Some(Slot::DefendHere), "down-left");
+        assert_eq!(Slot::at(4), Some(Slot::EnemyMissing), "left");
+        assert_eq!(Slot::at(5), Some(Slot::Poke), "up-left");
+        assert_eq!(Slot::at(6), Some(Slot::Retreat), "up");
+        assert_eq!(Slot::at(7), Some(Slot::TakeHere), "up-right");
+        assert_eq!(Slot::at(8), None);
         assert_eq!(
             Slot::TakeHere.place_word(Place::Pit(SERPEN)),
             Some(crate::lang::tr("Serpen"))
@@ -901,14 +921,16 @@ mod tests {
         let pit = |s| wheel(here(Place::Pit(SERPEN)), s, &t).order;
         assert_eq!(
             finish(pit(Slot::TakeHere), REACH),
-            Some(PlanCall::KillFirst)
+            Some(PlanCall::TakeSerpen)
         );
         assert_eq!(
             finish(pit(Slot::DefendHere), REACH),
             Some(PlanCall::FightFirst)
         );
         let monster = click(Clicked::Monster(40, SERPEN), &t).unwrap().order;
-        assert_eq!(finish(monster, REACH), Some(PlanCall::KillFirst));
+        assert_eq!(finish(monster, REACH), Some(PlanCall::TakeSerpen));
+        let morgard = wheel(here(Place::Pit(MORGARD)), Slot::TakeHere, &t).order;
+        assert_eq!(finish(morgard, REACH), Some(PlanCall::TakeMorgard));
         // A lane, the base, a plan: none.
         for s in [Slot::TakeHere, Slot::DefendHere, Slot::Poke] {
             assert_eq!(finish(wheel(here(lane(1)), s, &t).order, REACH), None);
@@ -959,11 +981,9 @@ mod tests {
     fn nothing_reachable_or_nobody_alive_marks_the_place() {
         let mut t = team(0);
         t.reach = PingReach::default();
-        for half in Slot::HALVES {
-            for s in half {
-                let order = wheel(here(lane(2)), s, &t).order;
-                assert_eq!(order, Order::Mark, "{s:?}");
-            }
+        for s in Slot::RING {
+            let order = wheel(here(lane(2)), s, &t).order;
+            assert_eq!(order, Order::Mark, "{s:?}");
         }
         // Dead teammates do not hear.
         let mut t = team(0);

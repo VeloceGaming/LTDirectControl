@@ -1,6 +1,6 @@
 // Deterministically rasterize the reusable SVGs supplied in the approved HUD.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const sharp=require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp=require('./node_module.cjs')('sharp');
 const root=path.resolve(__dirname,'..');
 const version=process.argv[2]||'0.41.0';
 const source='design/hud/index.html';

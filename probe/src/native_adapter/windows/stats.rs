@@ -161,8 +161,10 @@ unsafe extern "system" fn adjust(registers: *mut Registers) {
                 let Some(actor) = caster_id(c, caster) else {
                     return;
                 };
+                // The traced word lives in the caster's object; a caster
+                // read from a frame slot (0.7.1) has no object to trace.
                 let base = match caster {
-                    Caster::Field { reg, .. } => c.get(reg),
+                    Caster::Field { reg, .. } if reg != Register::Rbp => c.get(reg),
                     _ => 0,
                 };
                 let word = read(base, trace);

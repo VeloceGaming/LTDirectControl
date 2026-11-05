@@ -42,6 +42,9 @@
 
 /// A standing request asks again for 5 s of match time (dev12: 10 s).
 pub(crate) const STANDING_TICKS: u64 = 300;
+// Superseded 2026-11-05 (1.7.2-dev10): dev6 to dev9 held a take at a pit
+// for the walk's 10 s (`PIT_TAKE_TICKS`, `standing_ticks`); since dev10 a
+// take at a pit is the team strategy's and is not posted here at all.
 
 /// The game's objective, 3 bytes (tag, byte 1, byte 2), tag 0xff none.
 /// For Morgard and Serpen byte 1 is the phase and byte 2 `with_battle`

@@ -1,9 +1,9 @@
 // Offline layout check derived from the exported Rust native-UI templates.
 // This approximates font/rendering behavior; it is not a native game test.
 const fs=require('fs'),path=require('path');
-const {chromium}=require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require('./node_module.cjs')('playwright');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'research/hud-layout-44');
-const assets=JSON.parse(fs.readFileSync('C:/Users/j9010/.codex/visualizations/2026/09/30/01a0f24c-b767-73b0-b835-26937b07649e/hud-preview-assets.json','utf8'));
+const assets=JSON.parse(fs.readFileSync(process.env.LT_HUD_PREVIEW_ASSETS||path.join(require('os').homedir(),'.codex/visualizations/2026/09/30/01a0f24c-b767-73b0-b835-26937b07649e/hud-preview-assets.json'),'utf8'));
 function closing(s,start){let depth=0,quote=false,escape=false;for(let i=start;i<s.length;i++){let c=s[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c==='"')quote=false;continue;}if(c==='"')quote=true;else if(c==='{')depth++;else if(c==='}'&&!--depth)return i;}throw Error('Unbalanced template');}
 function parse(s){let nodes=[],own='',at=0;const re=/#([\w]+):(\w+)\s*\{/g;while(true){re.lastIndex=at;const m=re.exec(s);if(!m)break;own+=s.slice(at,m.index);const open=re.lastIndex-1,end=closing(s,open),body=s.slice(open+1,end);nodes.push({name:m[1],type:m[2],...parse(body)});at=end+1;}own+=s.slice(at);return{own,nodes};}
 function prop(s,key){const m=[...s.matchAll(new RegExp('(?:^|[;\\s])'+key+':\\s*([^;]+);','g'))].pop();return m?m[1].trim():null;}

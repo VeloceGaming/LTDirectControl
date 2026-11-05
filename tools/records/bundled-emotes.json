@@ -1,6 +1,6 @@
 {
   "source": "tools/prepare_bundled_emotes.cjs",
-  "source_sha256": "25a0227a59244d3019455d65b9859f146f05c43e344f8abcb802a94b2573af84",
+  "source_sha256": "81ffc03d882f4bb3801acaae3c213246413b4442da0ca84c48811fa73d78f3b6",
   "catalogue": "probe/src/emote_library/bundled.rs",
   "catalogue_sha256": "55a0093654c2e6db1b9295974b8aaa9e53eb7ff4d745ac6ddc4f245c3f1a744a",
   "art": "Four user-provided emotes; originals remain outside the repository and are not modified.",

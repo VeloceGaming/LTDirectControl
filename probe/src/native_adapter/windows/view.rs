@@ -188,12 +188,46 @@ pub(crate) unsafe fn restore_camera(
         }
     }
 }
-pub(crate) unsafe fn set_follow_config(config: usize, side: usize, lane: u32) {
+/// The camera in the game's follow mode (2) on the champion of (side,
+/// lane), as the camera update looks him up in the viewer (1.7.2-dev8; the
+/// same write as until 1.7.2-dev3), and the view's snap flag set so the
+/// update takes his drawn position as the centre: read from the code, the
+/// update copies `[view + VIEW_FOLLOW_SNAP]` at its start and, in follow
+/// mode, skips the easing (and its 3-unit dead zone) when it is set
+/// (0.7.1 `0x2c6d67f`, 0.7.0 `0x2f24a9f`: `or bpl, r8b; jne`); the game
+/// rewrites the flag itself at the end of the update.
+pub(crate) unsafe fn set_follow_config(view: usize, config: usize, side: usize, lane: u32) {
     // CURRENT 1fcfd5d reads +20 team and +1c lane to look up its player map.
     // Native own-mid shortcut cb020e writes the same pair (team, lane=2).
     std::ptr::write_unaligned((config + CONFIG_CAMERA) as *mut u32, 2);
     std::ptr::write_unaligned((config + CONFIG_CAMERA + 4) as *mut u32, lane);
     std::ptr::write_unaligned((config + CONFIG_CAMERA + 8) as *mut usize, side);
+    std::ptr::write((view + VIEW_FOLLOW_SNAP) as *mut u8, 1);
+}
+/// The camera in the game's free mode (1), centred on `at`, kept on the map
+/// (`camera::on_map`). Free mode takes the target as the centre with no
+/// easing. Superseded 2026-11-05 (1.7.2-dev8): 1.7.2-dev4 to dev7 followed
+/// through this too, with the simulation's position, which jittered.
+pub(crate) unsafe fn set_free_config(config: usize, at: (f32, f32)) {
+    let (x, y) = crate::camera::on_map(at);
+    std::ptr::write_unaligned((config + CONFIG_CAMERA) as *mut u32, 1);
+    std::ptr::write_unaligned((config + CONFIG_CAMERA + 4) as *mut f32, x);
+    std::ptr::write_unaligned((config + CONFIG_CAMERA + 8) as *mut f32, y);
+}
+/// The address of the mod's two camera margin floats, once the camera
+/// family is installed (`camera_margin`).
+pub(crate) static CAMERA_MARGINS: AtomicUsize = AtomicUsize::new(0);
+/// The camera update's map margin for this viewer update: the game's own
+/// unless the mod owns the camera (a bound lease outside AI control).
+/// Written on the client thread, the only one that runs the camera update.
+pub(crate) unsafe fn set_margins(owned: bool) {
+    let block = CAMERA_MARGINS.load(Ordering::Acquire);
+    if block == 0 {
+        return;
+    }
+    for (i, value) in crate::camera_margin::values(owned).into_iter().enumerate() {
+        std::ptr::write_volatile((block + 4 * i) as *mut f32, value);
+    }
 }
 pub(crate) unsafe fn prepare_camera(
     view: usize,
@@ -286,9 +320,19 @@ pub(crate) unsafe fn prepare_camera(
     }
     std::ptr::write_unaligned((view + VIEW_PAN_VELOCITY) as *mut u64, 0);
     let native_mode = std::ptr::read_unaligned((config + CONFIG_CAMERA) as *const u32);
+    // In free mode +4/+8 are the target the game last centred on.
+    let native = crate::camera::NativeCamera {
+        mode: native_mode,
+        target: (native_mode == 1).then(|| {
+            (
+                std::ptr::read_unaligned((config + CONFIG_CAMERA + 4) as *const f32),
+                std::ptr::read_unaligned((config + CONFIG_CAMERA + 8) as *const f32),
+            )
+        }),
+    };
     let request = shared.camera.step(
         frame,
-        native_mode,
+        native,
         crate::platform_input::poll(),
         target.player,
         champion,
@@ -297,27 +341,18 @@ pub(crate) unsafe fn prepare_camera(
         &shared.logger,
     );
     match request {
-        Some(crate::camera::Request::Free((x, y))) => {
-            std::ptr::write_unaligned((config + CONFIG_CAMERA) as *mut u32, 1);
-            std::ptr::write_unaligned((config + CONFIG_CAMERA + 4) as *mut f32, x);
-            std::ptr::write_unaligned((config + CONFIG_CAMERA + 8) as *mut f32, y);
-        }
-        Some(crate::camera::Request::Follow(player)) => {
-            let Some(champion) = champion else { return };
-            if player != target.player || target.side > 1 || target.lane >= 5 {
+        Some(crate::camera::Request::Free(at)) => set_free_config(config, at),
+        Some(crate::camera::Request::Follow(player, _)) => {
+            if champion.is_none() || player != target.player {
                 return;
             }
-            if native_mode != 2
-                || std::ptr::read_unaligned((config + CONFIG_CAMERA + 4) as *const u32)
-                    != target.lane as u32
-                || std::ptr::read_unaligned((config + CONFIG_CAMERA + 8) as *const usize)
-                    != target.side
-            {
-                // Recenter on entry even if playback dt is zero while held.
-                std::ptr::write_unaligned((view + 0x114) as *mut f32, champion.0 as f32 / 1000.);
-                std::ptr::write_unaligned((view + 0x118) as *mut f32, champion.1 as f32 / 1000.);
+            set_follow_config(view, config, target.side, target.lane as u32);
+        }
+        // Nothing to change; a free target is still kept on the map.
+        None if native_mode == 1 => {
+            if let Some(at) = native.target {
+                set_free_config(config, at);
             }
-            set_follow_config(config, target.side, target.lane as u32);
         }
         None => {}
     }
@@ -473,6 +508,9 @@ pub(crate) unsafe fn view_hook_body(
     dt: f32,
 ) {
     VIEW_ENTRIES.fetch_add(1, Ordering::Relaxed);
+    // The game's own camera margin unless this update's camera is owned
+    // (set again after `prepare_camera`).
+    set_margins(false);
     let original: ViewFn = std::mem::transmute(ORIGINAL_VIEW.load(Ordering::Acquire));
     let Some(shared) = SHARED.get() else {
         original(
@@ -629,6 +667,13 @@ pub(crate) unsafe fn view_hook_body(
     {
         shared.timing.cancel("Camera adapter panic", &shared.logger);
         restore_camera(view, config, ingame, shared);
+    }
+    if camera {
+        set_margins(
+            CAMERA_LEASE
+                .lock()
+                .is_ok_and(|l| l.as_ref().is_some_and(|l| !l.ai_camera)),
+        );
     }
     let actual_dt = match mode {
         ViewMode::Bootstrap => {

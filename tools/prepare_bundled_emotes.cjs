@@ -1,7 +1,7 @@
 // Prepare source assets only; this does not build, stage, install or publish a mod.
 // Usage: node tools/prepare_bundled_emotes.cjs <folder containing the four originals>
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const sharp = require(process.env.LT_SHARP_MODULE || 'C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp = require(process.env.LT_SHARP_MODULE || require('./node_module.cjs').path('sharp'));
 const root = path.resolve(__dirname, '..');
 const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 const definitions = [

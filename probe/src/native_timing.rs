@@ -1194,8 +1194,9 @@ impl NativeTiming {
         {
             let trace = s.traces.pop_front().unwrap();
             crate::perf::playback_latency(trace.stamp.at);
-            crate::input_delay::record(trace.stamp.at.elapsed());
-            log.write(&format!("INPUT TRACE played id={} kind={} frame={} played_tick={played} capture_to_playback_us={}; frame playback, not measured movement/projectile onset", trace.stamp.id, trace.stamp.label, trace.frame, trace.stamp.at.elapsed().as_micros()));
+            // From the press when its window message gave the moment.
+            crate::input_delay::record(trace.stamp.start().elapsed());
+            log.write(&format!("INPUT TRACE played id={} kind={} frame={} played_tick={played} capture_to_playback_us={} {}; frame playback, not measured movement/projectile onset", trace.stamp.id, trace.stamp.label, trace.frame, trace.stamp.at.elapsed().as_micros(), trace.breakdown(Instant::now())));
         }
         if mode == ViewMode::Running
             && before == 0
@@ -1355,10 +1356,13 @@ impl NativeTiming {
             s.traces.pop_front();
         }
         let frame = s.produced + 1;
+        let ahead = s.produced.saturating_sub(s.consumed);
         s.traces.push_back(crate::input_trace::FrameTrace {
             stamp,
             frame,
             published: false,
+            dispatched: Instant::now(),
+            ahead,
         });
         log.write(&format!(
             "INPUT TRACE dispatched id={} kind={} frame={frame} capture_age_us={} input={input:?}",

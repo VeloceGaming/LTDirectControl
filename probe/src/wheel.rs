@@ -1,5 +1,6 @@
 //! Thread-local Windows message observer for wheel zoom. Only a removed wheel
 //! message over the owned battlefield is consumed; all other messages continue.
+//! Mouse button presses are also handed to `mouse_presses` (1.7.2-dev4).
 pub fn zoom(current: f32, notches: i32) -> Option<f32> {
     current
         .is_finite()
@@ -42,6 +43,17 @@ mod windows {
         fn GetForegroundWindow() -> *mut c_void;
     }
     unsafe extern "system" fn message_hook(code: i32, removed: usize, message: isize) -> isize {
+        // Mouse presses, with their moment and point (`mouse_presses`).
+        if code == 0 && removed == 1 && message != 0 {
+            let msg = &*(message as *const Message);
+            crate::mouse_presses::observe(
+                msg.window,
+                msg.message,
+                msg.wparam,
+                msg.lparam,
+                msg.time,
+            );
+        }
         if code == 0
             && removed == 1
             && message != 0

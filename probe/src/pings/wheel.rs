@@ -11,12 +11,18 @@
 //! - **Left click** (press and release within [`DEAD`]): the target ping on
 //!   "that", the unit under the press point, else Take here on the ground
 //!   there (`intent::click`).
-//! - **Left press and drag** past [`DEAD`]: the two-level wheel at the
-//!   press point (`gesture.rs`), about "here"; the left release fires the
-//!   chosen slot (`intent::wheel`). A release with no slot chosen cancels.
+//! - **Left press and drag** past [`DEAD`]: the wheel at the press point
+//!   (`gesture.rs`: eight slots by direction, League's layout since
+//!   1.7.2-dev7; the two-level marking menu until dev6, superseded
+//!   2026-11-05), about "here"; the left release fires the slot pointed at
+//!   (`intent::wheel`). A release in the hub cancels.
 //! - **Cancel:** right click, Esc, a command key, a press over the HUD, or
 //!   [`ARMED_FOR`] after the key was released without a press. Every
 //!   threshold is a drag distance; no hold time anywhere.
+//! - **The key released after a ping** made while it was held ends ping
+//!   mode at once (1.7.2-dev8). Superseded 2026-11-05: until dev7 the 3 s
+//!   counted from that release too, so the ping cursor stayed after the
+//!   ping (seen in game by the author on 0.7.1, 1.7.2-dev7).
 //!
 //! A ping goes to the worker (`ping_orders`, the fight call
 //! `signal_call::request`, the team strategy `plan_call`); the pin shows
@@ -156,10 +162,9 @@ pub struct Wheel {
     opened: Instant,
 }
 impl Wheel {
-    /// The slot a release fires (None: the hub or a half with no slot).
+    /// The slot a release fires (None: the hub).
     fn fired(&self) -> Option<Slot> {
-        let (h, n) = self.gesture.selection().slot()?;
-        Slot::at(h, n)
+        Slot::at(self.gesture.selection().slot()?)
     }
 }
 /// A left press waiting to leave the dead zone: where, and its anchor.
@@ -191,6 +196,9 @@ struct State {
     reserve: bool,
     /// Ping mode came from the retreat key (V): its click is Retreat.
     retreat: bool,
+    /// A ping (a click or the wheel) was made while the key was held: ping
+    /// mode ends at the key's release, without [`ARMED_FOR`] (1.7.2-dev8).
+    pinged: bool,
 }
 /// Either ping key is down (G, or V, the retreat ping).
 fn ping_key(k: Keys) -> bool {
@@ -200,7 +208,7 @@ fn finite(p: &(f32, f32)) -> bool {
     p.0.is_finite() && p.1.is_finite()
 }
 /// The drawn centre: the press point, moved inward near the screen edges
-/// so the ring and the fan stay on screen. Fixed when the wheel opens, so
+/// so the ring stays on screen. Fixed when the wheel opens, so
 /// the gesture is measured from it before anything is drawn.
 pub fn wheel_center(p: (f32, f32)) -> (f32, f32) {
     let (rx, ry) = (wheel_draw::REACH_X, wheel_draw::REACH_Y);
@@ -306,10 +314,12 @@ impl State {
         } else if cancel.is_none() {
             if key_edge {
                 out.armed = self.armed.is_none();
+                self.pinged = false;
                 // G wins when both go down together.
                 self.retreat = k.ping_retreat && !k.ping;
             }
-            // Held: ping mode, the 3 s counted from the release.
+            // Held: ping mode; at the release, the 3 s count when nothing
+            // was pinged meanwhile, else it ends at once.
             if self.key_held {
                 self.armed = Some(now);
             }
@@ -354,6 +364,7 @@ impl State {
                     self.press = None;
                     out.click = Some(p.at);
                     self.armed = self.key_held.then_some(now);
+                    self.pinged = self.key_held;
                 }
             }
             if let Some(w) = self.wheel.as_mut() {
@@ -366,12 +377,12 @@ impl State {
                     }
                 }
             }
-            // The left release: a slot fires; the hub or a half with no
-            // slot cancels. Ping mode ends with the press (it stays while
-            // the key is held).
+            // The left release: a slot fires; the hub cancels. Ping mode
+            // ends with the press (it stays while the key is held).
             if let Some(w) = self.wheel.filter(|_| !k.left) {
                 self.wheel = None;
                 self.armed = self.key_held.then_some(now);
+                self.pinged = self.key_held;
                 if w.fired().is_some() {
                     out.fired = Some(w);
                 } else {
@@ -380,7 +391,12 @@ impl State {
                 }
             }
             let idle = self.wheel.is_none() && self.press.is_none() && !self.key_held;
-            if let Some(since) = self.armed.filter(|_| idle) {
+            if self.pinged && idle && self.armed.is_some() {
+                // Pinged while held: the key's release ends ping mode.
+                self.armed = None;
+                self.pinged = false;
+                out.disarmed = Some("key_released");
+            } else if let Some(since) = self.armed.filter(|_| idle) {
                 if now.saturating_duration_since(since) >= ARMED_FOR {
                     self.armed = None;
                     out.disarmed = Some("timeout");
@@ -726,10 +742,7 @@ impl Client {
             o.pings.place = anchor.map(|a| self.ping_place(a.world()));
         }
         if let Some(w) = o.pings.state.wheel.as_ref() {
-            let cursor = keys.cursor.filter(finite).unwrap_or(w.gesture.center());
-            o.pings
-                .hover
-                .update(w.gesture.selection(), w.gesture.fan(), cursor, now);
+            o.pings.hover.update(w.gesture.selection(), now);
         } else if opening && input.fired.is_none() {
             o.pings.hover = Hover::default();
         }
@@ -849,6 +862,7 @@ impl Client {
     /// Every driven window and the team strategy window end (once).
     fn end_windows(&self, o: &mut ClientObservations) {
         super::walk::end_all(super::walk::End::Released, &self.logger);
+        super::disengage::end_all(&self.logger);
         if std::mem::take(&mut o.pings.driving) {
             ping_orders::close(None);
             plan_call::end();
@@ -887,6 +901,7 @@ impl Client {
         };
         if let Some(to) = ordered.filter(|_| repeat.is_none()) {
             super::walk::end_for(to, super::walk::End::Replaced, &self.logger);
+            super::disengage::end_for(to, &self.logger);
         }
         let (reference, enemy) = match choice.order {
             Order::Fight(entity) => {
@@ -910,7 +925,10 @@ impl Client {
                 (repeat.and_then(|l| l.reference), None)
             }
             Order::Send(send, to) => {
-                let serial = ping_orders::post(send, to);
+                // A take at a pit is the team strategy's (1.7.2-dev10,
+                // `plan_call`): no objective planted, the walk brings them.
+                let pit_take = matches!(send, ping_orders::Send::Objective(o) if o.pit_battle() == Some(false));
+                let serial = (!pit_take).then(|| ping_orders::post(send, to)).flatten();
                 self.logger.write(&format!(
                     "PING n={n} {gesture} {what} {} to={:?} request={}",
                     send.text(),
@@ -948,6 +966,9 @@ impl Client {
                     serial.map_or("none".to_owned(), |s| s.to_string())
                 ));
                 o.pings.driving = true;
+                if drive == ping_orders::Drive::Retreat {
+                    self.start_disengage(n, super::disengage::Kind::Retreat, to);
+                }
                 if let (ping_orders::Drive::Hold { lane }, Some(serial)) = (drive, serial) {
                     let pos = self.movement.cosmetic_anchor().and_then(|a| a.position);
                     o.pings.coming = Some(Coming {
@@ -972,6 +993,7 @@ impl Client {
                     visible: self.seen_mask(),
                 };
                 let serial = ping_orders::post_missing(f, fog, regroup);
+                self.start_disengage(n, super::disengage::Kind::Careful, regroup);
                 self.logger.write(&format!(
                     "PING n={n} {gesture} {what} {} to={:?} drive=regroup to={:?} request={}",
                     ping_orders::Send::Fog(f).text(),
@@ -1087,6 +1109,20 @@ impl Client {
         let target = places::walk_target(o.tag());
         super::walk::start(key, n, o.tag(), target, &walkers, &excluded, &self.logger);
         true
+    }
+    /// Retreat or Enemy missing (1.7.2-dev8, `disengage.rs`): the window's
+    /// input change for every teammate in `to`.
+    fn start_disengage(&self, n: u64, kind: super::disengage::Kind, to: intent::Mask) {
+        let Some(key) = self.movement.cosmetic_anchor().map(|a| a.key) else {
+            return;
+        };
+        let players: Vec<(u8, usize)> = (0..5u8)
+            .filter(|i| to[usize::from(*i)])
+            .filter_map(|i| call::teammate(i).map(|(_, player)| (i, player)))
+            .collect();
+        if !players.is_empty() {
+            super::disengage::start(key, n, kind, &players, &self.logger);
+        }
     }
     /// On my way's hold while the player is on the way: every
     /// [`COMING_EVERY`] the player's distance to the lane's centre line
@@ -1449,7 +1485,6 @@ impl Pings {
             let v = wheel_draw::View {
                 center: g.center(),
                 selection: g.selection(),
-                fan: g.fan(),
                 hover,
                 opened,
                 closing,
@@ -1458,17 +1493,14 @@ impl Pings {
             let nodes = wheel_draw::nodes(&v)?;
             // The tooltip: the chosen slot's name and the place it reads.
             let shown = closing.and_then(|c| c.1).unwrap_or(v.selection);
-            let tip = shown
-                .slot()
-                .and_then(|(h, n)| Slot::at(h, n))
-                .and_then(|slot| {
-                    let place = self.place.and_then(|p| slot.place_word(p));
-                    Some((
-                        wheel_draw::tooltip(&v, place.is_some())?,
-                        slot.word(),
-                        place,
-                    ))
-                });
+            let tip = shown.slot().and_then(Slot::at).and_then(|slot| {
+                let place = self.place.and_then(|p| slot.place_word(p));
+                Some((
+                    wheel_draw::tooltip(&v, place.is_some())?,
+                    slot.word(),
+                    place,
+                ))
+            });
             Some((nodes, tip))
         });
         let mut tip_shown = false;
@@ -1542,6 +1574,8 @@ impl Pings {
 /// tooltip's strip, the stack's boxes and countdown are drawn
 /// (`Pings::list`).
 fn template() -> String {
+    // The wheel's pictures take z 2302 on, under the tooltip's strip (2328).
+    const { assert!(2302 + wheel_draw::NODES.len() - 1 < 2328) };
     let node = wheel_draw::NODE;
     let mut s = format!("lt_pings:empty {{ x: 0px; y: 0px; width: 1920px; height: 1080px; visible: false; ignore_event: true; z: 1040;\n#capture:color {{ x: 0px; y: 0px; width: 1920px; height: 1080px; color: #00000000; visible: false; ignore_event: false; z: 2300; }}\n#wheel:empty {{ width: {node}px; height: {node}px; visible: false; ignore_event: true; z: 2301;\n");
     for (z, n) in (2302..).zip(wheel_draw::NODES.iter().skip(1)) {
@@ -1646,7 +1680,7 @@ mod tests {
         input(&mut s, v(false, true, (500., 500.)), t);
         input(&mut s, v(false, true, (640., 500.)), t);
         assert!(s.wheel.is_some(), "the wheel");
-        let out = input(&mut s, v(false, false, (640., 420.)), t);
+        let out = input(&mut s, v(false, false, (520., 640.)), t);
         assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::AssistMe));
         // Esc and right click cancel V's mode as G's.
         for cancel in [
@@ -1735,19 +1769,17 @@ mod tests {
             s.armed.is_none() && !s.reserved(),
             "the press ends ping mode"
         );
-        // A drag: right across the ring, then up and out: On my way.
+        // A drag right: On my way.
         let mut s = tapped();
-        let out = drag(
-            &mut s,
-            &[(500., 500.), (530., 500.), (640., 500.), (680., 470.)],
-        );
+        let out = drag(&mut s, &[(500., 500.), (530., 500.), (640., 510.)]);
         let w = out.fired.unwrap();
         assert_eq!(w.anchor, Anchor::Field((500, 500)));
         assert_eq!(w.fired(), Some(Slot::OnMyWay));
         assert!(s.armed.is_none());
-        // Left then straight up: Take here.
+        // Up and right: Take here; a turn on the way does not count, only
+        // where the release is.
         let mut s = tapped();
-        let out = drag(&mut s, &[(500., 500.), (360., 500.), (360., 440.)]);
+        let out = drag(&mut s, &[(500., 500.), (360., 500.), (600., 400.)]);
         assert_eq!(out.fired.unwrap().fired(), Some(Slot::TakeHere));
         // Back to the hub and released: cancelled, nothing fires.
         let mut s = tapped();
@@ -1758,41 +1790,52 @@ mod tests {
     #[test]
     fn a_fast_stroke_fires_from_the_path_alone_even_in_one_frame() {
         // Press, then the move and the release in the same frame: the wheel
-        // opens, takes the segment and fires.
+        // opens, takes the direction and fires.
         let mut s = tapped();
         let t = Instant::now();
         input(&mut s, keys(false, true, (500., 500.)), t);
         input(&mut s, keys(false, true, (640., 500.)), t);
-        let out = input(&mut s, keys(false, false, (680., 470.)), t);
-        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::OnMyWay));
-        // Right, then up with the release in the same frame: up (Assist
-        // me), from the corner, with nothing drawn.
+        let out = input(&mut s, keys(false, false, (680., 640.)), t);
+        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::AllIn));
+        // Up with the release in the same frame: Retreat; down: Assist me.
         let mut s = tapped();
         input(&mut s, keys(false, true, (500., 500.)), t);
-        input(&mut s, keys(false, true, (640., 500.)), t);
-        let out = input(&mut s, keys(false, false, (640., 420.)), t);
+        let out = input(&mut s, keys(false, false, (505., 300.)), t);
+        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::Retreat));
+        let mut s = tapped();
+        input(&mut s, keys(false, true, (500., 500.)), t);
+        let out = input(&mut s, keys(false, false, (490., 560.)), t);
         assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::AssistMe));
-        // One frame from press to release, straight out on the left: no
-        // corner, nothing fires (superseded 2026-11-04: dev17 fired Defend
-        // here, the fan having locked 20 px past the rim).
+        // One frame from press to release, straight out on the left: Enemy
+        // missing (superseded 2026-11-05: until dev6 no corner, nothing).
         let mut s = tapped();
         input(&mut s, keys(false, true, (500., 500.)), t);
         let out = input(&mut s, keys(false, false, (300., 500.)), t);
-        assert!(out.fired.is_none() && out.disarmed == Some("no_slot"));
-        // Right then back toward the wheel: nothing fires.
+        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::EnemyMissing));
+        // Right then back toward the wheel, still right of the hub: On my
+        // way (until dev6 the fan's back part, nothing).
         let mut s = tapped();
         input(&mut s, keys(false, true, (500., 500.)), t);
         input(&mut s, keys(false, true, (660., 500.)), t);
-        let out = input(&mut s, keys(false, false, (610., 500.)), t);
-        assert!(out.fired.is_none() && out.disarmed == Some("no_slot"));
-        // Short of the rim: a half, no slot; nothing fires.
+        let out = input(&mut s, keys(false, false, (540., 500.)), t);
+        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::OnMyWay));
+        // Short of the old rim, down-left: Defend here (until dev6 a half
+        // with no slot, nothing).
         let mut s = tapped();
         input(&mut s, keys(false, true, (500., 500.)), t);
-        let out = input(&mut s, keys(false, false, (390., 500.)), t);
-        assert!(
-            out.fired.is_none() && out.click.is_none(),
-            "a half, no slot"
-        );
+        let out = input(&mut s, keys(false, false, (460., 540.)), t);
+        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::DefendHere));
+        // Up-left: Poke. Out and back into the hub: nothing fires.
+        let mut s = tapped();
+        input(&mut s, keys(false, true, (500., 500.)), t);
+        let out = input(&mut s, keys(false, false, (420., 420.)), t);
+        assert_eq!(out.fired.and_then(|w| w.fired()), Some(Slot::Poke));
+        let mut s = tapped();
+        input(&mut s, keys(false, true, (500., 500.)), t);
+        input(&mut s, keys(false, true, (600., 500.)), t);
+        let out = input(&mut s, keys(false, false, (510., 490.)), t);
+        assert!(out.fired.is_none() && out.click.is_none());
+        assert_eq!(out.disarmed, Some("no_slot"));
     }
     #[test]
     fn the_key_never_opens_the_wheel_and_holding_it_keeps_ping_mode() {
@@ -1810,8 +1853,15 @@ mod tests {
         let out = input(&mut s, keys(true, false, (600., 600.)), later);
         assert_eq!(out.click, Some((600., 600.)));
         assert!(s.armed.is_some(), "held: ping mode stays");
-        // Released: the 3 s count from the release.
+        // Released after that click: ping mode ends at once (1.7.2-dev8),
+        // the ping cursor with it.
+        let out = input(&mut s, keys(false, false, (600., 600.)), later);
+        assert_eq!(out.disarmed, Some("key_released"));
+        assert!(s.armed.is_none());
+        // Held and released with no ping: the 3 s count from the release.
+        input(&mut s, keys(true, false, (600., 600.)), later);
         input(&mut s, keys(false, false, (600., 600.)), later);
+        assert!(s.armed.is_some(), "a tap keeps ping mode for 3 s");
         let out = input(&mut s, keys(false, false, (600., 600.)), later + ARMED_FOR);
         assert_eq!(out.disarmed, Some("timeout"));
     }
@@ -1864,12 +1914,16 @@ mod tests {
             assert!(c.0 - rx >= 0. && c.0 + rx <= 1920.);
             assert!(c.1 - ry >= 0. && c.1 + ry <= 1080.);
         }
-        // Pressed at the left edge: the wheel's centre at x 152, the press
-        // outside its rim; a stroke right through the ring, then up.
+        // Pressed at the left edge: the wheel's centre at x 172, the press
+        // outside its hub. Released without going through the hub:
+        // nothing; through the hub, then up: Retreat.
+        let mut s = tapped();
+        let out = drag(&mut s, &[(10., 500.), (60., 500.), (120., 520.)]);
+        assert!(out.fired.is_none() && out.disarmed == Some("no_slot"));
         let mut s = tapped();
         let out = drag(
             &mut s,
-            &[(10., 500.), (60., 500.), (300., 500.), (272., 440.)],
+            &[(10., 500.), (60., 500.), (170., 502.), (175., 380.)],
         );
         let w = out.fired.unwrap();
         assert_eq!(
@@ -1877,7 +1931,7 @@ mod tests {
             Anchor::Field((10, 500)),
             "the order is about the press point"
         );
-        assert_eq!(w.fired(), Some(Slot::AssistMe));
+        assert_eq!(w.fired(), Some(Slot::Retreat));
     }
     #[test]
     fn nothing_opens_while_blocked_or_not_controlling() {

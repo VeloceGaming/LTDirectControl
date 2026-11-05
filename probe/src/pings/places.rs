@@ -107,6 +107,12 @@ pub fn lane_at(p: Point) -> Option<u8> {
     let lane = nearest_lane(p);
     (lane_gap(p, lane) <= LANE_BAND).then_some(lane)
 }
+/// Side `side`'s base corner in world units (the disengage's walk home,
+/// 1.7.2-dev8; the corner is a guess, see [`BASES`]).
+pub fn home(side: u8) -> Option<Point> {
+    let (x, y) = *BASES.get(usize::from(side))?;
+    Some(((x * 1000.) as u64, (y * 1000.) as u64))
+}
 /// The point is side `side`'s own base.
 pub fn in_base(p: Point, side: u8) -> bool {
     let Some(corner) = BASES.get(usize::from(side)) else {

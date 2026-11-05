@@ -511,16 +511,25 @@ pub(crate) struct Heard {
 /// The mod's own scene (1.7.1-dev7): for the mod's own call (1.7.1-dev8:
 /// carrying its mark), to a teammate the mod wrote it to, not yet acted
 /// on for this request. Marks it acted on and returns the request's
-/// serial.
-pub(crate) fn act_on(tick: u64, to: (u8, u8), heard: Heard, mark: u32) -> Option<u64> {
+/// serial and (1.7.2-dev6) the (side, index) of the brain whose champion
+/// is the target, when known (the "too far" read, under the same lock).
+pub(crate) fn act_on(
+    tick: u64,
+    to: (u8, u8),
+    heard: Heard,
+    mark: u32,
+) -> Option<(u64, Option<(u8, u8)>)> {
     with(|s| {
         let ours = open(s, tick, mark)?;
         let mine = ours.mine(Some(to), heard.sender, heard.tag, heard.target, heard.word);
         if mine != super::signal_fate::Mine::Yes {
             return None;
         }
+        let target = usize::try_from(heard.target)
+            .ok()
+            .and_then(|t| s.owners.brain_of(t));
         let r = s.request.as_mut()?;
-        r.act(to.1).then_some(r.serial)
+        r.act(to.1).then_some((r.serial, target))
     })
     .flatten()
 }

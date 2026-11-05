@@ -1090,6 +1090,18 @@
   "SKILL_COOLDOWN_SLOT": {
    "rva": "0x4102378",
    "pointer_target": "0x169bb50"
+  },
+  "VIEW_LAYOUT_FOLLOW_SNAP_READ": {
+   "rva": "0x2f23c84",
+   "bytes": "0fb6aef8020000"
+  },
+  "VIEW_LAYOUT_FOLLOW_SNAP_WRITE": {
+   "rva": "0x2f24960",
+   "bytes": "888ef8020000"
+  },
+  "VIEW_LAYOUT_FOLLOW_SNAP_TEST": {
+   "rva": "0x2f24a95",
+   "bytes": "418b1683fa01410f94c04408c50f85a8000000"
   }
  },
  "tooltip_anchors": {
@@ -3607,6 +3619,30 @@
     ],
     "data_rva": "0x3fe1730",
     "data_bytes": "00004040000040400000000000000000"
+   }
+  ]
+ },
+ "camera": {
+  "reviewed": true,
+  "note": "The camera update clamps its centre to the map plus a margin (movss xmm3, [rip+disp]; then divided by max(zoom, 1)). The camera family points these two loads at the mod's own floats: the game's values outside a takeover session, a margin the clamp never reaches inside one (1.7.2-dev4, read from the code).",
+  "margin_loads": [
+   {
+    "name": "margin_normal",
+    "rva": "0x2f249a3",
+    "bytes": "f30f101d9d960d01",
+    "offset": 4,
+    "data_rva": "0x3ffe048",
+    "data_bytes": "0000b442",
+    "game_value": 90.0
+   },
+   {
+    "name": "margin_full_width",
+    "rva": "0x2f249ad",
+    "bytes": "f30f101dcbce0b01",
+    "offset": 4,
+    "data_rva": "0x3fe1880",
+    "data_bytes": "0000b443",
+    "game_value": 360.0
    }
   ]
  }

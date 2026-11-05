@@ -8,7 +8,7 @@
 //!   simulation worker it binds the session, samples HUD/roster data, answers
 //!   the shop and returns the controlled athlete's input.
 //!
-//! Native game hooks (game 0.6.4, 0.6.5 and 0.7.0 Beta 2) live in `native_adapter`; the session and
+//! Native game hooks (game 0.7.0 and 0.7.1) live in `native_adapter`; the session and
 //! frame pacing between the two threads in `native_timing`.
 
 /// Which build this is (step 4 of the preview plan, stage C): a research
@@ -24,6 +24,7 @@ mod ai_handback;
 mod athlete_rules;
 mod attack_trace;
 mod camera;
+mod camera_margin;
 mod client;
 mod clock;
 mod combat;
@@ -59,6 +60,7 @@ mod live_rating;
 mod logging;
 mod map_path;
 mod minimap;
+mod mouse_presses;
 mod movement;
 mod native_adapter;
 mod native_items;

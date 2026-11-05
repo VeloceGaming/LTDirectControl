@@ -1,6 +1,6 @@
 // Reuse the exact approved lab/library SVG paths with a consistent optical box.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const sharp=require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp=require('./node_module.cjs')('sharp');
 const root=path.resolve(__dirname,'..'),source=path.join(root,'design/hud/endfield-assets/icons');
 // --drawn (1.6.0-perf-dev3): the glyphs the drawn HUD shows with
 // `draw_sprite`, which draws a PNG at its own size and cannot tint. Each

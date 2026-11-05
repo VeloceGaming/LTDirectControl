@@ -4,7 +4,7 @@
 // Each job is {"svg": "<svg ...>", "out": "path.png", "width": n, "height": n}.
 // The SVG's own width and height are the PNG's pixel size.
 const fs = require('fs');
-const sharp = require('C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp = require('./node_module.cjs')('sharp');
 
 (async () => {
   const jobs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));

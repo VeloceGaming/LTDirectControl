@@ -27,7 +27,7 @@ works internally.
 ## Verified reason Harbinger fails here
 
 The installed game log at
-`C:\Users\j9010\AppData\Roaming\TeamSamoyed\TeamfightManager2\data\log.log`
+`%USERPROFILE%\AppData\Roaming\TeamSamoyed\TeamfightManager2\data\log.log`
 contains these two messages at 20:04:56 on 2026-09-30:
 
 ```text
@@ -62,7 +62,7 @@ removing the unsupported-build check would not supply those missing addresses.
 | Reference package | `C:\Program Files (x86)\Steam\steamapps\workshop\content\3009300\3807134574` |
 | Existing reference diagnostics | Game data directory, `harbinger-diagnostics.log` |
 | Older local docs | `D:\LTTM2\docs` (verify against current SDK before use) |
-| Rust | `C:\Users\j9010\.cargo\bin` (rustc/cargo 1.98.1 detected) |
+| Rust | `%USERPROFILE%\.cargo\bin` (rustc/cargo 1.98.1 detected) |
 
 The reference Workshop package has metadata, preview images, and the compiled
 DLL, but no source files. No public source repository was located during this

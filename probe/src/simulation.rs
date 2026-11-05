@@ -66,6 +66,9 @@ impl StablePlayerAi for Simulation {
         // A take at a pit walks the teammates (1.7.1-dev22, pings/walk.rs):
         // only for a player the controlled athlete's step left alone.
         let input = input.or_else(|| crate::pings::walk::think(ctx, base, &self.logger));
+        // Retreat and Enemy missing (1.7.2-dev8, pings/disengage.rs): the
+        // same, for the teammates a window addresses.
+        let input = input.or_else(|| crate::pings::disengage::think(ctx, base, &self.logger));
         // Practice tool: enemies of the match on screen hold still. Asked
         // after the normal step, which also paces every player's tick.
         crate::practice::hold(ctx, &self.movement).or(input)

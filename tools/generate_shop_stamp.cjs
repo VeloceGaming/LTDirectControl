@@ -1,7 +1,7 @@
 // Render a code-native SVG wrapper around the user's unchanged transparent PNG.
 // Match the existing UI PNG pipeline; do not tint or redraw the supplied art.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const sharp = require(process.env.LT_SHARP_MODULE || 'C:/Users/j9010/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
+const sharp = require(process.env.LT_SHARP_MODULE || require('./node_module.cjs').path('sharp'));
 const root = path.resolve(__dirname, '..');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 

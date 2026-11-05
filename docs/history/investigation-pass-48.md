@@ -204,7 +204,7 @@ design. It has not been verified in game.
 
 ## 0.50.0 results (user test, 2026-10-08, one launch: Ninja then Gunner)
 
-Source: `C:/Users/j9010/AppData/Local/LTDirectControl/probe.log`. All attacks
+Source: `%USERPROFILE%/AppData/Local/LTDirectControl/probe.log`. All attacks
 were `source=input` and `kind=0`. No `COMMITTED_INTERRUPT` occurred, as
 expected.
 
