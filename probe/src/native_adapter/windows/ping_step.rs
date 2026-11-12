@@ -23,38 +23,34 @@
 //!   owns the field. No game function is called for them and nothing is
 //!   allocated.
 //!
-//! - for a take order at a pit (1.7.1-dev18, the author's spec section
-//!   11.9), at most one plan rebuild per teammate and order through the
-//!   game's own replace helper with ForcePassive, only while the plan is
-//!   not a Battle and that brain's tracing is off (the helper then drops
-//!   the old plan and copies the buffer, allocating nothing; read from the
-//!   code). The team's play is read first ([`play`]): who publishes it,
-//!   whether the team is on it, whether the teammate hunts and whether the
-//!   game's own walk rule would let him walk.
+//! It also publishes the pits' clock once a second ([`publish_pits`]).
 //!
 //! Superseded 2026-11-04 (1.7.1-dev17): the inbox calls (stop, Mia, the
 //! hide-lane call) are no longer written.
 //!
-//! The setter's and the helper's opening bytes are checked once, at
-//! install ([`check_setter`]).
+//! Superseded 2026-11-05 (1.7.3-dev1, the author's stage 1 of fewer ping
+//! addresses, docs/investigation-hook-inventory.md): a take order at a pit
+//! (1.7.1-dev18) read the team's play (who publishes it, whether the team is
+//! on it, the hunt, the game's walk rule) and asked for one plan rebuild
+//! through the game's replace helper with ForcePassive. A pit order is the
+//! team strategy's since 1.7.2-dev10 (Take) and 1.7.3-dev1 (Defend) and is
+//! never planted, so none of that is read or called any more, and the
+//! research `OBJ play` line went with it.
 //!
-//! Research builds log each of the controlled side's brains' play fields
-//! once a second and at every order write (`OBJ play`, spec section 11.9).
+//! The setter's opening bytes are checked once, at install
+//! ([`check_setter`]).
 
 use super::super::signals::*;
 use super::signal_hook::{word, STEP_IN};
 use super::*;
-use crate::native_adapter::ping_orders::{Facts, Flag, Objective, PlanKind, Play, Think, Write};
+use crate::native_adapter::ping_orders::{Facts, Flag, Objective, PlanKind, Think, Write};
 use crate::native_adapter::signal_call as call;
 use crate::native_adapter::PingReach;
 
 type SetterFn = unsafe extern "system" fn(usize, u32, usize);
-type ReplaceFn = unsafe extern "system" fn(usize, usize, usize, usize);
 /// The setter's opening bytes matched this version's (checked once, at
 /// install).
 static SETTER_OK: AtomicBool = AtomicBool::new(false);
-/// The plan replace helper's opening bytes matched (1.7.1-dev18).
-static REPLACE_OK: AtomicBool = AtomicBool::new(false);
 /// The Location the setter takes: read only when tracing is on, when it is
 /// never called. The mod's own, zeroed.
 static LOCATION: [u64; 3] = [0; 3];
@@ -109,61 +105,22 @@ unsafe fn believe(
     put(distance, dist);
 }
 
-/// Checks the setter's and the plan replace helper's opening bytes; the
-/// log line.
+/// Checks the setter's opening bytes; the log line.
 pub(super) unsafe fn check_setter(base: usize) -> String {
-    let matches = |at: usize, prologue: &[u8]| {
-        std::slice::from_raw_parts(base.wrapping_add(at) as *const u8, prologue.len()) == prologue
-    };
-    let replace = PLAN_BUFFER > 0
-        && SIGNAL_PLAN_SIZE == PLAN_BUFFER * 8
-        && matches(SIGNAL_PLAN_REPLACE, &SIGNAL_PLAN_REPLACE_PROLOGUE);
-    REPLACE_OK.store(replace, Ordering::Release);
-    let rebuild = if replace {
-        format!("; plan rebuild ready at {SIGNAL_PLAN_REPLACE:#x}")
-    } else {
-        format!("; plan helper {SIGNAL_PLAN_REPLACE:#x} differs: no rebuilds")
-    };
-    if matches(SIGNAL_OBJECTIVE_SETTER, &SIGNAL_OBJECTIVE_PROLOGUE) {
+    let at = base.wrapping_add(SIGNAL_OBJECTIVE_SETTER) as *const u8;
+    if std::slice::from_raw_parts(at, SIGNAL_OBJECTIVE_PROLOGUE.len()) == SIGNAL_OBJECTIVE_PROLOGUE
+    {
         SETTER_OK.store(true, Ordering::Release);
-        format!("PING objective setter ready at {SIGNAL_OBJECTIVE_SETTER:#x}{rebuild}")
+        format!("PING objective setter ready at {SIGNAL_OBJECTIVE_SETTER:#x}")
     } else {
         format!(
-            "PING objective setter {SIGNAL_OBJECTIVE_SETTER:#x} differs: objectives are not set{rebuild}"
+            "PING objective setter {SIGNAL_OBJECTIVE_SETTER:#x} differs: objectives are not set"
         )
     }
 }
-/// The plan buffer the helper copies, in u64 words: the version's plan
-/// size (0x400 bytes on 0.7.0, 0x4c8 on 0.7.1).
-const PLAN_BUFFER: usize = SIGNAL_PLAN_SIZE / 8;
-/// One plan rebuild through the game's helper: ForcePassive, which the
-/// handler rebuilds from the objective after the cascade. Never on a
-/// Battle plan, never while tracing is on. The plan's raw tag before.
-unsafe fn rebuild(brain: usize) -> Result<u64, &'static str> {
-    let Some(base) = verified_base().filter(|_| REPLACE_OK.load(Ordering::Acquire)) else {
-        return Err("helper not checked");
-    };
-    if std::ptr::read_unaligned(brain.wrapping_add(SIGNAL_TRACE_ON) as *const u8) != 0 {
-        return Err("tracing on");
-    }
-    let raw = word(brain, SIGNAL_BIG_PLAN).ok_or("no plan")?;
-    if plan_kind(raw) == PlanKind::Battle {
-        return Err("fighting");
-    }
-    let mut buffer = [0u64; PLAN_BUFFER];
-    buffer[0] = SIGNAL_FORCE_PASSIVE;
-    let replace: ReplaceFn = std::mem::transmute(base.wrapping_add(SIGNAL_PLAN_REPLACE));
-    replace(
-        brain.wrapping_add(SIGNAL_TEAM_PLAN),
-        brain.wrapping_add(SIGNAL_BIG_PLAN),
-        buffer.as_ptr() as usize,
-        LOCATION.as_ptr() as usize,
-    );
-    Ok(raw)
-}
 /// The AI environment's kind-0 object (the monsters' spawn ticks), when
 /// the environment is kind 0 (directly or inside the wrapper).
-unsafe fn env_object(simulation: usize) -> Option<usize> {
+pub(super) unsafe fn env_object(simulation: usize) -> Option<usize> {
     use crate::native_adapter::signal_fate::{env_kind, ENV_WRAPPER};
     let base = verified_base()?;
     let rva = |v: u64| (v as usize).checked_sub(base);
@@ -179,47 +136,18 @@ unsafe fn env_object(simulation: usize) -> Option<usize> {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Site {
     pub simulation: usize,
-    /// The step's context (the shared blocks at + 0x10).
-    pub context: usize,
     /// The receiver state (the world at + 0x20).
     pub receiver: usize,
 }
-/// The team's shared block for `side`, when the context is the one whose
-/// first word is this simulation (as the publisher pick reads it).
-unsafe fn shared_block(site: Site, side: u8) -> Option<usize> {
-    if side > 1 || word(site.context, 0)? as usize != site.simulation {
-        return None;
-    }
-    let blocks = word(site.context, SIGNAL_CONTEXT_SHARED)? as usize;
-    (blocks != 0 && blocks.is_multiple_of(8))
-        .then(|| blocks + usize::from(side) * SIGNAL_SHARED_STRIDE)
-}
-/// The team's play as this teammate's step shows it (spec section 11.9).
-unsafe fn play(brain: usize, site: Site, (side, index): (u8, u8), tick: u64, env: Env) -> Play {
-    let follower = Some(byte(brain, SIGNAL_SYNC_FOLLOWER) != 0);
-    let raw = word(brain, SIGNAL_BIG_PLAN);
-    let sync = shared_block(site, side).filter(|b| word(*b, SIGNAL_SHARED_SYNC) != Some(u64::MAX));
-    let team_on: [bool; 2] = std::array::from_fn(|k| {
-        sync.is_some_and(|b| byte(b, SIGNAL_SHARED_RECORDS[k]) != SIGNAL_RECORD_NONE)
-    });
-    let hunting: [bool; 2] = std::array::from_fn(|k| raw == Some(SIGNAL_PLAN_PLAY[k]));
-    let walk = walk_rule(site, (side, index), tick, env);
-    Play {
-        follower,
-        team_on,
-        hunting,
-        walk,
-    }
-}
 /// Side `side`'s rally point for monster `k` (Serpen 0, Morgard 1) in the
 /// world object, as the builder reads it.
-unsafe fn rally_at(world: usize, side: u8, k: usize) -> Option<(u64, u64)> {
+pub(super) unsafe fn rally_at(world: usize, side: u8, k: usize) -> Option<(u64, u64)> {
     let at = world + SIGNAL_RALLY[k] + usize::from(side) * SIGNAL_RALLY_STRIDE;
     word(at, 0).zip(word(at, 8))
 }
 /// The world object at `[receiver + 0x20]`, when the builder would take its
 /// usual branch there (its dword + 0x7168 is 0).
-unsafe fn world_of(receiver: usize) -> Option<usize> {
+pub(super) unsafe fn world_of(receiver: usize) -> Option<usize> {
     let world = word(receiver, SIGNAL_RECEIVER_WORLD)? as usize;
     (world != 0
         && world.is_multiple_of(8)
@@ -258,42 +186,6 @@ unsafe fn publish_pits(site: Site, side: u8, tick: u64, env: Env) {
         })
     };
     crate::pings::places::publish([clock(1), clock(0)], tps);
-}
-/// The builder's walk rule per monster (Serpen, Morgard): the monster up
-/// (Serpen), or its spawn within this unit's travel to the side's rally
-/// point plus 2 s. False whenever something is unread or the builder would
-/// take its other branch.
-unsafe fn walk_rule(site: Site, (side, index): (u8, u8), tick: u64, env: Env) -> [bool; 2] {
-    let tps = env.tps.filter(|t| (1..=1000).contains(t));
-    let (Some(tps), Some(object), Some(unit)) = (
-        tps.filter(|_| env.kind0),
-        env_object(site.simulation),
-        unit(site.simulation, side, index),
-    ) else {
-        return [false; 2];
-    };
-    let Some(world) = world_of(site.receiver) else {
-        return [false; 2];
-    };
-    let (Some(x), Some(y)) = (
-        word(unit, SIGNAL_UNIT_POS),
-        word(unit, SIGNAL_UNIT_POS.wrapping_add(8)),
-    ) else {
-        return [false; 2];
-    };
-    let speed = word(unit, SIGNAL_UNIT_SPEED).unwrap_or(0).max(1);
-    std::array::from_fn(|k| {
-        let (Some((rx, ry)), Some(spawn)) =
-            (rally_at(world, side, k), word(object, SIGNAL_SPAWN_TICK[k]))
-        else {
-            return false;
-        };
-        let alive = k == 0 && word(object, SIGNAL_SERPEN_ALIVE).is_some_and(|w| w != 0);
-        let (dx, dy) = (u128::from(x.abs_diff(rx)), u128::from(y.abs_diff(ry)));
-        let distance = ((dx * dx + dy * dy) as f64).sqrt() as u64;
-        let travel = distance / speed;
-        alive || spawn.saturating_sub(tick) <= travel + SIGNAL_WALK_SLACK * tps
-    })
 }
 /// What the orders can reach on this executable (before the mapping).
 pub(in crate::native_adapter) fn ping_reach() -> PingReach {
@@ -361,7 +253,6 @@ pub(super) unsafe fn step(
     if !map.is_some_and(|m| m.side == side) {
         return;
     }
-    research_play(brain, site, (side, index), tick, env, false, out);
     publish_pits(site, side, tick, env);
     if map.is_some_and(|m| m.index == index) {
         return;
@@ -372,12 +263,6 @@ pub(super) unsafe fn step(
         reason: reason(brain),
         seen: seen(brain),
         battle: word(brain, SIGNAL_BIG_PLAN).is_none_or(|raw| plan_kind(raw) == PlanKind::Battle),
-        // The play's fields only while he is owed a pit order.
-        play: if call::with(|s| s.pings.owes_pit(index)).unwrap_or(false) {
-            play(brain, site, (side, index), tick, env)
-        } else {
-            Play::default()
-        },
     };
     let Some(plan) = call::with(|s| {
         s.pings.set_fighting(index, facts.battle);
@@ -411,27 +296,6 @@ pub(super) unsafe fn step(
                 ));
             }
         }
-    }
-    if plan.rebuild {
-        out.push(match rebuild(brain) {
-            Ok(before) => format!(
-                "PING rebuild n={} team={side} to={index} plan={before} now={} objective={} t={tick}",
-                plan.serial,
-                word(brain, SIGNAL_BIG_PLAN).map_or("?".to_owned(), |p| p.to_string()),
-                objective(brain).text()
-            ),
-            Err(why) => format!(
-                "PING rebuild skipped n={} team={side} to={index}: {why}",
-                plan.serial
-            ),
-        });
-    }
-    if plan.set.is_some() || plan.rebuild {
-        research_play(brain, site, (side, index), tick, env, true, out);
-    }
-    if plan.rebuild {
-        // The builder decides later in this think: his next think shows it.
-        research_next(index);
     }
     drive(brain, simulation, index, tick, env, out);
 }
@@ -548,67 +412,4 @@ unsafe fn drive(
         }
     }
     out.extend(lines);
-}
-
-/// Research builds: each brain's last `OBJ play` tick by roster index
-/// (`u64::MAX`: log at his next think).
-#[cfg(feature = "research")]
-static LAST: [std::sync::atomic::AtomicU64; 5] =
-    [const { std::sync::atomic::AtomicU64::new(0) }; 5];
-/// Research builds: teammate `index`'s next think logs his play line.
-#[cfg_attr(not(feature = "research"), allow(unused_variables))]
-fn research_next(index: u8) {
-    #[cfg(feature = "research")]
-    if let Some(last) = LAST.get(usize::from(index)) {
-        last.store(u64::MAX, Ordering::Relaxed);
-    }
-}
-/// Research builds (spec section 11.9, item 4): one brain's play fields,
-/// once a second per brain and at every order write (`write`):
-/// `sync_follower`, the shared sync tag and its two record None bytes, the
-/// brain's own None bytes, the objective, the reason byte and its tick, the
-/// plan tag and the walk rule.
-#[cfg_attr(not(feature = "research"), allow(unused_variables, clippy::ptr_arg))]
-unsafe fn research_play(
-    brain: usize,
-    site: Site,
-    (side, index): (u8, u8),
-    tick: u64,
-    env: Env,
-    write: bool,
-    out: &mut Vec<String>,
-) {
-    #[cfg(feature = "research")]
-    {
-        let Some(last) = LAST.get(usize::from(index)) else {
-            return;
-        };
-        let second = env.tps.filter(|t| (1..=1000).contains(t)).unwrap_or(60);
-        let before = last.load(Ordering::Relaxed);
-        if !write && tick >= before && tick < before.saturating_add(second) {
-            return;
-        }
-        last.store(tick, Ordering::Relaxed);
-        let block = shared_block(site, side);
-        let sync = block.and_then(|b| word(b, SIGNAL_SHARED_SYNC));
-        let shared: Vec<String> = SIGNAL_SHARED_RECORDS
-            .iter()
-            .map(|at| block.map_or("?".to_owned(), |b| byte(b, *at).to_string()))
-            .collect();
-        let (why, at) = reason(brain);
-        let p = play(brain, site, (side, index), tick, env);
-        out.push(format!(
-            "OBJ play t={tick} team={side} index={index}{} follower={} sync={} shared=[{}] own=[{},{}] objective={} reason={why:#04x}@{at} plan={} walk=[{},{}]",
-            if write { " write" } else { "" },
-            byte(brain, SIGNAL_SYNC_FOLLOWER),
-            sync.map_or("?".to_owned(), |w| (w as i64).to_string()),
-            shared.join(","),
-            byte(brain, SIGNAL_BRAIN_RECORDS[0]),
-            byte(brain, SIGNAL_BRAIN_RECORDS[1]),
-            objective(brain).text(),
-            word(brain, SIGNAL_BIG_PLAN).map_or("?".to_owned(), |p| p.to_string()),
-            u8::from(p.walk[0]),
-            u8::from(p.walk[1]),
-        ));
-    }
 }

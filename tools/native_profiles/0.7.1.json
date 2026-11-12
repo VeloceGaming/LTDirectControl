@@ -404,55 +404,9 @@
       "rva": "0xe3dd38",
       "bytes": "498b842418220000488d0c5bc604c80948c744c8080000000048ffc349899c2420220000"
     },
-    "SIGNAL_LATE_ARGUMENTS": {
-      "rva": "0xe7a401",
-      "bytes": "488b8da00000004c89f24189d84c8d4d50"
-    },
-    "SIGNAL_LATE_CALL": {
-      "rva": "0xe7a412",
-      "bytes": "e859040000",
-      "target": "0xe7a870"
-    },
-    "SIGNAL_LATE_PROLOGUE": {
-      "rva": "0xe7a870",
-      "bytes": "41574156415541545657555350488b8108220000"
-    },
-    "SIGNAL_GATE_ARGUMENTS": {
-      "rva": "0xe7a4d3",
-      "bytes": "488b8d2801000048894c2440884424384c89742430895c2428488b852001000048894424204c89e9488b55404c8b45384c8b4d30"
-    },
-    "SIGNAL_GATE_CALL": {
-      "rva": "0xe7a507",
-      "bytes": "e844f4feff",
-      "target": "0xe69950"
-    },
-    "SIGNAL_GATE_PROLOGUE": {
-      "rva": "0xe69950",
-      "bytes": "5541574156415541545657534881ec88010000"
-    },
-    "SIGNAL_GATE_OWN": {
-      "rva": "0xe69976",
-      "bytes": "448bad78010000453ba9b0080000"
-    },
     "SIGNAL_MODE_READ": {
       "rva": "0xe6999d",
       "bytes": "4c8b6008410fb64c2438"
-    },
-    "SIGNAL_GATE_DISPATCH": {
-      "rva": "0xe699aa",
-      "bytes": "4489ea4c8d055cbc2303496314904c01c2ffe2"
-    },
-    "SIGNAL_GATE_TABLE": {
-      "rva": "0x40a5610",
-      "bytes": "cd43dcfc4046dcfcbd43dcfcad43dcfcad43dcfc"
-    },
-    "SIGNAL_GATE_MASKS": {
-      "rva": "0xe699bd",
-      "bytes": "80f9080f87cf020000b9ab010000eb1e83f8080f87bf020000b9b1010000eb0e83f8080f87af020000b9850100000fa3c1"
-    },
-    "SIGNAL_GATE_SLOT1": {
-      "rva": "0xe69c50",
-      "bytes": "8d41f83cf90f93c080f9060f95c184c10f848efdffff"
     },
     "SIGNAL_HEARD_CALL_1": {
       "rva": "0xe69ac5",
@@ -813,70 +767,6 @@
       "rva": "0xec8ab8",
       "bytes": "83b9e000000004"
     },
-    "SIGNAL_PLAY_PUBLISHER_CALL": {
-      "rva": "0xeb1917",
-      "bytes": "e8746b0000"
-    },
-    "SIGNAL_PLAY_FOLLOWER_WRITE": {
-      "rva": "0xeb1933",
-      "bytes": "8886420e0000"
-    },
-    "SIGNAL_PLAY_SHARED": {
-      "rva": "0xeb1943",
-      "bytes": "4c8b4f104869c3180f0000"
-    },
-    "SIGNAL_PLAY_MIRROR": {
-      "rva": "0xeb194e",
-      "bytes": "4d8b9401d8000000"
-    },
-    "SIGNAL_PLAY_PICK_SHARED": {
-      "rva": "0xeb849e",
-      "bytes": "488b42104c69c9180f0000"
-    },
-    "SIGNAL_PLAY_PICK_UNIT": {
-      "rva": "0xeb84d8",
-      "bytes": "4883bcd03802000000"
-    },
-    "SIGNAL_PLAY_SERPEN_RECORD": {
-      "rva": "0xea8e26",
-      "bytes": "80be6b0b000002"
-    },
-    "SIGNAL_PLAY_MORGARD_RECORD": {
-      "rva": "0xea8fad",
-      "bytes": "80be8b0b000002"
-    },
-    "SIGNAL_PLAY_SYNC_TEST": {
-      "rva": "0xe3e97d",
-      "bytes": "4883b8d8000000ff"
-    },
-    "SIGNAL_PLAY_SYNC_RECORD": {
-      "rva": "0xe3e9b2",
-      "bytes": "80b89b00000002"
-    },
-    "SIGNAL_REPLACE_TRACE": {
-      "rva": "0xeb0f66",
-      "bytes": "80b90808000000"
-    },
-    "SIGNAL_REPLACE_DROP": {
-      "rva": "0xeb1270",
-      "bytes": "e83b60fdff"
-    },
-    "SIGNAL_REPLACE_COPY": {
-      "rva": "0xeb1275",
-      "bytes": "41b8c80400004889f14c89f2e83d830303"
-    },
-    "SIGNAL_HUNT_PLAN_TEST": {
-      "rva": "0xe9df1f",
-      "bytes": "80bc248000000003"
-    },
-    "SIGNAL_FORCE_PASSIVE_ARG": {
-      "rva": "0xe9df29",
-      "bytes": "48c784248000000002000000"
-    },
-    "SIGNAL_HANDLER_REPLACE_CALL": {
-      "rva": "0xe9df4a",
-      "bytes": "e8f12f0100"
-    },
     "SIGNAL_WALK_WORLD": {
       "rva": "0xebe28c",
       "bytes": "4d8b6220418b842468710000"
@@ -888,18 +778,6 @@
     "SIGNAL_WALK_SPAWN": {
       "rva": "0xebe2ce",
       "bytes": "4c8b9ae00100004531d24d2b9eb8010000"
-    },
-    "SIGNAL_WALK_SPEED": {
-      "rva": "0xebe3a5",
-      "bytes": "498b8d38060000"
-    },
-    "SIGNAL_WALK_RULE": {
-      "rva": "0xebe5e1",
-      "bytes": "488b89f8120000488d04484939c3"
-    },
-    "SIGNAL_WALK_HUNT": {
-      "rva": "0xebe661",
-      "bytes": "48c7030c000000"
     },
     "SIGNAL_WALK_ALIVE": {
       "rva": "0xebe66d",
@@ -917,50 +795,201 @@
       "rva": "0xebbab0",
       "bytes": "488b9ab0010000"
     },
-    "SIGNAL_WALK_MORGARD_RULE": {
-      "rva": "0xebbdd6",
-      "bytes": "488b89f8120000488d04484839c3"
-    },
-    "SIGNAL_WALK_MORGARD_HUNT": {
-      "rva": "0xebbfc6",
-      "bytes": "48c7060b000000"
-    },
     "SIGNAL_ENV_KIND0_OBJECT": {
       "rva": "0x14c09d0",
       "bytes": "488d9178f00000"
     },
-    "SIGNAL_PLAN_REPLACE_PROLOGUE": {
-      "rva": "0xeb0f40",
-      "bytes": "5541565657534881ec40010000488dac248000000048c785b8000000feffffff4d89c64889d680b908080000000f84fa020000"
-    },
-    "SIGNAL_HANDLER_PLAN": {
-      "rva": "0xe3da6b",
-      "bytes": "498d842468180000"
-    },
-    "SIGNAL_REBUILD_TEST": {
-      "rva": "0xe424cd",
-      "bytes": "833802"
-    },
-    "SIGNAL_HUNT_CLASSIFY_CALL": {
-      "rva": "0xe9df1a",
-      "bytes": "e821aa0200",
-      "target": "0xec8940"
-    },
-    "SIGNAL_HUNT_CLASSIFIER": {
-      "rva": "0xec8940",
-      "bytes": "4889c8488b0a4883e90241b8070000004c0f43c1b1064c8d0dd78c1e034f6304814d01c841ffe0"
-    },
-    "SIGNAL_HUNT_CLASS_TABLE": {
-      "rva": "0x40b1634",
-      "bytes": "3d73e1fc5173e1fc6973e1fc4073e1fc9c73e1fcc173e1fc3d73e1fc7b73e1fcda73e1fc4c73e1fcd573e1fc3373e1fc3373e1fc7f73e1fc"
-    },
-    "SIGNAL_HUNT_CLASS_CASE": {
-      "rva": "0xec8a09",
-      "bytes": "b1038808c3"
-    },
     "SIGNAL_VISION_UNITS": {
       "rva": "0xeb587e",
       "bytes": "488db738020000"
+    },
+    "CALL_COMMIT_FRAME": {
+      "rva": "0xe9ab83",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_HUNT_FRAME": {
+      "rva": "0xe96ea3",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_COMMIT_CALL_A": {
+      "rva": "0xeafc79",
+      "bytes": "e8f2aefeff",
+      "target": "0xe9ab70"
+    },
+    "CALL_COMMIT_CALL_B": {
+      "rva": "0xeaf922",
+      "bytes": "e849b2feff",
+      "target": "0xe9ab70"
+    },
+    "CALL_COMMIT_ARGS_A": {
+      "rva": "0xeafc61",
+      "bytes": "4889f1488b95680600004c8b85800600004c8b8d10070000"
+    },
+    "CALL_COMMIT_ARGS_B": {
+      "rva": "0xeaf90a",
+      "bytes": "4889f1488b95680600004c8b85800600004c8b8d10070000"
+    },
+    "CALL_COMMIT_RESULT_A": {
+      "rva": "0xeafc7e",
+      "bytes": "84c00f85e2d0ffff"
+    },
+    "CALL_COMMIT_RESULT_B": {
+      "rva": "0xeaf92e",
+      "bytes": "84c00f8532d4ffff"
+    },
+    "CALL_COMMIT_PLAYER": {
+      "rva": "0xeaf93f",
+      "bytes": "488b8580060000488b88200800004883f9020f83560a00008b98b0080000"
+    },
+    "CALL_COMMIT_PROLOGUE": {
+      "rva": "0xe9ab70",
+      "bytes": "5541574156415541545657534881ecd8060000"
+    },
+    "CALL_COMMIT_LAST_ARG": {
+      "rva": "0xe9b11b",
+      "bytes": "488b8dd0060000"
+    },
+    "CALL_HUNT_CALL": {
+      "rva": "0xe9b60e",
+      "bytes": "e87db8ffff",
+      "target": "0xe96e90"
+    },
+    "CALL_HUNT_ARGS": {
+      "rva": "0xe9b603",
+      "bytes": "ba010000004889f14531c0"
+    },
+    "CALL_HUNT_RESULT": {
+      "rva": "0xe9b613",
+      "bytes": "89c1b00184c90f85000a0000"
+    },
+    "CALL_HUNT_PROLOGUE": {
+      "rva": "0xe96e90",
+      "bytes": "5541574156415541545657534881ec08060000"
+    },
+    "CALL_HUNT_LAST_ARG": {
+      "rva": "0xe97f56",
+      "bytes": "488b8d28060000"
+    },
+    "CALL_DETOUR_CALL": {
+      "rva": "0xe9b56c",
+      "bytes": "e81fb9ffff",
+      "target": "0xe96e90"
+    },
+    "CALL_DETOUR_ARGS": {
+      "rva": "0xe9b561",
+      "bytes": "41b8010000004889f131d2"
+    },
+    "CALL_DETOUR_RESULT": {
+      "rva": "0xe9b571",
+      "bytes": "9084c0"
+    },
+    "CALL_ENEMIES_CALL": {
+      "rva": "0xe97a10",
+      "bytes": "e83bacffff",
+      "target": "0xe92650"
+    },
+    "CALL_ENEMIES_ARGS": {
+      "rva": "0xe979fd",
+      "bytes": "4889f189da4c8b85080600004c8b8d10060000"
+    },
+    "CALL_ENEMIES_RESULT": {
+      "rva": "0xe97a15",
+      "bytes": "9083f802762b"
+    },
+    "CALL_ENEMIES_REFUSE": {
+      "rva": "0xe97a3f",
+      "bytes": "b109"
+    },
+    "CALL_ENEMIES_PROLOGUE": {
+      "rva": "0xe92650",
+      "bytes": "4157415641554154565755534883ec38"
+    },
+    "CALL_STRENGTH_CALL": {
+      "rva": "0xe97bb1",
+      "bytes": "e80acaffff",
+      "target": "0xe945c0"
+    },
+    "CALL_STRENGTH_ARGS": {
+      "rva": "0xe97b85",
+      "bytes": "4c8b8500060000488b85180600004889442428488b851006000048894424204889f14c89d24c8b8d08060000"
+    },
+    "CALL_STRENGTH_RESULT": {
+      "rva": "0xe97bb6",
+      "bytes": "904c8b957805000084c00f841b040000"
+    },
+    "CALL_STRENGTH_REFUSE": {
+      "rva": "0xe97ffe",
+      "bytes": "b10b"
+    },
+    "CALL_STRENGTH_PROLOGUE": {
+      "rva": "0xe945c0",
+      "bytes": "5541574156415541545657534881ec18010000"
+    },
+    "CALL_STRENGTH_FRAME": {
+      "rva": "0xe945d3",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_STRENGTH_LAST_ARG": {
+      "rva": "0xe945f3",
+      "bytes": "488bb508010000"
+    },
+    "CALL_ANSWER_CODE": {
+      "rva": "0xe970df",
+      "bytes": "6642c78426000500000400"
+    },
+    "CALL_ANSWER_TICK": {
+      "rva": "0xe97306",
+      "bytes": "48c1e1044889840ef8040000"
+    },
+    "CALL_ANSWER_SUCCESS": {
+      "rva": "0xe97bdc",
+      "bytes": "c6840e000500000c"
+    },
+    "CALL_THREAT_CALL": {
+      "rva": "0xe97ac8",
+      "bytes": "e813240000",
+      "target": "0xe99ee0"
+    },
+    "CALL_THREAT_ARGS": {
+      "rva": "0xe97aac",
+      "bytes": "488b851006000048894424204889f14c89d24d89e04c8b8d08060000"
+    },
+    "CALL_THREAT_RESULT": {
+      "rva": "0xe97acd",
+      "bytes": "904c8b957805000084c00f849f000000"
+    },
+    "CALL_THREAT_REFUSE": {
+      "rva": "0xe979f6",
+      "bytes": "b10a"
+    },
+    "CALL_THREAT_PROLOGUE": {
+      "rva": "0xe99ee0",
+      "bytes": "4157415641554154565755534883ec68"
+    },
+    "CALL_THREAT_LAST_ARG": {
+      "rva": "0xe99ef6",
+      "bytes": "488b9c24d0000000"
+    },
+    "CALL_SERPEN_HUNT_CALL": {
+      "rva": "0xe9b64e",
+      "bytes": "e83db8ffff",
+      "target": "0xe96e90"
+    },
+    "CALL_SERPEN_HUNT_ARGS": {
+      "rva": "0xe9b646",
+      "bytes": "4889f131d24531c0"
+    },
+    "CALL_COMMIT_ENTRY": {
+      "rva": "0xe9abb2",
+      "bytes": "4d89c44889d74889ce"
+    },
+    "CALL_HUNT_ENTRY": {
+      "rva": "0xe96ec4",
+      "bytes": "4989d44889ce"
+    },
+    "CALL_RECORD_NONE": {
+      "rva": "0xe97cb2",
+      "bytes": "c1e00580bc066b0b000002"
     }
   },
   "layout_anchors": {
@@ -2904,6 +2933,7 @@
     }
   },
   "review_notes": [
+    "Commit probe (1.7.3-dev2, temporary, docs/investigation-morgard-call.md sections 9 and 10): the PROBE_* anchors were read from this executable on 2026-11-05 (four read-only call sites: body 2's two calls of the team play commit, the hesitation roll inside it, the direct Morgard hunt commit inside it; the Morgard fields of section 10). Not seen in game.",
     "Drafted from 0.7.0 (tools/draft_version.py, function map reseeded with the exact placements and the large functions found by voting), reviewed by script and hand 2026-11-04 for every family but the signals: docs/migration-0.7.1.md.",
     "Signal family (the ping orders; the signal probe in research builds) carried from 0.7.0 on 2026-11-05 and reviewed by script and hand: every SIGNAL_* anchor placed by function pairing (source locations, alignment with registers and fields masked) and read again from this executable. Changed code on 0.7.1, read from the code: the planner's fields moved (+0x360 in all), the plan buffer is 0x4c8 bytes, the Serpen handler keeps a hunt plan through a plan classifier (0xec8940: class 3 for tag 12 only; SIGNAL_HUNT_*), the PassiveLine builder writes push_basis with the new recall_why in one dword store, the publisher pick and sync_follower moved to 0xeb1430, LineGanker's payload lost a field. Not yet seen in game. The research reader is off as on 0.7.0."
   ],

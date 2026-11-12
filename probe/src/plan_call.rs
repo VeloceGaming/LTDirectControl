@@ -15,8 +15,13 @@
 //!   `object_buildup` Gather and `object_finish` KillPriority; the take is
 //!   the team play's, no objective is planted (`pings::walk` brings them).
 //!   Superseded 2026-11-05: `object_finish` KillPriority alone, with the
-//!   objective planted (until dev9). Defend here at a pit: `object_finish`
-//!   BattlePriority.
+//!   objective planted (until dev9). Defend here at a pit (1.7.3-dev1): the
+//!   same fields with `object_finish` BattlePriority; until 1.7.2
+//!   `object_finish` BattlePriority alone, with the objective planted.
+//!   Not `morgard_defense`: the game reads it in its base defence
+//!   (`defense_nexus`, `assign`, `engage`), so it most likely answers an
+//!   enemy Morgard's push, not a fight at the pit (read from the code:
+//!   the read sites only, not what they do).
 //!
 //! Each call is a window of [`WINDOW`]. At its end the fields it changed
 //! get back the values the viewed match started with (read at its first
@@ -71,7 +76,18 @@ pub fn fields(call: PlanCall) -> &'static [(&'static str, &'static str)] {
             ("object_buildup", "Gather"),
             ("object_finish", "KillPriority"),
         ],
-        PlanCall::FightFirst => &[("object_finish", "BattlePriority")],
+        PlanCall::DefendSerpen => &[
+            ("early_serpen", "Must"),
+            ("early_serpen_top", "Must"),
+            ("object_buildup", "Gather"),
+            ("object_finish", "BattlePriority"),
+        ],
+        PlanCall::DefendMorgard => &[
+            ("morgard_use", "Gather"),
+            ("object_buildup", "Gather"),
+            ("object_finish", "BattlePriority"),
+        ],
+        PlanCall::SerpenEarly => &[("early_serpen", "Must"), ("early_serpen_top", "Must")],
     }
 }
 /// Every field a call can change: saved at the match's first tick.
@@ -309,7 +325,9 @@ mod tests {
             PlanCall::AllIn,
             PlanCall::TakeSerpen,
             PlanCall::TakeMorgard,
-            PlanCall::FightFirst,
+            PlanCall::DefendSerpen,
+            PlanCall::DefendMorgard,
+            PlanCall::SerpenEarly,
         ] {
             for (field, _) in fields(call) {
                 assert!(SAVED.contains(field), "{field}");
@@ -318,6 +336,10 @@ mod tests {
         assert_eq!(fields(PlanCall::Poke)[1], ("tower_press", "Poking"));
         assert_eq!(fields(PlanCall::AllIn)[0], ("object_battle", "Initiating"));
         assert_eq!(fields(PlanCall::TakeSerpen)[0], ("early_serpen", "Must"));
+        assert_eq!(
+            fields(PlanCall::SerpenEarly),
+            &[("early_serpen", "Must"), ("early_serpen_top", "Must")]
+        );
         assert_eq!(
             fields(PlanCall::TakeSerpen)[1],
             ("early_serpen_top", "Must")
@@ -328,9 +350,12 @@ mod tests {
             assert!(fields(take).contains(&("object_finish", "KillPriority")));
         }
         assert_eq!(
-            fields(PlanCall::FightFirst),
-            &[("object_finish", "BattlePriority")]
+            fields(PlanCall::DefendMorgard)[0],
+            ("morgard_use", "Gather")
         );
+        for defend in [PlanCall::DefendSerpen, PlanCall::DefendMorgard] {
+            assert!(fields(defend).contains(&("object_finish", "BattlePriority")));
+        }
         assert_eq!(WINDOW, 1200);
     }
     #[test]
@@ -366,9 +391,9 @@ mod tests {
         // Defend over Take at the same tick: only Defend is set.
         let asks = [
             Ask::Call(4, PlanCall::TakeSerpen),
-            Ask::Call(5, PlanCall::FightFirst),
+            Ask::Call(5, PlanCall::DefendSerpen),
         ];
-        assert_eq!(plan(&[], &asks, 10).1, [(5, PlanCall::FightFirst)]);
+        assert_eq!(plan(&[], &asks, 10).1, [(5, PlanCall::DefendSerpen)]);
         // The end of a window, and a released control.
         let both = [
             run(1, PlanCall::AllIn, 1300),

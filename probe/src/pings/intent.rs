@@ -381,10 +381,31 @@ pub enum PlanCall {
     /// The same at Morgard's pit: `morgard_use` Gather instead of
     /// `early_serpen`.
     TakeMorgard,
-    /// `object_finish` BattlePriority: Defend here at a pit.
-    FightFirst,
+    /// Defend here at Serpen's pit (1.7.3-dev1): `early_serpen` and
+    /// `early_serpen_top` Must, `object_buildup` Gather, `object_finish`
+    /// BattlePriority, with the walk, like a take. Superseded 2026-11-05:
+    /// `FightFirst`, `object_finish` BattlePriority alone, with the
+    /// objective (Setup with battle) planted natively.
+    DefendSerpen,
+    /// The same at Morgard's pit: `morgard_use` Gather instead of the two
+    /// Serpen fields, as for a take.
+    DefendMorgard,
+    /// With a Take at Serpen's pit made the team's own call (1.7.3-dev7):
+    /// `early_serpen` and `early_serpen_top` Must, nothing else. Before the
+    /// first Serpen a team strategy of Giveup is the direct hunt's refusal
+    /// 2 (read from the code; seen in the author's dev6 log: every Serpen
+    /// ping refused with 2).
+    SerpenEarly,
 }
 impl PlanCall {
+    /// The pit a Take names (Serpen 0, Morgard 1); None for the others.
+    pub fn take_pit(self) -> Option<u8> {
+        match self {
+            PlanCall::TakeSerpen => Some(0),
+            PlanCall::TakeMorgard => Some(1),
+            _ => None,
+        }
+    }
     /// Its name in the log.
     pub fn text(self) -> &'static str {
         match self {
@@ -392,7 +413,9 @@ impl PlanCall {
             PlanCall::AllIn => "all_in",
             PlanCall::TakeSerpen => "take_serpen",
             PlanCall::TakeMorgard => "take_morgard",
-            PlanCall::FightFirst => "fight_first",
+            PlanCall::DefendSerpen => "defend_serpen",
+            PlanCall::DefendMorgard => "defend_morgard",
+            PlanCall::SerpenEarly => "serpen_early",
         }
     }
 }
@@ -407,9 +430,12 @@ pub fn finish(order: Order, reach: PingReach) -> Option<PlanCall> {
         return None;
     };
     let battle = o.pit_battle().filter(|_| reach.calls)?;
-    Some(if battle {
-        PlanCall::FightFirst
-    } else if o.tag() == Objective::SERPEN {
+    let serpen = o.tag() == Objective::SERPEN;
+    Some(if battle && serpen {
+        PlanCall::DefendSerpen
+    } else if battle {
+        PlanCall::DefendMorgard
+    } else if serpen {
         PlanCall::TakeSerpen
     } else {
         PlanCall::TakeMorgard
@@ -925,12 +951,14 @@ mod tests {
         );
         assert_eq!(
             finish(pit(Slot::DefendHere), REACH),
-            Some(PlanCall::FightFirst)
+            Some(PlanCall::DefendSerpen)
         );
         let monster = click(Clicked::Monster(40, SERPEN), &t).unwrap().order;
         assert_eq!(finish(monster, REACH), Some(PlanCall::TakeSerpen));
         let morgard = wheel(here(Place::Pit(MORGARD)), Slot::TakeHere, &t).order;
         assert_eq!(finish(morgard, REACH), Some(PlanCall::TakeMorgard));
+        let defend = wheel(here(Place::Pit(MORGARD)), Slot::DefendHere, &t).order;
+        assert_eq!(finish(defend, REACH), Some(PlanCall::DefendMorgard));
         // A lane, the base, a plan: none.
         for s in [Slot::TakeHere, Slot::DefendHere, Slot::Poke] {
             assert_eq!(finish(wheel(here(lane(1)), s, &t).order, REACH), None);

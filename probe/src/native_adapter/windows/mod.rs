@@ -31,6 +31,7 @@ mod signal_send;
 mod skill_numbers;
 mod stack;
 mod stats;
+mod team_call;
 #[cfg(test)]
 mod tests;
 mod tooltips;

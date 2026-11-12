@@ -623,10 +623,13 @@ mod host;
 // queue dumps stay in research builds) and the orders (`ping_orders`).
 pub(crate) mod ping_orders;
 pub(crate) mod signal_call;
+// The team call (1.7.3-dev6): a Take at a pit is the team's own objective
+// call (docs/investigation-morgard-call.md).
 #[cfg_attr(not(feature = "research"), allow(dead_code))]
 mod signal_fate;
 #[cfg_attr(not(feature = "research"), allow(dead_code))]
 mod signal_probe;
+pub(crate) mod team_call;
 // Superseded 2026-11-04 (1.7.1-dev21, the author's pings spec section
 // 14.2): the per-player lever tests (research builds, 1.7.1-dev10,
 // `team_order.rs`, keys F1 to F6) are removed.

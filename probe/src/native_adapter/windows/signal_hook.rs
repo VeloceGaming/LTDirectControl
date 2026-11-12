@@ -28,6 +28,7 @@ use super::super::signals::*;
 use super::ping_step;
 use super::signal_fate;
 use super::signal_send;
+use super::team_call;
 use super::*;
 use crate::native_adapter::signal_call as call;
 #[cfg(feature = "research")]
@@ -73,6 +74,9 @@ pub(super) unsafe fn install_signal_probe(base: usize, logger: &Logger) {
     // The delivery hooks (1.7.1-dev6), on their own: a differing site
     // turns only them off.
     signal_fate::install_fate_probe(base, logger);
+    // The team call (1.7.3-dev6, this version's table only): on its own,
+    // after the others.
+    team_call::install(base, logger);
 }
 unsafe fn patch(base: usize) -> Result<(), String> {
     check_call(
@@ -155,7 +159,10 @@ pub(super) fn signal_probe_intact() -> Option<bool> {
     let bytes = SIGNAL_PATCH.get()?;
     let base = verified_base()?;
     let step = unsafe { read_call(base + SIGNAL_SITE) } == *bytes;
-    Some(step && signal_fate::fate_intact(base).unwrap_or(true))
+    Some(
+        step && signal_fate::fate_intact(base).unwrap_or(true)
+            && team_call::intact(base).unwrap_or(true),
+    )
 }
 
 /// The fourth argument is the simulation, the fifth the receiver state
@@ -171,7 +178,7 @@ unsafe extern "system" fn broadcast_hook(
     let result = original(brain, context, player, simulation, receiver);
     if crate::perf::on_worker_thread() {
         let _ = catch_unwind(AssertUnwindSafe(|| {
-            observe(brain, context, player, simulation, receiver)
+            observe(brain, player, simulation, receiver)
         }));
     }
     result
@@ -210,7 +217,7 @@ unsafe fn list<'a>(brain: usize, offset: usize, entry: usize) -> Option<Queue<'a
     Some(Queue { capacity, bytes })
 }
 
-unsafe fn observe(brain: usize, context: usize, player: usize, simulation: usize, receiver: usize) {
+unsafe fn observe(brain: usize, player: usize, simulation: usize, receiver: usize) {
     let Some(shared) = SHARED.get() else {
         return;
     };
@@ -254,7 +261,6 @@ unsafe fn observe(brain: usize, context: usize, player: usize, simulation: usize
         mode,
         delay,
         simulation,
-        context,
         receiver,
     };
     let lines = MEMORY.with(|memory| {
@@ -268,24 +274,23 @@ unsafe fn observe(brain: usize, context: usize, player: usize, simulation: usize
     }
 }
 /// What one step of the viewed match shows the hook.
-struct Step {
-    brain: usize,
-    player: usize,
-    tick: u64,
-    side: u8,
-    index: u8,
+pub(super) struct Step {
+    pub(super) brain: usize,
+    pub(super) player: usize,
+    pub(super) tick: u64,
+    pub(super) side: u8,
+    pub(super) index: u8,
     slot: usize,
-    mode: Option<u8>,
+    pub(super) mode: Option<u8>,
     /// The clock word `[[receiver + 8] + SIGNAL_STATE_DELAY]`: the ticks
     /// per second the game multiplies for its own 5 s and 30 s (1.7.1-dev17,
     /// read from the code at 0xefcde7 and 0xe40af7; named the delivery's
     /// delay in 1.7.1-dev5).
-    delay: Option<u64>,
-    simulation: usize,
-    /// The step's context and receiver state (1.7.1-dev18: the team's
-    /// shared block and the world), read during this step only.
-    context: usize,
-    receiver: usize,
+    pub(super) delay: Option<u64>,
+    pub(super) simulation: usize,
+    /// The step's receiver state (the world, for the pits' clock), read
+    /// during this step only.
+    pub(super) receiver: usize,
 }
 /// The AI environment's kind, from the vtable at `[sim + 8]` (for the
 /// wrapper, the inner one at `[[sim] + 8]`), and its log line.
@@ -345,10 +350,11 @@ unsafe fn collect(memory: &mut Memory, s: &Step) -> Vec<String> {
     };
     let site = ping_step::Site {
         simulation: s.simulation,
-        context: s.context,
         receiver: s.receiver,
     };
     ping_step::step(s.brain, site, (side, index), tick, env, &mut pings);
+    // The team call (1.7.3-dev6): its window's start, side and end.
+    team_call::step(s, &mut pings);
     #[cfg(feature = "research")]
     {
         research_lists(memory, s, wrote, &mut lines);

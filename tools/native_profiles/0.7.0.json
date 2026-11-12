@@ -400,55 +400,9 @@
    "rva": "0xe3c338",
    "bytes": "498b85c01e0000488d0c5bc604c80948c744c8080000000048ffc349899dc81e0000"
   },
-  "SIGNAL_LATE_ARGUMENTS": {
-   "rva": "0xe75c21",
-   "bytes": "488b8da00000004c89f24189d84c8d4d50"
-  },
-  "SIGNAL_LATE_CALL": {
-   "rva": "0xe75c32",
-   "bytes": "e859040000",
-   "target": "0xe76090"
-  },
-  "SIGNAL_LATE_PROLOGUE": {
-   "rva": "0xe76090",
-   "bytes": "41574156415541545657555350488b81b01e0000"
-  },
-  "SIGNAL_GATE_ARGUMENTS": {
-   "rva": "0xe75cf3",
-   "bytes": "488b8d2801000048894c2440884424384c89742430895c2428488b852001000048894424204c89e9488b55404c8b45384c8b4d30"
-  },
-  "SIGNAL_GATE_CALL": {
-   "rva": "0xe75d27",
-   "bytes": "e88400ffff",
-   "target": "0xe65db0"
-  },
-  "SIGNAL_GATE_PROLOGUE": {
-   "rva": "0xe65db0",
-   "bytes": "5541574156415541545657534881ec88010000"
-  },
-  "SIGNAL_GATE_OWN": {
-   "rva": "0xe65dd6",
-   "bytes": "448bad78010000453ba9b0080000"
-  },
   "SIGNAL_MODE_READ": {
    "rva": "0xe65dfd",
    "bytes": "4c8b6008410fb64c2438"
-  },
-  "SIGNAL_GATE_DISPATCH": {
-   "rva": "0xe65e0a",
-   "bytes": "4489ea4c8d055ca01a03496314904c01c2ffe2"
-  },
-  "SIGNAL_GATE_TABLE": {
-   "rva": "0x400fe70",
-   "bytes": "cd5fe5fc4062e5fcbd5fe5fcad5fe5fcad5fe5fc"
-  },
-  "SIGNAL_GATE_MASKS": {
-   "rva": "0xe65e1d",
-   "bytes": "80f9080f87cf020000b9ab010000eb1e83f8080f87bf020000b9b1010000eb0e83f8080f87af020000b9850100000fa3c1"
-  },
-  "SIGNAL_GATE_SLOT1": {
-   "rva": "0xe660b0",
-   "bytes": "8d41f83cf90f93c080f9060f95c184c10f848efdffff"
   },
   "SIGNAL_HEARD_CALL_1": {
    "rva": "0xe65f25",
@@ -809,70 +763,6 @@
    "rva": "0xf15928",
    "bytes": "83b9e000000004"
   },
-  "SIGNAL_PLAY_PUBLISHER_CALL": {
-   "rva": "0xec45a5",
-   "bytes": "e8a6a50000"
-  },
-  "SIGNAL_PLAY_FOLLOWER_WRITE": {
-   "rva": "0xec45cb",
-   "bytes": "88865a0d0000"
-  },
-  "SIGNAL_PLAY_SHARED": {
-   "rva": "0xec45db",
-   "bytes": "488b5f104969cea00e0000"
-  },
-  "SIGNAL_PLAY_MIRROR": {
-   "rva": "0xec45f8",
-   "bytes": "4c8b940bd8000000"
-  },
-  "SIGNAL_PLAY_PICK_SHARED": {
-   "rva": "0xeceb5e",
-   "bytes": "488b42104c69c9a00e0000"
-  },
-  "SIGNAL_PLAY_PICK_UNIT": {
-   "rva": "0xeceb98",
-   "bytes": "4883bcd03802000000"
-  },
-  "SIGNAL_PLAY_SERPEN_RECORD": {
-   "rva": "0xec7081",
-   "bytes": "80be8b0a000002"
-  },
-  "SIGNAL_PLAY_MORGARD_RECORD": {
-   "rva": "0xec7212",
-   "bytes": "80beab0a000002"
-  },
-  "SIGNAL_PLAY_SYNC_TEST": {
-   "rva": "0xe3cfd5",
-   "bytes": "4983bc24d8000000ff"
-  },
-  "SIGNAL_PLAY_SYNC_RECORD": {
-   "rva": "0xe3d004",
-   "bytes": "80b89b00000002"
-  },
-  "SIGNAL_REPLACE_TRACE": {
-   "rva": "0xec3bc6",
-   "bytes": "80b94807000000"
-  },
-  "SIGNAL_REPLACE_DROP": {
-   "rva": "0xec3ed0",
-   "bytes": "e85bf1fdff"
-  },
-  "SIGNAL_REPLACE_COPY": {
-   "rva": "0xec3ed5",
-   "bytes": "41b8000400004889f14c89f2e8ad16f902"
-  },
-  "SIGNAL_HUNT_PLAN_TEST": {
-   "rva": "0xeb7694",
-   "bytes": "833a0c"
-  },
-  "SIGNAL_FORCE_PASSIVE_ARG": {
-   "rva": "0xeb7699",
-   "bytes": "48c744247802000000"
-  },
-  "SIGNAL_HANDLER_REPLACE_CALL": {
-   "rva": "0xeb76b1",
-   "bytes": "e8eac40000"
-  },
   "SIGNAL_WALK_WORLD": {
    "rva": "0xed46e4",
    "bytes": "4d8b6220418b842468710000"
@@ -884,18 +774,6 @@
   "SIGNAL_WALK_SPAWN": {
    "rva": "0xed4726",
    "bytes": "4c8b9ae00100004531d24c2b9eb8010000"
-  },
-  "SIGNAL_WALK_SPEED": {
-   "rva": "0xed47fc",
-   "bytes": "498b8d38060000"
-  },
-  "SIGNAL_WALK_RULE": {
-   "rva": "0xed4a4e",
-   "bytes": "488b89f8120000488d04484939c3"
-  },
-  "SIGNAL_WALK_HUNT": {
-   "rva": "0xed4ac3",
-   "bytes": "49c704240c000000"
   },
   "SIGNAL_WALK_ALIVE": {
    "rva": "0xed4ad0",
@@ -913,29 +791,9 @@
    "rva": "0xed1c22",
    "bytes": "488bbab0010000"
   },
-  "SIGNAL_WALK_MORGARD_RULE": {
-   "rva": "0xed1ef4",
-   "bytes": "488b89f8120000488d04484839c7"
-  },
-  "SIGNAL_WALK_MORGARD_HUNT": {
-   "rva": "0xed2442",
-   "bytes": "48c7060b000000"
-  },
   "SIGNAL_ENV_KIND0_OBJECT": {
    "rva": "0x16ab380",
    "bytes": "488d9178f00000"
-  },
-  "SIGNAL_PLAN_REPLACE_PROLOGUE": {
-   "rva": "0xec3ba0",
-   "bytes": "5541565657534881ec40010000488dac248000000048c785b8000000feffffff4d89c64889d680b948070000000f84fa020000"
-  },
-  "SIGNAL_HANDLER_PLAN": {
-   "rva": "0xe3c052",
-   "bytes": "498d85a0160000"
-  },
-  "SIGNAL_REBUILD_TEST": {
-   "rva": "0xe407c4",
-   "bytes": "833802"
   }
  },
  "layout_anchors": {

@@ -245,8 +245,6 @@ struct Standing {
     /// The reason the AI last cleared it with, and how many times in a
     /// row (1.7.1-dev16: three times the same is a refusal).
     cleared: Option<(u8, u8)>,
-    /// The plan rebuild was asked (at most once, 1.7.1-dev18).
-    rebuilt: bool,
 }
 /// The AI clearing a standing request this many times in a row with the
 /// same fresh reason refuses it (dev15 rewrote "defend mid" 17 to 22 times
@@ -275,35 +273,11 @@ struct Owed {
     serial: u64,
     send: Send,
     standing: Option<Standing>,
-    /// His first step under it (the publisher's wait, 1.7.1-dev18).
-    since: Option<u64>,
 }
-/// Serpen's and Morgard's index in [`Play`]'s pairs: 0 and 1.
-pub(crate) fn monster(o: Objective) -> Option<usize> {
-    match o.tag() {
-        Objective::SERPEN => Some(0),
-        Objective::MORGARD => Some(1),
-        _ => None,
-    }
-}
-/// The team's own Serpen or Morgard play as one teammate's step shows it
-/// (1.7.1-dev18, the author's spec section 11.9; read from the code,
-/// docs/investigation-team-ai.md sections 27 to 30). Pairs are (Serpen,
-/// Morgard).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Play {
-    /// `sync_follower` as the last decision left it: Some(false) on the
-    /// one teammate who publishes the team's play; None unread.
-    pub follower: Option<bool>,
-    /// The team's shared record for that monster is present: the team is
-    /// on that play.
-    pub team_on: [bool; 2],
-    /// His plan is that play's hunt (SerpenHuntAndPoke, EpicHuntAndPoke).
-    pub hunting: [bool; 2],
-    /// The game's builder would let him walk now: the monster up, or its
-    /// spawn within his travel time + 2 s.
-    pub walk: [bool; 2],
-}
+// Superseded 2026-11-05 (1.7.3-dev1): `monster`, and `Play`, the team's
+// Serpen or Morgard play as a teammate's step showed it (1.7.1-dev18): a pit
+// order is the team strategy's since 1.7.2-dev10 (Take) and 1.7.3-dev1
+// (Defend) and is never planted here.
 
 /// One teammate's step, as the hook read it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -315,10 +289,8 @@ pub(crate) struct Facts {
     pub reason: (u8, u64),
     /// The brain's last-seen tick of each enemy (the fog ping's choice).
     pub seen: [u64; 5],
-    /// His big plan is a Battle (raw 0 or 1): never rebuilt.
+    /// His big plan is a Battle (raw 0 or 1).
     pub battle: bool,
-    /// The team's Serpen and Morgard play (1.7.1-dev18).
-    pub play: Play,
 }
 /// What to do at that step.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -327,11 +299,6 @@ pub(crate) struct Plan {
     pub set: Option<Objective>,
     /// The fog ping's vision write: the enemy index and the point.
     pub vision: Option<(u8, (u64, u64))>,
-    /// Ask the game for one plan rebuild after the set (1.7.1-dev18, route
-    /// C of docs/investigation-team-ai.md section 30): the hook calls the
-    /// game's own replace helper with ForcePassive, while the plan is not a
-    /// Battle and tracing is off.
-    pub rebuild: bool,
     pub lines: Vec<String>,
 }
 
@@ -596,7 +563,6 @@ impl Orders {
                         serial,
                         send,
                         standing: None,
-                        since: None,
                     });
                 }
             }
@@ -651,47 +617,7 @@ impl Orders {
         };
         let serial = owed.serial;
         plan.serial = serial;
-        let since = *owed.since.get_or_insert(f.tick);
         let end = |why: String| format!("PING ended n={serial} to={index} {why}");
-        if let Send::Objective(o) = owed.send {
-            if let Some(k) = monster(o) {
-                // The team's own play first (spec section 11.9).
-                if f.objective.is_none() && f.play.hunting[k] {
-                    plan.lines.push(end(format!(
-                        "objective={} answer=on_it play plan={}",
-                        o.text(),
-                        if k == 0 {
-                            "SerpenHuntAndPoke"
-                        } else {
-                            "EpicHuntAndPoke"
-                        }
-                    )));
-                    self.answer(i, Some(Status::Accepted));
-                    self.owed[i] = None;
-                    return plan;
-                }
-                if f.play.follower == Some(false) {
-                    // The publisher: never planted; he carries the team's
-                    // play or starts one himself.
-                    let status = if f.play.team_on[k] {
-                        Status::Accepted
-                    } else {
-                        Status::Busy
-                    };
-                    self.answer(i, Some(status));
-                    if f.tick > since + STANDING_TICKS {
-                        plan.lines.push(end(format!(
-                            "objective={} publisher result={status:?} (not planted)",
-                            o.text()
-                        )));
-                        self.owed[i] = None;
-                    } else {
-                        self.owed[i] = Some(owed);
-                    }
-                    return plan;
-                }
-            }
-        }
         match owed.send {
             Send::Fog(fog) => {
                 // Fog pings wait in their own slot ([`Self::note`]).
@@ -718,7 +644,6 @@ impl Orders {
                         held: 0,
                         retries: 0,
                         cleared: None,
-                        rebuilt: false,
                     });
                     plan.set = Some(o);
                 }
@@ -737,16 +662,7 @@ impl Orders {
                         s.held = s.held.saturating_add(1);
                         let ended =
                             (f.tick > s.until).then(|| verdict(s, "ended=window result=holds"));
-                        // A pit order is taken once he walks the hunt;
-                        // holding the objective alone is not (dev17: check
-                        // marks without anyone moving).
-                        let walking = monster(o).is_none_or(|k| f.play.hunting[k]);
-                        let status = if walking {
-                            Status::Accepted
-                        } else {
-                            Status::Busy
-                        };
-                        (status, ended)
+                        (Status::Accepted, ended)
                     } else if on_it(o, f.objective) {
                         let by = format!("ended=on_it holds {}", f.objective.text());
                         (Status::Accepted, Some(verdict(s, &by)))
@@ -783,16 +699,6 @@ impl Orders {
                     }
                 }
             },
-        }
-        // Route C: one rebuild per teammate and order, when the team is not
-        // on the play and the game's own walk rule would pass.
-        if let (Send::Objective(o), Some(s)) = (owed.send, owed.standing.as_mut()) {
-            let wanted = monster(o).is_some_and(|k| !f.play.team_on[k] && f.play.walk[k]);
-            let holds = plan.set.is_some() || f.objective == o;
-            if wanted && holds && !f.battle && !s.rebuilt {
-                s.rebuilt = true;
-                plan.rebuild = true;
-            }
         }
         self.owed[i] = Some(owed);
         plan
@@ -835,15 +741,6 @@ impl Orders {
             .get(usize::from(index))
             .copied()
             .unwrap_or(false)
-    }
-    /// Teammate `index` is owed a pit order (Serpen or Morgard): only then
-    /// does the hook read the team's play for him.
-    pub(crate) fn owes_pit(&self, index: u8) -> bool {
-        self.owed
-            .get(usize::from(index))
-            .copied()
-            .flatten()
-            .is_some_and(|o| matches!(o.send, Send::Objective(x) if monster(x).is_some()))
     }
     /// After the hook's setter call at that step: the reason snapshot.
     pub(crate) fn written(&mut self, index: u8, reason: (u8, u64)) {
@@ -1036,10 +933,6 @@ mod tests {
             reason,
             seen: [0; 5],
             battle: false,
-            play: Play {
-                follower: Some(true),
-                ..Play::default()
-            },
         }
     }
     fn one(index: usize) -> [bool; 5] {
@@ -1410,125 +1303,6 @@ mod tests {
             (p.vision.is_some(), o.answers(n)[0]),
             (true, Some(Status::Sent))
         );
-    }
-
-    #[test]
-    fn the_take_order_follows_the_teams_own_play() {
-        let take = Send::Objective(SERPEN_TAKE);
-        let with = |play: Play| Facts {
-            play,
-            ..facts(100, Objective::NONE, (0, 0))
-        };
-        // 1. The publisher is never planted: busy, accepted once the team
-        // plays, ended after the standing window.
-        let mut o = Orders::default();
-        let n = o.post(take, one(0));
-        let publisher = Play {
-            follower: Some(false),
-            ..Play::default()
-        };
-        let p = o.step(0, with(publisher));
-        assert_eq!((p.set, p.rebuild), (None, false));
-        assert_eq!(o.answers(n)[0], Some(Status::Busy));
-        let on = Play {
-            team_on: [true, false],
-            ..publisher
-        };
-        o.step(0, with(on));
-        assert_eq!(o.answers(n)[0], Some(Status::Accepted));
-        let p = o.step(
-            0,
-            Facts {
-                tick: 100 + STANDING_TICKS + 1,
-                ..with(on)
-            },
-        );
-        assert!(p.lines[0].contains("publisher"), "{:?}", p.lines);
-        assert_eq!(o.step(0, with(on)), Plan::default(), "done");
-        // 2. A member of the play is on it: nothing written.
-        let mut o = Orders::default();
-        let n = o.post(take, one(1));
-        let member = Play {
-            follower: Some(true),
-            team_on: [true, false],
-            hunting: [true, false],
-            walk: [true, true],
-        };
-        let p = o.step(1, with(member));
-        assert_eq!((p.set, p.rebuild), (None, false));
-        assert_eq!(o.answers(n)[1], Some(Status::Accepted));
-        // Morgard's hunt is not Serpen's.
-        let mut o = Orders::default();
-        o.post(take, one(1));
-        let p = o.step(
-            1,
-            with(Play {
-                hunting: [false, true],
-                ..member
-            }),
-        );
-        assert_eq!(p.set, Some(SERPEN_TAKE));
-        assert!(!p.rebuild, "the team is on Serpen: no rebuild");
-        // 3. The team is not on it: planted, one rebuild when he can walk,
-        // never on a fight plan; busy until he walks the hunt.
-        let follower = Play {
-            follower: Some(true),
-            ..Play::default()
-        };
-        let mut o = Orders::default();
-        let n = o.post(take, one(2));
-        let p = o.step(2, with(follower));
-        assert_eq!(
-            (p.set, p.rebuild),
-            (Some(SERPEN_TAKE), false),
-            "cannot walk yet"
-        );
-        o.written(2, (0, 0));
-        let walk = Play {
-            walk: [true, false],
-            ..follower
-        };
-        let fight = Facts {
-            battle: true,
-            objective: SERPEN_TAKE,
-            ..with(walk)
-        };
-        assert!(!o.step(2, Facts { tick: 110, ..fight }).rebuild);
-        let held = Facts {
-            tick: 120,
-            objective: SERPEN_TAKE,
-            ..with(walk)
-        };
-        assert!(o.step(2, held).rebuild);
-        assert_eq!(o.answers(n)[2], Some(Status::Busy), "holds, does not walk");
-        assert!(
-            !o.step(2, Facts { tick: 130, ..held }).rebuild,
-            "once per order"
-        );
-        let hunting = Play {
-            hunting: [true, false],
-            ..walk
-        };
-        o.step(
-            2,
-            Facts {
-                tick: 140,
-                play: hunting,
-                ..held
-            },
-        );
-        assert_eq!(o.answers(n)[2], Some(Status::Accepted));
-        // A new order may rebuild again.
-        o.post(take, one(2));
-        let p = o.step(
-            2,
-            Facts {
-                tick: 150,
-                objective: Objective::NONE,
-                ..held
-            },
-        );
-        assert_eq!((p.set, p.rebuild), (Some(SERPEN_TAKE), true));
     }
 
     #[test]

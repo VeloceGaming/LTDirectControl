@@ -432,6 +432,9 @@ enum Ref {
     Plan(u64, intent::Mask),
     /// A take at a pit the mod walks (1.7.1-dev22): the walk's rows.
     Walk(u64),
+    /// A take at a pit made the team's own call (1.7.3-dev6): one answer
+    /// for the team, by teammate.
+    Call(u64, intent::Mask),
 }
 impl Ref {
     fn answers(self) -> [Option<ping_orders::Status>; 5] {
@@ -440,6 +443,7 @@ impl Ref {
             Ref::Order(serial) => ping_orders::answers(serial),
             Ref::Plan(serial, to) => plan_call::answers(serial, to),
             Ref::Walk(serial) => super::walk::answers(serial),
+            Ref::Call(serial, to) => crate::native_adapter::team_call::answers(serial, to),
         }
     }
 }
@@ -863,6 +867,7 @@ impl Client {
     fn end_windows(&self, o: &mut ClientObservations) {
         super::walk::end_all(super::walk::End::Released, &self.logger);
         super::disengage::end_all(&self.logger);
+        crate::native_adapter::team_call::stop();
         if std::mem::take(&mut o.pings.driving) {
             ping_orders::close(None);
             plan_call::end();
@@ -925,36 +930,65 @@ impl Client {
                 (repeat.and_then(|l| l.reference), None)
             }
             Order::Send(send, to) => {
-                // A take at a pit is the team strategy's (1.7.2-dev10,
-                // `plan_call`): no objective planted, the walk brings them.
-                let pit_take = matches!(send, ping_orders::Send::Objective(o) if o.pit_battle() == Some(false));
-                let serial = (!pit_take).then(|| ping_orders::post(send, to)).flatten();
+                // A pit order (Take since 1.7.2-dev10, Defend since
+                // 1.7.3-dev1) is the team strategy's (`plan_call`): no
+                // objective planted, the walk brings them.
+                let pit =
+                    matches!(send, ping_orders::Send::Objective(o) if o.pit_battle().is_some());
+                let serial = (!pit).then(|| ping_orders::post(send, to)).flatten();
                 self.logger.write(&format!(
                     "PING n={n} {gesture} {what} {} to={:?} request={}",
                     send.text(),
                     all(to),
                     serial.map_or("none".to_owned(), |s| s.to_string())
                 ));
-                // A take at a pit: the mod walks them there (spec 15.2);
-                // the stack shows the walk's rows.
-                let walk = self.start_walk(n, send, to);
-                // At a pit also the team's finishing rule for a while; the
-                // stack shows the objective's answers.
-                if let Some(rule) =
-                    intent::finish(choice.order, crate::native_adapter::ping_reach())
-                {
-                    let plan = plan_call::request(rule);
+                let rule = intent::finish(choice.order, crate::native_adapter::ping_reach());
+                // A take at a pit (1.7.3-dev6): the team's own objective
+                // call, where this game version has it (`team_call`); the
+                // game's play then brings them, so no walk and no team
+                // strategy. Superseded 2026-11-06: the strategy and the walk
+                // for every take (1.7.2-dev10 to 1.7.3-dev5), which stay
+                // below for a Defend and where the call is not built.
+                let take = rule.and_then(intent::PlanCall::take_pit);
+                if take.is_some_and(|k| crate::native_adapter::team_call::ping(n, k)) {
                     self.logger.write(&format!(
-                        "PING n={n} plan={} for {} s request={plan}",
-                        rule.text(),
+                        "PING n={n} call={} for {} s (the team's own call)",
+                        rule.map_or("", intent::PlanCall::text),
                         plan_call::WINDOW / super::SECOND
                     ));
+                    // Serpen before its first spawn: the team strategy's
+                    // early rule may forbid it (refusal 2), so the ping
+                    // allows it for the window (1.7.3-dev7), nothing more.
+                    if take == Some(0) {
+                        let plan = plan_call::request(intent::PlanCall::SerpenEarly);
+                        self.logger.write(&format!(
+                            "PING n={n} plan=serpen_early for {} s request={plan}",
+                            plan_call::WINDOW / super::SECOND
+                        ));
+                    }
                     o.pings.driving = true;
-                }
-                if walk {
-                    (Some(Ref::Walk(n)), None)
+                    (Some(Ref::Call(n, to)), None)
                 } else {
-                    (serial.map(Ref::Order), None)
+                    // Otherwise the mod walks them there (spec 15.2); the
+                    // stack shows the walk's rows.
+                    let walk = self.start_walk(n, send, to);
+                    // At a pit also the team's rule for a while; a Defend
+                    // ends a Take's call window.
+                    if let Some(rule) = rule {
+                        let plan = plan_call::request(rule);
+                        crate::native_adapter::team_call::stop();
+                        self.logger.write(&format!(
+                            "PING n={n} plan={} for {} s request={plan}",
+                            rule.text(),
+                            plan_call::WINDOW / super::SECOND
+                        ));
+                        o.pings.driving = true;
+                    }
+                    if walk {
+                        (Some(Ref::Walk(n)), None)
+                    } else {
+                        (serial.map(Ref::Order), None)
+                    }
                 }
             }
             Order::Drive(drive, to) => {
@@ -1077,7 +1111,7 @@ impl Client {
         let ping_orders::Send::Objective(o) = send else {
             return false;
         };
-        if o.pit_battle() != Some(false) {
+        if o.pit_battle().is_none() {
             return false;
         }
         let Some(key) = self.movement.cosmetic_anchor().map(|a| a.key) else {

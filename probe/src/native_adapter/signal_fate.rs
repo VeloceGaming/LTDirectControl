@@ -97,19 +97,6 @@ impl Signal {
     }
 }
 
-/// Whether the gate accepts a call from sender slot `sender` while the
-/// receiver is in `mode`, by this version's rules ((mask over modes 0..8,
-/// accepts a mode above 8) per slot). None for a slot the game's table
-/// does not cover: the gate does not check it, so nothing is guessed.
-pub(crate) fn mask_ok(rules: &[(u16, bool); 5], sender: u32, mode: u8) -> Option<bool> {
-    let (mask, above) = *rules.get(usize::try_from(sender).ok()?)?;
-    Some(if mode > 8 {
-        above
-    } else {
-        mask >> mode & 1 == 1
-    })
-}
-
 /// The mod's own call while it is open: the controlled athlete's side and
 /// index, the target and the mark the mod writes (this version's
 /// `SIGNAL_MARK`).
@@ -172,13 +159,6 @@ impl Ours {
 fn shown<T: Display>(value: Option<T>) -> String {
     value.map_or("?".to_owned(), |v| v.to_string())
 }
-fn yes(value: bool) -> &'static str {
-    if value {
-        "yes"
-    } else {
-        "no"
-    }
-}
 /// `team=<side> to=<index>`, `?` where the receiver is not known.
 fn receiver(to: Option<(u8, u8)>) -> String {
     format!(
@@ -196,49 +176,6 @@ fn call(sender: u32, s: &Signal) -> String {
     )
 }
 
-/// `now` and `delay` here are what the step hook last published for this
-/// brain: the late drop is not passed either.
-pub(crate) fn late_line(
-    to: Option<(u8, u8)>,
-    sender: u32,
-    s: &Signal,
-    due: u64,
-    now: Option<u64>,
-    delay: Option<u64>,
-    ours: Mine,
-) -> String {
-    format!(
-        "SIGNAL late {} {} due={due} now={} delay={} ours={}",
-        receiver(to),
-        call(sender, s),
-        shown(now),
-        shown(delay),
-        ours.text()
-    )
-}
-/// The gate is not passed the due tick, so the line has none.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn gate_line(
-    to: Option<(u8, u8)>,
-    sender: u32,
-    s: &Signal,
-    now: Option<u64>,
-    mode: Option<u8>,
-    delay: Option<u64>,
-    accepted: Option<bool>,
-    ours: Mine,
-) -> String {
-    format!(
-        "SIGNAL gate {} {} now={} mode={} delay={} mask_ok={} ours={}",
-        receiver(to),
-        call(sender, s),
-        shown(now),
-        shown(mode),
-        shown(delay),
-        accepted.map_or("?", yes),
-        ours.text()
-    )
-}
 pub(crate) fn heard_line(
     to: Option<(u8, u8)>,
     sender: u32,
@@ -490,33 +427,6 @@ pub(crate) fn join_line(side: u8, index: u8, counts: &[u64; 8]) -> String {
 mod tests {
     use super::*;
 
-    /// This version's rules as read from the 0.7.0 code (the table itself
-    /// is in `v070/signals.rs` and checked by the verifier).
-    const RULES: [(u16, bool); 5] = [
-        (0x185, false),
-        (0x141, true),
-        (0x1b1, false),
-        (0x1ab, false),
-        (0x1ab, false),
-    ];
-
-    #[test]
-    fn the_gate_accepts_by_the_senders_slot_and_the_receivers_mode() {
-        let accepted = |sender: u32| -> Vec<u8> {
-            (0..=10u8)
-                .filter(|m| mask_ok(&RULES, sender, *m) == Some(true))
-                .collect()
-        };
-        assert_eq!(accepted(0), [0, 2, 7, 8]);
-        // Slot 1 rejects 1..7 except 6, and nothing above 8.
-        assert_eq!(accepted(1), [0, 6, 8, 9, 10]);
-        assert_eq!(accepted(2), [0, 4, 5, 7, 8]);
-        assert_eq!(accepted(3), [0, 1, 3, 5, 7, 8]);
-        assert_eq!(accepted(4), accepted(3));
-        assert_eq!(mask_ok(&RULES, 5, 0), None);
-        assert_eq!(mask_ok(&RULES, u32::MAX, 0), None);
-    }
-
     #[test]
     fn a_signal_reads_tag_lane_and_target() {
         let mut raw = [0u8; SIGNAL_BYTES];
@@ -565,21 +475,6 @@ mod tests {
             word: 0,
             target: 25,
         };
-        assert_eq!(
-            late_line(Some((1, 3)), 2, &s, 115, Some(140), Some(1), Mine::Yes),
-            "SIGNAL late team=1 to=3 from=2 tag=4 name=BattleHelp target=25 due=115 now=140 delay=1 ours=yes"
-        );
-        assert_eq!(
-            late_line(None, 2, &s, 115, None, None, Mine::No),
-            "SIGNAL late team=? to=? from=2 tag=4 name=BattleHelp target=25 due=115 now=? delay=? ours=no"
-        );
-        assert_eq!(
-            gate_line(Some((1, 3)), 2, &s, Some(116), Some(6), Some(0), Some(false), Mine::Yes),
-            "SIGNAL gate team=1 to=3 from=2 tag=4 name=BattleHelp target=25 now=116 mode=6 delay=0 mask_ok=no ours=yes"
-        );
-        assert!(
-            gate_line(None, 7, &s, None, None, None, None, Mine::No).ends_with("mask_ok=? ours=no")
-        );
         assert_eq!(
             heard_line(Some((0, 4)), 1, &s, Some(116), Some(0), 2, Mine::Unmarked),
             "SIGNAL heard team=0 to=4 from=1 tag=4 name=BattleHelp target=25 now=116 mode=0 site=2 ours=unmarked"

@@ -1,7 +1,8 @@
 //! The delivery hooks: in research builds since 1.7.1-dev6 the delivery
-//! probe, five hooks inside the game's delivery of AI calls (this version's `signals.rs`, "Delivery"):
-//! the late drop, the gate, the two calls of the receive handler and the
-//! scene opener. Each replaces one `call rel32` with a call to a function of
+//! probe, three hooks inside the game's delivery of AI calls (this version's `signals.rs`, "Delivery"):
+//! the two calls of the receive handler and the scene opener (the late drop
+//! and the gate too until 1.7.2; superseded 2026-11-05, 1.7.3-dev1: that
+//! investigation is done, docs/investigation-ai-signals.md). Each replaces one `call rel32` with a call to a function of
 //! the same signature (stack arguments pass through unchanged), calls the
 //! original first and returns its result untouched. Then, inside
 //! `catch_unwind` and only on the viewed match's worker, it reads a few
@@ -9,7 +10,7 @@
 //! (`signal_fate` names them). Nothing the game passes in is kept: the
 //! signal is a copy on the delivery's stack, still valid after the call.
 //!
-//! The gate calls the handler, which calls the scene opener: their lines
+//! The handler calls the scene opener: their lines
 //! are put in that order (each takes its place before calling the
 //! original) and written when the outermost hook returns, within the
 //! probe's line budget; a line marked `ours=yes` always.
@@ -56,53 +57,32 @@ pub(super) use fate::join_line;
 pub(super) use fate::JOIN_NAMES;
 pub(super) use fate::{env_kind, env_line, ENV_WRAPPER};
 
-#[cfg(feature = "research")]
-type LateFn = unsafe extern "system" fn(usize, usize, usize, usize) -> u64;
 type HeardFn =
     unsafe extern "system" fn(usize, usize, usize, usize, usize, usize, usize, usize) -> u64;
-/// The gate's and the scene opener's: nine arguments.
+/// The scene opener's: nine arguments.
 type NineFn =
     unsafe extern "system" fn(usize, usize, usize, usize, usize, usize, usize, usize, usize) -> u64;
 
-#[cfg(feature = "research")]
-static LATE: AtomicUsize = AtomicUsize::new(0);
-#[cfg(feature = "research")]
-static GATE: AtomicUsize = AtomicUsize::new(0);
 static HEARD: AtomicUsize = AtomicUsize::new(0);
 static SCENE: AtomicUsize = AtomicUsize::new(0);
 /// (site RVA, patch bytes) of each hook in.
 static FATE_PATCH: OnceLock<Vec<(usize, [u8; 5])>> = OnceLock::new();
 
-struct Hook {
-    site: usize,
-    bytes: [u8; 5],
-    original: usize,
-    prologue: &'static [u8],
-    hook: usize,
-    slot: &'static AtomicUsize,
+/// One call-site hook to patch (shared with `team_call.rs`).
+pub(super) struct Hook {
+    pub(super) site: usize,
+    pub(super) bytes: [u8; 5],
+    pub(super) original: usize,
+    pub(super) prologue: &'static [u8],
+    pub(super) hook: usize,
+    pub(super) slot: &'static AtomicUsize,
 }
 
-/// Patches the hooks in, after the step hook (research builds: all five;
+/// Patches the hooks in, after the step hook (research builds: all three;
 /// public builds: the two heard sites). Logs the outcome.
 pub(super) unsafe fn install_fate_probe(base: usize, logger: &Logger) {
     #[cfg(feature = "research")]
     let hooks = [
-        Hook {
-            site: SIGNAL_LATE_SITE,
-            bytes: SIGNAL_LATE_BYTES,
-            original: SIGNAL_LATE_ORIGINAL,
-            prologue: &SIGNAL_LATE_PROLOGUE,
-            hook: late_hook as *const () as usize,
-            slot: &LATE,
-        },
-        Hook {
-            site: SIGNAL_GATE_SITE,
-            bytes: SIGNAL_GATE_BYTES,
-            original: SIGNAL_GATE_ORIGINAL,
-            prologue: &SIGNAL_GATE_PROLOGUE,
-            hook: gate_hook as *const () as usize,
-            slot: &GATE,
-        },
         Hook {
             site: SIGNAL_HEARD_SITES[0],
             bytes: SIGNAL_HEARD_BYTES[0],
@@ -183,7 +163,12 @@ pub(super) unsafe fn install_fate_probe(base: usize, logger: &Logger) {
         ),
     });
 }
-unsafe fn patch_all(base: usize, hooks: &[Hook]) -> Result<Vec<(usize, [u8; 5])>, String> {
+/// All are checked, then all written; if one does not read back, the ones
+/// already written are put back. (site, patch bytes) of each.
+pub(super) unsafe fn patch_all(
+    base: usize,
+    hooks: &[Hook],
+) -> Result<Vec<(usize, [u8; 5])>, String> {
     for h in hooks {
         check_call(base, h.site, h.bytes, h.original, h.prologue)?;
     }
@@ -329,57 +314,6 @@ fn ours(now: Option<u64>, to: Option<(u8, u8)>, sender: u32, s: &Signal) -> Mine
 }
 
 // ---- Hooks ----
-
-#[cfg(feature = "research")]
-unsafe extern "system" fn late_hook(brain: usize, due: usize, sender: usize, at: usize) -> u64 {
-    let original: LateFn = std::mem::transmute(LATE.load(Ordering::Acquire));
-    let mark = enter();
-    let result = original(brain, due, sender, at);
-    finish(mark, || {
-        let s = signal(at)?;
-        let sender = sender as u32;
-        // Only the brain is passed here, and no brain address is kept
-        // (1.7.1-dev7: dev6's brain field went with the scan), so the
-        // receiver and its delay are `?`; `now` is the latest tick any
-        // step saw.
-        let now = Some(call::TICK.load(Ordering::Relaxed));
-        let mine = ours(now, None, sender, &s);
-        let line = fate::late_line(None, sender, &s, due as u64, now, None, mine);
-        Some((line, mine.forced()))
-    });
-    result
-}
-
-#[cfg(feature = "research")]
-#[allow(clippy::too_many_arguments)]
-unsafe extern "system" fn gate_hook(
-    brain: usize,
-    context: usize,
-    unknown: usize,
-    player: usize,
-    pair: usize,
-    sender: usize,
-    at: usize,
-    flag: usize,
-    extra: usize,
-) -> u64 {
-    let original: NineFn = std::mem::transmute(GATE.load(Ordering::Acquire));
-    let mark = enter();
-    let result = original(
-        brain, context, unknown, player, pair, sender, at, flag, extra,
-    );
-    finish(mark, || {
-        let s = signal(at)?;
-        let sender = sender as u32;
-        let to = player_of(player);
-        let (now, mode, delay) = pair_reads(pair);
-        let accepted = mode.and_then(|m| fate::mask_ok(&SIGNAL_GATE_RULES, sender, m));
-        let mine = ours(now, to, sender, &s);
-        let line = fate::gate_line(to, sender, &s, now, mode, delay, accepted, mine);
-        Some((line, mine.forced()))
-    });
-    result
-}
 
 #[allow(clippy::too_many_arguments)]
 unsafe fn heard(

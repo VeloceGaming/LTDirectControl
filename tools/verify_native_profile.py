@@ -84,7 +84,7 @@ def byte_pairs(value):
 SIGNAL_FIELDS = {
     'SIGNAL_WORLD_TICK': ['SIGNAL_TICK_READ', 'SIGNAL_DELAY_READ'],
     'SIGNAL_PLAYER_SIDE': ['SIGNAL_IDENTITY_READ'],
-    'SIGNAL_PLAYER_INDEX': ['SIGNAL_INDEX_READ', 'SIGNAL_GATE_OWN'],
+    'SIGNAL_PLAYER_INDEX': ['SIGNAL_INDEX_READ'],
     'SIGNAL_STATE_DELAY': ['SIGNAL_DELAY_READ'],
     'SIGNAL_JOIN_STATS': ['SIGNAL_JOIN_FIRST'],
     # The scene call's answer (1.7.1-dev8).
@@ -110,17 +110,11 @@ SIGNAL_FIELDS = {
 # site and bytes constants, and the original's opening bytes. The two
 # receive-handler calls are arrays, checked in verify_signal_delivery.
 SIGNAL_CALLS = {
-    'SIGNAL_LATE_CALL': ('SIGNAL_LATE_SITE', 'SIGNAL_LATE_BYTES'),
-    'SIGNAL_LATE_PROLOGUE': ('SIGNAL_LATE_ORIGINAL', 'SIGNAL_LATE_PROLOGUE'),
-    'SIGNAL_GATE_CALL': ('SIGNAL_GATE_SITE', 'SIGNAL_GATE_BYTES'),
-    'SIGNAL_GATE_PROLOGUE': ('SIGNAL_GATE_ORIGINAL', 'SIGNAL_GATE_PROLOGUE'),
     'SIGNAL_HEARD_PROLOGUE': ('SIGNAL_HEARD_ORIGINAL', 'SIGNAL_HEARD_PROLOGUE'),
     'SIGNAL_SCENE_CALL': ('SIGNAL_SCENE_SITE', 'SIGNAL_SCENE_BYTES'),
     'SIGNAL_SCENE_PROLOGUE': ('SIGNAL_SCENE_ORIGINAL', 'SIGNAL_SCENE_PROLOGUE'),
     # Called, not hooked (1.7.1-dev10).
     'SIGNAL_OBJECTIVE_PROLOGUE': ('SIGNAL_OBJECTIVE_SETTER', 'SIGNAL_OBJECTIVE_PROLOGUE'),
-    # Called, not hooked (1.7.1-dev18): the plan replace helper.
-    'SIGNAL_PLAN_REPLACE_PROLOGUE': ('SIGNAL_PLAN_REPLACE', 'SIGNAL_PLAN_REPLACE_PROLOGUE'),
 }
 # The lever tests' offsets a version without anchors keeps as placeholders.
 SIGNAL_LEVERS = ['SIGNAL_TRACE_ON', 'SIGNAL_VISION_POS', 'SIGNAL_VISION_SEEN',
@@ -130,11 +124,12 @@ SIGNAL_LEVERS = ['SIGNAL_TRACE_ON', 'SIGNAL_VISION_POS', 'SIGNAL_VISION_SEEN',
 SIGNAL_DRIVE = ['SIGNAL_PLAN_HOLD_WAVE', 'SIGNAL_PLAN_WAITING', 'SIGNAL_PLAN_SPLIT_ROLE',
                 'SIGNAL_PLAN_REGROUP_NOW', 'SIGNAL_PLAN_PUSH_BASIS', 'SIGNAL_BATTLE_RUNAWAY',
                 'SIGNAL_BATTLE_RUNAWAY_TICK', 'SIGNAL_SUPPORT_SIM_WORDS']
-# The take order's reads (1.7.1-dev18): placeholders without anchors.
-SIGNAL_PLAY = ['SIGNAL_SYNC_FOLLOWER', 'SIGNAL_CONTEXT_SHARED', 'SIGNAL_SHARED_SYNC',
-               'SIGNAL_SHARED_RECORDS', 'SIGNAL_BRAIN_RECORDS', 'SIGNAL_RECEIVER_WORLD',
-               'SIGNAL_WORLD_OTHER_RALLY', 'SIGNAL_RALLY', 'SIGNAL_ENV_OBJECT', 'SIGNAL_SPAWN_TICK',
-               'SIGNAL_SERPEN_ALIVE']
+# The pits' clock (1.7.1-dev18 and dev22): placeholders without anchors.
+# Superseded 2026-11-05 (1.7.3-dev1): the take order's team play reads
+# (`SIGNAL_SYNC_FOLLOWER`, the shared sync and records, the hunt plans, the
+# plan replace helper, the walk rule) went with the planted pit orders.
+SIGNAL_CLOCK = ['SIGNAL_RECEIVER_WORLD', 'SIGNAL_WORLD_OTHER_RALLY', 'SIGNAL_RALLY',
+                'SIGNAL_ENV_OBJECT', 'SIGNAL_SPAWN_TICK', 'SIGNAL_SERPEN_ALIVE']
 # The big plan's lane by tag (1.7.1-dev12): the formatter's case for the
 # tag and the payload formatter it calls, whose lea of the line field the
 # check finds.
@@ -161,20 +156,14 @@ def verify_signal_fields(anchors, folder):
         placeholders = ['SIGNAL_SITE', 'SIGNAL_ORIGINAL', *SIGNAL_FIELDS, *SIGNAL_LISTS,
                         'SIGNAL_RECEIVER_MODE', 'SIGNAL_RECEIVER_STATE', 'SIGNAL_HEARD_SITES',
                         *(site for site, _ in SIGNAL_CALLS.values())]
-        for name in [*placeholders, *SIGNAL_LEVERS, *SIGNAL_DRIVE, *SIGNAL_PLAY,
+        for name in [*placeholders, *SIGNAL_LEVERS, *SIGNAL_DRIVE, *SIGNAL_CLOCK,
                      'SIGNAL_PLAYER_ENTITY']:
             assert 'usize::MAX' in declaration(signals, name), name
-        assert set(numbers(declaration(signals, 'SIGNAL_PLAN_REPLACE_PROLOGUE'))) <= {0, 51}
-        for name in ['SIGNAL_SHARED_STRIDE', 'SIGNAL_PLAN_SIZE', 'SIGNAL_RALLY_STRIDE',
-                     'SIGNAL_WALK_SLACK']:
-            assert numbers(declaration(signals, name)) == [0], name
-        for name in ['SIGNAL_PLAN_PLAY', 'SIGNAL_FORCE_PASSIVE', 'SIGNAL_RECORD_NONE']:
-            assert '::MAX' in declaration(signals, name), name
+        assert numbers(declaration(signals, 'SIGNAL_RALLY_STRIDE')) == [0]
         for name in ['SIGNAL_PLAN_BATTLE', 'SIGNAL_PLAN_PASSIVE_LINE', 'SIGNAL_SUPPORT_SLOT']:
             assert '::MAX' in declaration(signals, name), name
         assert numbers(declaration(signals, 'SIGNAL_SUPPORT_MODES')) == [0]
         assert set(numbers(declaration(signals, 'SIGNAL_OBJECTIVE_PROLOGUE'))) <= {0, 30}
-        assert set(numbers(declaration(signals, 'SIGNAL_GATE_RULES'))) <= {0, 5}
         assert declaration(signals, 'SIGNAL_ENV_VTABLES').strip() == '&[]'
         assert declaration(signals, 'SIGNAL_PLAN_LANES').strip() == '&[]'
         assert numbers(declaration(signals, 'SIGNAL_MARK')) == [0]
@@ -213,89 +202,31 @@ def verify_signal_fields(anchors, folder):
     verify_plan_lanes(anchors, signals, code)
     verify_ping_orders(anchors, signals, code)
     verify_drive_windows(anchors, signals, code)
-    verify_take_play(anchors, signals, code)
+    verify_pit_clock(anchors, signals, code)
 
 
-def verify_take_play(anchors, signals, code):
-    """The take order and the team's play (1.7.1-dev18): every offset the
-    step hook reads for it, at the instructions the game reads it with (the
-    brain's fields through the team plan, `SIGNAL_TEAM_PLAN` below them),
-    and the plan replace helper the hook calls: its trace test, its drop
-    and its 0x400-byte copy, and the Serpen handler's own call with
-    ForcePassive."""
+def verify_pit_clock(anchors, signals, code):
+    """The pits' clock (1.7.1-dev18 and dev22): the world at receiver + 0x20
+    and its other branch, the rally points, the spawn ticks against the
+    world tick and Serpen's alive word, at the instructions the Serpen and
+    Morgard builders read them with; the kind-0 environment's object.
+
+    Superseded 2026-11-05 (1.7.3-dev1): `verify_take_play` also checked the
+    take order's team play (the publisher pick, `sync_follower`, the shared
+    sync and its records), the hunt plans and their test, the plan replace
+    helper with ForcePassive and the builder's walk rule; a pit order is the
+    team strategy's since then and those reads went."""
     def value(name):
         return numbers(declaration(signals, name))[0]
     def values(name):
         return numbers(declaration(signals, name))
     def disp(offset):
         return struct.pack('<I', offset)
-    def rva(name):
-        return int(anchors[name]['rva'], 16)
-    def target(name):
-        b = code(name)
-        assert b[0] == 0xe8, name
-        return rva(name) + 5 + struct.unpack('<i', b[1:5])[0]
-    team = value('SIGNAL_TEAM_PLAN')
-    # The publisher pick (its shared block read is 14 bytes into it) and
-    # sync_follower.
-    assert target('SIGNAL_PLAY_PUBLISHER_CALL') == rva('SIGNAL_PLAY_PICK_SHARED') - 0xe
-    assert code('SIGNAL_PLAY_FOLLOWER_WRITE') == bytes.fromhex('8886') + disp(value('SIGNAL_SYNC_FOLLOWER') - team)
-    # The shared block: [context + 0x10] + side * stride, its sync at + 0xd8.
-    shared, stride = value('SIGNAL_CONTEXT_SHARED'), value('SIGNAL_SHARED_STRIDE')
-    # The block from the context in rdi (mov block, [rdi + 0x10]), the side's
-    # index (imul index, side, stride), the mirror's sync word off both
-    # (mov r10, [block + index + 0xd8]); registers as the game picks them.
-    pick = text(code('SIGNAL_PLAY_SHARED'))
-    block = re.fullmatch(rf'mov (\w+), qword ptr \[rdi \+ {shared:#x}\]', pick[0])
-    index = re.fullmatch(rf'imul (\w+), \w+, {stride:#x}', pick[1])
-    assert len(pick) == 2 and block and index, pick
-    assert code('SIGNAL_PLAY_PICK_SHARED') == bytes([0x48, 0x8b, 0x42, shared]) + bytes.fromhex('4c69c9') + disp(stride)
-    assert code('SIGNAL_PLAY_PICK_UNIT') == bytes.fromhex('4883bcd0') + disp(value('SIGNAL_SIM_UNITS')) + b'\0'
-    sync = value('SIGNAL_SHARED_SYNC')
-    assert text(code('SIGNAL_PLAY_MIRROR')) == [f'mov r10, qword ptr [{block.group(1)} + {index.group(1)} + {sync:#x}]']
-    assert masked(code('SIGNAL_PLAY_SYNC_TEST')) == [f'cmp qword ptr [R + {sync:#x}], -1']
-    # The records' None bytes: the brain's (team plan + 0xa8b, + 0xaab) and
-    # the sync's Serpen one (+ 0x9b), the Morgard one 0x20 further.
-    none = value('SIGNAL_RECORD_NONE')
-    own = values('SIGNAL_BRAIN_RECORDS')
-    for name, at in (('SIGNAL_PLAY_SERPEN_RECORD', own[0]), ('SIGNAL_PLAY_MORGARD_RECORD', own[1])):
-        assert code(name) == bytes.fromhex('80be') + disp(at - team) + bytes([none]), name
-    records = values('SIGNAL_SHARED_RECORDS')
-    assert code('SIGNAL_PLAY_SYNC_RECORD') == bytes.fromhex('80b8') + disp(records[0] - sync) + bytes([none])
-    assert records[1] - records[0] == own[1] - own[0] == 0x20
-    # The hunt plans, built by the builders and tested by the handler.
-    serpen, morgard = values('SIGNAL_PLAN_PLAY')
-    assert masked(code('SIGNAL_WALK_HUNT')) == [f'mov qword ptr [R], {serpen:#x}']
-    if 'SIGNAL_HUNT_CLASSIFY_CALL' in anchors:
-        verify_hunt_class(anchors, code, serpen)
-    else:
-        assert code('SIGNAL_HUNT_PLAN_TEST') == bytes.fromhex('833a') + bytes([serpen])
-    assert code('SIGNAL_WALK_MORGARD_HUNT') == bytes.fromhex('48c706') + disp(morgard)
-    # The replace helper: traces only when trace_on, else drops the old
-    # plan and copies the buffer; the handler passes ForcePassive.
-    trace = value('SIGNAL_TRACE_ON') - team
-    assert code('SIGNAL_REPLACE_TRACE') == bytes.fromhex('80b9') + disp(trace) + b'\0'
-    assert code('SIGNAL_PLAN_REPLACE_PROLOGUE').endswith(code('SIGNAL_REPLACE_TRACE') + bytes.fromhex('0f84fa020000'))
-    assert rva('SIGNAL_REPLACE_TRACE') == value('SIGNAL_PLAN_REPLACE') + 0x26
-    # With tracing off the jump lands on the drop: je +0x2fa from 0xec3bd3.
-    assert rva('SIGNAL_REPLACE_DROP') == rva('SIGNAL_REPLACE_TRACE') + 7 + 6 + 0x2fa + 3
-    assert code('SIGNAL_REPLACE_COPY').startswith(b'\x41\xb8' + disp(value('SIGNAL_PLAN_SIZE')))
-    assert rva('SIGNAL_REPLACE_COPY') == rva('SIGNAL_REPLACE_DROP') + 5
-    assert target('SIGNAL_HANDLER_REPLACE_CALL') == value('SIGNAL_PLAN_REPLACE')
-    # The plan the hook passes is the one the handler passes on to the
-    # cascade (lea rax, [r13 + 0x16a0], the brain in r13 on 0.7.0), and the
-    # handler rebuilds a ForcePassive plan after the cascade (cmp dword
-    # [rax], 2); the Serpen handler passes ForcePassive in a frame slot.
-    assert masked(code('SIGNAL_HANDLER_PLAN')) == [f'lea R, [R + {value("SIGNAL_BIG_PLAN"):#x}]']
-    assert code('SIGNAL_REBUILD_TEST') == bytes.fromhex('8338') + bytes([value('SIGNAL_FORCE_PASSIVE')])
-    assert re.fullmatch(rf'mov qword ptr \[rsp \+ 0x[0-9a-f]+\], {value("SIGNAL_FORCE_PASSIVE")}',
-                        text(code('SIGNAL_FORCE_PASSIVE_ARG'))[0])
-    # The walk rule: the world at receiver + 0x20 and its other branch, the
-    # rally points, the spawn ticks against the world tick, the speed, and
-    # travel + 2 x the clock word.
     world, other = value('SIGNAL_RECEIVER_WORLD'), value('SIGNAL_WORLD_OTHER_RALLY')
-    assert code('SIGNAL_WALK_WORLD') == bytes([0x4d, 0x8b, 0x62, world]) + bytes.fromhex('418b8424') + disp(other)
-    assert code('SIGNAL_WALK_MORGARD_WORLD') == bytes([0x4d, 0x8b, 0x6e, world]) + bytes.fromhex('418b85') + disp(other)
+    for name in ('SIGNAL_WALK_WORLD', 'SIGNAL_WALK_MORGARD_WORLD'):
+        lines = masked(code(name))
+        assert lines[0] == f'mov R, qword ptr [R + {world:#x}]', (name, lines)
+        assert lines[1] == f'mov R, dword ptr [R + {other:#x}]', (name, lines)
     rally = values('SIGNAL_RALLY')
     for name, at in (('SIGNAL_WALK_RALLY', rally[0]), ('SIGNAL_WALK_MORGARD_RALLY', rally[1])):
         assert masked(code(name)) == [f'mov R, qword ptr [R + R + {at:#x}]',
@@ -306,44 +237,8 @@ def verify_take_play(anchors, signals, code):
                                                  f'sub R, qword ptr [R + {value("SIGNAL_WORLD_TICK"):#x}]']
     assert masked(code('SIGNAL_WALK_MORGARD_SPAWN')) == [f'mov R, qword ptr [R + {spawn[1]:#x}]']
     assert code('SIGNAL_WALK_ALIVE') == bytes.fromhex('4883ba') + disp(value('SIGNAL_SERPEN_ALIVE')) + b'\0'
-    assert code('SIGNAL_WALK_SPEED') == bytes.fromhex('498b8d') + disp(value('SIGNAL_UNIT_SPEED'))
-    clock = disp(value('SIGNAL_STATE_DELAY'))
-    # lea rax, [rax + rcx*2]: the clock word times two.
-    assert value('SIGNAL_WALK_SLACK') == 2
-    assert code('SIGNAL_WALK_RULE') == bytes.fromhex('488b89') + clock + bytes.fromhex('488d04484939c3')
-    assert masked(code('SIGNAL_WALK_MORGARD_RULE')) == [
-        f'mov R, qword ptr [R + {value("SIGNAL_STATE_DELAY"):#x}]', 'lea R, [R + R*2]', 'cmp R, R']
     # The kind-0 environment's kind method returns its object beside kind 0.
     assert code('SIGNAL_ENV_KIND0_OBJECT') == bytes.fromhex('488d91') + disp(value('SIGNAL_ENV_OBJECT'))
-
-
-def verify_hunt_class(anchors, code, serpen):
-    """The Serpen handler's hunt test on 0.7.1: after setting the objective
-    it asks the plan classifier (`call classifier(&class, plan)`) and keeps
-    the plan when the class is 3, else rebuilds ForcePassive. The class is
-    3 for tag `serpen` (SerpenHuntAndPoke) only, so this test equals 0.7.0's
-    `cmp dword [plan], serpen`, which the mod's own hunting test mirrors."""
-    def rva(name):
-        return int(anchors[name]['rva'], 16)
-    call = code('SIGNAL_HUNT_CLASSIFY_CALL')
-    assert call[0] == 0xe8
-    assert rva('SIGNAL_HUNT_CLASSIFY_CALL') + 5 + struct.unpack('<i', call[1:5])[0] == rva('SIGNAL_HUNT_CLASSIFIER')
-    test = text(code('SIGNAL_HUNT_PLAN_TEST'))
-    assert re.fullmatch(r'cmp byte ptr \[rsp \+ 0x[0-9a-f]+\], 3', test[0]), test
-    assert rva('SIGNAL_HUNT_PLAN_TEST') == rva('SIGNAL_HUNT_CLASSIFY_CALL') + 5
-    # The classifier: tag - 2 (tags 0 and 1 take entry 7) through its jump table.
-    body = code('SIGNAL_HUNT_CLASSIFIER')
-    assert masked(body)[:5] == ['mov R, R', 'mov R, qword ptr [R]', 'sub R, 2', 'mov R, 7', 'cmovae R, R'], masked(body)
-    at = body.index(bytes.fromhex('4c8d0d'))
-    table = rva('SIGNAL_HUNT_CLASSIFIER') + at + 7 + struct.unpack_from('<i', body, at + 3)[0]
-    assert table == rva('SIGNAL_HUNT_CLASS_TABLE')
-    entries = code('SIGNAL_HUNT_CLASS_TABLE')
-    cases = [table + struct.unpack_from('<i', entries, 4 * k)[0] for k in range(len(entries) // 4)]
-    # mov cl, 3; mov [rax], cl; ret
-    assert code('SIGNAL_HUNT_CLASS_CASE') == bytes.fromhex('b1038808c3')
-    three = rva('SIGNAL_HUNT_CLASS_CASE')
-    assert [k + 2 for k, case in enumerate(cases) if case == three] == [serpen], cases
-    assert cases[7] != three
 
 
 def verify_drive_windows(anchors, signals, code):
@@ -748,13 +643,6 @@ def verify_signal_delivery(anchors, signals, code):
     for call in ['SIGNAL_HEARD_CALL_1', 'SIGNAL_HEARD_CALL_2']:
         assert int(anchors[call]['target'], 16) == rva('SIGNAL_HEARD_PROLOGUE'), call
     assert int(anchors['SIGNAL_SCENE_CALL']['target'], 16) == rva('SIGNAL_SCENE_PROLOGUE')
-    # Arguments right before the late drop (rcx brain, rdx due, r8d sender,
-    # r9 &signal) and the gate (pair, sender, &signal, flag, extra on the
-    # stack; brain, context, ?, player state in registers).
-    for arguments, call in [('SIGNAL_LATE_ARGUMENTS', 'SIGNAL_LATE_CALL'),
-                            ('SIGNAL_GATE_ARGUMENTS', 'SIGNAL_GATE_CALL')]:
-        assert rva(arguments) + len(code(arguments)) == rva(call), arguments
-    assert code('SIGNAL_LATE_ARGUMENTS').endswith(bytes.fromhex('4c89f24189d84c8d4d50'))
     # The handler takes the signal from its seventh argument (mov rax,
     # [rsp + d], d from the handler's own prologue).
     seventh = frame_argument(code('SIGNAL_HEARD_PROLOGUE'), 7)
@@ -771,31 +659,165 @@ def verify_signal_delivery(anchors, signals, code):
     # Eight join counters: the last at +0x38.
     join = numbers(declaration(signals, 'SIGNAL_JOIN_STATS'))[0]
     assert code('SIGNAL_JOIN_LAST') == bytes.fromhex('48ff86') + struct.pack('<I', join + 0x38)
-    # The gate's rule per sender slot: the jump table (lea r8, [rip + d] at
-    # dispatch + 3) sends slots 0, 2, 3, 4 to a mask case (cmp mode, 8; ja
-    # reject; mov ecx, mask) and slot 1 to its own code.
-    dispatch = code('SIGNAL_GATE_DISPATCH')
-    assert dispatch[3:6] == bytes.fromhex('4c8d05')
-    assert rva('SIGNAL_GATE_DISPATCH') + 10 + struct.unpack_from('<i', dispatch, 6)[0] == rva('SIGNAL_GATE_TABLE')
-    table = code('SIGNAL_GATE_TABLE')
-    values = numbers(declaration(signals, 'SIGNAL_GATE_RULES'))
-    above = re.findall(r'\b(true|false)\b', declaration(signals, 'SIGNAL_GATE_RULES'))
-    assert len(values) == 5 and len(above) == 5
-    masks = code('SIGNAL_GATE_MASKS')
-    for slot in range(5):
-        case = rva('SIGNAL_GATE_TABLE') + struct.unpack_from('<i', table, 4 * slot)[0]
-        if slot == 1:
-            assert case == rva('SIGNAL_GATE_SLOT1')
-            # Rejects 1 <= mode <= 7 unless mode == 6: accepts 0, 6, 8 and up.
-            assert code('SIGNAL_GATE_SLOT1').startswith(bytes.fromhex('8d41f83cf90f93c080f906'))
-            assert (values[slot], above[slot]) == (0x141, 'true')
-            continue
-        at = case - rva('SIGNAL_GATE_MASKS')
-        assert 0 <= at < len(masks), slot
-        assert masks[at:at + 3] in (bytes.fromhex('80f908'), bytes.fromhex('83f808')), slot
-        assert masks[at + 3:at + 5] == bytes.fromhex('0f87'), slot
-        assert masks[at + 9:at + 14] == b'\xb9' + struct.pack('<I', values[slot]), slot
-        assert above[slot] == 'false', slot
+
+
+# The team call (1.7.3-dev6; docs/investigation-morgard-call.md): each field
+# of the version's TEAM_CALL table and the CALL_* constant it names.
+TEAM_CALL_FIELDS = [
+    'commit_sites', 'commit_bytes', 'commit', 'commit_prologue', 'hunt_site', 'hunt_bytes', 'hunt', 'hunt_prologue',
+    'detour_site', 'detour_bytes', 'serpen_hunt_site', 'serpen_hunt_bytes', 'enemies_site', 'enemies_bytes',
+    'enemies', 'enemies_prologue', 'threat_site', 'threat_bytes', 'threat', 'threat_prologue', 'strength_site',
+    'strength_bytes', 'strength', 'strength_prologue', 'record_none', 'record_stride', 'answer', 'answer_stride']
+
+
+def verify_team_call(anchors, folder):
+    """The team call (1.7.3-dev6): a version without CALL_* anchors has no
+    table (`TEAM_CALL` None, no CALL_* constant), so nothing is hooked there.
+    One with them: the eight hooked calls with their targets, prologues,
+    argument counts and result tests; the team plan passed from the commit
+    into the direct hunt; and the two team plan offsets read through it."""
+    signals = (folder/'signals.rs').read_text(encoding='utf-8')
+    table = declaration(signals, 'TEAM_CALL').strip()
+    if 'CALL_COMMIT_CALL_A' not in anchors:
+        assert table == 'None', table
+        assert 'const CALL_' not in signals
+        return
+    # The table names each field's own constant.
+    pairs = re.findall(r'(\w+): &?(CALL_\w+)', table)
+    assert [f for f, _ in pairs] == TEAM_CALL_FIELDS, pairs
+    for field, const in pairs:
+        assert const == 'CALL_' + field.upper(), (field, const)
+    def value(name):
+        return numbers(declaration(signals, name))[0]
+    def code(name):
+        return bytes.fromhex(anchors[name]['bytes'])
+    def rva(name):
+        return int(anchors[name]['rva'], 16)
+    def shape(name):
+        return masked(code(name))
+    # The calls: sites, bytes, targets, prologues.
+    calls = [('CALL_COMMIT_CALL_A', 0, 'COMMIT'), ('CALL_COMMIT_CALL_B', 1, 'COMMIT'),
+             ('CALL_HUNT_CALL', None, 'HUNT'), ('CALL_ENEMIES_CALL', None, 'ENEMIES'),
+             ('CALL_STRENGTH_CALL', None, 'STRENGTH'), ('CALL_THREAT_CALL', None, 'THREAT')]
+    for name, i, what in calls:
+        sites = numbers(declaration(signals, f'CALL_{what}_SITES' if i is not None else f'CALL_{what}_SITE'))
+        data = numbers(declaration(signals, f'CALL_{what}_BYTES'))
+        if i is not None:
+            sites, data = [sites[i]], data[5 * i:5 * i + 5]
+        assert sites == [rva(name)], name
+        assert bytes(data) == code(name), name
+        assert int(anchors[name]['target'], 16) == value(f'CALL_{what}') == rva(f'CALL_{what}_PROLOGUE'), name
+        assert bytes(numbers(declaration(signals, f'CALL_{what}_PROLOGUE'))) == code(f'CALL_{what}_PROLOGUE'), name
+    # The two other calls of the direct hunt (for Serpen) share its target.
+    for what in ('DETOUR', 'SERPEN_HUNT'):
+        assert value(f'CALL_{what}_SITE') == rva(f'CALL_{what}_CALL'), what
+        assert bytes(numbers(declaration(signals, f'CALL_{what}_BYTES'))) == code(f'CALL_{what}_CALL'), what
+        assert int(anchors[f'CALL_{what}_CALL']['target'], 16) == value('CALL_HUNT'), what
+    # Arguments: the commit takes seven (team plan, ?, the player state in
+    # r8, ?, three on the stack; it reads the seventh), the hunt twelve (it
+    # reads the twelfth). Both frames: lea rbp, [rsp + 0x80].
+    for what, last in (('COMMIT', 7), ('HUNT', 12)):
+        assert text(code(f'CALL_{what}_FRAME')) == ['lea rbp, [rsp + 0x80]'], what
+        assert rva(f'CALL_{what}_FRAME') == rva(f'CALL_{what}_PROLOGUE') + len(code(f'CALL_{what}_PROLOGUE'))
+        d = frame_argument(code(f'CALL_{what}_PROLOGUE'), last) - 0x80
+        assert text(code(f'CALL_{what}_LAST_ARG')) == [f'mov rcx, qword ptr [rbp + {d:#x}]'], what
+    side, index = value('SIGNAL_PLAYER_SIDE'), value('SIGNAL_PLAYER_INDEX')
+    for x in ('A', 'B'):
+        args = text(code(f'CALL_COMMIT_ARGS_{x}'))
+        assert rva(f'CALL_COMMIT_ARGS_{x}') + len(code(f'CALL_COMMIT_ARGS_{x}')) == rva(f'CALL_COMMIT_CALL_{x}'), x
+        assert args[0] == 'mov rcx, rsi' and args[1].startswith('mov rdx, ') and args[3].startswith('mov r9, '), args
+        player = re.fullmatch(r'mov r8, qword ptr \[rbp \+ (0x[0-9a-f]+)\]', args[2]).group(1)
+        # Body 2 reads the side and index off that same slot.
+        reads = text(code('CALL_COMMIT_PLAYER'))
+        assert reads[0] == f'mov rax, qword ptr [rbp + {player}]', reads
+        # The result: test al, al right after (b: after one mov r8).
+        gap = rva(f'CALL_COMMIT_RESULT_{x}') - rva(f'CALL_COMMIT_CALL_{x}') - 5
+        assert gap in (0, 7) and shape(f'CALL_COMMIT_RESULT_{x}')[0] == 'test R, R', x
+        assert text(code(f'CALL_COMMIT_RESULT_{x}'))[0] == 'test al, al', x
+    assert f'mov R, qword ptr [R + {side:#x}]' in shape('CALL_COMMIT_PLAYER')
+    assert f'mov R, dword ptr [R + {index:#x}]' in shape('CALL_COMMIT_PLAYER')
+    # The team plan: the commit keeps its first argument in rsi (and the
+    # player in r12) and passes rsi to each direct hunt as the first, which
+    # keeps it in rsi too; the hunt's record and answer reads go off rsi.
+    entry = text(code('CALL_COMMIT_ENTRY'))
+    assert 'mov rsi, rcx' in entry and 'mov r12, r8' in entry, entry
+    assert 0 < rva('CALL_COMMIT_ENTRY') - rva('CALL_COMMIT_FRAME') <= 0x40
+    assert 'mov rsi, rcx' in text(code('CALL_HUNT_ENTRY'))
+    assert 0 < rva('CALL_HUNT_ENTRY') - rva('CALL_HUNT_FRAME') <= 0x30
+    # The direct Morgard hunt after the loop: edx 1, flag 0; true commits.
+    assert rva('CALL_HUNT_ARGS') + len(code('CALL_HUNT_ARGS')) == rva('CALL_HUNT_CALL')
+    assert text(code('CALL_HUNT_ARGS')) == ['mov edx, 1', 'mov rcx, rsi', 'xor r8d, r8d']
+    assert rva('CALL_HUNT_RESULT') == rva('CALL_HUNT_CALL') + 5
+    assert text(code('CALL_HUNT_RESULT'))[:3] == ['mov ecx, eax', 'mov al, 1', 'test cl, cl']
+    # The detour: the Morgard pass's call for Serpen (edx 0, flag 1); false
+    # goes on.
+    assert rva('CALL_DETOUR_ARGS') + len(code('CALL_DETOUR_ARGS')) == rva('CALL_DETOUR_CALL')
+    assert text(code('CALL_DETOUR_ARGS')) == ['mov r8d, 1', 'mov rcx, rsi', 'xor edx, edx']
+    assert rva('CALL_DETOUR_RESULT') == rva('CALL_DETOUR_CALL') + 5
+    assert text(code('CALL_DETOUR_RESULT')) == ['nop', 'test al, al']
+    # The direct Serpen hunt after the Morgard one: edx 0, flag 0.
+    assert rva('CALL_SERPEN_HUNT_ARGS') + len(code('CALL_SERPEN_HUNT_ARGS')) == rva('CALL_SERPEN_HUNT_CALL')
+    assert text(code('CALL_SERPEN_HUNT_ARGS')) == ['mov rcx, rsi', 'xor edx, edx', 'xor r8d, r8d']
+    assert 0 < rva('CALL_SERPEN_HUNT_CALL') - rva('CALL_HUNT_CALL') <= 0x50
+    # Inside the direct hunt (between its prologue and the commit's).
+    hunt = value('CALL_HUNT')
+    for name in ('CALL_ENEMIES_CALL', 'CALL_STRENGTH_CALL', 'CALL_THREAT_CALL', 'CALL_ANSWER_CODE',
+                 'CALL_ANSWER_TICK', 'CALL_ANSWER_SUCCESS', 'CALL_RECORD_NONE', 'CALL_HUNT_ENTRY'):
+        assert hunt <= rva(name) < value('CALL_COMMIT'), name
+    # The enemy count: four register arguments; refusal 9 when over 2.
+    args = text(code('CALL_ENEMIES_ARGS'))
+    assert rva('CALL_ENEMIES_ARGS') + len(code('CALL_ENEMIES_ARGS')) == rva('CALL_ENEMIES_CALL')
+    assert args[0] == 'mov rcx, rsi' and [line.split(',')[0] for line in args[1:]] == ['mov edx', 'mov r8', 'mov r9'], args
+    assert text(code('CALL_ENEMIES_PROLOGUE'))[-1] == 'sub rsp, 0x38'
+    result = text(code('CALL_ENEMIES_RESULT'))
+    assert rva('CALL_ENEMIES_RESULT') == rva('CALL_ENEMIES_CALL') + 5
+    assert result[:2] == ['nop', 'cmp eax, 2'] and result[2].startswith('jbe '), result
+    assert 0 < rva('CALL_ENEMIES_REFUSE') - (rva('CALL_ENEMIES_RESULT') + len(code('CALL_ENEMIES_RESULT'))) <= 0x30
+    assert text(code('CALL_ENEMIES_REFUSE')) == ['mov cl, 9']
+    # The strength check: six arguments; refusal 11 when false.
+    args = text(code('CALL_STRENGTH_ARGS'))
+    assert rva('CALL_STRENGTH_ARGS') + len(code('CALL_STRENGTH_ARGS')) == rva('CALL_STRENGTH_CALL')
+    stores = sorted(int(m.group(1), 16) for line in args
+                    for m in [re.fullmatch(r'mov qword ptr \[rsp \+ (0x[0-9a-f]+)\], \w+', line)] if m)
+    assert stores == [0x20, 0x28] and 'mov rcx, rsi' in args, args
+    assert text(code('CALL_STRENGTH_FRAME')) == ['lea rbp, [rsp + 0x80]']
+    assert rva('CALL_STRENGTH_FRAME') == rva('CALL_STRENGTH_PROLOGUE') + len(code('CALL_STRENGTH_PROLOGUE'))
+    d = frame_argument(code('CALL_STRENGTH_PROLOGUE'), 6) - 0x80
+    assert text(code('CALL_STRENGTH_LAST_ARG')) == [f'mov rsi, qword ptr [rbp + {d:#x}]']
+    result = text(code('CALL_STRENGTH_RESULT'))
+    assert rva('CALL_STRENGTH_RESULT') == rva('CALL_STRENGTH_CALL') + 5
+    assert result[0] == 'nop' and result[2] == 'test al, al' and result[3].startswith('je '), result
+    refuse_block = rva('CALL_STRENGTH_RESULT') + int(result[3].split()[-1], 16)
+    assert 0 < rva('CALL_STRENGTH_REFUSE') - refuse_block <= 0x20, hex(refuse_block)
+    assert text(code('CALL_STRENGTH_REFUSE')) == ['mov cl, 0xb']
+    # The threat check: five arguments (one stack store; it reads the fifth
+    # after eight pushes and its sub); true goes on to refusal 10, false
+    # (je) to the strength check's block.
+    args = text(code('CALL_THREAT_ARGS'))
+    assert rva('CALL_THREAT_ARGS') + len(code('CALL_THREAT_ARGS')) == rva('CALL_THREAT_CALL')
+    stores = [line for line in args if line.startswith('mov qword ptr [rsp + ')]
+    assert len(stores) == 1 and stores[0].startswith('mov qword ptr [rsp + 0x20], ') and 'mov rcx, rsi' in args, args
+    last = frame_argument(code('CALL_THREAT_PROLOGUE'), 5)
+    assert text(code('CALL_THREAT_LAST_ARG')) == [f'mov rbx, qword ptr [rsp + {last:#x}]']
+    assert 0 < rva('CALL_THREAT_LAST_ARG') - rva('CALL_THREAT_PROLOGUE') <= 0x20
+    result = text(code('CALL_THREAT_RESULT'))
+    assert rva('CALL_THREAT_RESULT') == rva('CALL_THREAT_CALL') + 5
+    assert result[0] == 'nop' and result[2] == 'test al, al' and result[3].startswith('je '), result
+    strength_block = rva('CALL_THREAT_RESULT') + int(result[3].split()[-1], 16)
+    assert 0 < rva('CALL_STRENGTH_ARGS') - strength_block <= 0x10, hex(strength_block)
+    assert text(code('CALL_THREAT_REFUSE')) == ['mov cl, 0xa']
+    assert hunt < rva('CALL_THREAT_REFUSE') < rva('CALL_THREAT_CALL')
+    # Team plan offsets off rsi: the record's None byte by k * 0x20, the
+    # answer record by k * 0x10 (tick; the code at + 8: 4 at its first
+    # refusal, 12 at a commit).
+    rec = value('CALL_RECORD_NONE')
+    assert value('CALL_RECORD_STRIDE') == 0x20
+    assert text(code('CALL_RECORD_NONE')) == ['shl eax, 5', f'cmp byte ptr [rsi + rax + {rec:#x}], 2']
+    answer = value('CALL_ANSWER')
+    assert value('CALL_ANSWER_STRIDE') == 0x10
+    assert text(code('CALL_ANSWER_TICK')) == ['shl rcx, 4', f'mov qword ptr [rsi + rcx + {answer:#x}], rax']
+    assert text(code('CALL_ANSWER_CODE')) == [f'mov word ptr [rsi + r12 + {answer + 8:#x}], 4']
+    assert text(code('CALL_ANSWER_SUCCESS')) == [f'mov byte ptr [rsi + rcx + {answer + 8:#x}], 0xc']
 
 
 def verify_sources(profile, root=ROOT):
@@ -870,6 +892,7 @@ def verify_sources(profile, root=ROOT):
         assert numbers(declaration(adapter, site)) == [int(anchors[name]['rva'], 16)], name
         assert bytes(numbers(declaration(adapter, value))).hex() == anchors[name]['bytes'], name
     verify_signal_fields(anchors, folder)
+    verify_team_call(anchors, folder)
     # Further worker sends (0.6.5: a drain loop): the table's list and the
     # profile's WORKER_EXTRA_BYTES_<n> anchors name the same calls.
     extra = numbers(declaration(adapter, 'WORKER_EXTRA_SITES'))
