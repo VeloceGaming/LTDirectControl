@@ -1,32 +1,29 @@
-//! Game 0.7.0: the signal family `SIGNALS`: the ping orders in every
-//! build since 1.7.1-dev13, the signal probe in research builds. Read
-//! from the code on 2026-11-02; the dev4 log (seen in game by the author,
-//! ten matches, 2026-11-03) confirmed the queue A
-//! layout and corrected three readings, marked below. The verifier checks each value against the
-//! executable (`SIGNAL_*` anchors in tools/native_profiles/0.7.0.json).
+//! Game 0.7.2 (Steam update of 2026-11-12): the signal family `SIGNALS`
+//! (the ping orders, the team call and the signal probe in research builds),
+//! carried from 0.7.1 on 2026-11-14 (docs/migration-0.7.2.md section 5):
+//! every value read again from the 0.7.2 executable and checked by the
+//! verifier against the `SIGNAL_*` and `CALL_*` anchors in
+//! tools/native_profiles/0.7.2.json.
 //!
-//! The site is the per-player AI step's call to the team broadcast, right
-//! after the step's prologue: `call broadcast(brain, context, player, sim,
-//! receiver)`. The hook calls the broadcast first, then reads the brain's
-//! queues, so the step player's own new calls are already in them.
-//!
-//! Superseded 2026-11-03: the last two arguments were read as the
-//! simulation and its vtable. The step unpacks a pair {sim, receiver} into
-//! them (`mov r15, [rsi]; mov rax, [rsi + 8]` at 0xf16dc4), so the fourth is
-//! the simulation itself and the fifth the receiver state the delivery reads
-//! its mode and delay from (read from the code).
-//!
-//! Since 1.7.1-dev6 the probe also follows each call in an inbox to its
-//! fate, at five more call sites inside the delivery (see "Delivery" below).
-//! Superseded 2026-11-05 (1.7.3-dev1): the late drop and the gate sites
-//! were removed with the research delivery probe; the heard and scene
-//! sites remain.
+//! The explanations below were written for 0.7.0 and 0.7.1 and carried with
+//! the values: the addresses and offsets they name in the text are those
+//! versions'. What 0.7.2 changed is in docs/migration-0.7.2.md section 5:
+//! the simulation's fields were reordered (the AI environment moved from its
+//! start to `SIGNAL_SIM_ENV`; the world tick and the units table moved), the
+//! brain grew (its fields moved), the team plan starts at brain + 0x100, and
+//! the AI environment's kind-0 object grew.
+
+/// The AI environment inside the simulation: a trait object, data pointer
+/// then vtable (`mov rcx, [sim + 0x380]; mov rax, [sim + 0x388]; call
+/// [rax + 0x40]` in the receive handler's cases; at the simulation's start
+/// on 0.7.1).
+pub(crate) const SIGNAL_SIM_ENV: usize = 0x380;
 
 /// The per-player AI step's call to the broadcast.
-pub(crate) const SIGNAL_SITE: usize = 0xf16de7;
-pub(crate) const SIGNAL_BYTES: [u8; 5] = [0xe8, 0xb4, 0xf5, 0xff, 0xff];
+pub(crate) const SIGNAL_SITE: usize = 0x1170cff;
+pub(crate) const SIGNAL_BYTES: [u8; 5] = [0xe8, 0x8c, 0xf5, 0xff, 0xff];
 /// The broadcast itself, and its opening bytes.
-pub(crate) const SIGNAL_ORIGINAL: usize = 0xf163a0;
+pub(crate) const SIGNAL_ORIGINAL: usize = 0x1170290;
 pub(crate) const SIGNAL_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x88,
     0x01, 0x00, 0x00,
@@ -46,9 +43,9 @@ pub(crate) const SIGNAL_PROLOGUE: [u8; 19] = [
 /// Entry: due tick @0, sender @8, 15 @0xc (the game's delay), tag @0x10,
 /// lane @0x11, Mia's missing enemy @0x14, target entity id @0x18 (seen in
 /// game).
-pub(crate) const SIGNAL_TEAM_QUEUE_A: usize = 0x1ee8;
-pub(crate) const SIGNAL_TEAM_QUEUE_B: usize = 0x1ea0;
-pub(crate) const SIGNAL_TEAM_LIST_C: usize = 0x1eb8;
+pub(crate) const SIGNAL_TEAM_QUEUE_A: usize = 0x2598;
+pub(crate) const SIGNAL_TEAM_QUEUE_B: usize = 0x2550;
+pub(crate) const SIGNAL_TEAM_LIST_C: usize = 0x2568;
 /// The player planner state: its index in the team (0..4, a dword) and its
 /// side (0 or 1; superseded 2026-11-03: read as an identity until the dev4
 /// log showed only 0 and 1, one value per team).
@@ -68,7 +65,7 @@ pub(crate) const SIGNAL_RECEIVER_STATE: usize = 0x8;
 pub(crate) const SIGNAL_STATE_DELAY: usize = 0x12f8;
 /// The simulation's current tick (the broadcast and the delivery compare
 /// due ticks with it).
-pub(crate) const SIGNAL_WORLD_TICK: usize = 0x1b8;
+pub(crate) const SIGNAL_WORLD_TICK: usize = 0x390;
 /// The player state's owner: his champion's entity id, a u64 (seen in game:
 /// the dev6 log, two matches, 2026-11-03, every brain's own champion at
 /// +0x8, and the same at +0x8c0; not read from the code). Since 1.7.1-dev7
@@ -83,7 +80,7 @@ pub(crate) const SIGNAL_PLAYER_ENTITY: usize = 0x8;
 /// has a second caller besides the one hooked below, so these count both):
 /// eight u64 from +0x12c0: recv, ignored, in_battle, no_help, too_far,
 /// low_hp, bail, join.
-pub(crate) const SIGNAL_JOIN_STATS: usize = 0x12c0;
+pub(crate) const SIGNAL_JOIN_STATS: usize = 0x1540;
 
 // Delivery (1.7.1-dev6), read from the code on 2026-11-03. The delivery
 // 0xe75a60 (called from 0xe381b0 and 0xe4dc10) drains the inbox entries
@@ -104,15 +101,15 @@ pub(crate) const SIGNAL_JOIN_STATS: usize = 0x12c0;
 
 /// The two calls of the receive handler 0xe67300(brain, context, ?, player
 /// state, pair, sender, &signal, extra).
-pub(crate) const SIGNAL_HEARD_SITES: [usize; 2] = [0xe65f25, 0xe660ef];
+pub(crate) const SIGNAL_HEARD_SITES: [usize; 2] = [0xe701c5, 0xe7038f];
 pub(crate) const SIGNAL_HEARD_BYTES: [[u8; 5]; 2] = [
-    [0xe8, 0xd6, 0x13, 0x00, 0x00],
-    [0xe8, 0x0c, 0x12, 0x00, 0x00],
+    [0xe8, 0xe6, 0x13, 0x00, 0x00],
+    [0xe8, 0x1c, 0x12, 0x00, 0x00],
 ];
-pub(crate) const SIGNAL_HEARD_ORIGINAL: usize = 0xe67300;
+pub(crate) const SIGNAL_HEARD_ORIGINAL: usize = 0xe715b0;
 pub(crate) const SIGNAL_HEARD_PROLOGUE: [u8; 19] = [
-    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x81, 0xec, 0x68,
-    0x04, 0x00, 0x00,
+    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x81, 0xec, 0x48,
+    0x05, 0x00, 0x00,
 ];
 /// The handler's Battle, BattleHelp and BattleDive cases opening a scene:
 /// `call 0xe662f0(brain, context, ?, player state, pair, sender, reason,
@@ -124,12 +121,12 @@ pub(crate) const SIGNAL_HEARD_PROLOGUE: [u8; 19] = [
 /// Superseded 2026-11-03 (1.7.1-dev7): dev6 read reason 3 as Battle and
 /// the call before it as a target lookup; the tick stamped at brain +
 /// 0xc40 belongs to tag 1 (Mia), not BattleDive.
-pub(crate) const SIGNAL_SCENE_SITE: usize = 0xe67580;
-pub(crate) const SIGNAL_SCENE_BYTES: [u8; 5] = [0xe8, 0x6b, 0xed, 0xff, 0xff];
-pub(crate) const SIGNAL_SCENE_ORIGINAL: usize = 0xe662f0;
+pub(crate) const SIGNAL_SCENE_SITE: usize = 0xe71853;
+pub(crate) const SIGNAL_SCENE_BYTES: [u8; 5] = [0xe8, 0x38, 0xed, 0xff, 0xff];
+pub(crate) const SIGNAL_SCENE_ORIGINAL: usize = 0xe70590;
 pub(crate) const SIGNAL_SCENE_PROLOGUE: [u8; 19] = [
-    0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x88,
-    0x09, 0x00, 0x00,
+    0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x48,
+    0x0b, 0x00, 0x00,
 ];
 
 /// The AI environment (a trait object at the start of the simulation, the
@@ -139,12 +136,12 @@ pub(crate) const SIGNAL_SCENE_PROLOGUE: [u8; 19] = [
 /// kind 0 the receive handler opens no scene for a call (read from the
 /// code, 2026-11-03; both dev6 matches were kind 0, seen in game).
 pub(crate) const SIGNAL_ENV_VTABLES: &[(usize, u8)] = &[
-    (0x40398e0, u8::MAX),
-    (0x40a2530, 0),
-    (0x40c9f28, 0),
-    (0x40a33a0, 1),
-    (0x40a3f98, 2),
-    (0x40c9898, 2),
+    (0x4126d38, u8::MAX),
+    (0x41e8ba8, 0),
+    (0x4180168, 0),
+    (0x41e9c70, 1),
+    (0x41ea630, 2),
+    (0x417fab8, 2),
 ];
 
 // The scene call's answer (1.7.1-dev8), read from the code on 2026-11-03:
@@ -164,24 +161,24 @@ pub(crate) const SIGNAL_MARK: u32 = 0x4c54_5047;
 /// at most 1 means in battle. In the in-battle branch, for kind 0 with the
 /// target within 150 units, the scene opener itself sets it to 1 and its
 /// argument (+0x16a8) to the target unit's [+0x5b8] (0xe66566).
-pub(crate) const SIGNAL_SCENE_KIND: usize = 0x16a0;
-pub(crate) const SIGNAL_SCENE_ARG: usize = 0x16a8;
+pub(crate) const SIGNAL_SCENE_KIND: usize = 0x1ba0;
+pub(crate) const SIGNAL_SCENE_ARG: usize = 0x1ba8;
 /// The scene block the set-scene function 0xe72740 writes after a join
 /// (0xe729ee..0xe72a83): +0x15f0 = 1, the world tick, the target's
 /// position (x, y), the distance (milli-units), a byte. It returns before
 /// writing when the distance is under 250 units (0x3d091).
-pub(crate) const SIGNAL_SCENE_BLOCK: usize = 0x15f0;
-pub(crate) const SIGNAL_SCENE_TICK: usize = 0x1638;
-pub(crate) const SIGNAL_SCENE_POS: usize = 0x1648;
-pub(crate) const SIGNAL_SCENE_DIST: usize = 0x1658;
-pub(crate) const SIGNAL_SCENE_FLAG: usize = 0x1688;
+pub(crate) const SIGNAL_SCENE_BLOCK: usize = 0x1870;
+pub(crate) const SIGNAL_SCENE_TICK: usize = 0x18b8;
+pub(crate) const SIGNAL_SCENE_POS: usize = 0x18c8;
+pub(crate) const SIGNAL_SCENE_DIST: usize = 0x18d8;
+pub(crate) const SIGNAL_SCENE_FLAG: usize = 0x1908;
 /// A join pushes an Ok reply onto list C (`SIGNAL_TEAM_LIST_C`, 24-byte
 /// entries): tag 9 at +0, a qword 0 at +8 (0xe66f59), then `join` rises.
 /// The probe logs the new entry's tag as read (`replyC=`).
 /// The simulation's units, two sides of five pointers: the unit of player
 /// (side, index) is `[sim + 0x238 + (side * 5 + index) * 8]` (the receive
 /// handler's own read at 0xe67387, the scene opener's at 0xe664e5).
-pub(crate) const SIGNAL_SIM_UNITS: usize = 0x238;
+pub(crate) const SIGNAL_SIM_UNITS: usize = 0x210;
 /// A unit's fields the scene opener judges by (u64 each): position x (y 8
 /// bytes on), move speed, max hp and hp (low_hp: hp * 100 / max hp under
 /// 50, an unsigned division).
@@ -196,20 +193,20 @@ pub(crate) const SIGNAL_UNIT_HP: usize = 0x668;
 
 /// The team plan inside the brain (TeamPlan, Debug formatter 0xe801a0):
 /// the objective setter's first argument is `brain + SIGNAL_TEAM_PLAN`.
-pub(crate) const SIGNAL_TEAM_PLAN: usize = 0xe8;
+pub(crate) const SIGNAL_TEAM_PLAN: usize = 0x100;
 /// The objective, 3 bytes (tag, byte 1, byte 2; tag 0xff none): the setter
 /// writes them at team plan + 0xd5d (0xec3a5f, 0xec3a69); the HideLine case
 /// tests the tag for 0xff (0xe6782d).
-pub(crate) const SIGNAL_OBJECTIVE: usize = 0xe45;
+pub(crate) const SIGNAL_OBJECTIVE: usize = 0xfe6;
 /// The team plan's trace flag (team plan + 0x748): when it is not 0 the
 /// setter allocates a trace record (0xec3851); the probe then does not call
 /// it.
-pub(crate) const SIGNAL_TRACE_ON: usize = 0x830;
+pub(crate) const SIGNAL_TRACE_ON: usize = 0x908;
 /// The objective setter `0xec3820(team plan, objective u24 in edx,
 /// &Location)`. With tracing off (0xec3a28..0xec3a7f) it clears side
 /// fields by the new tag and writes the 3 bytes, calling nothing; the
 /// Location is read only with tracing on. Its first 30 bytes.
-pub(crate) const SIGNAL_OBJECTIVE_SETTER: usize = 0xec3820;
+pub(crate) const SIGNAL_OBJECTIVE_SETTER: usize = 0xeb8a70;
 pub(crate) const SIGNAL_OBJECTIVE_PROLOGUE: [u8; 30] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x08, 0x01, 0x00, 0x00, 0x48,
     0x8d, 0xac, 0x24, 0x80, 0x00, 0x00, 0x00, 0x48, 0xc7, 0x85, 0x80, 0x00, 0x00, 0x00,
@@ -219,8 +216,8 @@ pub(crate) const SIGNAL_OBJECTIVE_PROLOGUE: [u8; 30] = [
 /// and `SIGNAL_SCENE_ARG`: dev8 named them the scene kind (superseded
 /// 2026-11-03, investigation-team-ai.md section 11); the dev8 lines keep
 /// the old names.
-pub(crate) const SIGNAL_BIG_PLAN: usize = 0x16a0;
-pub(crate) const SIGNAL_BIG_PLAN_ARG: usize = 0x16a8;
+pub(crate) const SIGNAL_BIG_PLAN: usize = 0x1ba0;
+pub(crate) const SIGNAL_BIG_PLAN_ARG: usize = 0x1ba8;
 /// The brain's believed enemy positions (VisionTrackingState, formatter
 /// 0xe7ab30), five entries per field by the enemy player's index (+0x8b0
 /// of his player state, 0xecbf86): position (x, y u64, 1000 per unit; 16
@@ -233,10 +230,10 @@ pub(crate) const SIGNAL_BIG_PLAN_ARG: usize = 0x16a8;
 /// differences in milli-units, with no square root; 10^12 ((1000 units)^2)
 /// stands for an enemy whose unit is missing (0xecc09e). The team-AI
 /// document and the dev10 brief call it a distance.
-pub(crate) const SIGNAL_VISION_POS: usize = 0xbf0;
-pub(crate) const SIGNAL_VISION_SEEN: usize = 0xc68;
-pub(crate) const SIGNAL_VISION_CHECKED: usize = 0xc90;
-pub(crate) const SIGNAL_VISION_DISTANCE: usize = 0xcb8;
+pub(crate) const SIGNAL_VISION_POS: usize = 0xd88;
+pub(crate) const SIGNAL_VISION_SEEN: usize = 0xe00;
+pub(crate) const SIGNAL_VISION_CHECKED: usize = 0xe28;
+pub(crate) const SIGNAL_VISION_DISTANCE: usize = 0xe50;
 // The inbox's HideLine (tag 6; tag 7 HideLineToo takes the same case,
 // 0xe67353, jump table 0x400feac): after its lane rules, a receiver with
 // no objective, in roster slot 0, 2, 3 or 4, told its own lane gets
@@ -252,7 +249,7 @@ pub(crate) const SIGNAL_VISION_DISTANCE: usize = 0xcb8;
 /// 0x20 the mode gate (0xeb72d0), 0x21 the Serpen respawn rule (0xeb74ac,
 /// the tick at `team_plan + 0xd0`); 0x24 and 0x23 in the Morgard handler
 /// (0xeb7831, 0xeb7871), meaning not read. Read only.
-pub(crate) const SIGNAL_OBJECTIVE_REASON: usize = 0x1b0;
+pub(crate) const SIGNAL_OBJECTIVE_REASON: usize = 0x1c8;
 /// The big plan's lane by its tag, from its Debug formatter 0xe766c0 (jump
 /// table 0x4010114 by tag - 2; every payload at `big plan + 8`) and each
 /// payload's own formatter: PassiveLine (3) `line` at payload + 0x11c
@@ -261,7 +258,7 @@ pub(crate) const SIGNAL_OBJECTIVE_REASON: usize = 0x1b0;
 /// (0x112762c). One byte each, the game's Line enum: its formatters' name
 /// tables give 0 Top, 1 Mid, 2 Bottom. Read only.
 pub(crate) const SIGNAL_PLAN_LANES: &[(u64, usize)] =
-    &[(3, 0x17c4), (4, 0x16c1), (10, 0x16db), (13, 0x16b0)];
+    &[(3, 0x1cc4), (4, 0x1bc1), (10, 0x1bd3), (13, 0x1bb0)];
 
 // 1.7.1-dev13, read from the code on 2026-11-04: the ping orders' reads
 // and calls (docs/investigation-team-ai.md section 14; the handler's cases
@@ -272,7 +269,7 @@ pub(crate) const SIGNAL_PLAN_LANES: &[(u64, usize)] =
 /// `mov [r13 + 0xd0], rax` at 0xeb72d8 after the 0x20 store, both the world
 /// tick). A standing request stops on a permanent reason only when this
 /// tick is newer than its own write. Read only.
-pub(crate) const SIGNAL_OBJECTIVE_REASON_TICK: usize = 0x1b8;
+pub(crate) const SIGNAL_OBJECTIVE_REASON_TICK: usize = 0x1d0;
 // Superseded 2026-11-04 (1.7.1-dev17): the inbox's BattleStop (tag 5) and
 // Mia (tag 1) calls, inert in kind 0 (their cases end at the environment's
 // kind check), and dev15's BattleStop record (brain + 0x890, the research
@@ -306,11 +303,11 @@ pub(crate) const SIGNAL_PLAN_PASSIVE_LINE: u64 = 3;
 /// together (`mov word [rsi + 0x116], 0x101` at 0xe56886) and `push_basis`
 /// (`mov byte [rsi + 0x11f], 5` at 0xe568a8). `line` is PassiveLine's entry
 /// of `SIGNAL_PLAN_LANES` (0x17c4).
-pub(crate) const SIGNAL_PLAN_HOLD_WAVE: usize = 0x17be;
-pub(crate) const SIGNAL_PLAN_WAITING: usize = 0x17bf;
-pub(crate) const SIGNAL_PLAN_SPLIT_ROLE: usize = 0x17c0;
-pub(crate) const SIGNAL_PLAN_REGROUP_NOW: usize = 0x17c2;
-pub(crate) const SIGNAL_PLAN_PUSH_BASIS: usize = 0x17c7;
+pub(crate) const SIGNAL_PLAN_HOLD_WAVE: usize = 0x1cbe;
+pub(crate) const SIGNAL_PLAN_WAITING: usize = 0x1cbf;
+pub(crate) const SIGNAL_PLAN_SPLIT_ROLE: usize = 0x1cc0;
+pub(crate) const SIGNAL_PLAN_REGROUP_NOW: usize = 0x1cc2;
+pub(crate) const SIGNAL_PLAN_PUSH_BASIS: usize = 0x1cc7;
 /// The fight plan's run-away latch `well_runaway` (BattlePlan + 0x20 and +
 /// 0x28 with the plan at brain + 0x16a0): an Option, the tag u64 and the
 /// tick it runs to. Its update reads it at every think outside the fountain
@@ -321,8 +318,8 @@ pub(crate) const SIGNAL_PLAN_PUSH_BASIS: usize = 0x17c7;
 /// `[[receiver + 8] + 0x12f8]`, `SIGNAL_STATE_DELAY`) at 0xefcde7..0xefce01.
 /// RunAway does not end the plan: the done test ends a Battle only at sub
 /// goal End (`cmp dword [rcx + 0xe0], 4` at 0xf15928).
-pub(crate) const SIGNAL_BATTLE_RUNAWAY: usize = 0x16c0;
-pub(crate) const SIGNAL_BATTLE_RUNAWAY_TICK: usize = 0x16c8;
+pub(crate) const SIGNAL_BATTLE_RUNAWAY: usize = 0x1bc0;
+pub(crate) const SIGNAL_BATTLE_RUNAWAY_TICK: usize = 0x1bc8;
 /// The handler's bottom-support rule (0xe40a6b..0xe40dd3), which sets
 /// `hold_wave` and `waiting` itself before the sub plan choice. Its gates,
 /// in order:
@@ -341,7 +338,7 @@ pub(crate) const SIGNAL_BATTLE_RUNAWAY_TICK: usize = 0x16c8;
 /// (0xe40ad7..0xe40b1d); the viewed match is kind 0.
 pub(crate) const SIGNAL_SUPPORT_SLOT: u8 = 4;
 pub(crate) const SIGNAL_SUPPORT_MODES: u16 = 0x1ab;
-pub(crate) const SIGNAL_SUPPORT_SIM_WORDS: [usize; 2] = [0x218, 0x220];
+pub(crate) const SIGNAL_SUPPORT_SIM_WORDS: [usize; 2] = [0x1f0, 0x1f8];
 
 // The pits' clock (1.7.1-dev18 and dev22), read from the code on
 // 2026-11-04 (docs/investigation-team-ai.md section 29), published once a
@@ -353,7 +350,7 @@ pub(crate) const SIGNAL_SUPPORT_SIM_WORDS: [usize; 2] = [0x218, 0x220];
 // The spawn ticks are words of the AI environment's kind-0 object (its kind
 // method 0x16ab380 returns `rcx + 0xf078` beside kind 0): Serpen + 0x1e0
 // (0xed4726), Morgard + 0x1b0 (0xed1c22); Serpen is alive while + 0x1d8 is
-// not 0 (0xed4ad0).
+// not 0 (0xed4ad0). The addresses here are 0.7.0's.
 //
 // Superseded 2026-11-05 (1.7.3-dev1): the take order's team play (the
 // publisher pick, the shared sync and its records, the hunt plans, the plan
@@ -363,12 +360,114 @@ pub(crate) const SIGNAL_RECEIVER_WORLD: usize = 0x20;
 pub(crate) const SIGNAL_WORLD_OTHER_RALLY: usize = 0x7168;
 pub(crate) const SIGNAL_RALLY: [usize; 2] = [0x7108, 0x70e8];
 pub(crate) const SIGNAL_RALLY_STRIDE: usize = 0x10;
-pub(crate) const SIGNAL_ENV_OBJECT: usize = 0xf078;
+pub(crate) const SIGNAL_ENV_OBJECT: usize = 0x14700;
 pub(crate) const SIGNAL_SPAWN_TICK: [usize; 2] = [0x1e0, 0x1b0];
 pub(crate) const SIGNAL_SERPEN_ALIVE: usize = 0x1d8;
 
-// The team call (1.7.3-dev6: a Take at a pit is the team's own objective
-// call; docs/investigation-morgard-call.md) is built for 0.7.1 only: no
-// table here, so nothing is hooked and a Take at a pit uses the team
-// strategy and the walk.
-pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> = None;
+// The team call (1.7.3-dev6; the shared halves are `native_adapter/team_call.rs`
+// and `windows/team_call.rs`), read from the 0.7.1 code on 2026-11-05 and
+// 2026-11-06 (docs/investigation-morgard-call.md sections 9 to 13) and
+// anchored as `CALL_*` in tools/native_profiles/0.7.1.json. Superseded
+// 2026-11-06: the commit probe of 1.7.3-dev2 to dev5 (`PROBE_*`), which also
+// read the hesitation roll and Morgard's team plan fields at every step.
+
+/// Body 2's two calls of the team play commit 0xe9ab70: a at 0xeafc79 (the
+/// normal case), b at 0xeaf922 (a monster spawns in 7 to 12 s). Each passes
+/// (team plan, ?, player state, context; three on the stack) and tests `al`.
+pub(crate) const CALL_COMMIT_SITES: [usize; 2] = [0xeb7e2c, 0xeb7964];
+pub(crate) const CALL_COMMIT_BYTES: [[u8; 5]; 2] = [
+    [0xe8, 0x9f, 0xc5, 0xfe, 0xff],
+    [0xe8, 0x67, 0xca, 0xfe, 0xff],
+];
+pub(crate) const CALL_COMMIT: usize = 0xea43d0;
+pub(crate) const CALL_COMMIT_PROLOGUE: [u8; 19] = [
+    0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0xd8,
+    0x06, 0x00, 0x00,
+];
+/// The direct hunt commit 0xe96e90 for Morgard after the commit's loop
+/// (0xe9b60e: edx = 1, r8d = 0; twelve arguments, it reads up to the
+/// twelfth): `al` true commits the team (the commit then returns true).
+pub(crate) const CALL_HUNT_SITE: usize = 0xea4e5e;
+pub(crate) const CALL_HUNT_BYTES: [u8; 5] = [0xe8, 0x4d, 0xb3, 0xff, 0xff];
+pub(crate) const CALL_HUNT: usize = 0xea01b0;
+pub(crate) const CALL_HUNT_PROLOGUE: [u8; 19] = [
+    0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x28,
+    0x06, 0x00, 0x00,
+];
+/// The same direct hunt for Serpen: the Morgard pass's detour (0xe9b56c:
+/// r8d = 1, edx = 0; taken when Morgard's slack is over 4 s) and the call
+/// after the Morgard one (0xe9b64e: edx = 0, r8d = 0).
+pub(crate) const CALL_DETOUR_SITE: usize = 0xea4dbd;
+pub(crate) const CALL_DETOUR_BYTES: [u8; 5] = [0xe8, 0xee, 0xb3, 0xff, 0xff];
+pub(crate) const CALL_SERPEN_HUNT_SITE: usize = 0xea4e9e;
+pub(crate) const CALL_SERPEN_HUNT_BYTES: [u8; 5] = [0xe8, 0x0d, 0xb3, 0xff, 0xff];
+/// Inside the direct hunt: the count of enemies going for the monster
+/// 0xe92650 (four arguments in registers; `cmp eax, 2; jbe` after it,
+/// refusal 9 above 2, 0xe97a10).
+pub(crate) const CALL_ENEMIES_SITE: usize = 0xea0e61;
+pub(crate) const CALL_ENEMIES_BYTES: [u8; 5] = [0xe8, 0xba, 0xab, 0xff, 0xff];
+pub(crate) const CALL_ENEMIES: usize = 0xe9ba20;
+pub(crate) const CALL_ENEMIES_PROLOGUE: [u8; 16] = [
+    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x38,
+];
+/// Inside the direct hunt: the threat check 0xe99ee0 behind refusal 10,
+/// asked when the teammates in reach are fewer than the mask count + 2
+/// (five arguments; `test al, al; je` after it: true goes on to refusal 10
+/// unless the strong flag is set, false to the strength check; 0xe97ac8).
+pub(crate) const CALL_THREAT_SITE: usize = 0xea0f10;
+pub(crate) const CALL_THREAT_BYTES: [u8; 5] = [0xe8, 0x2b, 0x28, 0x00, 0x00];
+pub(crate) const CALL_THREAT: usize = 0xea3740;
+pub(crate) const CALL_THREAT_PROLOGUE: [u8; 16] = [
+    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x68,
+];
+/// Inside the direct hunt: the final strength check 0xe945c0 (six
+/// arguments; `test al, al; je` after it, refusal 11 when false,
+/// 0xe97bb1).
+pub(crate) const CALL_STRENGTH_SITE: usize = 0xea1043;
+pub(crate) const CALL_STRENGTH_BYTES: [u8; 5] = [0xe8, 0xf8, 0xc7, 0xff, 0xff];
+pub(crate) const CALL_STRENGTH: usize = 0xe9d840;
+pub(crate) const CALL_STRENGTH_PROLOGUE: [u8; 19] = [
+    0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x18,
+    0x01, 0x00, 0x00,
+];
+/// Team plan offsets, as the direct hunt reads them off its first argument
+/// (the commit's, passed on): the record's None byte, + 0xb6b + k * 0x20
+/// (2 = no play; 0xe97cb5), and the hunt's answer record, + 0x4f8 + k * 0x10
+/// (the tick, 0xe9730a; the reason code at + 8, 0xe970df; 12 = committed,
+/// 0xe97bdc; two detail bytes at + 9 and + 0xa).
+pub(crate) const CALL_RECORD_NONE: usize = 0xb6b;
+pub(crate) const CALL_RECORD_STRIDE: usize = 0x20;
+pub(crate) const CALL_ANSWER: usize = 0x4f8;
+pub(crate) const CALL_ANSWER_STRIDE: usize = 0x10;
+
+pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> =
+    Some(crate::native_adapter::team_call::TeamCall {
+        commit_sites: CALL_COMMIT_SITES,
+        commit_bytes: CALL_COMMIT_BYTES,
+        commit: CALL_COMMIT,
+        commit_prologue: &CALL_COMMIT_PROLOGUE,
+        hunt_site: CALL_HUNT_SITE,
+        hunt_bytes: CALL_HUNT_BYTES,
+        hunt: CALL_HUNT,
+        hunt_prologue: &CALL_HUNT_PROLOGUE,
+        detour_site: CALL_DETOUR_SITE,
+        detour_bytes: CALL_DETOUR_BYTES,
+        serpen_hunt_site: CALL_SERPEN_HUNT_SITE,
+        serpen_hunt_bytes: CALL_SERPEN_HUNT_BYTES,
+        enemies_site: CALL_ENEMIES_SITE,
+        enemies_bytes: CALL_ENEMIES_BYTES,
+        enemies: CALL_ENEMIES,
+        enemies_prologue: &CALL_ENEMIES_PROLOGUE,
+        threat_site: CALL_THREAT_SITE,
+        threat_bytes: CALL_THREAT_BYTES,
+        threat: CALL_THREAT,
+        threat_prologue: &CALL_THREAT_PROLOGUE,
+        strength_site: CALL_STRENGTH_SITE,
+        strength_bytes: CALL_STRENGTH_BYTES,
+        strength: CALL_STRENGTH,
+        strength_prologue: &CALL_STRENGTH_PROLOGUE,
+        record_none: CALL_RECORD_NONE,
+        record_stride: CALL_RECORD_STRIDE,
+        answer: CALL_ANSWER,
+        answer_stride: CALL_ANSWER_STRIDE,
+    });

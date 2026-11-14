@@ -786,10 +786,16 @@ fn spectator_filter_covers_press_release_and_preserves_mouse_zoom() {
 }
 #[test]
 fn windows_hash_rel32_and_forwarding_abi() {
-    assert_eq!(
-        relative_call(STEER_SITE, STEER_ORIGINAL).unwrap(),
-        STEER_BYTES
-    );
+    // The steering table is the movement family's: checked where that
+    // family is reviewed (0.7.2 carries it later, 1.7.4-dev1).
+    let on = |family: u32| ENABLED & family != 0;
+    use crate::native_profile::family;
+    if on(family::MOVEMENT) {
+        assert_eq!(
+            relative_call(STEER_SITE, STEER_ORIGINAL).unwrap(),
+            STEER_BYTES
+        );
+    }
     ORIGINAL_STEER.store(fake_steer as *const () as usize, Ordering::Release);
     unsafe {
         steer_hook(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
@@ -825,34 +831,40 @@ fn windows_hash_rel32_and_forwarding_abi() {
         assert_ne!(*rva, WORKER_SITE);
     }
     assert_eq!(relative_call(VIEW_SITE, VIEW_ORIGINAL).unwrap(), VIEW_BYTES);
-    assert_eq!(relative_jump(MOVE_SITE, MOVE_ORIGINAL).unwrap(), MOVE_BYTES);
+    if on(family::MOVEMENT) {
+        assert_eq!(relative_jump(MOVE_SITE, MOVE_ORIGINAL).unwrap(), MOVE_BYTES);
+    }
     assert_eq!(
         relative_call(INPUT_SITE, INPUT_ORIGINAL).unwrap(),
         INPUT_BYTES
     );
-    assert_eq!(
-        relative_call(ATTACK_SITE, ATTACK_ORIGINAL).unwrap(),
-        ATTACK_BYTES
-    );
+    if on(family::COMBAT) {
+        assert_eq!(
+            relative_call(ATTACK_SITE, ATTACK_ORIGINAL).unwrap(),
+            ATTACK_BYTES
+        );
+        assert_eq!(
+            relative_call(AUTO_ATTACK_SITE, ATTACK_ORIGINAL).unwrap(),
+            AUTO_ATTACK_BYTES
+        );
+        for slot in 0..3 {
+            assert_eq!(
+                relative_call(SKILL_SITES[slot], SKILL_ORIGINALS[slot]).unwrap(),
+                SKILL_BYTES[slot]
+            );
+        }
+    }
     ORIGINAL_ATTACK.store(fake_attack as *const () as usize, Ordering::Release);
     unsafe {
         attack_hook(11, 22, 33);
     }
     assert_eq!(*RECEIVED.lock().unwrap(), vec![11, 22, 33]);
-    assert_eq!(
-        relative_call(AUTO_ATTACK_SITE, ATTACK_ORIGINAL).unwrap(),
-        AUTO_ATTACK_BYTES
-    );
     unsafe {
         auto_attack_hook(44, 55, 66);
     }
     assert_eq!(*RECEIVED.lock().unwrap(), vec![44, 55, 66]);
-    for slot in 0..3 {
-        assert_eq!(
-            relative_call(SKILL_SITES[slot], SKILL_ORIGINALS[slot]).unwrap(),
-            SKILL_BYTES[slot]
-        );
-        ORIGINAL_SKILLS[slot].store(fake_attack as *const () as usize, Ordering::Release);
+    for (slot, original) in ORIGINAL_SKILLS.iter().enumerate() {
+        original.store(fake_attack as *const () as usize, Ordering::Release);
         unsafe {
             skill_hook(slot, 11, 22, 33);
         }
@@ -1172,9 +1184,9 @@ fn an_inline_cancel_event_is_built_the_way_the_game_builds_it() {
         std::ptr::write_unaligned((list + 0x10) as *mut usize, length + 1);
     }
     unsafe extern "system" fn append_nothing(_: usize, _: usize) {}
-    // The event list's entry: 0x70 bytes on Beta 2, 0x90 on 0.7.0 (read
-    // from the stop event and the game's own inline builds).
-    assert_eq!((GAME, event.entry), ("0.7.0", 0x90));
+    // The event list's entry: 0x70 bytes on Beta 2, 0x90 on 0.7.0 and 0.7.2
+    // (read from the stop event and the game's own inline builds).
+    assert_eq!((GAME, event.entry), ("0.7.2", 0x90));
     let mut entries = vec![0xabu8; 4 * event.entry];
     let mut list = [4usize, entries.as_mut_ptr() as usize, 1];
     let holder = list.as_mut_ptr() as usize;
@@ -1244,10 +1256,42 @@ fn the_assets_check_covers_the_fields_each_version_reads() {
     // (0.6.4/0.6.5: +0x30..+0x50). Hand checks, docs/migration-0.7.0b2.md.
     // 0.7.0: the getter and its callee are Beta 2's instruction for
     // instruction, so the same fields (docs/migration-0.7.0.md).
+    // 0.7.1 and 0.7.2: the getter and its callee are 0.7.0's instruction for
+    // instruction, field offsets included (docs/migration-0.7.2.md).
     let furthest_getter_field = match GAME {
-        "0.7.0" | "0.7.1" => 0x4b8,
+        "0.7.1" | "0.7.2" => 0x4b8,
         other => panic!("no Assets measurement for {other}"),
     };
     let size = TOOLTIP_ASSETS_READ_SIZE;
     assert!(size >= furthest_getter_field + 8 && size <= 0x1000);
+}
+#[test]
+fn every_shop_table_address_lies_in_the_image_when_the_shop_is_enabled() {
+    // 1.7.4-dev3 crashed at a match start: the buyer report read a placeholder
+    // (`usize::MAX - n`) the 0.7.2 table still held. An enabled family's
+    // addresses must all be real ones.
+    if ENABLED & crate::native_profile::family::SHOP == 0 {
+        return;
+    }
+    let size = IMAGE_SIZE as usize;
+    let mut addresses: Vec<usize> = BUYER_CODE.iter().map(|(_, rva, _)| *rva).collect();
+    addresses.extend(
+        BUYER_SLOTS
+            .iter()
+            .flat_map(|(_, slot, thunk)| [*slot, *thunk]),
+    );
+    addresses.extend(SHOP_SLOTS.iter().flat_map(|(slot, thunk)| [*slot, *thunk]));
+    addresses.extend([
+        SHOP_SLOT_GATE,
+        SHOP_SLOT_GATE + SHOP_SLOT_JA,
+        GOLD_GETTER,
+        BUILD_LEN_SITE,
+        BUILD_PTR_SITE,
+    ]);
+    for rva in addresses {
+        assert!(
+            (0x1000..size).contains(&rva),
+            "{GAME}: {rva:#x} outside the image"
+        );
+    }
 }

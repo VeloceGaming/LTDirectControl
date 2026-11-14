@@ -275,7 +275,7 @@ the rest is open. The order that worked, and what to play for each:
 | Outline | Hover and target outlines on both teams |
 | Readers | Research builds only (`--features research`): the live skill reader that records shapes for the preview table. Public builds leave this family out, so a release does not need it. With Log detail set to Verbose, one match per group of champions, then `python tools/audit_previews.py`: it lists every skill the reader did not understand |
 | Tooltips | Ability numbers on a few champions, including a new one and a mod one |
-| Stats | "Athlete stat rules" On, then back to the main menu: the log says `STATRULE installed sites=33` on 0.6.4, 35 from 0.6.5 (`unavailable` names the site that differs). With `"practice_mode": 1` in controls.json, cast a projectile skill and a circle skill at the pinned enemies: the readout names shape B and shape A. One normal match with the rules On |
+| Stats | "Athlete stat rules" On, then back to the main menu: the log says `STATRULE installed sites=33` on 0.6.4, 35 from 0.6.5, 40 on 0.7.2 (`unavailable` names the site that differs). With `"practice_mode": 1` in controls.json, cast a projectile skill and a circle skill at the pinned enemies: the readout names shape B and shape A. One normal match with the rules On |
 
 For skill shapes, a field's meaning is settled by what the game shows, not
 by its position: ask for a screenshot of the skill's real area before

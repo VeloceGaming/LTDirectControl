@@ -119,13 +119,18 @@ pub(super) unsafe fn check_setter(base: usize) -> String {
     }
 }
 /// The AI environment's kind-0 object (the monsters' spawn ticks), when
-/// the environment is kind 0 (directly or inside the wrapper).
+/// the environment is kind 0 (directly or inside the wrapper). The
+/// environment is a trait object at `SIGNAL_SIM_ENV` in the simulation; the
+/// wrapper holds its inner one at its own start.
 pub(super) unsafe fn env_object(simulation: usize) -> Option<usize> {
     use crate::native_adapter::signal_fate::{env_kind, ENV_WRAPPER};
     let base = verified_base()?;
     let rva = |v: u64| (v as usize).checked_sub(base);
-    let mut data = word(simulation, 0)? as usize;
-    let mut kind = env_kind(SIGNAL_ENV_VTABLES, rva(word(simulation, 8)?)?)?;
+    let mut data = word(simulation, SIGNAL_SIM_ENV)? as usize;
+    let mut kind = env_kind(
+        SIGNAL_ENV_VTABLES,
+        rva(word(simulation, SIGNAL_SIM_ENV + 8)?)?,
+    )?;
     if kind == ENV_WRAPPER {
         kind = env_kind(SIGNAL_ENV_VTABLES, rva(word(data, 8)?)?)?;
         data = word(data, 0)? as usize;

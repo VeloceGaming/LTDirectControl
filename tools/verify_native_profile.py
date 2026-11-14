@@ -186,15 +186,20 @@ def verify_signal_fields(anchors, folder):
     assert bytes.fromhex('4b8d0cbf') in code('SIGNAL_QUEUE_B_APPEND')
     assert bytes.fromhex('488d0c5b') in code('SIGNAL_LIST_C_APPEND')
     # The hooked call passes team, context, player and simulation in
-    # rcx, rdx, r8, r9 (mov rcx, rbx; mov rdx, [rbp+0x120]; mov r8, rdi;
-    # mov r9, r15) right before it.
-    assert code('SIGNAL_STEP_ARGUMENTS').endswith(bytes.fromhex('4889d9488b95200100004989f84d89f9'))
+    # rcx, rdx, r8, r9 right before it (0.7.1: mov rcx, rbx; mov rdx,
+    # [rbp+0x120]; mov r8, rdi; mov r9, r15). The game's own registers are
+    # not compared: they change with each update (0.7.2: r12 for r15).
+    args = text(code('SIGNAL_STEP_ARGUMENTS'))
     step = int(anchors['SIGNAL_STEP_ARGUMENTS']['rva'], 16) + len(code('SIGNAL_STEP_ARGUMENTS'))
     assert step == int(anchors['SIGNAL_STEP_CALL']['rva'], 16)
+    assert re.fullmatch(r'mov rcx, \w+', args[-4]) and re.fullmatch(r'mov rdx, qword ptr \[rbp \+ 0x[0-9a-f]+\]', args[-3]), args
+    assert re.fullmatch(r'mov r8, \w+', args[-2]), args
     # The step unpacks the pair: r9 = [pair], the stack argument = [pair + 8]
-    # (mov r15, [rsi]; mov rax, [rsi + 8]; ...; mov [rsp + 0x20], rax).
-    assert code('SIGNAL_STEP_ARGUMENTS').startswith(bytes.fromhex('4c8b3e488b4608'))
-    assert bytes.fromhex('4889442420') in code('SIGNAL_STEP_ARGUMENTS')
+    # (0.7.1: mov r15, [rsi]; mov rax, [rsi + 8]; ...; mov [rsp + 0x20], rax).
+    sim = re.fullmatch(r'mov (\w+), qword ptr \[(\w+)\]', args[0])
+    assert sim and args[1] == f'mov rax, qword ptr [{sim.group(2)} + 8]', args
+    assert args[-1] == f'mov r9, {sim.group(1)}', args
+    assert 'mov qword ptr [rsp + 0x20], rax' in args, args
     verify_signal_delivery(anchors, signals, code)
     verify_signal_environment(anchors, signals, code)
     verify_signal_answer(anchors, signals, code)
@@ -298,24 +303,58 @@ def verify_drive_windows(anchors, signals, code):
             'SIGNAL_SUPPORT_LANE': [f'cmp R, byte ptr [R + {line:#x}]'],
             'SIGNAL_SUPPORT_HOLD_WRITE': [f'mov byte ptr [R + {hold:#x}], R'],
             'SIGNAL_SUPPORT_WAIT_WRITE': [f'mov byte ptr [R + {waiting:#x}], R']}
-    bases = set()
+    # 0.7.1 keeps the brain in one register for the whole rule. 0.7.2
+    # reloads it from one frame slot before each read (each anchor then
+    # starts with that load), and reaches the waiting write by a jump from
+    # the hold write's block with the register unchanged.
+    bases, slots = set(), set()
     for name, shape in rule.items():
-        assert masked(code(name)) == shape, (name, text(code(name)))
-        bases |= {re.search(r'\[(\w+) \+', line).group(1) for line in text(code(name))}
-    assert len(bases) == 1, bases
+        lines = text(code(name))
+        load = re.fullmatch(r'mov (\w+), qword ptr \[rbp \+ (0x[0-9a-f]+)\]', lines[0])
+        if load:
+            slots.add(load.group(2))
+            lines = lines[1:]
+        assert [_REGISTER.sub('R', line) for line in lines[:len(shape)]] == shape, (name, text(code(name)))
+        base = {re.search(r'\[(\w+) \+', line).group(1) for line in lines[:len(shape)]}
+        assert len(base) == 1, (name, base)
+        if load:
+            assert base == {load.group(1)}, (name, lines)
+        elif name != 'SIGNAL_SUPPORT_WAIT_WRITE' or not slots:
+            bases |= base
+    if slots:
+        assert len(slots) == 1 and not bases, (slots, bases)
+        hold = int(anchors['SIGNAL_SUPPORT_HOLD_WRITE']['rva'], 16)
+        wait = int(anchors['SIGNAL_SUPPORT_WAIT_WRITE']['rva'], 16)
+        reg = re.search(r'\[(\w+) \+', text(code('SIGNAL_SUPPORT_WAIT_WRITE'))[0]).group(1)
+        flow = list(_DISASSEMBLER.disasm(code('SIGNAL_SUPPORT_HOLD_WRITE'), hold))
+        assert flow[0].op_str.startswith(f'{reg}, '), flow[0].op_str
+        assert flow[-1].mnemonic == 'jmp' and int(flow[-1].op_str, 16) == wait, flow[-1].op_str
+        assert not any(i.op_str.split(',')[0] == reg for i in flow[1:]), 'hold block writes the brain register'
+    else:
+        assert len(bases) == 1, bases
     # The latch: BattlePlan + 0x20 (tag) and + 0x28 (tick), the plan at
     # brain + SIGNAL_BIG_PLAN; set to (1, now + 5 x the clock word), read
     # against the world tick, cleared once reached.
     tag, tick = value('SIGNAL_BATTLE_RUNAWAY') - plan, value('SIGNAL_BATTLE_RUNAWAY_TICK') - plan
     assert (tag, tick) == (0x20, 0x28)
-    world = disp(value('SIGNAL_WORLD_TICK'))
-    assert code('SIGNAL_RUNAWAY_SET') == (bytes.fromhex('488b80') + disp(value('SIGNAL_STATE_DELAY'))
-                                          + bytes.fromhex('488d0480') + bytes.fromhex('480386') + world
-                                          + bytes.fromhex('48c747') + bytes([tag]) + disp(1)
-                                          + bytes.fromhex('488947') + bytes([tick]))
-    assert code('SIGNAL_RUNAWAY_TAG_READ') == bytes.fromhex('807f') + bytes([tag]) + b'\0'
-    assert code('SIGNAL_RUNAWAY_TICK_READ') == bytes.fromhex('488b86') + world + bytes.fromhex('483b47') + bytes([tick])
-    assert code('SIGNAL_RUNAWAY_CLEAR') == bytes.fromhex('48c747') + bytes([tag]) + disp(0)
+    # The plan in one register throughout (rdi on 0.7.1, r15 on 0.7.2); the
+    # simulation in another (0.7.2 loads it from a frame slot first).
+    world = value('SIGNAL_WORLD_TICK')
+    latch = text(code('SIGNAL_RUNAWAY_SET'))
+    assert latch[:2] == [f'mov rax, qword ptr [rax + {value("SIGNAL_STATE_DELAY"):#x}]', 'lea rax, [rax + rax*4]'], latch
+    if len(latch) == 6:
+        assert re.fullmatch(r'mov \w+, qword ptr \[rbp \+ 0x[0-9a-f]+\]', latch[2]), latch
+        latch = latch[:2] + latch[3:]
+    sim = re.fullmatch(rf'add rax, qword ptr \[(\w+) \+ {world:#x}\]', latch[2])
+    plan_reg = re.fullmatch(rf'mov qword ptr \[(\w+) \+ {tag:#x}\], 1', latch[3])
+    assert len(latch) == 5 and sim and plan_reg, latch
+    reg = plan_reg.group(1)
+    assert latch[4] == f'mov qword ptr [{reg} + {tick:#x}], rax', latch
+    assert text(code('SIGNAL_RUNAWAY_TAG_READ')) == [f'cmp byte ptr [{reg} + {tag:#x}], 0']
+    reads = text(code('SIGNAL_RUNAWAY_TICK_READ'))
+    assert re.fullmatch(rf'mov rax, qword ptr \[\w+ \+ {world:#x}\]', reads[0]), reads
+    assert reads[1:] == [f'cmp rax, qword ptr [{reg} + {tick:#x}]'], reads
+    assert text(code('SIGNAL_RUNAWAY_CLEAR')) == [f'mov qword ptr [{reg} + {tag:#x}], 0']
     # Battle ends only at sub goal End (4): RunAway (3) keeps the plan.
     assert code('SIGNAL_BATTLE_DONE') == bytes.fromhex('83b9e000000004')
     # The plan tags: Battle raw 0 and 1, PassiveLine 3 (its lane entry).
@@ -346,13 +385,18 @@ def verify_ping_orders(anchors, signals, code):
     # 0x20 store; mov [rcx + tick], rax after the 0x21 store.
     tick = value('SIGNAL_OBJECTIVE_REASON_TICK')
     assert tick == value('SIGNAL_OBJECTIVE_REASON') + 8
-    assert code('SIGNAL_REASON_TICK_MODE_GATE') == bytes.fromhex('498985') + disp(tick - plan)
-    assert code('SIGNAL_REASON_TICK_SERPEN') == bytes.fromhex('488981') + disp(tick - plan)
-    assert rva('SIGNAL_REASON_TICK_MODE_GATE') == rva('SIGNAL_REASON_MODE_GATE') + len(code('SIGNAL_REASON_MODE_GATE'))
-    assert rva('SIGNAL_REASON_TICK_SERPEN') == rva('SIGNAL_REASON_SERPEN') + len(code('SIGNAL_REASON_SERPEN'))
+    # Each tick store goes off the same register as its byte store (r13 and
+    # rcx on 0.7.1, rsi on 0.7.2).
+    for byte, store in (('SIGNAL_REASON_MODE_GATE', 'SIGNAL_REASON_TICK_MODE_GATE'),
+                        ('SIGNAL_REASON_SERPEN', 'SIGNAL_REASON_TICK_SERPEN')):
+        base = re.search(r'\[(\w+) \+', text(code(byte))[-1]).group(1)
+        assert text(code(store)) == [f'mov qword ptr [{base} + {tick - plan:#x}], rax'], store
+        assert rva(store) == rva(byte) + len(code(byte)), store
     for case in ('SIGNAL_MIA_CASE', 'SIGNAL_STOP_CASE'):
-        # [pair] (the environment), call [vtable + 0x40], test rax, rax; je.
-        assert bytes.fromhex('488b3f488b0f488b4708ff50404885c00f84') in code(case), case
+        # [pair] (the simulation), its environment, call [vtable + 0x40],
+        # test rax, rax; je.
+        assert in_order(text(code(case)), ['mov rdi, qword ptr [rdi]', *environment_reads('rdi', signals),
+                                           'call qword ptr [rax + 0x40]', 'test rax, rax']), case
     # Mia: mov ebx, [rax + 4] (the enemy index), then after the check the
     # world tick into [rsi + rbx * 8 + 0xc40].
     mia = code('SIGNAL_MIA_CASE')
@@ -467,7 +511,10 @@ def verify_signal_levers(anchors, signals, code):
     assert bytes.fromhex('8886') + disp(value('SIGNAL_OBJECTIVE') - plan + 2) in stores
     assert bytes.fromhex('668986') + in_plan('SIGNAL_OBJECTIVE') in stores
     assert bytes.fromhex('4881c4080100005b5f5e415e415f5dc3') in stores
-    assert bytes.fromhex('e8') not in stores[:stores.index(bytes.fromhex('5b5f5e415e415f5dc3'))]
+    # No call before the ret (by instruction: 0.7.2's displacements hold an
+    # 0xe8 byte).
+    head = text(stores[:stores.index(bytes.fromhex('5b5f5e415e415f5dc3'))])
+    assert not any(line.startswith('call') for line in head), head
     # The handler's dispatch: tag - 1 (dec ecx; cmp ecx, 10) through the
     # table (lea r10, [rip + d]); HideLine and HideLineToo share the case.
     dispatch = code('SIGNAL_HANDLER_DISPATCH')
@@ -502,11 +549,16 @@ def verify_signal_levers(anchors, signals, code):
     assert target == value('SIGNAL_OBJECTIVE_SETTER')
     # The vision table: the position base kept in a frame slot ([rbp +
     # 0x2d0] on 0.7.0) from the team plan in another ([rbp + 0x2f0]).
+    # 0.7.1: mov rax, [rbp + plan]; lea r15, [rax + pos]; mov [rbp + base],
+    # r15. 0.7.2 keeps the base in rdi and stores an unrelated register
+    # between the lea and its store.
     base = text(code('SIGNAL_VISION_BASE'))
-    assert len(base) == 3, base
+    assert len(base) in (3, 4), base
     plan_slot = re.fullmatch(r'mov rax, qword ptr \[rbp \+ (0x[0-9a-f]+)\]', base[0]).group(1)
-    assert base[1] == f'lea r15, [rax + {value("SIGNAL_VISION_POS") - plan:#x}]', base
-    base_slot = re.fullmatch(r'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], r15', base[2]).group(1)
+    lea = re.fullmatch(rf'lea (\w+), \[rax \+ {value("SIGNAL_VISION_POS") - plan:#x}\]', base[1])
+    assert lea, base
+    base_slot = re.fullmatch(rf'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], {lea.group(1)}', base[-1]).group(1)
+    assert all(lea.group(1) not in line.split(',')[0] for line in base[2:-1]), base
     vision = code('SIGNAL_VISION_STORES')
     lines = masked(vision)
     # By the enemy's player index, his unit from the units table (its base
@@ -516,9 +568,13 @@ def verify_signal_levers(anchors, signals, code):
     assert f'lea R, [R + {value("SIGNAL_SIM_UNITS"):#x}]' in units
     # Seen and checked = the world tick, into the team plan from its slot.
     assert f'mov R, qword ptr [R + {value("SIGNAL_WORLD_TICK"):#x}]' in lines
-    assert f'mov r15, qword ptr [rbp + {plan_slot}]' in text(vision)
+    # The team plan from its slot (into r15 on 0.7.1, rdi on 0.7.2), then
+    # seen and checked written off that register.
+    plan_reg = next(re.fullmatch(rf'mov (\w+), qword ptr \[rbp \+ {plan_slot}\]', line).group(1)
+                    for line in text(vision) if re.fullmatch(rf'mov \w+, qword ptr \[rbp \+ {plan_slot}\]', line))
     for name in ('SIGNAL_VISION_SEEN', 'SIGNAL_VISION_CHECKED'):
-        assert f'mov qword ptr [R + R*8 + {value(name) - plan:#x}], R' in lines, name
+        assert re.search(rf'mov qword ptr \[{plan_reg} \+ \w+\*8 \+ {value(name) - plan:#x}\], \w+',
+                         '\n'.join(text(vision))), name
     # The distance is squared: imul, imul, add, stored; no root.
     assert f'mov R, qword ptr [R + {value("SIGNAL_UNIT_POS"):#x}]' in lines
     assert f'mov R, qword ptr [R + {value("SIGNAL_UNIT_POS") + 8:#x}]' in lines
@@ -526,7 +582,7 @@ def verify_signal_levers(anchors, signals, code):
                             f'mov qword ptr [R + R*8 + {value("SIGNAL_VISION_DISTANCE") - plan:#x}], R'])
     assert not any(line.startswith('sqrt') for line in lines)
     # The position: index * 16 into the base, x then y.
-    assert f'mov r15, qword ptr [rbp + {base_slot}]' in text(vision)
+    assert any(re.fullmatch(rf'mov \w+, qword ptr \[rbp \+ {base_slot}\]', line) for line in text(vision))
     assert in_order(lines, ['shl R, 4', 'mov qword ptr [R + R], R', 'mov qword ptr [R + R + 8], R'])
     # Five entries each: positions (16 bytes), the Mia stamps, then seen,
     # checked and the distance (8 bytes); the big plan is the dev8 kind.
@@ -549,11 +605,16 @@ def verify_plan_lanes(anchors, signals, code):
     def rel(data, at):
         return struct.unpack_from('<i', data, at)[0]
     reason = struct.pack('<I', value('SIGNAL_OBJECTIVE_REASON') - value('SIGNAL_TEAM_PLAN'))
-    # mov byte [r13 + reason], 0x20; mov rcx, [rsp + 0x48]; mov byte [rcx + reason], 0x21.
-    assert code('SIGNAL_REASON_MODE_GATE') == bytes.fromhex('41c685') + reason + bytes([0x20])
+    # mov byte [r13 + reason], 0x20; mov rcx, [rsp + 0x48]; mov byte [rcx +
+    # reason], 0x21 (0.7.1). 0.7.2 keeps the team plan in rsi for both and
+    # loads nothing before the second.
+    at = struct.unpack('<I', reason)[0]
+    assert masked(code('SIGNAL_REASON_MODE_GATE')) == [f'mov byte ptr [R + {at:#x}], 0x20']
     serpen = text(code('SIGNAL_REASON_SERPEN'))
-    assert re.fullmatch(r'mov rcx, qword ptr \[rsp \+ 0x[0-9a-f]+\]', serpen[0]), serpen
-    assert serpen[1:] == [f'mov byte ptr [rcx + {struct.unpack("<I", reason)[0]:#x}], 0x21'], serpen
+    if len(serpen) == 2:
+        assert re.fullmatch(r'mov rcx, qword ptr \[rsp \+ 0x[0-9a-f]+\]', serpen[0]), serpen
+    assert len(serpen) in (1, 2), serpen
+    assert masked(code('SIGNAL_REASON_SERPEN'))[-1] == f'mov byte ptr [R + {at:#x}], 0x21', serpen
     # mov rax, [rcx]; sub rax, 2; ...; lea rax, [rip + table]; jmp.
     dispatch = code('SIGNAL_PLAN_DISPATCH')
     assert dispatch.startswith(bytes.fromhex('488b014883e802'))
@@ -583,6 +644,16 @@ def verify_plan_lanes(anchors, signals, code):
         reg = load.split()[1].rstrip(',')
         leas = [re.fullmatch(rf'lea \w+, \[{reg} \+ (0x[0-9a-f]+|[0-9]+)\]', line) for line in lines]
         assert field in [int(m.group(1), 0) for m in leas if m], tag
+
+
+def environment_reads(simulation, signals):
+    """The two loads of the AI environment's trait object off the simulation
+    register: data into rcx, vtable into rax (0.7.1 at the simulation's
+    start, 0.7.2 at + 0x380)."""
+    env = numbers(declaration(signals, 'SIGNAL_SIM_ENV'))[0]
+    data = f'[{simulation}]' if env == 0 else f'[{simulation} + {env:#x}]'
+    vtable = env + 8 if env + 8 < 10 else f'{env + 8:#x}'  # as the disassembler prints it
+    return [f'mov rcx, qword ptr {data}', f'mov rax, qword ptr [{simulation} + {vtable}]']
 
 
 def verify_signal_environment(anchors, signals, code):
@@ -617,6 +688,8 @@ def verify_signal_environment(anchors, signals, code):
                                  ('SIGNAL_HELP_KIND_CHECK', 2, '0f84')]:
         body = code(name)
         assert bytes.fromhex('ff5040') in body, name
+        # The environment off the simulation ([pair]): SIGNAL_SIM_ENV.
+        assert in_order(text(body), ['mov rax, qword ptr [rdi]', *environment_reads('rax', signals)]), name
         at = body.index(bytes([0xb1, reason]) + bytes.fromhex('4885c0'))
         assert body[at + 5:].startswith(bytes.fromhex(branch)), name
         end = int(anchors[name]['rva'], 16) + len(body)
@@ -722,31 +795,77 @@ def verify_team_call(anchors, folder):
         d = frame_argument(code(f'CALL_{what}_PROLOGUE'), last) - 0x80
         assert text(code(f'CALL_{what}_LAST_ARG')) == [f'mov rcx, qword ptr [rbp + {d:#x}]'], what
     side, index = value('SIGNAL_PLAYER_SIDE'), value('SIGNAL_PLAYER_INDEX')
+    # The commit's calls pass the team plan in rcx (rsi), something in rdx,
+    # the player state in r8 and r9, three on the stack. 0.7.1 loads r8 from a
+    # frame slot among the arguments and body 2 reads the side and index
+    # from that slot after the call. 0.7.2 copies r8 from a register before
+    # the arguments (CALL_COMMIT_PLAYER_SET_*, with r8 untouched up to the
+    # call) and copies it again after call b (CALL_COMMIT_RESULT_B_GAP), then
+    # reads the side and index off r8.
     for x in ('A', 'B'):
         args = text(code(f'CALL_COMMIT_ARGS_{x}'))
         assert rva(f'CALL_COMMIT_ARGS_{x}') + len(code(f'CALL_COMMIT_ARGS_{x}')) == rva(f'CALL_COMMIT_CALL_{x}'), x
-        assert args[0] == 'mov rcx, rsi' and args[1].startswith('mov rdx, ') and args[3].startswith('mov r9, '), args
-        player = re.fullmatch(r'mov r8, qword ptr \[rbp \+ (0x[0-9a-f]+)\]', args[2]).group(1)
-        # Body 2 reads the side and index off that same slot.
+        assert args[0] == 'mov rcx, rsi' and args[1].startswith('mov rdx, ') and args[-1].startswith('mov r9, '), args
+        loads = [line for line in args if line.startswith('mov r8, ')]
         reads = text(code('CALL_COMMIT_PLAYER'))
-        assert reads[0] == f'mov rax, qword ptr [rbp + {player}]', reads
-        # The result: test al, al right after (b: after one mov r8).
+        if loads:
+            assert len(args) == 4 and loads == [args[2]], args
+            player = re.fullmatch(r'mov r8, qword ptr \[rbp \+ (0x[0-9a-f]+)\]', args[2]).group(1)
+            # Body 2 reads the side and index off that same slot.
+            assert reads[0] == f'mov rax, qword ptr [rbp + {player}]', reads
+        else:
+            before = list(_DISASSEMBLER.disasm(code(f'CALL_COMMIT_PLAYER_SET_{x}'), rva(f'CALL_COMMIT_PLAYER_SET_{x}')))
+            source = re.fullmatch(r'r8, (\w+)', before[0].op_str).group(1)
+            assert before[0].mnemonic == 'mov', before[0]
+            # Nothing between the copy and the arguments writes r8.
+            gap = rva(f'CALL_COMMIT_ARGS_{x}') - rva(f'CALL_COMMIT_PLAYER_SET_{x}')
+            assert 0 < gap <= 0x40 and len(code(f'CALL_COMMIT_PLAYER_SET_{x}')) == 3, x
+            if x == 'B':
+                assert text(code('CALL_COMMIT_RESULT_B_GAP')) == [f'mov r8, {source}']
+                assert rva('CALL_COMMIT_RESULT_B_GAP') == rva('CALL_COMMIT_CALL_B') + 5
+                assert all(re.search(r'\[r8 \+', line) for line in reads if '0x820' in line or '0x8b0' in line), reads
+        # The result: test al, al right after (b: after one copy of r8).
         gap = rva(f'CALL_COMMIT_RESULT_{x}') - rva(f'CALL_COMMIT_CALL_{x}') - 5
-        assert gap in (0, 7) and shape(f'CALL_COMMIT_RESULT_{x}')[0] == 'test R, R', x
+        assert gap in (0, 3, 7) and shape(f'CALL_COMMIT_RESULT_{x}')[0] == 'test R, R', x
         assert text(code(f'CALL_COMMIT_RESULT_{x}'))[0] == 'test al, al', x
     assert f'mov R, qword ptr [R + {side:#x}]' in shape('CALL_COMMIT_PLAYER')
     assert f'mov R, dword ptr [R + {index:#x}]' in shape('CALL_COMMIT_PLAYER')
-    # The team plan: the commit keeps its first argument in rsi (and the
-    # player in r12) and passes rsi to each direct hunt as the first, which
-    # keeps it in rsi too; the hunt's record and answer reads go off rsi.
+    # The team plan: the commit keeps its first argument in rsi and passes
+    # rsi to each direct hunt as the first. The hunt keeps it in rsi (0.7.1)
+    # or in a frame slot it reloads before each use (0.7.2); its record and
+    # answer reads go off it.
     entry = text(code('CALL_COMMIT_ENTRY'))
-    assert 'mov rsi, rcx' in entry and 'mov r12, r8' in entry, entry
+    assert 'mov rsi, rcx' in entry and any(re.fullmatch(r'mov \w+, r8', line) for line in entry), entry
     assert 0 < rva('CALL_COMMIT_ENTRY') - rva('CALL_COMMIT_FRAME') <= 0x40
-    assert 'mov rsi, rcx' in text(code('CALL_HUNT_ENTRY'))
+    hunt_entry = text(code('CALL_HUNT_ENTRY'))
+    slot = next((m.group(1) for line in hunt_entry
+                 for m in [re.fullmatch(r'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], rcx', line)] if m), None)
+    assert 'mov rsi, rcx' in hunt_entry or slot, hunt_entry
     assert 0 < rva('CALL_HUNT_ENTRY') - rva('CALL_HUNT_FRAME') <= 0x30
+    plan = f'qword ptr [rbp + {slot}]' if slot else 'rsi'
+
+    def off_plan(name, pattern):
+        """The anchor's line matching pattern (its base register written
+        BASE) addresses the hunt's team plan: rsi, or a register the anchor
+        loaded from the plan's slot before it and kept."""
+        lines = text(code(name))
+        for k, line in enumerate(lines):
+            m = re.fullmatch(pattern.replace('BASE', r'(\w+)'), line)
+            if not m:
+                continue
+            base = m.group(1)
+            if not slot:
+                return base == 'rsi'
+            loads = [j for j in range(k) if lines[j] == f'mov {base}, {plan}']
+            return bool(loads) and not any(lines[j].startswith(f'mov {base},') for j in range(loads[-1] + 1, k))
+        return False
+
     # The direct Morgard hunt after the loop: edx 1, flag 0; true commits.
     assert rva('CALL_HUNT_ARGS') + len(code('CALL_HUNT_ARGS')) == rva('CALL_HUNT_CALL')
-    assert text(code('CALL_HUNT_ARGS')) == ['mov edx, 1', 'mov rcx, rsi', 'xor r8d, r8d']
+    # (0.7.2 copies r9 into rdi between them and the call; no argument changes.)
+    args = text(code('CALL_HUNT_ARGS'))
+    assert args[:3] == ['mov edx, 1', 'mov rcx, rsi', 'xor r8d, r8d'], args
+    assert all(re.fullmatch(r'mov (rbx|rdi|rsi|rbp|r1[2-5]), \w+', line) for line in args[3:]), args
     assert rva('CALL_HUNT_RESULT') == rva('CALL_HUNT_CALL') + 5
     assert text(code('CALL_HUNT_RESULT'))[:3] == ['mov ecx, eax', 'mov al, 1', 'test cl, cl']
     # The detour: the Morgard pass's call for Serpen (edx 0, flag 1); false
@@ -762,24 +881,39 @@ def verify_team_call(anchors, folder):
     # Inside the direct hunt (between its prologue and the commit's).
     hunt = value('CALL_HUNT')
     for name in ('CALL_ENEMIES_CALL', 'CALL_STRENGTH_CALL', 'CALL_THREAT_CALL', 'CALL_ANSWER_CODE',
-                 'CALL_ANSWER_TICK', 'CALL_ANSWER_SUCCESS', 'CALL_RECORD_NONE', 'CALL_HUNT_ENTRY'):
+                 'CALL_ANSWER_TICK', 'CALL_ANSWER_SUCCESS', 'CALL_RECORD_NONE', 'CALL_HUNT_ENTRY',
+                 'CALL_ENEMIES_REFUSE', 'CALL_STRENGTH_REFUSE', 'CALL_THREAT_REFUSE'):
         assert hunt <= rva(name) < value('CALL_COMMIT'), name
-    # The enemy count: four register arguments; refusal 9 when over 2.
+
+    def refusal(name, number):
+        """The refusal's code into a byte register: `mov cl, n` before a jump
+        to the record (0.7.1), `mov r14b, n` before the test (0.7.2)."""
+        line = text(code(name))
+        assert len(line) == 1 and re.fullmatch(rf'mov (cl|r14b), {number}', line[0]), (name, line)
+        return line[0].split()[1].rstrip(',')
+
+    # The enemy count: four register arguments, the team plan first; refusal
+    # 9 when over 2.
     args = text(code('CALL_ENEMIES_ARGS'))
     assert rva('CALL_ENEMIES_ARGS') + len(code('CALL_ENEMIES_ARGS')) == rva('CALL_ENEMIES_CALL')
-    assert args[0] == 'mov rcx, rsi' and [line.split(',')[0] for line in args[1:]] == ['mov edx', 'mov r8', 'mov r9'], args
+    assert args[0] == f'mov rcx, {plan}', args
+    assert [line.split(',')[0] for line in args[1:]] in (['mov edx', 'mov r8', 'mov r9'], ['movzx edx', 'mov r8', 'mov r9']), args
     assert text(code('CALL_ENEMIES_PROLOGUE'))[-1] == 'sub rsp, 0x38'
     result = text(code('CALL_ENEMIES_RESULT'))
     assert rva('CALL_ENEMIES_RESULT') == rva('CALL_ENEMIES_CALL') + 5
-    assert result[:2] == ['nop', 'cmp eax, 2'] and result[2].startswith('jbe '), result
-    assert 0 < rva('CALL_ENEMIES_REFUSE') - (rva('CALL_ENEMIES_RESULT') + len(code('CALL_ENEMIES_RESULT'))) <= 0x30
-    assert text(code('CALL_ENEMIES_REFUSE')) == ['mov cl, 9']
+    register = refusal('CALL_ENEMIES_REFUSE', 9)
+    if register == 'cl':
+        assert result[:2] == ['nop', 'cmp eax, 2'] and result[2].startswith('jbe '), result
+        assert 0 < rva('CALL_ENEMIES_REFUSE') - (rva('CALL_ENEMIES_RESULT') + len(code('CALL_ENEMIES_RESULT'))) <= 0x30
+    else:
+        assert result[:3] == ['nop', f'mov {register}, 9', 'cmp eax, 2'] and result[3].startswith('ja '), result
+        assert rva('CALL_ENEMIES_REFUSE') == rva('CALL_ENEMIES_RESULT') + 1
     # The strength check: six arguments; refusal 11 when false.
     args = text(code('CALL_STRENGTH_ARGS'))
     assert rva('CALL_STRENGTH_ARGS') + len(code('CALL_STRENGTH_ARGS')) == rva('CALL_STRENGTH_CALL')
     stores = sorted(int(m.group(1), 16) for line in args
                     for m in [re.fullmatch(r'mov qword ptr \[rsp \+ (0x[0-9a-f]+)\], \w+', line)] if m)
-    assert stores == [0x20, 0x28] and 'mov rcx, rsi' in args, args
+    assert stores == [0x20, 0x28] and f'mov rcx, {plan}' in args, args
     assert text(code('CALL_STRENGTH_FRAME')) == ['lea rbp, [rsp + 0x80]']
     assert rva('CALL_STRENGTH_FRAME') == rva('CALL_STRENGTH_PROLOGUE') + len(code('CALL_STRENGTH_PROLOGUE'))
     d = frame_argument(code('CALL_STRENGTH_PROLOGUE'), 6) - 0x80
@@ -787,37 +921,87 @@ def verify_team_call(anchors, folder):
     result = text(code('CALL_STRENGTH_RESULT'))
     assert rva('CALL_STRENGTH_RESULT') == rva('CALL_STRENGTH_CALL') + 5
     assert result[0] == 'nop' and result[2] == 'test al, al' and result[3].startswith('je '), result
-    refuse_block = rva('CALL_STRENGTH_RESULT') + int(result[3].split()[-1], 16)
-    assert 0 < rva('CALL_STRENGTH_REFUSE') - refuse_block <= 0x20, hex(refuse_block)
-    assert text(code('CALL_STRENGTH_REFUSE')) == ['mov cl, 0xb']
+    register = refusal('CALL_STRENGTH_REFUSE', '0xb')
+    if register == 'cl':
+        refuse_block = rva('CALL_STRENGTH_RESULT') + int(result[3].split()[-1], 16)
+        assert 0 < rva('CALL_STRENGTH_REFUSE') - refuse_block <= 0x20, hex(refuse_block)
+    else:
+        assert result[1] == f'mov {register}, 0xb' and rva('CALL_STRENGTH_REFUSE') == rva('CALL_STRENGTH_RESULT') + 1
     # The threat check: five arguments (one stack store; it reads the fifth
-    # after eight pushes and its sub); true goes on to refusal 10, false
-    # (je) to the strength check's block.
+    # after eight pushes and its sub; it reads no rcx, which 0.7.2 does not
+    # set); true goes on to refusal 10, false (je) to the strength check's
+    # block.
     args = text(code('CALL_THREAT_ARGS'))
     assert rva('CALL_THREAT_ARGS') + len(code('CALL_THREAT_ARGS')) == rva('CALL_THREAT_CALL')
     stores = [line for line in args if line.startswith('mov qword ptr [rsp + ')]
-    assert len(stores) == 1 and stores[0].startswith('mov qword ptr [rsp + 0x20], ') and 'mov rcx, rsi' in args, args
+    assert len(stores) == 1 and stores[0].startswith('mov qword ptr [rsp + 0x20], '), args
+    assert {line.split(',')[0] for line in args} >= {'mov rdx', 'mov r8', 'mov r9'}, args
     last = frame_argument(code('CALL_THREAT_PROLOGUE'), 5)
     assert text(code('CALL_THREAT_LAST_ARG')) == [f'mov rbx, qword ptr [rsp + {last:#x}]']
     assert 0 < rva('CALL_THREAT_LAST_ARG') - rva('CALL_THREAT_PROLOGUE') <= 0x20
     result = text(code('CALL_THREAT_RESULT'))
     assert rva('CALL_THREAT_RESULT') == rva('CALL_THREAT_CALL') + 5
-    assert result[0] == 'nop' and result[2] == 'test al, al' and result[3].startswith('je '), result
-    strength_block = rva('CALL_THREAT_RESULT') + int(result[3].split()[-1], 16)
+    test = result.index('test al, al')
+    assert result[0] == 'nop' and test in (1, 2) and result[test + 1].startswith('je '), result
+    strength_block = rva('CALL_THREAT_RESULT') + int(result[test + 1].split()[-1], 16)
     assert 0 < rva('CALL_STRENGTH_ARGS') - strength_block <= 0x10, hex(strength_block)
-    assert text(code('CALL_THREAT_REFUSE')) == ['mov cl, 0xa']
-    assert hunt < rva('CALL_THREAT_REFUSE') < rva('CALL_THREAT_CALL')
-    # Team plan offsets off rsi: the record's None byte by k * 0x20, the
-    # answer record by k * 0x10 (tick; the code at + 8: 4 at its first
-    # refusal, 12 at a commit).
+    register = refusal('CALL_THREAT_REFUSE', '0xa')
+    if register == 'cl':
+        assert hunt < rva('CALL_THREAT_REFUSE') < rva('CALL_THREAT_CALL')
+    else:
+        # After the call: true, not the strong flag, then refusal 10.
+        assert rva('CALL_THREAT_CALL') < rva('CALL_THREAT_REFUSE') < strength_block
+    # Team plan offsets: the record's None byte by k * 0x20, the answer
+    # record by k * 0x10 (tick; the code at + 8: 4 at its first refusal, 12
+    # at a commit).
     rec = value('CALL_RECORD_NONE')
     assert value('CALL_RECORD_STRIDE') == 0x20
-    assert text(code('CALL_RECORD_NONE')) == ['shl eax, 5', f'cmp byte ptr [rsi + rax + {rec:#x}], 2']
+    lines = text(code('CALL_RECORD_NONE'))
+    assert in_order(lines, ['shl eax, 5']) and off_plan('CALL_RECORD_NONE', rf'cmp byte ptr \[BASE \+ rax \+ {rec:#x}\], 2'), lines
+    assert lines.index('shl eax, 5') == len(lines) - 2, lines
     answer = value('CALL_ANSWER')
     assert value('CALL_ANSWER_STRIDE') == 0x10
-    assert text(code('CALL_ANSWER_TICK')) == ['shl rcx, 4', f'mov qword ptr [rsi + rcx + {answer:#x}], rax']
-    assert text(code('CALL_ANSWER_CODE')) == [f'mov word ptr [rsi + r12 + {answer + 8:#x}], 4']
-    assert text(code('CALL_ANSWER_SUCCESS')) == [f'mov byte ptr [rsi + rcx + {answer + 8:#x}], 0xc']
+    lines = text(code('CALL_ANSWER_TICK'))
+    assert lines[0] == 'shl rcx, 4' and off_plan('CALL_ANSWER_TICK', rf'mov qword ptr \[BASE \+ rcx \+ {answer:#x}\], rax'), lines
+    assert off_plan('CALL_ANSWER_CODE', rf'mov word ptr \[BASE \+ \w+ \+ {answer + 8:#x}\], 4'), text(code('CALL_ANSWER_CODE'))
+    assert off_plan('CALL_ANSWER_SUCCESS', rf'mov byte ptr \[BASE \+ rcx \+ {answer + 8:#x}\], 0xc'), text(code('CALL_ANSWER_SUCCESS'))
+
+
+# Which family reads a table file's constants. Everything not named here
+# (identity.rs, items.rs, the rest of layout.rs) is read by families that are
+# always reviewed together with the version. effects.rs belongs to the reader
+# family, which only research builds install and no profile reviews.
+_FAMILY_OF_FILE = {'signals.rs': 'signals', 'stat_sites.rs': 'stats', 'effects.rs': None}
+_FAMILY_OF_PREFIX = {'TOOLTIP_': 'tooltips'}
+
+
+def enabled_families(identity):
+    """The family names a version's `ENABLED` lists, lower case."""
+    return {name.lower() for name in re.findall(r'family::([A-Z]+)', declaration(identity, 'ENABLED'))}
+
+
+def verify_no_placeholders(profile, folder):
+    """No family the version enables still reads a draft value.
+
+    The draft marks an address it could not carry `usize::MAX - n` and a value
+    it only guessed with a REVIEW note. Both are fine in a family that stays
+    off, and a crash in one that is on: 1.7.4-dev3 read a placeholder in the
+    shop's buyer report, which no anchor covered.
+    """
+    families = set(profile.get('families', []))
+    for path in sorted(folder.glob('*.rs')):
+        if path.name in _FAMILY_OF_FILE and _FAMILY_OF_FILE[path.name] not in families:
+            continue
+        current = None
+        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+            m = re.match(r'\s*pub(?:\([a-z]+\))? (?:const|static) ([A-Z_0-9]+)', line)
+            if m:
+                current = m[1]
+            prefix = next((p for p in _FAMILY_OF_PREFIX if current and current.startswith(p)), None)
+            if prefix and _FAMILY_OF_PREFIX[prefix] not in families or line.lstrip().startswith('//!'):
+                continue
+            draft = 'usize::MAX' in line.split('//')[0] or 'REVIEW' in line
+            assert not draft, f'{path.name}:{number} ({current}) holds a draft value in an enabled family'
 
 
 def verify_sources(profile, root=ROOT):
@@ -835,6 +1019,12 @@ def verify_sources(profile, root=ROOT):
         found = re.findall(r'\b0x[0-9a-f]{6,7}\b', code)
         assert not found, f'{path.name} names addresses outside the tables: {found}'
     assert json.loads(declaration(identity, 'GAME')) == profile['game_version']
+    # The families the Rust tables switch on are exactly those the profile
+    # reviewed (a profile without a list reviews every family).
+    if 'families' in profile:
+        assert enabled_families(identity) == set(profile['families']), \
+            f'ENABLED {sorted(enabled_families(identity))} differs from the profile {profile["families"]}'
+    verify_no_placeholders(profile, folder)
     if 'minimap' in profile:
         assert f'include_str!("../../../../tools/native_profiles/{profile["game_version"]}.json")' in identity
         assert 'crate::minimap::native::plan(MINIMAP_PROFILE, base, constants_address)' in adapter
@@ -1055,7 +1245,7 @@ def verify(profile_path, executable=DEFAULT_EXE, check_sources=True):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', type=Path, default=ROOT/'tools/native_profiles/0.7.0.json')
+    parser.add_argument('--profile', type=Path, default=ROOT/'tools/native_profiles/0.7.2.json')
     parser.add_argument('--executable', type=Path, default=DEFAULT_EXE)
     args = parser.parse_args()
     p = verify(args.profile, args.executable)

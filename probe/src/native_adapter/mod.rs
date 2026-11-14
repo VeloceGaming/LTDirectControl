@@ -68,8 +68,8 @@ pub(crate) struct BlockStatus {
 macro_rules! hooks {
     ($default:expr, $($call:tt)+) => {
         match ACTIVE.load(Ordering::Acquire) {
-            1 => v070::windows::$($call)+,
-            2 => v071::windows::$($call)+,
+            1 => v071::windows::$($call)+,
+            2 => v072::windows::$($call)+,
             _ => $default,
         }
     };
@@ -330,7 +330,7 @@ pub fn arm_stop(
 pub fn capture_trace(label: &str, logger: &Logger) {
     #[cfg(all(windows, target_arch = "x86_64"))]
     hooks!(
-        v070::windows::capture_trace(label, logger),
+        v071::windows::capture_trace(label, logger),
         capture_trace(label, logger)
     );
     #[cfg(not(all(windows, target_arch = "x86_64")))]
@@ -344,7 +344,7 @@ pub fn capture_trace(label: &str, logger: &Logger) {
 pub fn thread_stack(thread: u64) -> Result<Vec<String>, &'static str> {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
-        hooks!(v070::windows::thread_stack(thread), thread_stack(thread))
+        hooks!(v071::windows::thread_stack(thread), thread_stack(thread))
     }
     #[cfg(not(all(windows, target_arch = "x86_64")))]
     {
@@ -356,7 +356,7 @@ pub fn thread_stack(thread: u64) -> Result<Vec<String>, &'static str> {
 pub fn thread_alive(thread: u64) -> bool {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
-        hooks!(v070::windows::thread_alive(thread), thread_alive(thread))
+        hooks!(v071::windows::thread_alive(thread), thread_alive(thread))
     }
     #[cfg(not(all(windows, target_arch = "x86_64")))]
     {
@@ -453,14 +453,14 @@ pub fn install(skip: u32) -> Result<(&'static str, u32), String> {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
         let sha = FINGERPRINT.get_or_init(host::executable_sha).clone()?;
-        if sha == v070::identity::EXPECTED_SHA {
+        if sha == v071::identity::EXPECTED_SHA {
             ACTIVE.store(1, Ordering::Release);
-            let families = v070::windows::install(&sha, skip)?;
-            Ok((v070::identity::GAME, families))
-        } else if sha == v071::identity::EXPECTED_SHA {
-            ACTIVE.store(2, Ordering::Release);
             let families = v071::windows::install(&sha, skip)?;
             Ok((v071::identity::GAME, families))
+        } else if sha == v072::identity::EXPECTED_SHA {
+            ACTIVE.store(2, Ordering::Release);
+            let families = v072::windows::install(&sha, skip)?;
+            Ok((v072::identity::GAME, families))
         } else {
             Err("Executable fingerprint differs; no hooks installed".into())
         }
@@ -484,8 +484,7 @@ pub fn outline_installed() -> bool {
     }
 }
 /// The ping orders can reach the teammates (1.7.1-dev13): the signal
-/// family's step hook is in on this game version (0.7.0, and 0.7.1 since
-/// 1.7.2-dev5), and every brain's step has shown
+/// family's step hook is in on this game version (0.7.1; 0.7.2 not yet), and every brain's step has shown
 /// which one is the controlled athlete's. `calls`: inbox calls can be
 /// written; `objectives`: the game's objective setter passed its check too.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -578,7 +577,7 @@ pub fn reset_session() {
 // `hooks!` and its fingerprint in `install`.
 // (clippy: loading windows/ more than once is the point.)
 #[cfg(all(windows, target_arch = "x86_64"))]
-mod v070 {
+mod v071 {
     use super::*;
     // The live reader's tables: research builds only (stage C).
     #[cfg(feature = "research")]
@@ -597,7 +596,7 @@ mod v070 {
     pub(super) mod windows;
 }
 #[cfg(all(windows, target_arch = "x86_64"))]
-mod v071 {
+mod v072 {
     use super::*;
     // The live reader's tables: research builds only (stage C).
     #[cfg(feature = "research")]

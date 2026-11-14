@@ -12,7 +12,7 @@
 //! Beta 2; the census found as many sites of each kind as Beta 2 has (10
 //! hit tests, 11 floored hit tests, 3 Accuracy and 1 Dodging producers, 5
 //! band gates).
-use crate::athlete_rules::{Caster, Dodging, Kind, Register as R, Site, Source};
+use crate::athlete_rules::{Caster, Dodging, Kind, Output, Register as R, Site, Source};
 
 /// Offset of the caster's actor id inside a projectile object.
 pub(crate) const STAT_PROJECTILE_CASTER: usize = 0xf8;
@@ -165,7 +165,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
             0x48, 0x6b, 0xc0, 0x46, 0x48, 0x89, 0x85, 0x88, 0x00, 0x00, 0x00,
         ],
         kind: Kind::AccuracyProducer {
-            frame: 0x88,
+            output: Output::Frame(0x88),
             caster: Caster::Field {
                 reg: R::R15,
                 offset: STAT_PROJECTILE_CASTER,
@@ -179,7 +179,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
             0x48, 0x6b, 0xc0, 0x46, 0x48, 0x89, 0x85, 0xc8, 0x02, 0x00, 0x00,
         ],
         kind: Kind::AccuracyProducer {
-            frame: 0x2c8,
+            output: Output::Frame(0x2c8),
             // The caster id the game saved before its call (R9 does not
             // survive that call on 0.7.1).
             caster: Caster::Field {
@@ -195,7 +195,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
             0x48, 0x6b, 0xc0, 0x46, 0x48, 0x89, 0x85, 0x70, 0x01, 0x00, 0x00,
         ],
         kind: Kind::AccuracyProducer {
-            frame: 0x170,
+            output: Output::Frame(0x170),
             // The caster id the game saved before its call (R9 does not
             // survive that call on 0.7.1).
             caster: Caster::Field {

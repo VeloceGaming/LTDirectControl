@@ -254,12 +254,12 @@ mod tests {
         // Each supported game version: its profile and its image size.
         for (profile, image) in [
             (
-                include_str!("../../tools/native_profiles/0.7.0.json"),
-                0x58f8000,
-            ),
-            (
                 include_str!("../../tools/native_profiles/0.7.1.json"),
                 0x59bd000,
+            ),
+            (
+                include_str!("../../tools/native_profiles/0.7.2.json"),
+                0x5a48000,
             ),
         ] {
             let base = 0x140000000usize;

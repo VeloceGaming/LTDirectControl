@@ -194,6 +194,85 @@ def span_of(code, rva, length, entry_ok=False):
     return ins, at, span
 
 
+def stored_after(code, ins, n, register, limit=6):
+    """The frame slot `register` is stored to from `ins[n]` on, following
+    unconditional direct jumps, before anything writes it or branches; None
+    when it is not."""
+    index = {i.address - code.image.base: k for k, i in enumerate(ins)}
+    for _ in range(limit):
+        if n >= len(ins):
+            return None
+        i = ins[n]
+        if i.mnemonic == 'jmp':
+            t = code.target(i)
+            if t is None or t not in index:
+                return None
+            n = index[t]
+            continue
+        m = re.match(rf'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], {register}$', f'{i.mnemonic} {i.op_str}')
+        if m:
+            return int(m[1], 16)
+        if register in code.writes(i) or i.mnemonic.startswith('j') or i.mnemonic in ('call', 'ret'):
+            return None
+        n += 1
+    return None
+
+
+def jump_tables(code, ins):
+    """{target index: [dispatch index]} of the function's jump tables, the
+    shape the compiler emits: lea R, [rip + T]; movsxd A, dword ptr [R +
+    A*4]; add A, R; jmp A (entries relative to T)."""
+    index = {i.address - code.image.base: k for k, i in enumerate(ins)}
+    out = {}
+    for n in range(3, len(ins)):
+        jump, lea, load, add = ins[n], ins[n - 3], ins[n - 2], ins[n - 1]
+        if jump.mnemonic != 'jmp' or not jump.operands or jump.operands[0].type != code.REG:
+            continue
+        if lea.mnemonic != 'lea' or 'rip' not in lea.op_str or load.mnemonic != 'movsxd' or add.mnemonic != 'add':
+            continue
+        table = lea.address + lea.size + code.memory(lea).mem.disp - code.image.base
+        for e in range(512):
+            t = table + int.from_bytes(code.image.pe.get_data(table + 4 * e, 4), 'little', signed=True)
+            if t not in index:
+                break
+            out.setdefault(index[t], []).append(n)
+    return out
+
+
+def defining(code, ins, n, register, limit=4000):
+    """The index of the one instruction whose write of `register` reaches
+    `ins[n]` along every path that leads there (fall-through, direct jumps
+    and jump tables); None when several writes reach it, or a path comes
+    from somewhere unknown (the entry, an indirect jump)."""
+    index = {i.address - code.image.base: k for k, i in enumerate(ins)}
+    previous = {}
+    for m, i in enumerate(ins):
+        t = code.target(i) if i.mnemonic != 'call' else None
+        if t is not None and t in index:
+            previous.setdefault(index[t], set()).add(m)
+        if m + 1 < len(ins) and i.mnemonic not in ('jmp', 'ret', 'int3', 'ud2'):
+            previous.setdefault(m + 1, set()).add(m)
+    for target, dispatches in jump_tables(code, ins).items():
+        previous.setdefault(target, set()).update(dispatches)
+    found, seen, todo = set(), set(), [n]
+    while todo:
+        m = todo.pop()
+        before = previous.get(m, set())
+        if not before:
+            return None
+        for q in before:
+            if q in seen:
+                continue
+            seen.add(q)
+            if len(seen) > limit:
+                return None
+            if register in code.writes(ins[q]):
+                found.add(q)
+            else:
+                todo.append(q)
+    return next(iter(found)) if len(found) == 1 else None
+
+
 def site_fields(code, sites, index, constants):
     """[(field, Rust text)] of the site's kind as its instructions say they
     must be. Raises AssertionError when the instructions are not the kind's."""
@@ -230,23 +309,95 @@ def site_fields(code, sites, index, constants):
         return [('output', reg(out)), ('entity', reg(base_of(previous)))]
     if kind == 'AccuracyProducer':
         assert first.mnemonic == 'imul' and first.op_str.endswith('0x46') and len(span) == 2, where
-        store = span[1]
-        assert store.mnemonic == 'mov' and memory(store) and base_of(store) == 'rbp', where
-        # The caster: the id loaded into rdx for the player lookup.
-        back = [f'{i.mnemonic} {i.op_str}' for i in ins[max(at - 60, 0):at]]
-        found = [m for m in (re.match(r'mov rdx, qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$', t) for t in back) if m]
-        assert found, f'{where}: no caster id loaded for the player lookup'
-        found = found[-1]
-        projectile = found[2] == '0xf8'
+        value = first.op_str.split(',')[0].strip()
+        second = span[1]
+        if second.mnemonic == 'mov' and memory(second) and base_of(second) == 'rbp' \
+                and second.op_str.endswith(', ' + value):
+            output = f'Output::Frame({memory(second).mem.disp:#x})'
+        else:
+            # 0.7.2's projectile shots: the value stays in its register past
+            # the site, and a jump leads to the store of it in the frame.
+            assert value not in code.writes(second), where
+            assert stored_after(code, ins, at + len(span), value) is not None, \
+                f'{where}: {value} is not stored after the site'
+            output = f'Output::Register({reg(value)})'
+        # The caster: the id the game loads for the player lookup, into rdx
+        # or into a register it copies to rdx before the call.
+        low = max(at - 60, 0)
+        lookups = []
+        for k, i in enumerate(ins[low:at]):
+            m = re.match(r'mov (\w+), qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$', f'{i.mnemonic} {i.op_str}')
+            if m and (m[1] == 'rdx' or any(f'{j.mnemonic} {j.op_str}' == f'mov rdx, {m[1]}'
+                                           for j in ins[low + k + 1:low + k + 8])):
+                lookups.append((low + k, m))
+        if not lookups:
+            # 0.7.2's projectile branches: one lookup before the jump table
+            # on the projectile's kind. The id is the rdx of the call whose
+            # result's Accuracy (+0x1f0) the branch reads, and its load the
+            # only one reaching that call.
+            read = max(n for n in range(low, at) if ins[n].op_str.endswith('+ 0x1f0]'))
+            call = max(n for n in range(low, read) if ins[n].mnemonic == 'call')
+            load = defining(code, ins, call, 'rdx')
+            m = load is not None and re.match(r'mov (rdx), qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$',
+                                              f'{ins[load].mnemonic} {ins[load].op_str}')
+            assert m, f'{where}: no caster id loaded for the player lookup'
+            lookups.append((load, m))
+        lookup, found = lookups[-1]
+        obj = found[2]
+        # The object's register on the way from the lookup to the site:
+        # unchanged when the same load of it reaches both (along the paths,
+        # jump tables included), else checked over the instructions between.
+        reaching = defining(code, ins, lookup, obj), defining(code, ins, at, obj)
+        kept = reaching[0] is not None and reaching[0] == reaching[1]
+        projectile = found[3] == '0xf8'
         name = 'STAT_PROJECTILE_CASTER' if projectile else 'STAT_ENTITY_ID'
-        assert constants[name] == int(found[2], 16), where
+        assert constants[name] == int(found[3], 16), where
+        after = at + len(span)
+        between = [f'{i.mnemonic} {i.op_str}' for i in ins[lookup + 1:at]]
+        holders = {obj}
+        if obj in ('rax', 'rcx', 'rdx', 'r8', 'r9', 'r10', 'r11') and found[1] == 'rdx' and \
+                any(t.startswith('call') for t in between):
+            # 0.7.1: the id is loaded through a volatile register and saved
+            # to a frame slot before a call; after the call the register is
+            # gone, so the caster is that slot (`[rbp + slot]` holds the id).
+            saved = [m for m in (re.match(r'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], rdx$', t)
+                                 for t in between) if m]
+            assert saved, f'{where}: the caster id is not kept across the call'
+            caster = f'Caster::Field {{ reg: R::Rbp, offset: {saved[0][1]} }}'
+        elif kept or (lookup < at and not any(obj in code.writes(i) for i in ins[lookup + 1:after])):
+            caster = f'Caster::Field {{ reg: {reg(obj)}, offset: {name} }}'
+        else:
+            # 0.7.2: the object's register is reused before the site, which
+            # reloads the object from the frame slot it came from. That slot
+            # is the one the lookup's register was loaded from on the only
+            # path to the lookup (jump tables included), and nothing stores
+            # to it from that load to the site.
+            definition = defining(code, ins, lookup, obj)
+            assert definition is not None, f'{where}: no single load of {obj} before the lookup'
+            load = re.match(r'mov \w+, qword ptr \[rbp \+ (0x[0-9a-f]+)\]$',
+                            f'{ins[definition].mnemonic} {ins[definition].op_str}')
+            assert load, f'{where}: {obj} does not come from a frame slot'
+            slot = load[1]
+            reloads = [n for n in range(lookup + 1, at)
+                       if re.match(rf'mov \w+, qword ptr \[rbp \+ {slot}\]$', f'{ins[n].mnemonic} {ins[n].op_str}')]
+            assert reloads, f'{where}: the object is not reloaded before the site'
+            holder = ins[reloads[-1]].op_str.split(',')[0].strip()
+            assert not any(holder in code.writes(i) for i in ins[reloads[-1] + 1:after]), where
+            stores = [i for i in ins[min(definition, lookup):at]
+                      if i.op_str.startswith(f'qword ptr [rbp + {slot}], ')]
+            assert not stores, f'{where}: the frame slot {slot} changes before the site'
+            holders.add(holder)
+            caster = f'Caster::Field {{ reg: {reg(holder)}, offset: {name} }}'
         # The traced word: the game reads it from the caster's object (or
         # a register copied from it) close to the producer.
         trace = 'STAT_TRACE_PROJECTILE_KIND' if projectile else 'STAT_TRACE_ACTION_STATE'
         near = [f'{i.mnemonic} {i.op_str}' for i in ins[max(at - 200, 0):at + 12]]
+        # 0.7.2's projectile branches switch on the kind before the site, at
+        # the lookup the path comes from: its neighbourhood counts as near.
+        near += [f'{i.mnemonic} {i.op_str}' for i in ins[max(lookup - 20, 0):lookup + 20]]
         # Registers holding the caster's object: copies of copies, also
         # through a frame slot (0.6.3: rsi -> [rbp + 0x258] -> r14).
-        holders, slots = {found[1]}, set()
+        slots = set()
         for _ in range(3):
             for t in near:
                 pattern = "|".join(holders)
@@ -258,18 +409,7 @@ def site_fields(code, sites, index, constants):
                     holders.add(m[1])
         assert any(re.match(rf'mov \w+, qword ptr \[({"|".join(holders)}) \+ {constants[trace]:#x}\]$', t)
                    for t in near), f'{where}: the traced word is not read near the producer'
-        caster = f'Caster::Field {{ reg: {reg(found[1])}, offset: {name} }}'
-        # 0.7.1: the id is loaded through a volatile register and saved to a
-        # frame slot before a call; after the call the register is gone, so
-        # the caster is that slot (`[rbp + slot]` holds the id itself).
-        load = max(n for n, t in enumerate(back) if re.match(r'mov rdx, qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$', t))
-        if found[1] in ('rax', 'rcx', 'rdx', 'r8', 'r9', 'r10', 'r11') and \
-                any(t.startswith('call') for t in back[load + 1:]):
-            saved = [m for m in (re.match(r'mov qword ptr \[rbp \+ (0x[0-9a-f]+)\], rdx$', t)
-                                 for t in back[load + 1:]) if m]
-            assert saved, f'{where}: the caster id is not kept across the call'
-            caster = f'Caster::Field {{ reg: R::Rbp, offset: {saved[0][1]} }}'
-        return [('frame', f'{memory(store).mem.disp:#x}'), ('caster', caster), ('trace', trace)]
+        return [('output', output), ('caster', caster), ('trace', trace)]
     if kind == 'DodgingProducer':
         # Dodging x 150 (0.6.4) or x 200 (0.6.5): the table's factor, which
         # the hook uses to write a neutral athlete's value.
@@ -560,6 +700,12 @@ def census(image):
                     found['Unclassified'].append(rva)
             elif i.mnemonic == 'imul' and i.op_str.endswith(', 0x46') and nxt and nxt.mnemonic == 'mov' \
                     and code.memory(nxt) and code.base_of(nxt) == 'rbp':
+                found['AccuracyProducer'].append(rva)
+            elif i.mnemonic == 'imul' and i.op_str.endswith(', 0x46') and len(i.operands) == 3 \
+                    and nxt and f'{nxt.mnemonic} {nxt.op_str}' == 'mov ecx, 1' \
+                    and stored_after(code, ins, n + 1, i.op_str.split(',')[0].strip(), limit=5) is not None:
+                # 0.7.2: the value kept in its register (the shot's Accuracy
+                # becomes Some: ecx = 1) up to a jump to its store.
                 found['AccuracyProducer'].append(rva)
             elif i.mnemonic == 'imul' and i.op_str.endswith((', 0x96', ', 0xc8')) and nxt and nxt.mnemonic == 'mov' \
                     and code.memory(nxt) and code.memory(nxt).mem.disp == 0x6a0:

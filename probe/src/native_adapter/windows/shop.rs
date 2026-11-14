@@ -92,16 +92,22 @@ pub unsafe fn native_player(state: usize, table: usize, id: usize) -> Option<usi
 pub(crate) static ORIGINAL_SHOP_UPGRADE: AtomicUsize = AtomicUsize::new(0);
 pub(crate) static ORIGINAL_SHOP_NEW: AtomicUsize = AtomicUsize::new(0);
 pub(crate) static SHOP_READY: AtomicBool = AtomicBool::new(false);
+/// The upgrade decision: `out` in RCX, the player in R9, then stack
+/// arguments, three on 0.7.1 and four on 0.7.2 (read from both callers).
+/// The hook takes and forwards four: an older game never reads the last
+/// one, and it lies in the caller's own frame, so reading it is safe.
 pub(crate) type ShopUpgradeFn =
-    unsafe extern "system" fn(usize, usize, usize, usize, usize, usize, usize) -> usize;
+    unsafe extern "system" fn(usize, usize, usize, usize, usize, usize, usize, usize) -> usize;
 
 pub(crate) fn item_slot_capacity() -> Option<usize> {
     installed(family::SHOP).then_some(())?;
     unsafe {
         let base = GetModuleHandleW(std::ptr::null()) as usize;
-        let gate = std::slice::from_raw_parts((base + SHOP_SLOT_GATE) as *const u8, 6);
-        // cmp rax, imm8 ; ja rel32
-        (gate[..3] == [0x48, 0x83, 0xf8] && gate[4..6] == [0x0f, 0x87] && gate[3] < 64)
+        let gate = std::slice::from_raw_parts((base + SHOP_SLOT_GATE) as *const u8, 4);
+        // cmp rax, imm8 ; then ja rel32 (`SHOP_SLOT_JA` bytes after the cmp:
+        // right after it on 0.7.1, after one load on 0.7.2)
+        let ja = std::slice::from_raw_parts((base + SHOP_SLOT_GATE + SHOP_SLOT_JA) as *const u8, 2);
+        (gate[..3] == [0x48, 0x83, 0xf8] && ja == [0x0f, 0x87] && gate[3] < 64)
             .then(|| gate[3] as usize + 1)
     }
 }
@@ -117,6 +123,7 @@ pub(crate) unsafe extern "system" fn shop_upgrade_hook(
     a5: usize,
     a6: usize,
     a7: usize,
+    a8: usize,
 ) -> usize {
     use crate::shop::Answer;
     let _watch = crate::worker_watch::hook(crate::worker_watch::Step::ShopHook);
@@ -126,7 +133,7 @@ pub(crate) unsafe extern "system" fn shop_upgrade_hook(
         Answer::Native => {
             let original: ShopUpgradeFn =
                 std::mem::transmute(ORIGINAL_SHOP_UPGRADE.load(Ordering::Acquire));
-            return original(out, this, a3, player, a5, a6, a7);
+            return original(out, this, a3, player, a5, a6, a7, a8);
         }
         Answer::Upgrade { slot, item } => [1, slot as u64, item as u64],
         Answer::Nothing | Answer::New { .. } | Answer::AskGameFirst => [0, 0, 0],
@@ -192,12 +199,15 @@ pub(crate) unsafe extern "system" fn shop_new_after(
     }
 }
 
-// Native ABI: RCX this, RDX, R8 player, R9, two stack args (call site
-// 0x146b959 stores them at [rsp+0x20]/[rsp+0x28]); returns a pair in
-// RAX:RDX. The shim keeps all argument registers and stack arguments for
-// the pass-through jump, so the original runs exactly as if called. Stack:
-// rcx/rdx/r8/r9 saved at +0x50/+0x48/+0x40/+0x38, the caller's stack
-// arguments at +0x80/+0x88; `out` at +0x20; rsp is 16-aligned at each call.
+// Native ABI: RCX this, RDX, R8 player, R9, then stack arguments: two on
+// 0.7.1, three on 0.7.2 (both callers store them from [rsp+0x20]); returns
+// a pair in RAX:RDX. The shim keeps all argument registers and stack
+// arguments for the pass-through jump, so the original runs exactly as if
+// called. Its own call of the game's decision forwards three stack
+// arguments: 0.7.1 never reads the third, which lies in the caller's frame.
+// Stack: rcx/rdx/r8/r9 saved at +0x50/+0x48/+0x40/+0x38, the caller's stack
+// arguments at +0x80/+0x88/+0x90; `out` at +0x20; rsp is 16-aligned at each
+// call.
 #[unsafe(naked)]
 pub(crate) unsafe extern "system" fn shop_new_hook() {
     std::arch::naked_asm!(
@@ -211,12 +221,14 @@ pub(crate) unsafe extern "system" fn shop_new_hook() {
         "call {decide}",
         "cmp eax, 2",
         "jne 3f",
-        // The game's decision with the caller's six arguments: four saved
-        // registers and the two stack arguments above the return address.
+        // The game's decision with the caller's arguments: four saved
+        // registers and the three stack arguments above the return address.
         "mov rax, qword ptr [rsp + 0x80]",
         "mov qword ptr [rsp + 0x20], rax",
         "mov rax, qword ptr [rsp + 0x88]",
         "mov qword ptr [rsp + 0x28], rax",
+        "mov rax, qword ptr [rsp + 0x90]",
+        "mov qword ptr [rsp + 0x30], rax",
         "mov rcx, qword ptr [rsp + 0x50]",
         "mov rdx, qword ptr [rsp + 0x48]",
         "mov r8, qword ptr [rsp + 0x40]",

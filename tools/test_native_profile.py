@@ -91,21 +91,49 @@ class ProfileTest(unittest.TestCase):
     def test_reviewed_profile_cannot_verify_stale_rust_addresses(self):
         # A stale address in a version's tables must be refused even when
         # the rest of the profile matches (see verify_sources).
-        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.0.json').read_text())
+        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.1.json').read_text())
         # Every supported game version's tables match its own profile.
         for other in sorted((verifier.ROOT/'tools/native_profiles').glob('*.json')):
             verifier.verify_sources(json.loads(other.read_text()))
         (self.root/'probe/src').mkdir(parents=True,exist_ok=True)
         shutil.copytree(verifier.ROOT/'probe/src/native_adapter',self.root/'probe/src/native_adapter')
         verifier.verify_sources(profile,self.root)
-        path=self.root/'probe/src/native_adapter/v070/layout.rs'
+        path=self.root/'probe/src/native_adapter/v071/layout.rs'
         original=path.read_text()
-        for old,stale in [('WORKER_SITE: usize = 0xa0138b','WORKER_SITE: usize = 0xa01300'),
-                          ('VIEW_ORIGINAL: usize = 0x9eaf50','VIEW_ORIGINAL: usize = 0x9eaf00')]:
+        for old,stale in [('WORKER_SITE: usize = 0x9224db','WORKER_SITE: usize = 0x922400'),
+                          ('VIEW_ORIGINAL: usize = 0x90bf70','VIEW_ORIGINAL: usize = 0x90bf00')]:
             self.assertIn(old,original)
             path.write_text(original.replace(old,stale))
             with self.assertRaises(AssertionError):
                 verifier.verify_sources(profile,self.root)
+
+    def test_enabled_family_with_a_draft_value_is_refused(self):
+        # 1.7.4-dev3's crash: a placeholder in the shop's buyer report, which
+        # no anchor covered. A draft value in a family that is off is fine.
+        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.2.json').read_text())
+        (self.root/'probe/src').mkdir(parents=True,exist_ok=True)
+        shutil.copytree(verifier.ROOT/'probe/src/native_adapter',self.root/'probe/src/native_adapter')
+        folder=self.root/'probe/src/native_adapter/v072'
+        verifier.verify_no_placeholders(profile,folder)
+        path=folder/'layout.rs'
+        original=path.read_text(encoding='utf-8')
+        for old,draft in [('BUILD_LEN_SITE: usize = 0x1073872','BUILD_LEN_SITE: usize = usize::MAX - 3'),
+                          ('BUILD_LEN_SITE: usize = 0x1073872','BUILD_LEN_SITE: usize = 0x1073872; // REVIEW likely')]:
+            self.assertIn(old,original)
+            path.write_text(original.replace(old,draft),encoding='utf-8')
+            with self.assertRaises(AssertionError):
+                verifier.verify_no_placeholders(profile,folder)
+        path.write_text(original,encoding='utf-8')
+        # Switching a family on in the Rust table without the profile
+        # reviewing it is refused too.
+        identity=folder/'identity.rs'
+        text=identity.read_text(encoding='utf-8')
+        self.assertIn('| family::SIGNALS;',text)
+        # The research reader family: no profile reviews it.
+        identity.write_text(text.replace('| family::SIGNALS;','| family::SIGNALS\n    | family::READERS;'),encoding='utf-8')
+        self.assertIn('readers',verifier.enabled_families(identity.read_text(encoding='utf-8')))
+        with self.assertRaises(AssertionError):
+            verifier.verify_sources(profile,self.root)
 
 
 if __name__=='__main__':

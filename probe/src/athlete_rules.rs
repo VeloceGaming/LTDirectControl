@@ -84,6 +84,18 @@ pub enum Source {
     Frame(usize),
 }
 
+/// Where an Accuracy producer leaves the value the hit tests read; the hook
+/// puts the marker there for the controlled athlete.
+#[derive(Clone, Copy, Debug)]
+pub enum Output {
+    /// A qword in the function's frame, at `rbp + offset`, written by the
+    /// replayed store (every version up to 0.7.1, and 0.7.2's entity shots).
+    Frame(usize),
+    /// A register the game stores after the site (0.7.2's projectile shots:
+    /// a shared tail stores it into the shot's Accuracy).
+    Register(Register),
+}
+
 /// Which form of the defender's Dodging a gate holds.
 #[derive(Clone, Copy, Debug)]
 pub enum Dodging {
@@ -113,14 +125,16 @@ pub enum Caster {
 
 #[derive(Clone, Copy, Debug)]
 pub enum Kind {
-    /// Replays `imul accuracy, 70` and its store to a frame slot; for the
-    /// controlled athlete the slot becomes the marker. The register keeps
-    /// the game's value: the next instruction overwrites it in every version.
+    /// Replays `imul accuracy, 70` and what follows it; for the controlled
+    /// athlete the value at `output` becomes the marker. With a frame slot
+    /// (the replayed store wrote it) the register keeps the game's value: the
+    /// next instruction overwrites it. With a register (0.7.2's projectile
+    /// shots), the game stores that register after the site.
     /// `trace` is the offset, in the caster's object, of the word the game
     /// switches on next (a projectile's kind, an entity's action state); the
     /// `STATRULE trace` lines report it.
     AccuracyProducer {
-        frame: usize,
+        output: Output,
         caster: Caster,
         trace: usize,
     },

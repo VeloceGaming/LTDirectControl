@@ -1,5 +1,9 @@
-//! Game 0.7.0: the skill effects the preview reader recognises.
-//! Not reviewed for 0.7.0: the reader family (research builds only) is off
+//! Game 0.7.2 (its Steam update of 2026-11-12). The reader family below
+//! (research builds only) is not carried: `usize::MAX - n` marks an address
+//! not carried (no address can have it), and no profile enables it.
+//!
+//! Game 0.7.1: the skill effects the preview reader recognises.
+//! Not reviewed for 0.7.1: the reader family (research builds only) is off
 //! on this executable, so these are never read. Each holds a distinct value
 //! no apply address can have (`usize::MAX - n`), never another version's
 //! address.

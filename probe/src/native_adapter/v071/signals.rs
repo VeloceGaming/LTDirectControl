@@ -30,6 +30,12 @@
 //! were removed with the research delivery probe; the heard and scene
 //! sites remain.
 
+/// The AI environment inside the simulation: a trait object, data pointer
+/// then vtable, at the simulation's start (`mov rcx, [sim]; mov rax,
+/// [sim + 8]; call [rax + 0x40]` in the receive handler's cases). 0.7.2
+/// moved it (1.7.4).
+pub(crate) const SIGNAL_SIM_ENV: usize = 0;
+
 /// The per-player AI step's call to the broadcast.
 pub(crate) const SIGNAL_SITE: usize = 0x10244f7;
 pub(crate) const SIGNAL_BYTES: [u8; 5] = [0xe8, 0xb4, 0xf5, 0xff, 0xff];

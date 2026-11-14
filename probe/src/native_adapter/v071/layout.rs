@@ -1903,6 +1903,8 @@ pub(super) const TOOLTIP_POINTERS: &[(usize, usize)] = &[
 pub(crate) const ENTITY_GETTER: usize = 0x34940d0;
 // The purchase gate's slot limit: cmp rax, imm8 ; ja rel32.
 pub(crate) const SHOP_SLOT_GATE: usize = 0x196b361;
+/// Where the gate's `ja rel32` sits after its `cmp` (right after it).
+pub(crate) const SHOP_SLOT_JA: usize = 4;
 // A skill object's method table: its patch name and get-by-name methods;
 // guarded by Hammerer W's table in `identity::LAYOUT_POINTERS`.
 pub(crate) const SKILL_PATCH_NAME_SLOT: usize = 0x18;

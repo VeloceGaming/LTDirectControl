@@ -16,7 +16,7 @@
 //! by the controlled player's tick. Nothing a hook is given is kept after it
 //! returns.
 use super::*;
-use crate::athlete_rules::{self as rules, Caster, Dodging, Kind, Register, Rule, Source};
+use crate::athlete_rules::{self as rules, Caster, Dodging, Kind, Output, Register, Rule, Source};
 use std::cell::Cell;
 
 /// What a gate's first site (`Capture`, `Inputs`) remembers for its last
@@ -154,7 +154,7 @@ unsafe extern "system" fn adjust(registers: *mut Registers) {
         }
         match site.kind {
             Kind::AccuracyProducer {
-                frame,
+                output,
                 caster,
                 trace,
             } => {
@@ -193,10 +193,13 @@ unsafe extern "system" fn adjust(registers: *mut Registers) {
                         hit_test: None,
                     });
                 }
-                std::ptr::write_unaligned(
-                    (c.get(Register::Rbp) as usize + frame) as *mut u64,
-                    rules::COLLISION_MARKER,
-                );
+                match output {
+                    Output::Frame(offset) => std::ptr::write_unaligned(
+                        (c.get(Register::Rbp) as usize + offset) as *mut u64,
+                        rules::COLLISION_MARKER,
+                    ),
+                    Output::Register(r) => c.set(r, rules::COLLISION_MARKER),
+                }
                 if rules::applied(Rule::Accuracy) {
                     log(&format!(
                         "STATRULE accuracy: first shot of athlete {actor} marked as {} units",
@@ -779,6 +782,71 @@ mod tests {
                 } else {
                     assert_eq!(b.values, game, "another caster's gate is the game's");
                 }
+            }
+        }
+        rules::clear();
+    }
+
+    #[test]
+    fn your_shots_carry_the_marker_where_each_producer_leaves_accuracy() {
+        // A frame slot (the replayed store wrote it) or a register the game
+        // stores after the site (0.7.2's projectile branches).
+        let _globals = rules::lock_for_tests();
+        let thread = crate::platform_input::thread_id();
+        rules::configure(true, 6, 14, rules::MARGIN_DEFAULT);
+        let producers: Vec<_> = STAT_SITES
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| matches!(s.kind, Kind::AccuracyProducer { .. }))
+            .collect();
+        assert!(
+            !producers.is_empty(),
+            "every version has Accuracy producers"
+        );
+        for (site, s) in producers {
+            let Kind::AccuracyProducer { output, caster, .. } = s.kind else {
+                unreachable!()
+            };
+            for (actor, controlled) in [(7, true), (8, false)] {
+                let mut object = vec![0u64; 0x200];
+                let mut frame = vec![0u64; 0x200];
+                let mut c = Registers {
+                    values: [0; 15],
+                    flags: 0x202,
+                    site,
+                    return_address: 0,
+                };
+                c.set(Register::Rbp, frame.as_mut_ptr() as u64);
+                place_caster(&mut c, &mut object, caster, actor);
+                if matches!(
+                    caster,
+                    Caster::Field {
+                        reg: Register::Rbp,
+                        ..
+                    }
+                ) {
+                    // 0.7.1's entity shots: the id sits in the frame itself.
+                    frame = object.clone();
+                    c.set(Register::Rbp, frame.as_mut_ptr() as u64);
+                }
+                // What the replayed code left: Accuracy 40 x 70.
+                let game = 40 * 70;
+                match output {
+                    Output::Frame(offset) => frame[offset / 8] = game,
+                    Output::Register(r) => c.set(r, game),
+                }
+                rules::stamp(thread, 7);
+                unsafe { adjust(&mut c) };
+                let left = match output {
+                    Output::Frame(offset) => frame[offset / 8],
+                    Output::Register(r) => c.get(r),
+                };
+                let expected = if controlled {
+                    rules::COLLISION_MARKER
+                } else {
+                    game
+                };
+                assert_eq!(left, expected, "site {site} ({:#x}) actor {actor}", s.rva);
             }
         }
         rules::clear();

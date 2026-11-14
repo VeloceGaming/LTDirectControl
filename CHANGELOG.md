@@ -3,6 +3,101 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.4 — 2026-11-15
+
+Release of 1.7.4-dev1 to dev8 below (the author, 2026-11-15: "go ahead with A": release, tag and push 1.7.3 and 1.7.4), one DLL for game 0.7.1 and 0.7.2; 0.7.0 dropped. Nothing changed between dev8 and this build apart from the version number and this entry. Seen in game on 0.7.2 by the author: dev5 (a full match: session, camera, minimap, movement, combat, Manual shopping, outline), dev6 (pings, Take Serpen and Take Morgard as the team's own call) and dev8 (the stat rules with 40 sites, champion tooltips from the game); not seen: an item tooltip from the game, and this DLL on 0.7.1.
+
+- **Game 0.7.2** (docs/migration-0.7.2.md): every family 0.7.1 has, carried one at a time and each value read again from the 0.7.2 executable: the session, camera, minimap, movement, combat, shop, outline (dev1 to dev3), pings and the team call (dev6), the stat rules (dev7) and the tooltips (dev8).
+- **Two crashes fixed before release** (dev4, dev5): the shop's buyer report read a placeholder no anchor covered; the shop's two decision hooks forwarded 0.7.1's argument count after 0.7.2 added one.
+- **New per-version values in the shared code:** where the AI environment sits in the simulation (`SIGNAL_SIM_ENV`), where the shop gate's jump is (`SHOP_SLOT_JA`), and Accuracy producers that leave their value in a register (`athlete_rules::Output`).
+- **The verifier** (`tools/verify_native_profile.py`, `tools/verify_stat_sites.py`): refuses a family the Rust table enables without the profile reviewing it, and a draft value (`usize::MAX - n`, a REVIEW note) in an enabled family; accepts 0.7.2's own register and frame-slot choices in the signal and team call checks while requiring the same fields and values; follows the paths and jump tables from a stat producer's caster lookup to its site.
+- **Game 0.7.0 dropped** (dev1): its tables and profile removed; `mod.mod_info` needs base 0.7.1 or newer.
+- **Known issues:** as 1.7.3 (a pit call's rows can read declined for a moment on a refusal that clears by itself; newly signed athletes not selectable until the save is reloaded).
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 756 passed, 784 with `--features research`; 72 Python tool tests; `check_source_size.py` passed; `verify_native_profile.py` passed for 0.7.1 (237 anchors) and 0.7.2 (243 anchors, 41 layout guards, 443 tooltip guards); `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4 --probe-tests 756` passed for 0.7.1 and 0.7.2 (777 anchors); package `LTDirectControl-1.7.4.zip` (187 files, no personal paths; SHA256 `234f8742…3ac4`); installed over 1.7.4-dev8.
+
+## 1.7.4-dev8 (development) — 2026-11-15
+
+Development build, never for the Workshop. Game 0.7.2: the tooltips (champion and item text), on top of dev7 (the same request). Every family 0.7.1 has is now on for 0.7.2. Not seen in game.
+
+- **Tooltips on 0.7.2** (`v072/layout.rs`, docs/migration-0.7.2.md section 8): the draft's 406 champion anchors checked against the 0.7.2 bytes (all hold; no table changed size); the item panel `0x274c310` gives the item sheet getter `0x3a9730`, the list builder `0x1ccb1f0`, the list drop `0x17e870` and the text call. The 17 item tables are the only ones holding the item marker method at `+0x60`, each 0.7.1's table of the same size with a text method of the same code, strings and string tables. The sheet getters and their callee are 0.7.1's instruction for instruction (field offsets included), so the Assets read size stays `0x4c0`; every function the reader calls reads the same arguments as on 0.7.1.
+- **The tables' headers** (`v072/*.rs`) say what they hold now: every family, each value read from the 0.7.2 executable.
+- **Test:** the Assets read check covers 0.7.2.
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 756 passed, 784 with `--features research`; 72 Python tool tests; `verify_native_profile.py` passed for 0.7.1 (237 anchors, 443 tooltip guards) and 0.7.2 (243 anchors, 41 layout guards, 443 tooltip guards; every family); `check_source_size.py`; `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4-dev8 --probe-tests 756` (777 anchors) passed for 0.7.1 and 0.7.2; `package_mod.py` (SHA256 `19b50f99…53d0`). dev7 was built and packaged (SHA256 `2b1e52f8…2a31`) but not installed (the game was running).
+- **Not verified:** anything in game; this DLL on 0.7.1.
+
+## 1.7.4-dev7 (development) — 2026-11-14
+
+Development build, never for the Workshop. Game 0.7.2: the athlete stat rules, on top of dev6 (seen in game by the author: "All looking good, thanks."; then "Good with A": the new hook shape and the rest before a release). Not seen in game.
+
+- **The stat rules on 0.7.2** (`v072/stat_sites.rs`, docs/migration-0.7.2.md section 7): 40 sites (35 on 0.7.1). 0.7.2 copies the projectile Accuracy computation into each projectile kind's branch (six producers, one on 0.7.1); each keeps the value in `rax` up to its store after the site.
+- **A producer may leave Accuracy in a register** (`athlete_rules::Output`; `Kind::AccuracyProducer`'s `frame` is now `output: Output::Frame(..)` or `Output::Register(..)`; `windows/stats.rs`): for the controlled athlete the hook puts the marker into that register, and the game stores it. The 0.7.1 table keeps its three frame slots.
+- **The entity shots' caster is `rcx` on 0.7.2:** the game reloads the entity from its frame slot just before the producers and reuses `rdi`, the lookup's register.
+- **The verifier** (`tools/verify_stat_sites.py`): the register form; the producer's caster register checked along the paths from the lookup to the site, following jump tables (the draft's `rdi` is refused); the lookup found through a jump table when it is not near the site; the census counts the register form (8 producers on 0.7.2, still 3 on 0.7.1). Five wrong fields planted in the 0.7.2 table were each refused.
+- **A test** (`windows/stats.rs`): every Accuracy producer of each version's table marks the controlled athlete's shot where the game leaves Accuracy, and leaves others' alone.
+
+## 1.7.4-dev6 (development) — 2026-11-14
+
+Development build, never for the Workshop. Game 0.7.2: the pings and the team call (the signal family), on top of dev5 (the author: "B, go ahead", to finish the remaining families before a release). Not seen in game.
+
+- **The signal family on 0.7.2** (`v072/signals.rs`, `v072/identity.rs`, docs/migration-0.7.2.md section 5): all 157 `SIGNAL_*` and `CALL_*` anchors carried (the draft placed 69; the rest paired by the panic locations the AI functions reference, by their callers, and read by hand), every value read off the anchored code. The hooked and called functions take the same arguments as on 0.7.1. 0.7.2 reordered the simulation (the AI environment at `+0x380`, the world tick at `+0x390`, the units at `+0x210`), grew the brain (the team plan at `+0x100`; every brain field moved) and the AI environment's kind-0 object (`+0x14700`); inside the team plan nothing the mod reads moved.
+- **The AI environment's place is a per-version value** (`SIGNAL_SIM_ENV`: 0 on 0.7.1, `0x380` on 0.7.2): the shared code (`windows/ping_step.rs`, `windows/signal_hook.rs`) read it at the simulation's start.
+- **The verifier** (`tools/verify_native_profile.py`): the signal and team call checks accept 0.7.2's own register, frame slot and load-order choices and still require the same fields, values and argument registers; it ties `SIGNAL_SIM_ENV` to the receive handler's kind checks. Fifteen wrong values planted in the 0.7.2 table were each refused. New: a family the Rust table enables must be one the profile reviewed, and no enabled family may read a draft value (`usize::MAX - n` or a REVIEW note); a tool test covers both.
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 754 passed, 782 with `--features research`; 72 Python tool tests; `check_source_size.py` passed; `verify_native_profile.py` passed for 0.7.1 (237 anchors) and 0.7.2 (203 anchors; session, camera, minimap, movement, combat, shop, outline, signals); `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4-dev6 --probe-tests 754` (294 anchors) passed for 0.7.1 and 0.7.2; `package_mod.py` (SHA256 `b36f29a7…1deb`).
+- **The step hook is on the right copy:** the broadcast has two callers on each version. The hooked step is the large one with a direct caller (0.7.1 `0x1024470`, 0.7.2 `0x1170c60`), whose callers pair by their panic locations; the twin (`0x1024ee0`, `0x1173810`) is small and has no direct caller.
+- **Stat rules, read for the next stage (still off):** 31 of the 35 drafted sites match their kind on 0.7.2. Four do not. Site 8 (a reaction gate's inputs) has no address yet. Site 10 (the projectile Accuracy producer) now leaves its value in `rax` and stores it at a shared tail, which is a new site shape. Site 12 (an entity Accuracy producer) has no caster id read where the verifier looks. Collision consumers 22 and 23 read their Accuracy through a pointer, not the producers' frame slots.
+- **Not verified:** anything in game; this DLL on 0.7.1. **Guess:** the player state's owner at `+0x8` is carried as on 0.7.1 (seen in game there), not read from the 0.7.2 code.
+
+## 1.7.4-dev5 (development) — 2026-11-14
+
+Development build, never for the Workshop. A crash fix after dev4 in game (the author: "CTD again."). Not seen in game.
+
+- **The shop's two decisions take one more argument on 0.7.2** (`windows/shop.rs`): the upgrade decision (`0x1161e30`) reads four stack arguments (three on 0.7.1) and the new-item decision (`0x1161fb0`) three (two on 0.7.1), read from the functions and from both of the purchase code's calls. The hooks forwarded 0.7.1's count, so the game's decision read a stray value from the mod's stack. The crash dump (`TeamfightManager2.exe.1792.dmp`) shows the worker thread in `0x1073d20`, called from the new-item decision with that value (`-2`) as a pointer, at the first purchase of the match with Manual shopping on. Both hooks now forward the larger count; 0.7.1 never reads the last one, which lies in its caller's own frame. The athlete (R9 and R8) and the answers (the `out` triple, the RAX:RDX pair) are where they were.
+- **Every other hooked or called game function takes the same arguments as on 0.7.1** (registers and stack, compared by script over both executables: worker, viewer, input, move, stop, attack, aim, steering, direct step, the three skills, the outline functions, the gold and entity getters).
+- **Seen in the dev4 log:** the buyer report ran through (the dev4 fix), and the Riot item mod patches the 0.7.2 purchase code as it did on 0.7.1 (its own jumps at the next step and the new-item decision, its six slots).
+- **Not verified:** anything in game; this DLL on 0.7.1.
+
+## 1.7.4-dev4 (development) — 2026-11-13
+
+Development build, never for the Workshop. A crash fix after dev3 in game (the author: "The game CTD after entering match."). Not seen in game.
+
+- **The shop's buyer report read an address not carried** (`v072/layout.rs` `BUYER_CODE`, `BUYER_SLOTS`): at a match start the shop logs the state of the game's purchase code (`SHOP ANCHOR` lines), and its 0.7.2 table still held the draft's placeholders. The crash dump (Windows' `TeamfightManager2.exe.22320.dmp`, read by a script) shows a 10-byte read at the game's base − 15, which is base + `usize::MAX - 14`, the gate's placeholder. Both tables are now 0.7.2's: the gate `0x14bec70` (its `cmp`, the load after it, the `ja`), the selector gate `0x1073b0a`, the payments `0x14be6a4` and `0x14bed2c`, the stubs, the goal search `0x1073190`, the next step `0x1073840`, the two decisions `0x1161e30` and `0x1161fb0`, and the controller slots. Every other constant an enabled family reads was set by hand or carried exactly (checked by script: only the tooltip tables, still off, hold placeholders or REVIEW notes).
+- **A new test** (`windows/tests.rs`): with the shop family enabled, every address in its tables lies inside the game's image. It fails on dev3's table.
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 754 passed, 782 with `--features research`; 71 Python tool tests; `check_source_size.py` passed; `verify_native_profile.py` passed for 0.7.1 (237 anchors) and 0.7.2 (44 anchors, 41 layout guards); `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4-dev4 --probe-tests 754` passed for 0.7.1 and 0.7.2.
+- **Not verified:** anything in game; this DLL on 0.7.1.
+
+## 1.7.4-dev3 (development) — 2026-11-13
+
+Development build, never for the Workshop. Game 0.7.2, stage 3: the outline, on top of dev2 (the same request). Not seen in game; dev1 and dev2 were not tested either.
+
+- **Outline on 0.7.2** (`v072/layout.rs`, docs/migration-0.7.2.md section 4): the unit renderer `0x2c45d60` and all 16 of its callers; the shader parameter setters found by the renderer's own calls (float `0x2ac82f0`, colour `0x2ac7830`); the command drop's jump table moved to `0x404f1d4` (all 13 tags to the same code). No field the outline reads moved.
+- **Stopped here** (docs/migration-0.7.2.md section 5): the tooltips (their item text calls game functions that are not carried; enabling the family without them could call a wrong address), the stat rules (35 sites) and the pings with the team call (the signal family) stay off on 0.7.2.
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 752 passed, 780 with `--features research`; 71 Python tool tests; `check_source_size.py` passed; `verify_native_profile.py` passed for 0.7.1 (237 anchors) and 0.7.2 (44 anchors, 41 layout guards, 54 minimap operands; session, camera, minimap, movement, combat, shop, outline); `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4-dev3 --probe-tests 752` passed for 0.7.1 and 0.7.2.
+- **Not verified:** anything in game; this DLL on 0.7.1.
+
+## 1.7.4-dev2 (development) — 2026-11-13
+
+Development build, never for the Workshop. Game 0.7.2, stage 2: camera, minimap, movement, combat and shop (the author, too sick to test stage by stage: "could you perhaps like the last time, finish most until you hit a serious unknown area before I test?"). Not seen in game; dev1 was not tested either.
+
+- **Movement and combat on 0.7.2** (`v072/layout.rs`, `v072/identity.rs`, docs/migration-0.7.2.md section 3): the input dispatcher copy `0x1431470` (the one counting by side, now at `+0x14a10`) and its five calls (move, attack, Q, W, R); steering `0x18643d3` → `0x1867c90`, the direct step `0x185b4f0`, the auto attack `0x185ec14`, the aim correction `0x186233a` → `0x1875dc0` and its two writes; the skill queue checks; the seven combat field guards and Hammerer W's skill table `0x420d7b8`. 0.7.2 inlines cancel recall into its callers (no function left): `CANCEL_RECALL_INLINE` `{0x90, 0x1c}`, the mod's own builder as on 0.7.0 (the game's allocator uses the process heap, read from the code).
+- **Camera and minimap on 0.7.2:** the two margin loads; the six HUD layout guards of the announce and kill banners; all 54 minimap operands, in the renderer `0x2808da0` and the input handler `0xab8150`. Superseded 2026-11-13: dev1's guard list missed five of those six (a parsing slip; dev1 enabled no family that needs them).
+- **Shop on 0.7.2:** the buy stubs `0x118a550` and `0x1189080` in the controller table (slot for slot equal to 0.7.1's), the AI bridge table `0x438e7d0`, ten item anchors, the purchase gate `0x14bec70`. 0.7.2 puts a load between the gate's `cmp` and its `ja`, so the shared reader takes the `ja`'s distance from each version's table (`layout::SHOP_SLOT_JA`: 4 on 0.7.1, 11 on 0.7.2; `windows/shop.rs`).
+- **Fields:** no field the hook code reads moved (`tools/field_shifts.py` and by hand: the entity id stays `+0x5b8`).
+- **Tests:** the inline cancel-recall test runs on 0.7.2; the minimap plan test covers 0.7.1 and 0.7.2.
+- **Still off on 0.7.2:** the outline, tooltips, stat rules, pings and the team call.
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 752 passed, 780 with `--features research`; 71 Python tool tests; `check_source_size.py` passed; `verify_native_profile.py` passed for 0.7.1 (237 anchors) and 0.7.2 (43 anchors, 41 layout guards, 54 minimap operands; session, camera, minimap, movement, combat, shop); `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4-dev2 --probe-tests 752` passed for 0.7.1 and 0.7.2.
+- **Not verified:** anything in game; this DLL on 0.7.1.
+
+## 1.7.4-dev1 (development) — 2026-11-12
+
+Development build, never for the Workshop. Game 0.7.2, stage 1: the session family (the author: "Good, now the game has updated to 0.7.2 I need you to migrate the mod to it. With 0.7.1 and 0.7.2 compatible."; then "A, start with the session family"). Not seen in game.
+
+- **Game 0.7.2 recognised** (`native_adapter/v072/`, `tools/native_profiles/0.7.2.json`, docs/migration-0.7.2.md): only the session family is enabled (the takeover: hold at start, start, pause, resume, hand-back and reclaim). Its three hooks and the frame-queue delay were found by hand: the worker caller `0xce5220` (chosen over its near-identical twin by the registers it loads), its sends `0xce573b` and `0xce5993` and the delay `0xce532d` at 0.7.1's offsets, the worker send `0xb87f90` (one of two identical copies, the one the caller calls), the viewer `0xb43950` → `0xcd5450`, the input handler `0xb6eee3` → `0xab8150`. No field of those four functions moved. The in-game UI's type id changed (`INGAME_UI_TYPE_ID`). 21 guards carried; 12 left out until their families are carried (combat, camera, shop).
+- **Not yet on 0.7.2:** camera, minimap, movement, combat, shop, outline, tooltips, stat rules, pings and the team call. They install nothing there; their tables hold the draft with `usize::MAX - n` placeholders and REVIEW notes.
+- **Game 0.7.0 dropped** (`v070/` and `0.7.0.json` removed; `mod.mod_info` base `>=0.7.1`). 0.7.1 is unchanged.
+- **Tests:** the call-table checks of the steering, move, attack, auto attack and skill hooks run only where their family is reviewed; the minimap plan test covers 0.7.1 until 0.7.2's operands are carried; the Assets size test skips 0.7.2 (tooltips off). The profile tool test uses 0.7.1's tables.
+- **Checks:** `cargo fmt`; `cargo clippy --all-targets -D warnings` for both builds; `cargo test --release` 752 passed, 780 with `--features research`; 71 Python tool tests; `check_source_size.py` passed; `verify_native_profile.py` passed for 0.7.1 (237 anchors, every family) and 0.7.2 (8 anchors, 21 layout guards, the session family); `build_dll.py`, `stage_package.py` (187 files), `verify_build.py --version 1.7.4-dev1 --probe-tests 752` passed for 0.7.1 and 0.7.2.
+- **Not verified:** anything in game; this DLL on 0.7.1 (Steam replaced it).
+
 ## 1.7.3 — 2026-11-06
 
 Release of 1.7.3-dev1 to dev7 below (the author, 2026-11-06: "I think it's good enough for now and I don't want to add more hook on top of what we already have. Let's prepare for the release"), one DLL for game 0.7.0 and 0.7.1. Nothing changed between dev7 and this build apart from the version number and this entry. Seen in game on 0.7.1 by the author: Take Morgard as the team's own call (dev5), Take Serpen committing after the early rule was lifted (dev7, one commit about 6 s after the ping); this DLL on 0.7.0 was not played.

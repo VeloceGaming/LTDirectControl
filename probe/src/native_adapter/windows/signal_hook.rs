@@ -292,21 +292,22 @@ pub(super) struct Step {
     /// during this step only.
     pub(super) receiver: usize,
 }
-/// The AI environment's kind, from the vtable at `[sim + 8]` (for the
-/// wrapper, the inner one at `[[sim] + 8]`), and its log line.
+/// The AI environment's kind, from the vtable at `[sim + SIGNAL_SIM_ENV +
+/// 8]` (for the wrapper, the inner one at `[[sim + SIGNAL_SIM_ENV] + 8]`),
+/// and its log line.
 unsafe fn environment(simulation: usize) -> (Option<u8>, String) {
     let Some(base) = verified_base() else {
         return (None, "SIGNAL env unknown: no executable base".to_owned());
     };
     let rva = |vtable: Option<u64>| vtable.and_then(|v| (v as usize).checked_sub(base));
-    let Some(outer) = rva(word(simulation, 8)) else {
+    let Some(outer) = rva(word(simulation, SIGNAL_SIM_ENV + 8)) else {
         return (None, "SIGNAL env unknown: no vtable".to_owned());
     };
     let kind = signal_fate::env_kind(SIGNAL_ENV_VTABLES, outer);
     if kind != Some(signal_fate::ENV_WRAPPER) {
         return (kind, signal_fate::env_line(outer, kind, None));
     }
-    let inner = rva(word(simulation, 0).and_then(|data| word(data as usize, 8)));
+    let inner = rva(word(simulation, SIGNAL_SIM_ENV).and_then(|data| word(data as usize, 8)));
     let inner_kind = inner.and_then(|v| signal_fate::env_kind(SIGNAL_ENV_VTABLES, v));
     let line = signal_fate::env_line(outer, kind, Some((inner.unwrap_or(0), inner_kind)));
     (inner_kind.filter(|k| *k != signal_fate::ENV_WRAPPER), line)
