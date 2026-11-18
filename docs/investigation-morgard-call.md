@@ -1085,7 +1085,8 @@ Read from the code unless marked; the answer codes are the direct hunt's
 - 2: Serpen before its first spawn with the team strategy on Giveup (the
   ping sets Must for 20 s, so only if that write failed);
 - 3: Serpen while a team's Morgard buff timer runs (the game's
-  Serpen-or-push rule);
+  Serpen-or-push rule); *superseded 2026-11-18 (1.7.5-dev1): answered for
+  the ping, see below*;
 - 4: "too late": the predicted time until the monster dies is shorter than
   the third teammate's arrival plus 2 s (Serpen; guess: the enemy is
   already on it);
@@ -1099,8 +1100,35 @@ Read from the code unless marked; the answer codes are the direct hunt's
 
 **Answered for the ping, so they no longer refuse:** 9 (more than 2
 enemies coming), 10 (the threat check when outnumbered), 11 (the final
-strength check), and the detours to the other monster. 8 (kill time) is
+strength check), 3 (the Serpen-or-push rule, since 1.7.5-dev1), and the
+detours to the other monster. 8 (kill time) is
 never asked on this path.
 
 **On 0.7.0**, or when the hooks did not go in, a Take uses the team
 strategy and the walk (1.7.2), with its own answers.
+
+## 18. Refusal 3 answered for the ping (1.7.5-dev1, game 0.7.1 and 0.7.2)
+
+Read from the code on 2026-11-18. Seen in game before the change: the
+author's Serpen pings on 0.7.2 (1.7.4) were refused with code 3 in three of
+four windows (`PING call … refused why=3/0/0`) while the teammates stayed in
+mid lane (the author: "they sometimes rather stand in midlane, do nothing
+and just look at the enemy in midlane instead of follow my calls to rush
+Serpen").
+
+- **Where code 3 is decided:** inside the direct hunt, one yes/no call
+  before the record checks: 0.7.2 `0xea03fa` → `0xeced00`, 0.7.1
+  `0xe970b4` → `0x10a6f80` (the same function, 96 % aligned, the same
+  opening bytes), four register arguments (the team plan in `r9`), `test
+  al, al; je` to the code-3 store (0.7.2 `0xea0734`, 0.7.1 `0xe97334`). It
+  is skipped by the game in the receiver modes of mask `0x1a1` when the
+  team plan's word at `+0xe88` (0.7.1 `+0xde8`) is set. The same function
+  has three other callers (the team play and a sibling), which are not
+  hooked.
+- **The hook** (`windows/team_call.rs` `rule_hook`): the game's answer is
+  called first and noted (`own_rule=` in the `PING call` lines), then
+  answered true while the window's force is on, as the threat and strength
+  checks are.
+- **Still refusing:** 1 (not up), 4 ("too late": decided from a per-monster
+  state byte in the team plan, `+0xed2 + k` on 0.7.2, not a call; not
+  answered), 5, 6, 7, 13, and the "not asked" case (the publisher busy).

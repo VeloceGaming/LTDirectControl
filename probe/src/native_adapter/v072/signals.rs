@@ -430,6 +430,16 @@ pub(crate) const CALL_STRENGTH_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x18,
     0x01, 0x00, 0x00,
 ];
+/// Inside the direct hunt (1.7.5): the Serpen-or-push rule 0xeced00 (0xea03fa: r9 = the team plan from its frame slot; `test al,
+/// al; je` to the code-3 store at 0xea0734). Four
+/// arguments in registers; false is refusal 3 (Serpen while a team holds
+/// the Morgard buff). Read from the code 2026-11-18.
+pub(crate) const CALL_RULE_SITE: usize = 0xea03fa;
+pub(crate) const CALL_RULE_BYTES: [u8; 5] = [0xe8, 0x01, 0xe9, 0x02, 0x00];
+pub(crate) const CALL_RULE: usize = 0xeced00;
+pub(crate) const CALL_RULE_PROLOGUE: [u8; 16] = [
+    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x68,
+];
 /// Team plan offsets, as the direct hunt reads them off its first argument
 /// (the commit's, passed on): the record's None byte, + 0xb6b + k * 0x20
 /// (2 = no play; 0xe97cb5), and the hunt's answer record, + 0x4f8 + k * 0x10
@@ -466,6 +476,10 @@ pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> =
         strength_bytes: CALL_STRENGTH_BYTES,
         strength: CALL_STRENGTH,
         strength_prologue: &CALL_STRENGTH_PROLOGUE,
+        rule_site: CALL_RULE_SITE,
+        rule_bytes: CALL_RULE_BYTES,
+        rule: CALL_RULE,
+        rule_prologue: &CALL_RULE_PROLOGUE,
         record_none: CALL_RECORD_NONE,
         record_stride: CALL_RECORD_STRIDE,
         answer: CALL_ANSWER,

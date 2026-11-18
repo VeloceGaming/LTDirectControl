@@ -3,22 +3,22 @@
 //! few changed answers, so the game's own play takes the pinged monster.
 //! What is changed and why: `native_adapter/team_call.rs`.
 //!
-//! Eight call-site hooks, each replacing one `call rel32`, in or out
+//! Nine call-site hooks, each replacing one `call rel32`, in or out
 //! together (`signal_fate::patch_all`):
 //! - body 2's two calls of the commit (a, b): they mark "inside a watched
 //!   commit" for the hooks below, then note the result;
 //! - inside the commit, the direct Morgard hunt after its loop, the
 //!   Morgard pass's detour to Serpen's, and the direct Serpen hunt after
 //!   the Morgard one: run with the force on, or not run (false);
-//! - inside the direct hunt, the enemy count, the threat check and the
-//!   strength check: the game's answer is called first and noted, then
-//!   changed while the force is on.
+//! - inside the direct hunt, the Serpen-or-push rule (1.7.5), the enemy
+//!   count, the threat check and the strength check: the game's answer is
+//!   called first and noted, then changed while the force is on.
 //!
 //! Nothing is written into game memory and no game function is called that
 //! the game would not call itself. A call not run is one the game would
 //! have made; only its refusal record stays unwritten. Everything a commit
 //! writes is the game's own code. Built only where this version's table is
-//! `Some` (0.7.1); elsewhere nothing is patched.
+//! `Some` (0.7.1, 0.7.2); elsewhere nothing is patched.
 //!
 //! Threads. AGENTS.md has a hook turn away anything that is not the
 //! controlled athlete before taking a lock. The team's call is made by its
@@ -66,6 +66,7 @@ static SERPEN_HUNT: AtomicUsize = AtomicUsize::new(0);
 static ENEMIES: AtomicUsize = AtomicUsize::new(0);
 static THREAT: AtomicUsize = AtomicUsize::new(0);
 static STRENGTH: AtomicUsize = AtomicUsize::new(0);
+static RULE: AtomicUsize = AtomicUsize::new(0);
 /// (site RVA, patch bytes) of each hook in.
 static PATCH: OnceLock<Vec<(usize, [u8; 5])>> = OnceLock::new();
 
@@ -101,7 +102,7 @@ pub(super) unsafe fn install(base: usize, logger: &Logger) {
         ),
     });
 }
-fn hooks(t: &TeamCall) -> [Hook; 8] {
+fn hooks(t: &TeamCall) -> [Hook; 9] {
     let commit = |i: usize, hook: usize| Hook {
         site: t.commit_sites[i],
         bytes: t.commit_bytes[i],
@@ -162,6 +163,14 @@ fn hooks(t: &TeamCall) -> [Hook; 8] {
             prologue: t.strength_prologue,
             hook: strength_hook as *const () as usize,
             slot: &STRENGTH,
+        },
+        Hook {
+            site: t.rule_site,
+            bytes: t.rule_bytes,
+            original: t.rule,
+            prologue: t.rule_prologue,
+            hook: rule_hook as *const () as usize,
+            slot: &RULE,
         },
     ]
 }
@@ -473,6 +482,17 @@ unsafe extern "system" fn strength_hook(
     let result = original(a, b, c, d, e, f);
     if tc::WINDOW.load(Ordering::Acquire) != 0 && forcing() {
         note(|own| own.strength = Some(result as u8 != 0));
+        return 1;
+    }
+    result
+}
+/// The Serpen-or-push rule (1.7.5): while a team holds the Morgard buff the
+/// game pushes instead of taking Serpen. Forced: true (refusal 3 is false).
+unsafe extern "system" fn rule_hook(a: usize, b: usize, c: usize, d: usize) -> u64 {
+    let original: FourFn = std::mem::transmute(RULE.load(Ordering::Acquire));
+    let result = original(a, b, c, d);
+    if tc::WINDOW.load(Ordering::Acquire) != 0 && forcing() {
+        note(|own| own.rule = Some(result as u8 != 0));
         return 1;
     }
     result

@@ -12,8 +12,10 @@
 //! - **Take Morgard:** the two calls that would try Serpen instead are not
 //!   run; inside the direct Morgard hunt the enemy count answers 0, the
 //!   threat check "no" and the final strength check "yes" (refusals 9, 10
-//!   and 11). Kept: Morgard absent (1, 7), the lock after a failed play
-//!   (5), fewer than 3 teammates in reach within 20 s (6).
+//!   and 11), and the Serpen-or-push rule "yes" (refusal 3, 1.7.5: Serpen
+//!   while a team holds the Morgard buff). Kept: the monster absent (1, 7),
+//!   "too late" (4), the lock after a failed play (5), fewer than 3
+//!   teammates in reach within 20 s (6).
 //! - **Take Serpen:** the direct Morgard hunt is not run, and the direct
 //!   Serpen hunt is answered the same way.
 //!
@@ -72,6 +74,12 @@ pub(crate) struct TeamCall {
     pub strength_bytes: [u8; 5],
     pub strength: usize,
     pub strength_prologue: &'static [u8],
+    /// Inside the direct hunt, before the record checks: the Serpen-or-push
+    /// rule (four arguments in registers; refusal 3 when false, 1.7.5).
+    pub rule_site: usize,
+    pub rule_bytes: [u8; 5],
+    pub rule: usize,
+    pub rule_prologue: &'static [u8],
     /// Team plan offsets, read through the commit's first argument: the
     /// record's None byte (2 = no play) by monster, and the direct hunt's
     /// answer record (the tick, then the reason code and two detail bytes
@@ -243,15 +251,17 @@ pub(crate) struct Own {
     pub enemies: Option<u32>,
     pub threat: Option<bool>,
     pub strength: Option<bool>,
+    pub rule: Option<bool>,
 }
 impl Own {
     fn text(self) -> String {
         let flag = |v: Option<bool>| v.map_or("-".to_owned(), |b| u8::from(b).to_string());
         format!(
-            "own_enemies={} own_threat={} own_strength={}",
+            "own_enemies={} own_threat={} own_strength={} own_rule={}",
             self.enemies.map_or("-".to_owned(), |e| e.to_string()),
             flag(self.threat),
-            flag(self.strength)
+            flag(self.strength),
+            flag(self.rule)
         )
     }
 }
@@ -419,10 +429,11 @@ mod tests {
             enemies: Some(1),
             threat: Some(true),
             strength: None,
+            rule: Some(false),
         };
         assert_eq!(
             m.refused(2, (6, 2, 4), own, 110).as_deref(),
-            Some("PING call n=9 team=0 brain=2 t=110 refused why=6/2/4 own_enemies=1 own_threat=1 own_strength=-")
+            Some("PING call n=9 team=0 brain=2 t=110 refused why=6/2/4 own_enemies=1 own_threat=1 own_strength=- own_rule=0")
         );
         assert_eq!(m.refused(2, (6, 2, 4), own, 111), None);
         assert_eq!(
@@ -430,7 +441,9 @@ mod tests {
             "PING call window end n=9 why=time ticks=1200 calls=2 result=refused why=6/2/4"
         );
         let line = m.committed(2, Own::default(), 120);
-        assert!(line.ends_with("committed pit=morgard own_enemies=- own_threat=- own_strength=-"));
+        assert!(line.ends_with(
+            "committed pit=morgard own_enemies=- own_threat=- own_strength=- own_rule=-"
+        ));
         assert!(m
             .end(End::Stop, 130)
             .ends_with("calls=3 result=committed@120"));

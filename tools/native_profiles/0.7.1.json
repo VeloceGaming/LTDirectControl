@@ -990,6 +990,27 @@
     "CALL_RECORD_NONE": {
       "rva": "0xe97cb2",
       "bytes": "c1e00580bc066b0b000002"
+    },
+    "CALL_RULE_CALL": {
+      "rva": "0xe970b4",
+      "bytes": "e8c7fe2000",
+      "target": "0x10a6f80"
+    },
+    "CALL_RULE_PROLOGUE": {
+      "rva": "0x10a6f80",
+      "bytes": "4157415641554154565755534883ec68"
+    },
+    "CALL_RULE_ARGS": {
+      "rva": "0xe970a4",
+      "bytes": "4c89f94889fa4c8b85100600004989f1"
+    },
+    "CALL_RULE_RESULT": {
+      "rva": "0xe970b9",
+      "bytes": "84c00f8465020000"
+    },
+    "CALL_RULE_REFUSE": {
+      "rva": "0xe97334",
+      "bytes": "66c786000500000300"
     }
   },
   "layout_anchors": {

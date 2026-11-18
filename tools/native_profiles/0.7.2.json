@@ -1014,6 +1014,27 @@
     "STATS_SITE_39": {
       "rva": "0x158fca0",
       "bytes": "483d89130000"
+    },
+    "CALL_RULE_CALL": {
+      "rva": "0xea03fa",
+      "bytes": "e801e90200",
+      "target": "0xeced00"
+    },
+    "CALL_RULE_PROLOGUE": {
+      "rva": "0xeced00",
+      "bytes": "4157415641554154565755534883ec68"
+    },
+    "CALL_RULE_ARGS": {
+      "rva": "0xea03e6",
+      "bytes": "4c89f94c89ca4c8b85300600004c8b8d90050000"
+    },
+    "CALL_RULE_RESULT": {
+      "rva": "0xea03ff",
+      "bytes": "4989f184c00f84f8020000"
+    },
+    "CALL_RULE_REFUSE": {
+      "rva": "0xea0734",
+      "bytes": "66c7840a000500000300"
     }
   },
   "layout_anchors": {

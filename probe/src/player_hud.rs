@@ -525,6 +525,10 @@ fn template() -> String {
         s.push_str(&inventory_tile(i));
     }
     s.push_str("#next:empty { x: 1390px; y: 100px; width: 36px; height: 36px; z: 1001; ignore_event: true; #icon:image { x: 3px; y: 3px; width: 30px; height: 30px; z: 1003; sample_linear: false; ignore_event: true; visible: false; } }\n");
+    // The shop's ready hint B (1.7.5-dev5): a tag with the next purchase and
+    // a house rises above its tile when the gold first covers it
+    // (`hud_motion_pass::a4_ready_tag`, `HudUi::ready_tag`).
+    s.push_str("#ready_tag:color { x: 1384px; y: 60px; width: 56px; height: 30px; z: 1004; color: #fdee00ff; visible: false; ignore_event: true; rounding: Uniform { rounding: 3; } #plate:color { x: 1px; y: 1px; width: 54px; height: 28px; z: 1005; color: #~1e1e1df0; ignore_event: true; rounding: Uniform { rounding: 2; } } #icon:image { x: 5px; y: 4px; width: 22px; height: 22px; z: 1006; sample_linear: false; ignore_event: true; visible: false; } #house:image { x: 32px; y: 7px; width: 16px; height: 16px; source: \"asset/lt_direct_control/ui/ef_recall\"; color: #fdee00ff; z: 1006; ignore_event: true; } }\n");
     for id in ["purchase_coin", "purchase_check"] {
         let glyph = if id == "purchase_coin" {
             "ef_coin"
@@ -580,6 +584,8 @@ pub struct HudUi {
     inventory_report: Option<((MatchKey, usize), usize)>,
     purchase_tooltip: String,
     purchase_icon: Option<Icon>,
+    /// The next purchase's icon while the gold covers it (the ready hint).
+    purchase_covered: Option<String>,
     purchase_ready: bool,
     purchase_price: Option<u64>,
     purchase_inputs: Option<PurchaseInputs>,
@@ -970,6 +976,39 @@ impl HudUi {
         let id = self.cache.node(&format!("{PATH}.{node}"));
         self.pid(ctx, id, &source, log)
     }
+    /// The ready hint's tag at its offset and opacity; hidden for None.
+    fn ready_tag(&mut self, ctx: &mut StableClient<'_>, tag: Option<(f32, f32)>, log: &Logger) {
+        let Some((dy, alpha)) = tag else {
+            self.props(ctx, "ready_tag", "visible: false;".into(), log);
+            return;
+        };
+        let a = (alpha.clamp(0., 1.) * 255.).round() as u32;
+        let plate = (crate::ui_theme::tone(0x1e1e_1dff) & 0xffff_ff00) | (a * 240 / 255);
+        self.props(
+            ctx,
+            "ready_tag",
+            format!(
+                "visible: true; y: {:.0}px; color: #fdee00{a:02x};",
+                60. + dy
+            ),
+            log,
+        );
+        self.props(ctx, "ready_tag.plate", format!("color: #{plate:08x};"), log);
+        self.props(
+            ctx,
+            "ready_tag.house",
+            format!("color: #fdee00{a:02x};"),
+            log,
+        );
+        let node = self.cache.node(&format!("{PATH}.ready_tag.icon"));
+        self.icon(ctx, (node, None), self.purchase_icon.clone(), log);
+        self.props(
+            ctx,
+            "ready_tag.icon",
+            format!("color: #ffffff{a:02x};"),
+            log,
+        );
+    }
     fn text(&mut self, ctx: &mut StableClient<'_>, node: &str, text: String, log: &Logger) {
         let id = self.cache.node(&format!("{PATH}.{node}"));
         self.tid(ctx, id, &text, log);
@@ -1224,6 +1263,9 @@ impl HudUi {
         self.icon(ctx, (next_icon, None), icon, log);
         let ready = text == "0" || text == "✓";
         self.purchase_ready = ready;
+        self.purchase_covered = (text == "0")
+            .then(|| self.purchase_icon.as_ref().map(Icon::properties))
+            .flatten();
         self.view.next.gaps = !ready;
         self.view.next.border = if ready { 0xfdee00ff } else { 0x989694ff };
         let blank = self.purchase_blank;
@@ -1898,6 +1940,13 @@ impl HudUi {
             let color = pass::a1_purchase_breathe(&mut self.pass, self.purchase_ready, 0xfdee00ff);
             self.pk(ctx, id, S1, (color,), color_source, log);
         }
+        // The shop's ready hint: never in base, where the purchase happens
+        // anyway, nor while dead or watching. motion: A4
+        let armed = (s.alive && self.playing && !crate::shop::SHOP.in_base())
+            .then_some(self.purchase_covered.as_deref())
+            .flatten();
+        let tag = pass::a4_ready_tag(&mut self.pass, armed);
+        self.ready_tag(ctx, tag, log);
         let v = &mut self.view;
         v.hourglass = !s.alive;
         v.respawn.shown = !s.alive;
@@ -2836,7 +2885,8 @@ mod tests {
             std::fs::write(std::path::Path::new(&dir).join("player.ui"), &source).unwrap();
         }
         assert_eq!(source.matches("#png:image").count(), 4); // Three skills + tooltip artwork.
-        assert_eq!(source.matches("#icon:image").count(), 11);
+                                                             // Six items, the next purchase, three skills, the tooltip and the ready tag.
+        assert_eq!(source.matches("#icon:image").count(), 12);
     }
     #[test]
     fn health_death_extremes_and_cooldowns_do_not_claim_false_readiness() {

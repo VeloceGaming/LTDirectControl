@@ -5,7 +5,7 @@
 ## frame 2
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 3
-S ingame.lt_player_hud len=5386 fnv=68a27a60c2505353
+S ingame.lt_player_hud len=5976 fnv=a20e1c3b9d05a2d2
 P ingame.lt_player_hud.next | visible: false;
 P ingame.lt_player_hud.skill0 | visible: false;
 P ingame.lt_player_hud.skill1 | visible: false;
@@ -53,6 +53,7 @@ P ingame.lt_player_hud.item2 | visible: true; x: 1310px; y: 100px;
 P ingame.lt_player_hud.item3 | visible: true; x: 1350px; y: 100px;
 P ingame.lt_player_hud.purchase_coin | color: #fdee00ff;
 P ingame.lt_player_hud.purchase_check | color: #fdee00ff;
+P ingame.lt_player_hud.ready_tag | visible: false;
 P ingame.lt_player_hud.skill0.icon | width: 74px; height: 74px; color: #ffffffff;
 P ingame.lt_player_hud.skill0.png | width: 74px; height: 74px; color: #ffffffff;
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #ffffffff;
@@ -1332,7 +1333,7 @@ V ingame.lt_state_plate false
 # hovered=None chimes=0 shop_click=false bounds=[832.0,936.0,256.0,84.0 0.0,1024.0,1560.0,56.0]
 ## frame 397
 X ingame.lt_player_hud
-S ingame.lt_player_hud len=5386 fnv=f08f52516853d668
+S ingame.lt_player_hud len=5976 fnv=01c2a61b93518af8
 P ingame.lt_player_hud.next | visible: true;
 P ingame.lt_player_hud.skill0 | visible: true;
 P ingame.lt_player_hud.skill1 | visible: true;
@@ -1348,6 +1349,7 @@ P ingame.lt_player_hud.purchase_coin | visible: true;
 P ingame.lt_player_hud.purchase_check | visible: false;
 P ingame.lt_player_hud.purchase_coin | color: #fdee00ff;
 P ingame.lt_player_hud.purchase_check | color: #fdee00ff;
+P ingame.lt_player_hud.ready_tag | visible: false;
 P ingame.lt_player_hud.skill0.icon | visible: true; source: "asset/base/aseprite_resources/UI_aseprite/skill_icon"; rect_tag: "hammerer_0";
 P ingame.lt_player_hud.skill0.png | visible: false;
 P ingame.lt_player_hud.skill0.icon | width: 74px; height: 74px; color: #ffffffff;
@@ -1500,7 +1502,7 @@ P ingame.lt_state_plate.glyph | x: 20px; source: "asset/lt_direct_control/ui/ef_
 ## frame 455
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 456
-S ingame.lt_player_hud len=5386 fnv=68a27a60c2505353
+S ingame.lt_player_hud len=5976 fnv=a20e1c3b9d05a2d2
 P ingame.lt_player_hud.next | visible: false;
 P ingame.lt_player_hud.skill0 | visible: false;
 P ingame.lt_player_hud.skill1 | visible: false;
@@ -1538,6 +1540,7 @@ P ingame.lt_player_hud.next.icon | visible: false;
 P ingame.lt_player_hud.purchase_coin | visible: true;
 P ingame.lt_player_hud.purchase_coin | color: #fdee00ff;
 P ingame.lt_player_hud.purchase_check | color: #fdee00ff;
+P ingame.lt_player_hud.ready_tag | visible: false;
 P ingame.lt_player_hud.skill0.icon | visible: true; source: "asset/base/aseprite_resources/UI_aseprite/skill_icon"; rect_tag: "hammerer_0";
 P ingame.lt_player_hud.skill0.png | visible: false;
 P ingame.lt_player_hud.skill0.icon | width: 74px; height: 74px; color: #ffffffff;

@@ -314,6 +314,24 @@ addition (not to be copied).
     happen. Wanted: a more graceful answer that keeps the look-ahead where
     it does not hurt control (details in
     [migration-0.6.5.md](migration-0.6.5.md)).
+19. **Shop build plan and saved builds** (the author, 2026-11-18; design
+    approved in `design/hud/review-build-plan.html`, the author's local
+    design folder). Stage 1, the band with drag to reorder, remove with
+    Undo and prices by position: 1.7.5-dev2, seen in game 2026-11-18.
+    Stage 2a, a My builds tab: up to six builds per champion numbered 1 to
+    6 (no names), a last-match card set apart in yellow, Load (replaces the
+    queue, Undo), a red × to delete, items dragged from a card into the
+    band, Save under Clear: 1.7.5-dev3, seen in game 2026-11-18 except the
+    last-match card. The rest in one build, 1.7.5-dev4, not yet seen in
+    game: band tooltips, the gold on the reach line, dragging from the grid
+    and Recommended, stage 2b (the win–loss record per build, credited to
+    the build last loaded that match, read from the result screen's header
+    text keys, seen in game 2026-11-18 on the blue side) and stage 3, then
+    in 1.7.5-dev5 changed from hint A (corners; the author found them not
+    good in game) to hint B, a tag rising above the tile. Stage 3 as first
+    planned: the ready hint A on the HUD strip (corners snap
+    onto the next-purchase tile once when the gold first covers it; never
+    in base; the yellow breathing stays).
 ## Done
 
 - Performance overhaul (1.6.0, 2026-10-25; seen in game by the author on 0.6.4, 0.6.5 and 0.7.0 Beta 2): typed UI writes, then the HUD strip, state plate, session strip, stats panels and screen effect drawn directly; about 96 fps against 82 on 1.5.3 on the same match, the mod's own work per frame halved. The former item 19 (the A/B with `perf_hide_mod_ui`, the probe `perf_draw_probe`) is recorded in [investigation-direct-draw-hud.md](investigation-direct-draw-hud.md); both switches ship, default off. Accepted as is: the match-start hitch.

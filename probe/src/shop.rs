@@ -392,28 +392,124 @@ pub fn upcoming(
     orders: &[Order],
     vanilla: bool,
 ) -> Option<(usize, Step)> {
+    upcoming_pick(cat, live, orders, vanilla).map(|(n, step)| (orders[n].item, step))
+}
+/// The queue position of `upcoming`'s order (the shop band marks it).
+pub fn upcoming_order(cat: &[Item], live: &Live, orders: &[Order], vanilla: bool) -> Option<usize> {
+    upcoming_pick(cat, live, orders, vanilla).map(|(n, _)| n)
+}
+fn upcoming_pick(
+    cat: &[Item],
+    live: &Live,
+    orders: &[Order],
+    vanilla: bool,
+) -> Option<(usize, Step)> {
     let open = open_steps(cat, live, orders);
     let price = |step: &Step| cat[step.item()].price;
-    let pick = if vanilla {
-        open.first()
+    if vanilla {
+        open.first().copied()
     } else {
         open.iter()
             .find(|(_, step)| live.gold >= price(step))
             .or_else(|| open.iter().min_by_key(|(_, step)| price(step)))
-    };
-    pick.map(|(n, step)| (orders[*n].item, *step))
+            .copied()
+    }
 }
 
-/// Gold each order still needs (0 when satisfied, None when blocked).
+/// Tests: each order's band price (0 when satisfied, None when blocked).
+#[cfg(test)]
 pub fn order_costs(cat: &[Item], live: &Live, orders: &[Order]) -> Vec<Option<usize>> {
-    assign(cat, &live.owned, orders, slots_full(live))
+    positions(cat, live, orders)
         .into_iter()
-        .map(|a| match a {
-            Assigned::Done(_) => Some(0),
-            Assigned::Open(Some(steps)) => Some(steps.iter().map(|s| cat[s.item()].price).sum()),
-            Assigned::Open(None) => None,
+        .map(|p| match p {
+            Place::Done => Some(0),
+            Place::Open { cost, .. } => Some(cost),
+            Place::Blocked => None,
         })
         .collect()
+}
+
+/// What an order's purchase starts from, in the shop band's prices.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Basis {
+    /// A new base item in a free slot.
+    New,
+    /// An item owned now.
+    Owned,
+    /// The item an earlier order (by queue position) leaves.
+    Queued(usize),
+}
+/// One order in the shop band.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Place {
+    /// The inventory already satisfies it (being bought).
+    Done,
+    /// Gold it still needs once every order before it is bought.
+    Open { cost: usize, basis: Basis },
+    /// No free slot when its turn comes.
+    Blocked,
+}
+/// Each order's price as if every order before it were already bought, in
+/// queue order (the shop band). Buying itself still follows `next_step`: with
+/// Vanilla order off the buyer can take parts of a later order first, so
+/// these are the prices of the queue as shown, not a forecast of the buyer.
+pub fn positions(cat: &[Item], live: &Live, orders: &[Order]) -> Vec<Place> {
+    bought_in_order(cat, live, orders).0
+}
+/// The inventory once every order is bought in queue order (orders without a
+/// free slot are left out): what My builds' Save keeps.
+pub fn final_items(cat: &[Item], live: &Live, orders: &[Order]) -> Vec<usize> {
+    bought_in_order(cat, live, orders).1
+}
+/// The queue bought in order: each order's place and the final inventory.
+fn bought_in_order(cat: &[Item], live: &Live, orders: &[Order]) -> (Vec<Place>, Vec<usize>) {
+    let assigned = assign(cat, &live.owned, orders, slots_full(live));
+    let cap = live.slots();
+    let mut owned = live.owned.clone();
+    // Which order left the item now in each slot (None: owned before).
+    let mut source: Vec<Option<usize>> = vec![None; owned.len()];
+    let mut out = Vec::with_capacity(orders.len());
+    for (n, (order, assigned)) in orders.iter().zip(&assigned).enumerate() {
+        if matches!(assigned, Assigned::Done(_)) {
+            out.push(Place::Done);
+            continue;
+        }
+        let full = cap > 0 && owned.len() >= cap;
+        let steps = {
+            let avail = |i: usize| owned[i] != order.item && !order.excluded.contains(&i);
+            match &order.path {
+                Some(path) => plan_on_path(cat, &owned, &avail, order.item, path, full),
+                None => plan_from(cat, &owned, &avail, order.item, full),
+            }
+        };
+        let Some(steps) = steps else {
+            out.push(Place::Blocked);
+            continue;
+        };
+        let basis = match steps.first() {
+            Some(Step::Upgrade { slot, .. }) => source
+                .get(*slot)
+                .copied()
+                .flatten()
+                .map_or(Basis::Owned, Basis::Queued),
+            _ => Basis::New,
+        };
+        let cost = steps.iter().map(|s| cat[s.item()].price).sum();
+        for step in steps {
+            match step {
+                Step::Upgrade { slot, item } if slot < owned.len() => {
+                    owned[slot] = item;
+                    source[slot] = Some(n);
+                }
+                Step::Upgrade { item, .. } | Step::New { item } => {
+                    owned.push(item);
+                    source.push(Some(n));
+                }
+            }
+        }
+        out.push(Place::Open { cost, basis });
+    }
+    (out, owned)
 }
 
 /// What one more Buy of `target` would mean.
@@ -575,6 +671,32 @@ struct State {
     plan_ready: bool,
 }
 
+/// Queue orders for `items` after the queue; each copy already owned or
+/// queued covers one listed copy. Returns how many were added.
+fn push_missing(
+    s: &mut State,
+    items: &[usize],
+    path: &dyn Fn(usize) -> Option<Vec<usize>>,
+) -> usize {
+    let mut added = 0;
+    let mut covered = std::collections::HashMap::new();
+    for item in items {
+        let have = covered.entry(*item).or_insert_with(|| {
+            s.live.owned.iter().filter(|o| *o == item).count()
+                + s.queue.iter().filter(|o| o.item == *item).count()
+        });
+        if *have > 0 {
+            *have -= 1;
+            continue;
+        }
+        let mut order = new_order(&s.live, *item);
+        order.path = path(*item);
+        s.queue.push(order);
+        added += 1;
+    }
+    added
+}
+
 /// Fields 2-3 mirror `State::player` and "holding anyone", so the buyer
 /// hooks (called for every player of every running simulation) turn others
 /// away without the lock. Lock-free answers are counted in `perf`.
@@ -712,31 +834,80 @@ impl Shop {
         let Ok(mut s) = self.0.lock() else {
             return 0;
         };
-        let mut added = 0;
-        let mut covered = std::collections::HashMap::new();
-        for item in items {
-            let have = covered.entry(*item).or_insert_with(|| {
-                s.live.owned.iter().filter(|o| *o == item).count()
-                    + s.queue.iter().filter(|o| o.item == *item).count()
-            });
-            if *have > 0 {
-                *have -= 1;
-                continue;
-            }
-            let mut order = new_order(&s.live, *item);
-            order.path = path(*item);
-            s.queue.push(order);
-            added += 1;
-        }
-        added
+        push_missing(&mut s, items, &path)
     }
-    /// Shop window: drop one order (by its position in the queue).
-    pub fn unqueue(&self, index: usize) {
+    /// My builds' Load: replace the queue with orders for `items`, skipping
+    /// copies already owned (as `enqueue_back`). Returns the queue it
+    /// replaced, for Undo (`set_queue`).
+    pub fn replace_queue(
+        &self,
+        items: &[usize],
+        path: impl Fn(usize) -> Option<Vec<usize>>,
+    ) -> Option<Vec<Order>> {
+        let mut s = self.0.lock().ok()?;
+        let before = std::mem::take(&mut s.queue);
+        push_missing(&mut s, items, &path);
+        Some(before)
+    }
+    /// Undo of a Load: the queue it replaced comes back. Anything bought in
+    /// between stays bought; orders it satisfies leave as usual (`retire`).
+    pub fn set_queue(&self, queue: Vec<Order>) {
         if let Ok(mut s) = self.0.lock() {
-            if index < s.queue.len() {
-                s.queue.remove(index);
+            s.queue = queue;
+        }
+    }
+    /// Shop band: move the order at queue position `from` (an order for
+    /// `item`) to position `to` (its place after the move). False when
+    /// either is out of range or a purchase changed the queue under the drag.
+    pub fn move_order(&self, from: usize, to: usize, item: usize) -> bool {
+        let Ok(mut s) = self.0.lock() else {
+            return false;
+        };
+        if to >= s.queue.len() || s.queue.get(from).is_none_or(|o| o.item != item) {
+            return false;
+        }
+        let order = s.queue.remove(from);
+        s.queue.insert(to, order);
+        true
+    }
+    /// Shop band: take orders out by queue position, returned with their
+    /// positions (ascending) for `restore`. Positions out of range are skipped.
+    pub fn take_orders(&self, positions: &[usize]) -> Vec<(usize, Order)> {
+        let Ok(mut s) = self.0.lock() else {
+            return Vec::new();
+        };
+        let mut positions: Vec<usize> = positions
+            .iter()
+            .copied()
+            .filter(|p| *p < s.queue.len())
+            .collect();
+        positions.sort_unstable();
+        positions.dedup();
+        let mut taken: Vec<(usize, Order)> = positions
+            .iter()
+            .rev()
+            .map(|p| (*p, s.queue.remove(*p)))
+            .collect();
+        taken.reverse();
+        taken
+    }
+    /// Shop band Undo: put taken orders back at their positions (clamped to
+    /// the queue, which purchases may have shortened since). Only those
+    /// orders come back: anything bought in between stays bought.
+    pub fn restore(&self, taken: Vec<(usize, Order)>) {
+        if let Ok(mut s) = self.0.lock() {
+            for (position, order) in taken {
+                let at = position.min(s.queue.len());
+                s.queue.insert(at, order);
             }
         }
+    }
+    /// The controlled champion stands in its base (the buyer asked lately).
+    pub fn in_base(&self) -> bool {
+        self.0.lock().is_ok_and(|s| {
+            s.asked
+                .is_some_and(|t| t.elapsed() < Duration::from_millis(400))
+        })
     }
     /// Shop window data; None until the catalogue is known this match.
     /// Whether the manual shop queue (what `view().filter(|v| v.manual)`
@@ -1437,7 +1608,7 @@ mod tests {
         plan_done(&shop);
         shop.buy(order(6)); // flare: builds on the owned longsword (next step 500)
         shop.buy(order(7)); // boots
-        shop.unqueue(1); // removes just the boots order
+        shop.take_orders(&[1]); // removes just the boots order
         shop.buy(order(2)); // dirk
         shop.publish(Mode::Manual(0xabc), Some(riot()), live(&[1], 450), |_| {});
         // Flare's next step is unaffordable, so it does not block the dirk;
@@ -1445,6 +1616,100 @@ mod tests {
         assert_eq!(shop.upgrade_answer(0xabc), Answer::Nothing);
         assert_eq!(shop.new_item_answer(0xabc), Answer::New { item: 0 });
         assert_eq!(shop.view().unwrap().queue, vec![6, 2]);
+    }
+
+    #[test]
+    fn band_prices_follow_queue_order_as_if_earlier_orders_were_bought() {
+        let cat = riot();
+        let me = live(&[1], 450).unwrap();
+        let open = |cost, basis| Place::Open { cost, basis };
+        // Flare first takes the owned longsword; the dirk then starts over.
+        assert_eq!(
+            positions(&cat, &me, &[order(6), order(2)]),
+            vec![open(1200, Basis::Owned), open(1150, Basis::New)]
+        );
+        // Moved: the dirk takes the longsword and flare starts over.
+        assert_eq!(
+            positions(&cat, &me, &[order(2), order(6)]),
+            vec![open(400, Basis::Owned), open(1950, Basis::New)]
+        );
+        // A later order builds on what an earlier one leaves.
+        let empty = live(&[], 0).unwrap();
+        assert_eq!(
+            positions(&cat, &empty, &[order(1), order(2)]),
+            vec![open(750, Basis::New), open(400, Basis::Queued(0))]
+        );
+        // Satisfied orders are being bought; no slot left is blocked.
+        let full = Live {
+            capacity: 1,
+            ..live(&[7], 0).unwrap()
+        };
+        assert_eq!(positions(&cat, &full, &[order(2)]), vec![Place::Blocked]);
+        assert_eq!(
+            positions(&cat, &live(&[2], 0).unwrap(), &[order(2)]),
+            vec![Place::Done]
+        );
+        // The band marks the order the HUD shows next.
+        let orders = [order(6), order(2)];
+        assert_eq!(upcoming_order(&cat, &me, &orders, true), Some(0));
+        assert_eq!(upcoming_order(&cat, &me, &orders, false), Some(1));
+    }
+
+    #[test]
+    fn the_band_moves_takes_and_restores_orders() {
+        let shop = Shop::new();
+        for item in [6, 7, 2] {
+            shop.buy(order(item));
+        }
+        let items = |shop: &Shop| {
+            shop.0
+                .lock()
+                .unwrap()
+                .queue
+                .iter()
+                .map(|o| o.item)
+                .collect::<Vec<_>>()
+        };
+        assert!(shop.move_order(2, 0, 2));
+        assert!(!shop.move_order(0, 1, 6));
+        assert_eq!(items(&shop), [2, 6, 7]);
+        assert!(!shop.move_order(0, 3, 2));
+        let taken = shop.take_orders(&[2, 0, 9]);
+        assert_eq!(
+            taken.iter().map(|(p, o)| (*p, o.item)).collect::<Vec<_>>(),
+            [(0, 2), (2, 7)]
+        );
+        assert_eq!(items(&shop), [6]);
+        shop.restore(taken);
+        assert_eq!(items(&shop), [2, 6, 7]);
+        // Undo after the queue shrank: positions are clamped.
+        let taken = shop.take_orders(&[2]);
+        shop.take_orders(&[0, 1]);
+        shop.restore(taken);
+        assert_eq!(items(&shop), [7]);
+        // Load: the queue is replaced, owned copies are skipped; Undo puts
+        // the old queue back.
+        shop.0.lock().unwrap().live = live(&[7], 0).unwrap();
+        let before = shop.replace_queue(&[7, 6, 2], |_| None).unwrap();
+        assert_eq!(before.iter().map(|o| o.item).collect::<Vec<_>>(), [7]);
+        assert_eq!(items(&shop), [6, 2]);
+        shop.set_queue(before);
+        assert_eq!(items(&shop), [7]);
+    }
+
+    #[test]
+    fn save_keeps_the_inventory_the_queue_ends_with() {
+        let cat = riot();
+        // The owned longsword becomes flare; boots take a new slot.
+        let me = live(&[1, 4], 0).unwrap();
+        assert_eq!(final_items(&cat, &me, &[order(6), order(7)]), [6, 4, 7]);
+        // No free slot: the blocked order is left out.
+        let full = Live { capacity: 2, ..me };
+        assert_eq!(final_items(&cat, &full, &[order(7), order(6)]), [6, 4]);
+        assert_eq!(
+            final_items(&cat, &live(&[], 0).unwrap(), &[]),
+            Vec::<usize>::new()
+        );
     }
 
     #[test]
@@ -1521,8 +1786,11 @@ mod tests {
             ])
         );
         assert_eq!(
-            order_costs(&cat, &me, std::slice::from_ref(&order)),
-            vec![Some(1550)]
+            positions(&cat, &me, std::slice::from_ref(&order)),
+            vec![Place::Open {
+                cost: 1550,
+                basis: Basis::Owned
+            }]
         );
         assert_eq!(
             upcoming(&cat, &me, std::slice::from_ref(&order), true),

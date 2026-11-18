@@ -740,7 +740,8 @@ TEAM_CALL_FIELDS = [
     'commit_sites', 'commit_bytes', 'commit', 'commit_prologue', 'hunt_site', 'hunt_bytes', 'hunt', 'hunt_prologue',
     'detour_site', 'detour_bytes', 'serpen_hunt_site', 'serpen_hunt_bytes', 'enemies_site', 'enemies_bytes',
     'enemies', 'enemies_prologue', 'threat_site', 'threat_bytes', 'threat', 'threat_prologue', 'strength_site',
-    'strength_bytes', 'strength', 'strength_prologue', 'record_none', 'record_stride', 'answer', 'answer_stride']
+    'strength_bytes', 'strength', 'strength_prologue', 'rule_site', 'rule_bytes', 'rule', 'rule_prologue',
+    'record_none', 'record_stride', 'answer', 'answer_stride']
 
 
 def verify_team_call(anchors, folder):
@@ -771,7 +772,8 @@ def verify_team_call(anchors, folder):
     # The calls: sites, bytes, targets, prologues.
     calls = [('CALL_COMMIT_CALL_A', 0, 'COMMIT'), ('CALL_COMMIT_CALL_B', 1, 'COMMIT'),
              ('CALL_HUNT_CALL', None, 'HUNT'), ('CALL_ENEMIES_CALL', None, 'ENEMIES'),
-             ('CALL_STRENGTH_CALL', None, 'STRENGTH'), ('CALL_THREAT_CALL', None, 'THREAT')]
+             ('CALL_STRENGTH_CALL', None, 'STRENGTH'), ('CALL_THREAT_CALL', None, 'THREAT'),
+             ('CALL_RULE_CALL', None, 'RULE')]
     for name, i, what in calls:
         sites = numbers(declaration(signals, f'CALL_{what}_SITES' if i is not None else f'CALL_{what}_SITE'))
         data = numbers(declaration(signals, f'CALL_{what}_BYTES'))
@@ -882,7 +884,8 @@ def verify_team_call(anchors, folder):
     hunt = value('CALL_HUNT')
     for name in ('CALL_ENEMIES_CALL', 'CALL_STRENGTH_CALL', 'CALL_THREAT_CALL', 'CALL_ANSWER_CODE',
                  'CALL_ANSWER_TICK', 'CALL_ANSWER_SUCCESS', 'CALL_RECORD_NONE', 'CALL_HUNT_ENTRY',
-                 'CALL_ENEMIES_REFUSE', 'CALL_STRENGTH_REFUSE', 'CALL_THREAT_REFUSE'):
+                 'CALL_ENEMIES_REFUSE', 'CALL_STRENGTH_REFUSE', 'CALL_THREAT_REFUSE', 'CALL_RULE_CALL',
+                 'CALL_RULE_REFUSE'):
         assert hunt <= rva(name) < value('CALL_COMMIT'), name
 
     def refusal(name, number):
@@ -951,6 +954,23 @@ def verify_team_call(anchors, folder):
     else:
         # After the call: true, not the strong flag, then refusal 10.
         assert rva('CALL_THREAT_CALL') < rva('CALL_THREAT_REFUSE') < strength_block
+    # The Serpen-or-push rule (1.7.5): four register arguments, the team
+    # plan last; false (je) goes to the refusal-3 store, which sits within
+    # 0x40 bytes of the jump's target.
+    args = text(code('CALL_RULE_ARGS'))
+    assert rva('CALL_RULE_ARGS') + len(code('CALL_RULE_ARGS')) == rva('CALL_RULE_CALL')
+    assert [line.split(',')[0] for line in args] == ['mov rcx', 'mov rdx', 'mov r8', 'mov r9'], args
+    assert args[3] == f'mov r9, {plan}', args
+    assert text(code('CALL_RULE_PROLOGUE'))[-1] == 'sub rsp, 0x68'
+    result = list(_DISASSEMBLER.disasm(code('CALL_RULE_RESULT'), rva('CALL_RULE_RESULT')))
+    assert rva('CALL_RULE_RESULT') == rva('CALL_RULE_CALL') + 5
+    test = [f'{i.mnemonic} {i.op_str}' for i in result].index('test al, al')
+    assert test <= 1 and result[test + 1].mnemonic == 'je', result
+    assert all(not i.op_str.startswith(('al', 'eax', 'rax')) for i in result[:test]), result
+    refuse_block = int(result[test + 1].op_str, 16)
+    assert 0 <= rva('CALL_RULE_REFUSE') - refuse_block <= 0x40, hex(refuse_block)
+    assert re.fullmatch(rf'mov word ptr \[\w+(?: \+ \w+)? \+ {value("CALL_ANSWER") + 8:#x}\], 3',
+                        text(code('CALL_RULE_REFUSE'))[0]), text(code('CALL_RULE_REFUSE'))
     # Team plan offsets: the record's None byte by k * 0x20, the answer
     # record by k * 0x10 (tick; the code at + 8: 4 at its first refusal, 12
     # at a commit).

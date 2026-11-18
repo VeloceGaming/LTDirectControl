@@ -15,6 +15,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod band;
+mod my_builds;
+use band::{Drag, Undo, BAND_Y, QTILES, UNDO_FOR};
+use my_builds::Tab;
+
 type OfferKey = (usize, Option<Vec<usize>>);
 type OfferCache = (
     Option<(Arc<Vec<shop::Item>>, shop::Live, Vec<shop::Order>)>,
@@ -133,7 +138,6 @@ const RECIPE_ROW_H: f32 = 84.;
 const RECIPE_MODE_H: f32 = 48.;
 const INTO: usize = 8;
 const SLOTS: usize = 6;
-const CHIPS: usize = 4;
 const BODY_SIZE: f32 = 16.;
 const BODY_W: f32 = 476.;
 const BODY_TEXT_W: f32 = BODY_W - 12.;
@@ -303,7 +307,9 @@ impl Description {
 #[derive(Clone, Copy, Debug)]
 enum Event {
     Close,
-    Tab(bool),
+    Tab(Tab),
+    /// My builds and its Save button in the band.
+    Build(my_builds::Click),
     Filter(usize),
     Tile(usize),
     Rec(usize),
@@ -314,7 +320,14 @@ enum Event {
     RecipeUse(usize),
     Into(usize),
     Slot(usize),
-    Chip(usize),
+    /// Build plan band: a tile (by its place), the hovered tile's ×,
+    /// scrolling, Clear and the message's Undo.
+    QTile(usize),
+    QRemove,
+    QPrev,
+    QNext,
+    Clear,
+    Undo,
     Buy,
     Pause,
     Vanilla,
@@ -611,11 +624,13 @@ fn template() -> String {
         &glyph("icon", "ef_x", (11, 11, 22), "cbc9c7ff", 1524),
     ));
     // Left rail.
-    s.push_str(&rect("rail_rule", (208, 69, 1, 711), "~4b4a49ff", 1521));
+    // Down to the window's bottom: the build plan band starts right of it.
+    s.push_str(&rect("rail_rule", (208, 69, 1, 802), "~4b4a49ff", 1521));
     s.push_str(&rect("tab_indicator", (12, 84, 184, 52), "eeececff", 1522));
     for (i, (name, text, icon)) in [
         ("tab_rec", tr("Recommended"), "ef_star"),
         ("tab_all", tr("All items"), "ef_grid"),
+        ("tab_builds", tr("My builds"), "ef_bookmark"),
     ]
     .iter()
     .enumerate()
@@ -642,7 +657,7 @@ fn template() -> String {
     }
     s.push_str(&label(
         "filter_head",
-        (18, 212, 170, 20),
+        (18, 268, 170, 20),
         13,
         tr("FILTER"),
         true,
@@ -674,7 +689,7 @@ fn template() -> String {
         ));
         s.push_str(&button(
             &format!("filter{i}"),
-            (12, 236 + i as i32 * 38, 184, 38),
+            (12, 292 + i as i32 * 38, 184, 38),
             "",
             12,
             1523,
@@ -686,7 +701,7 @@ fn template() -> String {
         for (f, icon) in STAT_ICONS.iter().enumerate() {
             s.push_str(&icon.node(
                 &format!("ficon{i}_{f}"),
-                (12 + 15, 236 + i as i32 * 38 + 10, 18),
+                (12 + 15, 292 + i as i32 * 38 + 10, 18),
                 1526,
             ));
         }
@@ -982,120 +997,8 @@ fn template() -> String {
     tip.push_str(&format!("#body:label {{ @\"asset/base/style/main#label\"; x: 16px; y: 86px; width: 388px; height: 100px; size: {}; text: \"\"; color: #d6d6d6ff; align_x: Left; align_y: Top; line_height: {}; ignore_event: true; z: 1552; }}\n", BODY_SIZE as i32, LINE_H as i32));
     s.push_str(&format!("#tip:color {{ x: 0px; y: 0px; width: {TIP_W}px; height: 160px; color: #~1e1e1dd9; rounding: Uniform {{ rounding: 8; }} ignore_event: true; visible: false; z: 1550;\n{tip}}}\n"));
     // Bottom bar.
-    s.push_str(&rect(
-        "bottom",
-        (1, 780, 1358, 91),
-        &crate::ui_theme::shade(6, 0xff),
-        1521,
-    ));
-    s.push_str(&rect("bottom_rule", (1, 780, 1358, 1), "~4b4a49ff", 1522));
-    s.push_str(&label(
-        "items_head",
-        (24, 796, 80, 18),
-        13,
-        tr("ITEMS"),
-        true,
-        "989694ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&label(
-        "items_count",
-        (24, 816, 80, 26),
-        18,
-        "",
-        true,
-        "eeececff",
-        "Left",
-        1523,
-    ));
-    for i in 0..SLOTS {
-        let mut c = rect("fill", (1, 1, 56, 56), "161513ff", 1524);
-        c.push_str(&art("icon", (4, 4, 50), 1525));
-        // Projected purchase not yet made by the game (e.g. while paused).
-        c.push_str(&glyph(
-            "pending",
-            "ef_clock",
-            (38, 38, 16),
-            "fdee00ff",
-            1526,
-        ));
-        s.push_str(&format!("#slot{i}:color {{ x: {}px; y: 797px; width: 58px; height: 58px; color: #~4b4a49ff; ignore_event: false; visible: false; z: 1523;\n{c}}}\n", 110 + i as i32 * 64));
-    }
-    s.push_str(&label(
-        "queue_head",
-        (520, 796, 80, 18),
-        13,
-        tr("QUEUED"),
-        true,
-        "989694ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&label(
-        "queue_total",
-        (520, 816, 80, 26),
-        18,
-        "",
-        true,
-        "eeececff",
-        "Left",
-        1523,
-    ));
-    for i in 0..CHIPS {
-        let mut c = rect("plate", (0, 0, 166, 50), "~292726ff", 1524);
-        c.push_str(&art("icon", (6, 7, 36), 1525));
-        c.push_str(&label(
-            "name",
-            (48, 4, 90, 24),
-            14,
-            "",
-            true,
-            "eeececff",
-            "Left",
-            1525,
-        ));
-        c.push_str(&label(
-            "price",
-            (48, 26, 90, 20),
-            13,
-            "",
-            true,
-            "fdee00ff",
-            "Left",
-            1525,
-        ));
-        c.push_str(&glyph("x", "ef_x", (142, 17, 16), "989694ff", 1525));
-        s.push_str(&button(
-            &format!("chip{i}"),
-            (610 + i as i32 * 174, 801, 166, 50),
-            "",
-            12,
-            1523,
-            &c,
-        ));
-    }
-    // Orders queued beyond the chips shown ("+2").
-    s.push_str(&label(
-        "queue_more",
-        (1302, 801, 52, 50),
-        18,
-        "",
-        true,
-        "989694ff",
-        "Center",
-        1523,
-    ));
-    s.push_str(&label(
-        "queue_empty",
-        (610, 801, 300, 50),
-        15,
-        tr("Nothing queued"),
-        false,
-        "6f6d6bff",
-        "Left",
-        1523,
-    ));
+    s.push_str(&band::template());
+    s.push_str(&my_builds::template());
     // Message plate under the Buy button: solid, with a tone marker bar.
     let mut toast = rect("bar", (0, 0, 4, 34), "fdee00ff", 1531);
     toast.push_str(&label(
@@ -1109,6 +1012,14 @@ fn template() -> String {
         1531,
     ));
     s.push_str(&format!("#toast:color {{ x: 852px; y: {}px; width: 496px; height: 34px; color: #~1e1e1df2; rounding: Uniform {{ rounding: 4; }} ignore_event: true; visible: false; z: 1530;\n{toast}}}\n", BUY_Y as i32 + 54));
+    s.push_str(&button(
+        "toast_undo",
+        (852 + 496 - 96, BUY_Y as i32 + 54, 96, 34),
+        tr("Undo"),
+        15,
+        1532,
+        "",
+    ));
     // motion: S6 (inside the root, above everything in the window)
     s.push_str(&crate::hud_motion_pass::s6_shop_nodes(
         (WINDOW.2 as usize, WINDOW.3 as usize),
@@ -1263,7 +1174,8 @@ impl RecipeBrowser {
 #[derive(Default)]
 pub struct ShopUi {
     open: bool,
-    recommended: bool,
+    tab: Tab,
+    builds: my_builds::Builds,
     /// Ticked stat filters (STAT_FILTERS indices); empty shows everything.
     active: Vec<usize>,
     scroll: f32,
@@ -1293,7 +1205,20 @@ pub struct ShopUi {
     /// No preference is manufactured for a catalogue's single linear path.
     choices: HashMap<usize, Vec<usize>>,
     into: Vec<usize>,
-    chips: Vec<usize>,
+    /// Queue position shown in each band tile this frame.
+    band: Vec<Option<usize>>,
+    /// First queue position the band shows (it scrolls by whole tiles).
+    band_first: usize,
+    /// Queue position the × on the hovered tile removes.
+    band_x: Option<usize>,
+    drag: Option<Drag>,
+    /// When the last drag that moved ended: its release is not a click.
+    drag_ended: Option<Instant>,
+    /// Left edge of the first queue tile this frame (`lane`).
+    lane_x: i32,
+    previous_left: bool,
+    /// Orders the last removal took, for Undo: this match, a few seconds.
+    undo: Option<Undo>,
     /// Filter button slots: None = "All", Some(i) = STAT_FILTERS[i].
     filters: Vec<Option<usize>>,
     cache: crate::ui_writes::PropCache,
@@ -1373,7 +1298,7 @@ impl ShopUi {
         }
     }
     /// The item under the cursor in the grid, Recommended, recipe tree,
-    /// Builds into, inventory slots or queue chips.
+    /// Builds into, inventory slots or build plan band.
     fn hovered_item(
         &self,
         ctx: &StableClient<'_>,
@@ -1405,8 +1330,14 @@ impl ShopUi {
                     .find_map(|i| over(format!("slot{i}")).then(|| view.live.owned[i]))
             })
             .or_else(|| {
-                (0..self.chips.len()).find_map(|i| over(format!("chip{i}")).then(|| self.chips[i]))
+                (0..self.band.len()).find_map(|k| {
+                    self.band[k]
+                        .filter(|_| over(format!("qtile{k}")))
+                        .and_then(|o| view.orders.get(o))
+                        .map(|o| o.item)
+                })
             })
+            .or_else(|| self.card_item(ctx, cursor))
     }
     fn say(&mut self, text: impl Into<String>) {
         self.say_tone(text, INFO);
@@ -1414,12 +1345,13 @@ impl ShopUi {
     /// Message on a solid plate above the Buy button, with a tone marker.
     fn say_tone(&mut self, text: impl Into<String>, tone: &'static str) {
         self.toast = Some((text.into(), Instant::now(), tone));
+        self.undo = None;
     }
     fn register(&mut self, ctx: &mut StableClient<'_>) {
         let mut items: Vec<(String, Event)> = vec![
             ("close".into(), Event::Close),
-            ("tab_rec".into(), Event::Tab(true)),
-            ("tab_all".into(), Event::Tab(false)),
+            ("tab_rec".into(), Event::Tab(Tab::Recommended)),
+            ("tab_all".into(), Event::Tab(Tab::All)),
             ("buy".into(), Event::Buy),
             ("pause".into(), Event::Pause),
             ("vanilla".into(), Event::Vanilla),
@@ -1437,7 +1369,15 @@ impl ShopUi {
         items.extend((0..RECIPE_ROWS).map(|i| (format!("recipe_use{i}"), Event::RecipeUse(i))));
         items.extend((0..INTO).map(|i| (format!("into{i}"), Event::Into(i))));
         items.extend((0..SLOTS).map(|i| (format!("slot{i}"), Event::Slot(i))));
-        items.extend((0..CHIPS).map(|i| (format!("chip{i}"), Event::Chip(i))));
+        items.extend((0..QTILES).map(|i| (format!("qtile{i}"), Event::QTile(i))));
+        items.extend(my_builds::events());
+        items.extend([
+            ("qx".into(), Event::QRemove),
+            ("qprev".into(), Event::QPrev),
+            ("qnext".into(), Event::QNext),
+            ("clear".into(), Event::Clear),
+            ("toast_undo".into(), Event::Undo),
+        ]);
         self.hover_paths = items
             .iter()
             .map(|(node, _)| format!("{PATH}.{node}"))
@@ -1597,6 +1537,9 @@ impl ShopUi {
             self.names.clear();
             self.bodies.clear();
             self.description = Description::default();
+            self.band_first = 0;
+            self.drag = None;
+            self.undo = None;
         }
         let modal = crate::ui_state::SETTINGS_OPEN.load(Ordering::Relaxed);
         // A left-click on empty ground (movement input decides).
@@ -1620,7 +1563,7 @@ impl ShopUi {
             && timing.claim_startup_shop()
         {
             self.open = true;
-            self.recommended = true;
+            self.tab = Tab::Recommended;
             log.write("SHOP UI opened by itself: build plan complete");
         }
         let shown = self.open && !modal && view.is_some();
@@ -1698,15 +1641,22 @@ impl ShopUi {
             .lock()
             .map(|mut q| std::mem::take(&mut *q))
             .unwrap_or_default();
-        for event in events {
+        // A drag's release can land on a button (Buy, a checkbox, a tile):
+        // drop clicks while a tile moves and just after it is let go.
+        let dragging = self.drag.is_some_and(|d| d.moving)
+            || self
+                .drag_ended
+                .is_some_and(|t| t.elapsed() < Duration::from_millis(150));
+        for event in events.into_iter().filter(|_| !dragging) {
             match event {
                 Event::Close => self.open = false,
-                Event::Tab(rec) => {
-                    if self.recommended != rec {
-                        self.recommended = rec;
+                Event::Tab(tab) => {
+                    if self.tab != tab {
+                        self.tab = tab;
                         self.scroll = 0.;
                     }
                 }
+                Event::Build(click) => self.build_click(click, &view, log),
                 Event::Filter(i) => {
                     match self.filters.get(i).copied() {
                         Some(None) => self.active.clear(),
@@ -1804,13 +1754,27 @@ impl ShopUi {
                         self.focus = Some(target);
                     }
                 }
-                Event::Chip(i) => {
-                    // Chips are the first orders in queue order: remove just this one.
-                    if let Some(item) = self.chips.get(i).copied() {
-                        shop::SHOP.unqueue(i);
-                        log.write(&format!("SHOP UI unqueue order {i} {}", view.cat[item].key));
+                Event::QTile(k) => {
+                    let item = self
+                        .band
+                        .get(k)
+                        .copied()
+                        .flatten()
+                        .and_then(|o| view.orders.get(o));
+                    self.pick(item.map(|o| o.item));
+                }
+                Event::QRemove => {
+                    if let Some(o) = self.band_x.take() {
+                        self.remove_orders(ctx, hud, &view, &[o], log);
                     }
                 }
+                Event::QPrev => self.band_first = self.band_first.saturating_sub(QTILES - 1),
+                Event::QNext => self.band_first += QTILES - 1,
+                Event::Clear => {
+                    let all: Vec<usize> = (0..view.orders.len()).collect();
+                    self.remove_orders(ctx, hud, &view, &all, log);
+                }
+                Event::Undo => self.undo_last(log),
                 Event::Buy => {
                     if let Some(item) = self.focus {
                         self.buy(&view, item, log);
@@ -1823,7 +1787,16 @@ impl ShopUi {
             return Vec::new();
         }
         let notches = SCROLL.swap(0, Ordering::Relaxed);
-        if !self.recommended {
+        // The wheel over the band scrolls it a tile a notch.
+        if notches != 0 && Self::hovered(ctx, "bottom", cursor) {
+            let n = notches.unsigned_abs() as usize;
+            self.band_first = if notches > 0 {
+                self.band_first.saturating_sub(n)
+            } else {
+                self.band_first + n
+            };
+        }
+        if self.tab == Tab::All {
             let grid_notches = if Self::hovered(ctx, "grid_view", cursor) {
                 notches
             } else {
@@ -1831,10 +1804,15 @@ impl ShopUi {
             };
             self.scroll = (self.scroll - grid_notches as f32 * NOTCH).clamp(0., max_scroll(height));
         }
-        // Hover shows a tooltip at the cursor; right-click buys the hovered item.
-        let hovered = self.hovered_item(ctx, &view, cursor);
-        if right_edge {
-            if let Some(item) = hovered {
+        self.update_drag(ctx, hud, &view, keys.raw.0[1], cursor, log);
+        // Hover shows a tooltip at the cursor; right-click buys the hovered
+        // item, or takes a band tile out of the queue.
+        let dragging = self.drag.is_some_and(|d| d.moving);
+        let hovered = self.hovered_item(ctx, &view, cursor).filter(|_| !dragging);
+        if right_edge && !dragging {
+            if let Some(o) = self.band_tile(ctx, cursor).and_then(|k| self.band[k]) {
+                self.remove_orders(ctx, hud, &view, &[o], log);
+            } else if let Some(item) = hovered {
                 self.focus = Some(item);
                 self.buy(&view, item, log);
             }
@@ -1851,25 +1829,56 @@ impl ShopUi {
         }
         self.render_top(ctx, &view);
         self.render_rail(ctx, &view);
-        if self.recommended {
+        if self.tab != Tab::All {
             self.hide_grid(ctx);
+        }
+        if self.tab == Tab::Recommended {
             self.render_recommended(ctx, &view, hud, cursor);
         } else {
             self.hide_recommended(ctx);
+        }
+        if self.tab == Tab::All {
             self.render_grid(ctx, &view, hud, &entries, height, cursor);
         }
+        self.render_builds(ctx, &view, hud, cursor, log);
         if let (Some(root), Some(focus)) = (self.root, self.focus) {
             self.render_detail(ctx, &view, hud, root, focus, cursor, notches);
         }
-        self.render_bottom(ctx, &view, hud);
-        self.render_tip(ctx, &view, hud, hovered, cursor);
-        // Message: fades in over 117 ms, shows for 2.5 s, disappears at once.
+        self.render_bottom(ctx, &view, hud, cursor);
+        let note = self.tip_note(ctx, &view, cursor);
+        self.render_tip(ctx, &view, hud, hovered, cursor, note);
+        // Message: fades in over 117 ms, shows for 2.5 s (with Undo, 4 s),
+        // disappears at once.
+        let undo = self
+            .undo
+            .as_ref()
+            .is_some_and(|u| u.at.elapsed() < UNDO_FOR && u.key == self.match_key);
+        let shown_for = if undo {
+            UNDO_FOR
+        } else {
+            Duration::from_millis(2500)
+        };
         let toast = self
             .toast
             .as_ref()
-            .filter(|(_, at, _)| at.elapsed() < Duration::from_millis(2500))
+            .filter(|(_, at, _)| at.elapsed() < shown_for)
             .cloned();
         self.visible(ctx, "toast", toast.is_some());
+        let undo = undo && toast.is_some();
+        // A removal's message sits just above the band, with Undo at its end;
+        // other messages stay under the Buy button.
+        let y = if undo { BAND_Y - 44 } else { BUY_Y as i32 + 54 };
+        self.props(ctx, "toast", format!("y: {y}px;"));
+        self.props(
+            ctx,
+            "toast.text",
+            format!("width: {}px;", if undo { 370 } else { 470 }),
+        );
+        self.props(
+            ctx,
+            "toast_undo",
+            format!("visible: {undo}; y: {y}px; text: {{ color: #fdee00ff; }}"),
+        );
         self.visible(ctx, "buy_hint", toast.is_none());
         if let Some((t, at, tone)) = toast {
             let fade = hud_motion::easing((at.elapsed().as_secs_f32() / 0.117).min(1.), true);
@@ -1971,15 +1980,15 @@ impl ShopUi {
     }
 
     fn render_rail(&mut self, ctx: &mut StableClient<'_>, view: &shop::View) {
-        // Recommended / All items indicator slides over 167 ms (ease-move).
-        let at = self
-            .motion
-            .value("tab", if self.recommended { 0. } else { 1. }, 0.167);
+        // The tab indicator slides over 167 ms (ease-move).
+        let at = self.motion.value("tab", self.tab as u8 as f32, 0.167);
         self.props(ctx, "tab_indicator", format!("y: {:.1}px;", 84. + at * 56.));
-        for (node, on) in [
-            ("tab_rec", self.recommended),
-            ("tab_all", !self.recommended),
+        for (node, tab) in [
+            ("tab_rec", Tab::Recommended),
+            ("tab_all", Tab::All),
+            ("tab_builds", Tab::Builds),
         ] {
+            let on = self.tab == tab;
             let color = if on { "393939ff" } else { "cbc9c7ff" };
             self.props(ctx, &format!("{node}.label"), format!("color: #{color};"));
             self.props(ctx, &format!("{node}.icon"), format!("color: #{color};"));
@@ -2001,7 +2010,7 @@ impl ShopUi {
             )
             .take(FILTERS)
             .collect();
-        let show = !self.recommended;
+        let show = self.tab == Tab::All;
         self.visible(ctx, "filter_head", show);
         let active = self.active.clone();
         for i in 0..FILTERS {
@@ -2894,6 +2903,8 @@ impl ShopUi {
         hud: &HudUi,
         item: Option<usize>,
         cursor: Option<(f32, f32)>,
+        // Band and card lines (`tip_note`): a price line, notes above the text.
+        note: Option<(Option<String>, String)>,
     ) {
         let (Some(item), Some((cx, cy))) = (item, cursor) else {
             self.tip = None;
@@ -2905,7 +2916,11 @@ impl ShopUi {
         }
         let key = view.cat[item].key.clone();
         let name = self.name(ctx, hud, &key);
-        let body = self.bodies.get(&key).cloned().unwrap_or_default();
+        let mut body = self.bodies.get(&key).cloned().unwrap_or_default();
+        let (price_note, notes) = note.unwrap_or_default();
+        if !notes.is_empty() {
+            body = format!("{notes}\n\n{body}").trim_end().to_owned();
+        }
         let (text, lines) = Self::clip(&body, TIP_W as f32 - 32., 14);
         let height = if body.is_empty() {
             80.
@@ -2937,6 +2952,7 @@ impl ShopUi {
         self.icon(ctx, "tip.art", hud, Some(&key));
         self.text(ctx, "tip.title", &name);
         let price = match self.remaining(view, item) {
+            _ if price_note.is_some() => price_note.unwrap_or_default(),
             Some(t) if !view.live.owned.contains(&item) => format!(
                 "<#{}>{}<>",
                 if view.live.gold >= t {
@@ -2957,78 +2973,6 @@ impl ShopUi {
             format!("height: {:.0}px;", lines as f32 * LINE_H + 4.),
         );
         self.text(ctx, "tip.body", &text);
-    }
-
-    fn render_bottom(&mut self, ctx: &mut StableClient<'_>, view: &shop::View, hud: &HudUi) {
-        let capacity = view.capacity.clamp(view.live.owned.len(), SLOTS).max(1);
-        self.text(
-            ctx,
-            "items_count",
-            &format!(
-                "{} / {}",
-                view.live.owned.len(),
-                view.capacity.max(view.live.owned.len())
-            ),
-        );
-        for i in 0..SLOTS {
-            let node = format!("slot{i}");
-            self.visible(ctx, &node, i < capacity);
-            let key = view.live.owned.get(i).map(|o| view.cat[*o].key.clone());
-            self.icon(ctx, &format!("{node}.icon"), hud, key.as_deref());
-            // A slot the projection changed but the game has not bought yet:
-            // yellow outline and clock.
-            let pending = view.live.owned.get(i) != self.real.owned.get(i)
-                && view.live.owned.get(i).is_some();
-            self.props(
-                ctx,
-                &node,
-                format!(
-                    "color: #{};",
-                    if pending { "fdee00ff" } else { "~4b4a49ff" }
-                ),
-            );
-            self.visible(ctx, &format!("{node}.pending"), pending);
-        }
-        let costs = shop::order_costs(&view.cat, &view.live, &view.orders);
-        let total: usize = costs.iter().flatten().sum();
-        self.text(
-            ctx,
-            "queue_total",
-            &if view.queue.is_empty() {
-                "—".into()
-            } else {
-                number(total)
-            },
-        );
-        self.visible(ctx, "queue_empty", view.queue.is_empty());
-        let more = view.queue.len().saturating_sub(CHIPS);
-        self.visible(ctx, "queue_more", more > 0);
-        self.text(ctx, "queue_more", &format!("+{more}"));
-        self.chips = view.queue.iter().copied().take(CHIPS).collect();
-        for i in 0..CHIPS {
-            let node = format!("chip{i}");
-            let Some(item) = self.chips.get(i).copied() else {
-                self.visible(ctx, &node, false);
-                continue;
-            };
-            let key = view.cat[item].key.clone();
-            let name = self.name(ctx, hud, &key);
-            self.visible(ctx, &node, true);
-            self.icon(ctx, &format!("{node}.icon"), hud, Some(&key));
-            let (short, _) = crate::hud_style::wrap(&name, 14., 90.);
-            self.text(
-                ctx,
-                &format!("{node}.name"),
-                short.lines().next().unwrap_or(""),
-            );
-            // This order's remaining cost; 0 means it is being bought.
-            let price = match costs.get(i).copied().flatten() {
-                Some(0) => tr("buying").to_owned(),
-                Some(n) => number(n),
-                None => tr("no slot").to_owned(),
-            };
-            self.text(ctx, &format!("{node}.price"), &price);
-        }
     }
 }
 

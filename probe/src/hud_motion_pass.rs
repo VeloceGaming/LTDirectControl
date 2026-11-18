@@ -15,6 +15,7 @@
 //! | A1 | purchase coin colours (player_hud) |
 //! | A2 | `Movement::recalling`, one call in client.rs (which needs `HudUi::pass` crate-visible); drawn in hud_draw.rs |
 //! | A3 | one call in the skill loop; drawn in hud_draw.rs |
+//! | A4 | the shop's ready hint: one call in `HudUi::apply` next to A1, its node `ready_tag` in the HUD template (the tag is a feature: without the pass it shows still) |
 //! | B1 | health trail write |
 //! | B2 | gold text value |
 //! | B4 | level colour, learned drain, shade write, icon brightness |
@@ -94,6 +95,8 @@ pub struct Pass {
     seen: HashMap<String, f64>,
     seen_text: HashMap<String, String>,
     marks: HashMap<String, Instant>,
+    /// A4: the next purchase the tag rose for, and when.
+    ready: Option<(String, Instant)>,
 }
 impl Pass {
     /// Once per frame, before the items: read the switch.
@@ -109,6 +112,7 @@ impl Pass {
     }
     /// Another athlete or an inactive HUD: forget values and running items.
     pub fn reset(&mut self) {
+        self.ready = None;
         self.seen.clear();
         self.seen_text.clear();
         self.marks.clear();
@@ -268,6 +272,43 @@ fn corners((x, y, w, h): (f32, f32, f32, f32)) -> [((f32, f32), (f32, f32)); 4] 
 }
 
 // ---- A. Ambient ------------------------------------------------------------
+
+/// A4 Ready tag (1.7.5-dev5, the shop's ready hint B; dev4's corners were
+/// dropped by the author): when `armed` (the next purchase's identity, while
+/// the gold covers it away from base) starts, a tag with the item and a
+/// house rises 26 px out of the purchase tile and fades in (232 ms), holds,
+/// then fades while drifting 4 px up (348 ms), 2.9 s in all: once per next
+/// purchase, and again when the gold first covers it after falling short.
+/// Returns (y offset, opacity) while shown. Off: shown still for 2.9 s.
+pub fn a4_ready_tag(p: &mut Pass, armed: Option<&str>) -> Option<(f32, f32)> {
+    const RISE: f32 = 0.232;
+    const FADE: f32 = 2.552;
+    const END: f32 = 2.9;
+    let Some(key) = armed else {
+        p.ready = None;
+        return None;
+    };
+    // Timed apart from the marks (cleared while Off): the tag is the feature.
+    if p.ready.as_ref().is_none_or(|(k, _)| k != key) {
+        p.ready = Some((key.into(), crate::clock::now()));
+    }
+    let age = crate::clock::since(p.ready.as_ref()?.1).as_secs_f32();
+    if age >= END {
+        return None;
+    }
+    if !p.on {
+        return Some((0., 1.));
+    }
+    Some(if age < RISE {
+        let t = ease(age / RISE);
+        (26. * (1. - t), t)
+    } else if age < FADE {
+        (0., 1.)
+    } else {
+        let t = ease((age - FADE) / (END - FADE));
+        (-4. * t, 1. - t)
+    })
+}
 
 /// A1 Purchase slot breathe: while the next item is affordable, the
 /// purchase coin and check breathe 70 % → 100 % on a 2.4 s tonal cycle.
@@ -949,6 +990,29 @@ mod tests {
         assert_eq!(scale(0xff642eff, 0.5), 0x803217ff);
         assert_eq!(fade(0xfdee00ff, 0.4), 0xfdee0066);
         assert_eq!(icon_tint(1., 1.), "color: #ffffffff;");
+    }
+    #[test]
+    fn a4_the_ready_tag_rises_holds_and_fades_once_per_next_purchase() {
+        use crate::clock::test_clock;
+        use std::time::Duration;
+        test_clock::stop();
+        let ms = |n| test_clock::advance(Duration::from_millis(n));
+        for (mut p, motion) in [(on(), true), (off(), false)] {
+            assert_eq!(a4_ready_tag(&mut p, None), None);
+            let start = a4_ready_tag(&mut p, Some("sword")).unwrap();
+            // Rises from inside the tile with the motion on; still without.
+            assert_eq!(start, if motion { (26., 0.) } else { (0., 1.) });
+            ms(1000);
+            assert_eq!(a4_ready_tag(&mut p, Some("sword")), Some((0., 1.)));
+            ms(2000);
+            // Gone after 2.9 s, and not again for the same purchase...
+            assert_eq!(a4_ready_tag(&mut p, Some("sword")), None);
+            // ...but for a new next purchase, or once the gold covers it again.
+            assert!(a4_ready_tag(&mut p, Some("bow")).is_some());
+            ms(3000);
+            assert_eq!(a4_ready_tag(&mut p, None), None);
+            assert!(a4_ready_tag(&mut p, Some("bow")).is_some());
+        }
     }
     #[test]
     fn b6_dims_on_death_and_lifts_the_skills_60_ms_apart() {

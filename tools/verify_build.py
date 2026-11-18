@@ -126,7 +126,7 @@ bundled_emotes = load('bundled-emotes.json')
 assert digest(root / bundled_emotes['source']) == bundled_emotes['source_sha256']
 assert digest(root / bundled_emotes['catalogue']) == bundled_emotes['catalogue_sha256']
 assert len(bundled_emotes['entries']) == len(bundled_emotes['files']) == 4
-assert len(ui_art['files']) == 185  # 88 existing + five faces + optional sound + four bundled faces + the swap icon + the ready chime and denied cast clip + the drawing probe SVG (1.6.0-perf-dev2) + 20 drawn glyphs (1.6.0-perf-dev3) + the live rating's star and its shadow (1.6.2-dev1) + 61 ping pictures (1.7.2-dev7, tools/generate_ping_assets.py: 14 pixel glyphs at three sizes, the eight wheel slots with their hovered pictures, the hub, the pins; 1.7.1-dev17's two markers at 39 px, two halves and fan slot removed; dev16's four sectors and disc removed)
+assert len(ui_art['files']) == 188  # 88 existing + five faces + optional sound + four bundled faces + the swap icon + the ready chime and denied cast clip + the drawing probe SVG (1.6.0-perf-dev2) + 20 drawn glyphs (1.6.0-perf-dev3) + the live rating's star and its shadow (1.6.2-dev1) + 61 ping pictures (1.7.2-dev7, tools/generate_ping_assets.py: 14 pixel glyphs at three sizes, the eight wheel slots with their hovered pictures, the hub, the pins; 1.7.1-dev17's two markers at 39 px, two halves and fan slot removed; dev16's four sectors and disc removed) + My builds' bookmark and bookmark-plus glyphs (1.7.5-dev3) + the trophy (1.7.5-dev4)
 ping_art = load('ping-assets.json')
 assert set(ping_art['files']) <= set(ui_art['files']) and len(ping_art['files']) == 61
 # The author's design files are not in git: checked where they are.

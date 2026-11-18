@@ -28,7 +28,7 @@ LIMIT = 3000
 CEILINGS = {
     'movement.rs': 4150,
     'skill_preview.rs': 3700,
-    'shop_ui.rs': 3550,
+    'shop_ui.rs': 3500,  # 3450 after the build plan band moved to shop_ui/band.rs (1.7.5-dev2)
     'player_hud.rs': 3200,
     'abilities.rs': 3200,
 }

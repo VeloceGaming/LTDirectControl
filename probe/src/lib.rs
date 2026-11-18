@@ -95,6 +95,7 @@ mod shape_json;
 #[cfg(feature = "research")]
 mod shape_record;
 mod shop;
+mod shop_builds;
 mod shop_recipe;
 mod shop_trace;
 mod shop_ui;

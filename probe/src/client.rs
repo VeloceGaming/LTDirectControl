@@ -1021,6 +1021,12 @@ impl Client {
                 // Caught here so one failing frame closes the shop instead of
                 // freezing it on screen with the rest of the interface.
                 match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    // My builds: what the champion holds (last-match card),
+                    // its side, and the result screen (win–loss record).
+                    let side = shop_active
+                        .then(|| self.movement.own_players().first().map(|p| p.side))
+                        .flatten();
+                    shop_ui.observe(ctx, snapshot.as_deref(), shop_active, side, &self.logger);
                     shop_ui.apply(ctx, keys, shop_active, &self.timing, hud_ui, &self.logger)
                 })) {
                     Ok(bounds) => hud_bounds.extend(bounds),
