@@ -433,6 +433,25 @@ pub static OPTIONS: &[OptionDef] = &[
         control: Control::Toggle,
         default: 0.,
     },
+    // Advanced > Cheats (cheats.rs). Drawn by the cooldown panel, not as rows.
+    OptionDef {
+        key: crate::cheats::GLOBAL_KEY,
+        page: 8,
+        section: "Cheats",
+        label: "Cooldown reduction",
+        hint: "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.",
+        control: Control::Slider(0., crate::cheats::MAX_PERCENT, 1., " %"),
+        default: 0.,
+    },
+    OptionDef {
+        key: crate::cheats::EVERYONE_KEY,
+        page: 8,
+        section: "Cheats",
+        label: "Everyone in the match",
+        hint: "Every champion in the match on screen gets it, AI included. Welcome to URF.",
+        control: Control::Toggle,
+        default: 0.,
+    },
 ];
 pub struct BindingDef {
     pub key: &'static str,
@@ -732,6 +751,9 @@ impl Values {
                 .as_object_mut()
                 .expect("settings object")
                 .remove("acquisition");
+        }
+        if page == 8 {
+            crate::cheats::clear_custom(self);
         }
         if page == 1 {
             for d in BINDINGS {

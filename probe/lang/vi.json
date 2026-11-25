@@ -418,5 +418,18 @@
  "Builds on #{n}": "Ghép từ #{n}",
  "{gold} gold at this point in the queue": "{gold} vàng tại vị trí này trong hàng chờ",
  "Next purchase on your HUD": "Lần mua tiếp theo trên HUD",
- "Drag into the band to queue it there": "Kéo vào thanh để đặt vào hàng chờ tại đó"
+ "Drag into the band to queue it there": "Kéo vào thanh để đặt vào hàng chờ tại đó",
+ "Cheats": "Gian lận",
+ "Cooldown cheat: {value} %": "Gian lận hồi chiêu: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Gian lận hồi chiêu: {value} %, mọi người trong trận",
+ "Cooldown reduction": "Giảm hồi chiêu",
+ "Cooldown reduction · all champions": "Giảm hồi chiêu · mọi tướng",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Mọi tướng trong trận trên màn hình đều nhận, kể cả AI. Chào mừng đến URF.",
+ "Everyone in the match": "Mọi người trong trận",
+ "Global": "Chung",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Giảm thời gian hồi kỹ năng và chiêu cuối của tuyển thủ bạn điều khiển, cộng thêm vào trang bị. Đây là gian lận: nó thay đổi trận đấu thật.",
+ "This champion uses the global value.": "Tướng này dùng giá trị chung.",
+ "Your custom value overrides the global one for this champion.": "Giá trị riêng của bạn thay cho giá trị chung với tướng này.",
+ "{value} % · custom": "{value} % · riêng",
+ "{value} % · global": "{value} % · chung"
 }

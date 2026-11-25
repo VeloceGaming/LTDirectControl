@@ -11,7 +11,7 @@
 
 /// (glyph, size in px, tint 0xRRGGBBAA, asset). The tint is the node's
 /// image colour; white means none.
-pub const BAKED: [(&str, u32, u32, &str); 22] = [
+pub const BAKED: [(&str, u32, u32, &str); 23] = [
     (
         "ef_swords",
         26,
@@ -144,6 +144,13 @@ pub const BAKED: [(&str, u32, u32, &str); 22] = [
         18,
         0x000000c0,
         "asset/lt_direct_control/ui/drawn_ef_star_18_000000",
+    ),
+    // The cooldown cheat's HUD glyph (cheats.rs, 1.7.6).
+    (
+        "ef_clock",
+        16,
+        0xfdee00ff,
+        "asset/lt_direct_control/ui/drawn_ef_clock_16_fdee00",
     ),
 ];
 /// The baked PNG for `glyph` at `size` px tinted `tint`. A 32 px glyph with

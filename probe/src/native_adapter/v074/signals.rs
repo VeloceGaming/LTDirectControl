@@ -1,9 +1,21 @@
+//! Game 0.7.4 (its Steam update of 2026-11-25), carried from 0.7.3 by
+//! tools/draft_version.py, a function map seeded by panic locations, and by
+//! hand (docs/migration-0.7.4.md, 1.7.6-dev3): every family, each value read
+//! again from the 0.7.4 executable. The explanations below were carried with
+//! the values; addresses they name in the text may be an older version's.
+//!
+//! Game 0.7.3 (its Steam update of 2026-11-18), carried from 0.7.2 by
+//! tools/draft_version.py, a function map seeded by panic locations, and by
+//! hand (docs/migration-0.7.3.md, 1.7.5-dev6): every family, each value read
+//! again from the 0.7.3 executable. The explanations below were carried with
+//! the values; addresses they name in the text may be an older version's.
+//!
 //! Game 0.7.2 (Steam update of 2026-11-12): the signal family `SIGNALS`
 //! (the ping orders, the team call and the signal probe in research builds),
 //! carried from 0.7.1 on 2026-11-14 (docs/migration-0.7.2.md section 5):
 //! every value read again from the 0.7.2 executable and checked by the
 //! verifier against the `SIGNAL_*` and `CALL_*` anchors in
-//! tools/native_profiles/0.7.2.json.
+//! tools/native_profiles/0.7.4.json.
 //!
 //! The explanations below were written for 0.7.0 and 0.7.1 and carried with
 //! the values: the addresses and offsets they name in the text are those
@@ -20,10 +32,10 @@
 pub(crate) const SIGNAL_SIM_ENV: usize = 0x380;
 
 /// The per-player AI step's call to the broadcast.
-pub(crate) const SIGNAL_SITE: usize = 0x1170cff;
+pub(crate) const SIGNAL_SITE: usize = 0x10d070f;
 pub(crate) const SIGNAL_BYTES: [u8; 5] = [0xe8, 0x8c, 0xf5, 0xff, 0xff];
 /// The broadcast itself, and its opening bytes.
-pub(crate) const SIGNAL_ORIGINAL: usize = 0x1170290;
+pub(crate) const SIGNAL_ORIGINAL: usize = 0x10cfca0;
 pub(crate) const SIGNAL_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x88,
     0x01, 0x00, 0x00,
@@ -101,12 +113,12 @@ pub(crate) const SIGNAL_JOIN_STATS: usize = 0x1540;
 
 /// The two calls of the receive handler 0xe67300(brain, context, ?, player
 /// state, pair, sender, &signal, extra).
-pub(crate) const SIGNAL_HEARD_SITES: [usize; 2] = [0xe701c5, 0xe7038f];
+pub(crate) const SIGNAL_HEARD_SITES: [usize; 2] = [0xe78bc5, 0xe78d8f];
 pub(crate) const SIGNAL_HEARD_BYTES: [[u8; 5]; 2] = [
     [0xe8, 0xe6, 0x13, 0x00, 0x00],
     [0xe8, 0x1c, 0x12, 0x00, 0x00],
 ];
-pub(crate) const SIGNAL_HEARD_ORIGINAL: usize = 0xe715b0;
+pub(crate) const SIGNAL_HEARD_ORIGINAL: usize = 0xe79fb0;
 pub(crate) const SIGNAL_HEARD_PROLOGUE: [u8; 19] = [
     0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x81, 0xec, 0x48,
     0x05, 0x00, 0x00,
@@ -121,9 +133,9 @@ pub(crate) const SIGNAL_HEARD_PROLOGUE: [u8; 19] = [
 /// Superseded 2026-11-03 (1.7.1-dev7): dev6 read reason 3 as Battle and
 /// the call before it as a target lookup; the tick stamped at brain +
 /// 0xc40 belongs to tag 1 (Mia), not BattleDive.
-pub(crate) const SIGNAL_SCENE_SITE: usize = 0xe71853;
+pub(crate) const SIGNAL_SCENE_SITE: usize = 0xe7a253;
 pub(crate) const SIGNAL_SCENE_BYTES: [u8; 5] = [0xe8, 0x38, 0xed, 0xff, 0xff];
-pub(crate) const SIGNAL_SCENE_ORIGINAL: usize = 0xe70590;
+pub(crate) const SIGNAL_SCENE_ORIGINAL: usize = 0xe78f90;
 pub(crate) const SIGNAL_SCENE_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x48,
     0x0b, 0x00, 0x00,
@@ -136,12 +148,12 @@ pub(crate) const SIGNAL_SCENE_PROLOGUE: [u8; 19] = [
 /// kind 0 the receive handler opens no scene for a call (read from the
 /// code, 2026-11-03; both dev6 matches were kind 0, seen in game).
 pub(crate) const SIGNAL_ENV_VTABLES: &[(usize, u8)] = &[
-    (0x4126d38, u8::MAX),
-    (0x41e8ba8, 0),
-    (0x4180168, 0),
-    (0x41e9c70, 1),
-    (0x41ea630, 2),
-    (0x417fab8, 2),
+    (0x41160f8, u8::MAX),
+    (0x42213f0, 0),
+    (0x41cd8b8, 0),
+    (0x4222428, 1),
+    (0x4222e10, 2),
+    (0x41cd208, 2),
 ];
 
 // The scene call's answer (1.7.1-dev8), read from the code on 2026-11-03:
@@ -206,7 +218,7 @@ pub(crate) const SIGNAL_TRACE_ON: usize = 0x908;
 /// &Location)`. With tracing off (0xec3a28..0xec3a7f) it clears side
 /// fields by the new tag and writes the 3 bytes, calling nothing; the
 /// Location is read only with tracing on. Its first 30 bytes.
-pub(crate) const SIGNAL_OBJECTIVE_SETTER: usize = 0xeb8a70;
+pub(crate) const SIGNAL_OBJECTIVE_SETTER: usize = 0xec10e0;
 pub(crate) const SIGNAL_OBJECTIVE_PROLOGUE: [u8; 30] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x08, 0x01, 0x00, 0x00, 0x48,
     0x8d, 0xac, 0x24, 0x80, 0x00, 0x00, 0x00, 0x48, 0xc7, 0x85, 0x80, 0x00, 0x00, 0x00,
@@ -374,12 +386,12 @@ pub(crate) const SIGNAL_SERPEN_ALIVE: usize = 0x1d8;
 /// Body 2's two calls of the team play commit 0xe9ab70: a at 0xeafc79 (the
 /// normal case), b at 0xeaf922 (a monster spawns in 7 to 12 s). Each passes
 /// (team plan, ?, player state, context; three on the stack) and tests `al`.
-pub(crate) const CALL_COMMIT_SITES: [usize; 2] = [0xeb7e2c, 0xeb7964];
+pub(crate) const CALL_COMMIT_SITES: [usize; 2] = [0xec049c, 0xebffd4];
 pub(crate) const CALL_COMMIT_BYTES: [[u8; 5]; 2] = [
-    [0xe8, 0x9f, 0xc5, 0xfe, 0xff],
-    [0xe8, 0x67, 0xca, 0xfe, 0xff],
+    [0xe8, 0x1f, 0xc9, 0xfe, 0xff],
+    [0xe8, 0xe7, 0xcd, 0xfe, 0xff],
 ];
-pub(crate) const CALL_COMMIT: usize = 0xea43d0;
+pub(crate) const CALL_COMMIT: usize = 0xeacdc0;
 pub(crate) const CALL_COMMIT_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0xd8,
     0x06, 0x00, 0x00,
@@ -387,9 +399,9 @@ pub(crate) const CALL_COMMIT_PROLOGUE: [u8; 19] = [
 /// The direct hunt commit 0xe96e90 for Morgard after the commit's loop
 /// (0xe9b60e: edx = 1, r8d = 0; twelve arguments, it reads up to the
 /// twelfth): `al` true commits the team (the commit then returns true).
-pub(crate) const CALL_HUNT_SITE: usize = 0xea4e5e;
+pub(crate) const CALL_HUNT_SITE: usize = 0xead84e;
 pub(crate) const CALL_HUNT_BYTES: [u8; 5] = [0xe8, 0x4d, 0xb3, 0xff, 0xff];
-pub(crate) const CALL_HUNT: usize = 0xea01b0;
+pub(crate) const CALL_HUNT: usize = 0xea8ba0;
 pub(crate) const CALL_HUNT_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x28,
     0x06, 0x00, 0x00,
@@ -397,16 +409,16 @@ pub(crate) const CALL_HUNT_PROLOGUE: [u8; 19] = [
 /// The same direct hunt for Serpen: the Morgard pass's detour (0xe9b56c:
 /// r8d = 1, edx = 0; taken when Morgard's slack is over 4 s) and the call
 /// after the Morgard one (0xe9b64e: edx = 0, r8d = 0).
-pub(crate) const CALL_DETOUR_SITE: usize = 0xea4dbd;
+pub(crate) const CALL_DETOUR_SITE: usize = 0xead7ad;
 pub(crate) const CALL_DETOUR_BYTES: [u8; 5] = [0xe8, 0xee, 0xb3, 0xff, 0xff];
-pub(crate) const CALL_SERPEN_HUNT_SITE: usize = 0xea4e9e;
+pub(crate) const CALL_SERPEN_HUNT_SITE: usize = 0xead88e;
 pub(crate) const CALL_SERPEN_HUNT_BYTES: [u8; 5] = [0xe8, 0x0d, 0xb3, 0xff, 0xff];
 /// Inside the direct hunt: the count of enemies going for the monster
 /// 0xe92650 (four arguments in registers; `cmp eax, 2; jbe` after it,
 /// refusal 9 above 2, 0xe97a10).
-pub(crate) const CALL_ENEMIES_SITE: usize = 0xea0e61;
-pub(crate) const CALL_ENEMIES_BYTES: [u8; 5] = [0xe8, 0xba, 0xab, 0xff, 0xff];
-pub(crate) const CALL_ENEMIES: usize = 0xe9ba20;
+pub(crate) const CALL_ENEMIES_SITE: usize = 0xea9851;
+pub(crate) const CALL_ENEMIES_BYTES: [u8; 5] = [0xe8, 0xca, 0xab, 0xff, 0xff];
+pub(crate) const CALL_ENEMIES: usize = 0xea4420;
 pub(crate) const CALL_ENEMIES_PROLOGUE: [u8; 16] = [
     0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x38,
 ];
@@ -414,18 +426,18 @@ pub(crate) const CALL_ENEMIES_PROLOGUE: [u8; 16] = [
 /// asked when the teammates in reach are fewer than the mask count + 2
 /// (five arguments; `test al, al; je` after it: true goes on to refusal 10
 /// unless the strong flag is set, false to the strength check; 0xe97ac8).
-pub(crate) const CALL_THREAT_SITE: usize = 0xea0f10;
+pub(crate) const CALL_THREAT_SITE: usize = 0xea9900;
 pub(crate) const CALL_THREAT_BYTES: [u8; 5] = [0xe8, 0x2b, 0x28, 0x00, 0x00];
-pub(crate) const CALL_THREAT: usize = 0xea3740;
+pub(crate) const CALL_THREAT: usize = 0xeac130;
 pub(crate) const CALL_THREAT_PROLOGUE: [u8; 16] = [
     0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x68,
 ];
 /// Inside the direct hunt: the final strength check 0xe945c0 (six
 /// arguments; `test al, al; je` after it, refusal 11 when false,
 /// 0xe97bb1).
-pub(crate) const CALL_STRENGTH_SITE: usize = 0xea1043;
-pub(crate) const CALL_STRENGTH_BYTES: [u8; 5] = [0xe8, 0xf8, 0xc7, 0xff, 0xff];
-pub(crate) const CALL_STRENGTH: usize = 0xe9d840;
+pub(crate) const CALL_STRENGTH_SITE: usize = 0xea9a33;
+pub(crate) const CALL_STRENGTH_BYTES: [u8; 5] = [0xe8, 0x08, 0xc8, 0xff, 0xff];
+pub(crate) const CALL_STRENGTH: usize = 0xea6240;
 pub(crate) const CALL_STRENGTH_PROLOGUE: [u8; 19] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x18,
     0x01, 0x00, 0x00,
@@ -434,9 +446,9 @@ pub(crate) const CALL_STRENGTH_PROLOGUE: [u8; 19] = [
 /// al; je` to the code-3 store at 0xea0734). Four
 /// arguments in registers; false is refusal 3 (Serpen while a team holds
 /// the Morgard buff). Read from the code 2026-11-18.
-pub(crate) const CALL_RULE_SITE: usize = 0xea03fa;
-pub(crate) const CALL_RULE_BYTES: [u8; 5] = [0xe8, 0x01, 0xe9, 0x02, 0x00];
-pub(crate) const CALL_RULE: usize = 0xeced00;
+pub(crate) const CALL_RULE_SITE: usize = 0xea8dea;
+pub(crate) const CALL_RULE_BYTES: [u8; 5] = [0xe8, 0x41, 0xe7, 0x02, 0x00];
+pub(crate) const CALL_RULE: usize = 0xed7530;
 pub(crate) const CALL_RULE_PROLOGUE: [u8; 16] = [
     0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x68,
 ];

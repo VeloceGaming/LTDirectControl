@@ -226,6 +226,9 @@ addition (not to be copied).
 13. **Ultra rapid fire mode** (idea the user liked, 2026-10-12). A match
     option where everyone has almost no cooldowns; the no-cooldown test
     cheat is most of it. Cheat/fun section.
+    1.7.6-dev1 (2026-11-25, not yet seen in game): the cooldown cheat in
+    Settings > Advanced > Cheats (0 to 99 %, global and per champion) with
+    "Everyone in the match" (URF); the Home+End test cheat is removed.
 14. **Career wall**: declined 2026-11-21, see Declined.
 15. **Athlete stat rules in manual matches** (the user's first priority;
     design agreed 2026-10-15, not built). **Superseded 2026-10-21:** built

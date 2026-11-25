@@ -20,6 +20,7 @@ use std::{
 };
 pub(crate) const PATH: &str = "ingame.lt_settings";
 mod acquisition_panel;
+mod cooldown_panel;
 mod emote_panel;
 pub static SCROLL: AtomicI32 = AtomicI32::new(0);
 const NAV_EMOTES: usize = 4;
@@ -62,11 +63,12 @@ pub(crate) const PAGES: [(&str, &str, &str); 6] = [
 // Scrolling content viewport (window coordinates).
 const VIEW_TOP: f32 = 225.;
 const VIEW_BOTTOM: f32 = 760.;
-pub(crate) const ADVANCED: [&str; 3] = ["General", "Acquisition", "Debug"];
-// Internal schema pages: General 4, Debug 5, Acquisition 6.
+pub(crate) const ADVANCED: [&str; 4] = ["General", "Acquisition", "Debug", "Cheats"];
+// Internal schema pages: General 4, Debug 5, Acquisition 6, Cheats 8.
+const PAGE_CHEATS: usize = 8;
 fn active_page(page: usize, advanced: usize) -> usize {
     if page == NAV_ADVANCED {
-        [4, 6, 5][advanced]
+        [4, 6, 5, PAGE_CHEATS][advanced]
     } else if page == NAV_EMOTES {
         PAGE_EMOTES
     } else {
@@ -74,7 +76,7 @@ fn active_page(page: usize, advanced: usize) -> usize {
     }
 }
 fn view_top(page: usize) -> f32 {
-    if (4..=6).contains(&page) {
+    if (4..=6).contains(&page) || page == PAGE_CHEATS {
         VIEW_TOP + 60.
     } else {
         VIEW_TOP
@@ -101,6 +103,7 @@ enum Entry {
     Bind(usize),
     Cursor,
     Acquisition,
+    Cooldowns,
     Emotes,
 }
 impl Entry {
@@ -116,6 +119,7 @@ impl Entry {
             Entry::Bind(_) => 70.,
             Entry::Cursor => 64.,
             Entry::Acquisition => acquisition_panel::HEIGHT as f32,
+            Entry::Cooldowns => cooldown_panel::HEIGHT as f32,
             Entry::Emotes => emote_panel::HEIGHT as f32,
         }
     }
@@ -124,7 +128,11 @@ impl Entry {
         match self {
             Entry::Hint | Entry::Section(_) => 12.,
             Entry::Head | Entry::Cursor => 0.,
-            Entry::Opt(_) | Entry::Bind(_) | Entry::Acquisition | Entry::Emotes => 6.,
+            Entry::Opt(_)
+            | Entry::Bind(_)
+            | Entry::Acquisition
+            | Entry::Cooldowns
+            | Entry::Emotes => 6.,
         }
     }
 }
@@ -138,6 +146,9 @@ fn layout(page: usize) -> (Vec<(Entry, f32)>, f32) {
             vec![(Entry::Acquisition, 0.)],
             acquisition_panel::HEIGHT as f32,
         );
+    }
+    if page == PAGE_CHEATS {
+        return (vec![(Entry::Cooldowns, 0.)], cooldown_panel::HEIGHT as f32);
     }
     let mut entries = Vec::new();
     if page == 1 {
@@ -182,7 +193,7 @@ fn layout(page: usize) -> (Vec<(Entry, f32)>, f32) {
     (out, y)
 }
 fn max_scroll(page: usize) -> f32 {
-    if page == 6 || page == PAGE_EMOTES {
+    if page == 6 || page == PAGE_CHEATS || page == PAGE_EMOTES {
         return 0.;
     }
     // The design keeps 24 px of padding below the last item.
@@ -192,6 +203,7 @@ fn max_scroll(page: usize) -> f32 {
 #[derive(Clone)]
 enum Event {
     Acquisition(acquisition_panel::Action),
+    Cooldowns(cooldown_panel::Action),
     Emote(emote_panel::Action),
     Page(usize),
     Advanced(usize),
@@ -520,6 +532,7 @@ fn template() -> String {
         s.push_str(&row_template(i));
     }
     s.push_str(&acquisition_panel::template());
+    s.push_str(&cooldown_panel::template());
     s.push_str(&emote_panel::template());
     s.push_str(&format!("#cursor_ex:color {{ x: {CONTENT_X}px; y: 0px; width: {CONTENT_W}px; height: 64px; color: #00000000; ignore_event: true; visible: false; z: 2003;\n{}{}}}\n",
         "#img:image { x: 24px; y: 16px; width: 32px; height: 32px; source: \"asset/lt_direct_control/ui/cursor_preview\"; ignore_event: true; z: 2004; }\n",
@@ -723,6 +736,7 @@ fn template() -> String {
 #[derive(Default)]
 pub struct SettingsUi {
     acquisition: acquisition_panel::Panel,
+    cooldowns: cooldown_panel::Panel,
     emotes: emote_panel::Panel,
     open: bool,
     page: usize,
@@ -768,17 +782,29 @@ pub struct SettingsUi {
 const SLIDER_W: f64 = 270.;
 const THUMB_HALF: f64 = 25.;
 fn thumb_x(ratio: f64) -> f64 {
-    THUMB_HALF + ratio.clamp(0., 1.) * (SLIDER_W - 2. * THUMB_HALF)
+    thumb_x_in(ratio, SLIDER_W)
+}
+/// [`thumb_x`] for a slider `width` design pixels wide.
+fn thumb_x_in(ratio: f64, width: f64) -> f64 {
+    THUMB_HALF + ratio.clamp(0., 1.) * (width - 2. * THUMB_HALF)
 }
 /// The value (0 to 1) that puts the thumb's centre under a cursor at screen
 /// `cursor_x`, for a slider drawn from screen `x` over `width`. Past either
 /// end is exactly 0 or 1.
 fn slide_ratio(cursor_x: f32, x: f32, width: f32) -> f64 {
+    slide_ratio_in(cursor_x, x, width, SLIDER_W)
+}
+/// [`slide_ratio`] for a slider `design` pixels wide.
+fn slide_ratio_in(cursor_x: f32, x: f32, width: f32, design: f64) -> f64 {
     if width <= 0. {
         return 0.;
     }
-    let design = f64::from((cursor_x - x) / width) * SLIDER_W;
-    ((design - THUMB_HALF) / (SLIDER_W - 2. * THUMB_HALF)).clamp(0., 1.)
+    let at = f64::from((cursor_x - x) / width) * design;
+    ((at - THUMB_HALF) / (design - 2. * THUMB_HALF)).clamp(0., 1.)
+}
+/// A fixed panel's slider node (Acquisition, Cheats), drawn like the rows'.
+fn panel_slider_node(name: &str, (x, y, w): (i32, i32, i32)) -> String {
+    format!("#{name}:slider {{ x: {x}px; y: {y}px; width: {w}px; height: 30px; z: 2006; background: Color {{ prop: {{ color: #00000000; }} }} foreground: Color {{ prop: {{ color: #00000000; }} }} view_min_ratio: 0.0; ratio: 0.0; #track:color {{ y: 12px; width: 100%; height: 6px; color: #~6d6c6aff; rounding: Uniform {{ rounding: 3; }} ignore_event: true; z: 2007; }} #fill:color {{ y: 12px; width: 50%; height: 6px; color: #eeececff; rounding: Uniform {{ rounding: 3; }} ignore_event: true; z: 2008; }} #thumb:color {{ x: 0px; y: 6px; width: 50px; height: 18px; pivot_x: 0.5; rounding: Uniform {{ rounding: 9; }} color: #eeececff; ignore_event: true; z: 2009; }} }}")
 }
 #[derive(Debug, PartialEq)]
 enum HexStep {
@@ -827,6 +853,7 @@ impl SettingsUi {
         self.original = store.snapshot();
         self.draft = self.original.clone();
         self.acquisition = acquisition_panel::Panel::new();
+        self.cooldowns = cooldown_panel::Panel::new();
         self.emotes = emote_panel::Panel::default();
         self.hex = (None, String::new(), 0);
         self.hex_row.clear();
@@ -910,6 +937,72 @@ impl SettingsUi {
         })
     }
     /// Tonal hover/press colour for a surface: (rest, hover, press).
+    /// A fixed panel's slider (`panel_slider_node`, `width` design pixels)
+    /// with the rows' drag: it grabs only when the press starts on it, then
+    /// follows the cursor's own position, also outside its box, and reaches
+    /// both ends; the thumb stays under the cursor. `key` names the drag.
+    /// Shows `ratio` while not dragged; returns the dragged ratio.
+    #[allow(clippy::too_many_arguments)]
+    fn panel_slider(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        node: &str,
+        key: &'static str,
+        width: f64,
+        ratio: f64,
+        editable: bool,
+        cursor: Option<(f32, f32)>,
+        keys: Keys,
+    ) -> Option<f64> {
+        let path = format!("{PATH}.window.{node}");
+        let hover = editable && self.hovered(ctx, node, cursor);
+        if hover
+            && keys.focused
+            && keys.raw.0[1]
+            && self.drop.is_none()
+            && self.slide.is_none()
+            && !self.slide_missed
+        {
+            self.slide = Some(key);
+        }
+        let dragging = editable && self.slide == Some(key);
+        let dragged = dragging
+            .then(|| {
+                let (cx, _) = cursor?;
+                let (x, _, w, _) = ctx.ui_node_rect(&path)?;
+                Some(slide_ratio_in(cx, x, w, width))
+            })
+            .flatten();
+        if dragged.is_none() {
+            ctx.ui_set_slider_ratio(&path, ratio.clamp(0., 1.));
+        }
+        let shown = dragged.unwrap_or(ratio);
+        let thumb = if editable {
+            self.tone(
+                &format!("thumb_{key}"),
+                hover || dragging,
+                (0xeeececff, 0x8e8e8eff, 0x8e8e8eff),
+            )
+        } else {
+            0x6d6c6aff
+        };
+        self.props(ctx, node, format!("ignore_event: {};", !editable));
+        self.props(
+            ctx,
+            &format!("{node}.fill"),
+            format!(
+                "width: {:.2}px; color: #{};",
+                thumb_x_in(shown, width),
+                if editable { "eeececff" } else { "6d6c6aff" }
+            ),
+        );
+        self.props(
+            ctx,
+            &format!("{node}.thumb"),
+            format!("x: {:.2}px; color: #{thumb:08x};", thumb_x_in(shown, width)),
+        );
+        dragged
+    }
     fn tone(&mut self, key: &str, hover: bool, colors: (u32, u32, u32)) -> u32 {
         let h = self
             .motion
@@ -1017,6 +1110,11 @@ impl SettingsUi {
                     self.acquisition.handle(action, &mut self.draft);
                 }
             }
+            Event::Cooldowns(action) => {
+                if active_page(self.page, self.advanced) == PAGE_CHEATS {
+                    self.cooldowns.handle(action, &mut self.draft);
+                }
+            }
             Event::Page(p) => {
                 self.page = p;
                 self.motion.reset();
@@ -1025,6 +1123,7 @@ impl SettingsUi {
                 self.scroll = 0.;
                 self.drop = None;
                 self.slots = [None; ROWS];
+                self.cooldowns.hide();
             }
             Event::Advanced(p) => {
                 if self.page == NAV_ADVANCED && p < ADVANCED.len() {
@@ -1034,6 +1133,7 @@ impl SettingsUi {
                     self.drop = None;
                     self.slots = [None; ROWS];
                     self.acquisition.hide();
+                    self.cooldowns.hide();
                     log.write(&format!("SETTINGS advanced_subpage={}", ADVANCED[p]));
                 }
             }
@@ -1082,6 +1182,9 @@ impl SettingsUi {
                 if active_page(self.page, self.advanced) == 6 {
                     self.acquisition.reset_all();
                 }
+                if active_page(self.page, self.advanced) == PAGE_CHEATS {
+                    self.cooldowns.reset_all();
+                }
                 self.drop = None;
             }
             Event::Apply => self.close(timing, store, true, log),
@@ -1124,6 +1227,7 @@ impl SettingsUi {
             items.push((format!("advanced_nav.sub{i}"), Event::Advanced(i)));
         }
         items.extend(acquisition_panel::events());
+        items.extend(cooldown_panel::events());
         items.extend(emote_panel::events());
         self.hover_paths = items
             .iter()
@@ -1199,6 +1303,9 @@ impl SettingsUi {
         if active_page(self.page, self.advanced) == 6 {
             self.acquisition.sync(ctx, &mut self.draft);
         }
+        if active_page(self.page, self.advanced) == PAGE_CHEATS {
+            self.cooldowns.sync(ctx);
+        }
         let capturing = self.capture.is_some();
         self.capture(keys);
         let queued = self
@@ -1228,6 +1335,10 @@ impl SettingsUi {
             if active_page(self.page, self.advanced) == 6 {
                 if self.hovered(ctx, "acquisition.grid_hit", keys.cursor) {
                     self.acquisition.scroll(notches);
+                }
+            } else if active_page(self.page, self.advanced) == PAGE_CHEATS {
+                if self.hovered(ctx, "cooldowns.grid_hit", keys.cursor) {
+                    self.cooldowns.scroll(notches);
                 }
             } else {
                 self.scroll = (self.scroll - notches as f32 * NOTCH)
@@ -1475,7 +1586,7 @@ impl SettingsUi {
         let page = active_page(self.page, self.advanced);
         let top = view_top(page);
         let (entries, _) = layout(page);
-        let scroll = if page == 6 {
+        let scroll = if page == 6 || page == PAGE_CHEATS {
             0.
         } else {
             self.motion.value("scroll", self.scroll, 0.167)
@@ -1488,6 +1599,7 @@ impl SettingsUi {
         let mut hint = false;
         let mut cursor_ex = false;
         let mut acquisition = false;
+        let mut cooldowns = false;
         let mut emotes = false;
         let mut slots = [None; ROWS];
         for (entry, top) in entries {
@@ -1559,6 +1671,12 @@ impl SettingsUi {
                     panel.render(self, ctx, y, cursor, keys);
                     self.acquisition = panel;
                 }
+                Entry::Cooldowns => {
+                    cooldowns = true;
+                    let mut panel = std::mem::take(&mut self.cooldowns);
+                    panel.render(self, ctx, y, cursor, keys);
+                    self.cooldowns = panel;
+                }
                 Entry::Emotes => {
                     emotes = true;
                     let mut panel = std::mem::take(&mut self.emotes);
@@ -1579,6 +1697,10 @@ impl SettingsUi {
         }
         if !acquisition {
             self.acquisition.hide();
+        }
+        self.visible(ctx, "cooldowns", cooldowns);
+        if !cooldowns {
+            self.cooldowns.hide();
         }
         for i in sections..SECTIONS {
             self.visible(ctx, &format!("sec{i}"), false);

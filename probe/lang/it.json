@@ -418,5 +418,18 @@
  "Builds on #{n}": "Si costruisce sul n. {n}",
  "{gold} gold at this point in the queue": "{gold} oro a questo punto della coda",
  "Next purchase on your HUD": "Prossimo acquisto sul tuo HUD",
- "Drag into the band to queue it there": "Trascinalo nella barra per metterlo in coda lì"
+ "Drag into the band to queue it there": "Trascinalo nella barra per metterlo in coda lì",
+ "Cheats": "Trucchi",
+ "Cooldown cheat: {value} %": "Trucco ricarica: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Trucco ricarica: {value} %, tutti nella partita",
+ "Cooldown reduction": "Riduzione ricarica",
+ "Cooldown reduction · all champions": "Riduzione ricarica · tutti i campioni",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Ogni campione della partita a schermo lo riceve, IA compresa. Benvenuto in URF.",
+ "Everyone in the match": "Tutti nella partita",
+ "Global": "Globale",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Riduce le ricariche di abilità e suprema dell’atleta che controlli, in aggiunta agli oggetti. Un trucco: cambia la partita reale.",
+ "This champion uses the global value.": "Questo campione usa il valore globale.",
+ "Your custom value overrides the global one for this champion.": "Il tuo valore personalizzato sostituisce quello globale per questo campione.",
+ "{value} % · custom": "{value} % · personalizzato",
+ "{value} % · global": "{value} % · globale"
 }

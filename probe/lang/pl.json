@@ -418,5 +418,18 @@
  "Builds on #{n}": "Bazuje na #{n}",
  "{gold} gold at this point in the queue": "{gold} złota w tym miejscu kolejki",
  "Next purchase on your HUD": "Następny zakup na twoim HUD",
- "Drag into the band to queue it there": "Przeciągnij na pasek, aby dodać go tam do kolejki"
+ "Drag into the band to queue it there": "Przeciągnij na pasek, aby dodać go tam do kolejki",
+ "Cheats": "Kody",
+ "Cooldown cheat: {value} %": "Kod odnowienia: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Kod odnowienia: {value} %, wszyscy w meczu",
+ "Cooldown reduction": "Skrócenie odnowienia",
+ "Cooldown reduction · all champions": "Skrócenie odnowienia · wszyscy bohaterowie",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Dostaje to każdy bohater meczu na ekranie, także SI. Witaj w URF.",
+ "Everyone in the match": "Wszyscy w meczu",
+ "Global": "Globalnie",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Skraca odnowienie umiejętności i superumiejętności sterowanego zawodnika, dodatkowo do przedmiotów. To kod: zmienia prawdziwy mecz.",
+ "This champion uses the global value.": "Ten bohater używa wartości globalnej.",
+ "Your custom value overrides the global one for this champion.": "Twoja własna wartość zastępuje globalną dla tego bohatera.",
+ "{value} % · custom": "{value} % · własna",
+ "{value} % · global": "{value} % · globalna"
 }

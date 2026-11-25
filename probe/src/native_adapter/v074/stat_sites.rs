@@ -1,3 +1,33 @@
+//! Game 0.7.4 (its Steam update of 2026-11-25), carried from 0.7.3 by
+//! tools/draft_version.py, a function map seeded by panic locations, and by
+//! hand (docs/migration-0.7.4.md, 1.7.6-dev3): every family, each value read
+//! again from the 0.7.4 executable. The explanations below were carried with
+//! the values; addresses they name in the text may be an older version's.
+//!
+//! STAT CENSUS 40 sites: 1 filled from the census, 5 with fields re-derived from the new code, 0 not of their kind, 0 without an address
+//! STAT CENSUS Collision: 10 in the executable, 10 drafted
+//! STAT CENSUS FlooredCollision: 11 in the executable, 11 drafted
+//! STAT CENSUS AccuracyProducer: 8 in the executable, 8 drafted
+//! STAT CENSUS DodgingProducer: 1 in the executable, 1 drafted
+//! STAT CENSUS reaction gates replaced at the end: 0 drafted; gate-shaped in the executable (not all read Accuracy, never filled in): none
+//! STAT CENSUS reaction gates rolled in a band: 5 drafted; gate-shaped in the executable (not all read Accuracy, never filled in): 0xff266d, 0xff5682, 0xff5aa2, 0x1014b4c, 0x1040d5e
+//! STAT CENSUS 1 other Dodging subtractions (neither shape; check they are not hit tests): 0x116594c
+//!
+//! Game 0.7.3 (its Steam update of 2026-11-18), carried from 0.7.2 by
+//! tools/draft_version.py, a function map seeded by panic locations, and by
+//! hand (docs/migration-0.7.3.md, 1.7.5-dev6): every family, each value read
+//! again from the 0.7.3 executable. The explanations below were carried with
+//! the values; addresses they name in the text may be an older version's.
+//!
+//! STAT CENSUS 40 sites: 0 filled from the census, 4 with fields re-derived from the new code, 0 not of their kind, 0 without an address
+//! STAT CENSUS Collision: 10 in the executable, 10 drafted
+//! STAT CENSUS FlooredCollision: 11 in the executable, 11 drafted
+//! STAT CENSUS AccuracyProducer: 8 in the executable, 8 drafted
+//! STAT CENSUS DodgingProducer: 1 in the executable, 1 drafted
+//! STAT CENSUS reaction gates replaced at the end: 0 drafted; gate-shaped in the executable (not all read Accuracy, never filled in): none
+//! STAT CENSUS reaction gates rolled in a band: 5 drafted; gate-shaped in the executable (not all read Accuracy, never filled in): 0xff6cbd, 0xff9cd2, 0xffa0f2, 0x101919c, 0x104537e
+//! STAT CENSUS 1 other Dodging subtractions (neither shape; check they are not hit tests): 0x11699ec
+//!
 //! Game 0.7.2: where the athlete stat rules act (see `crate::athlete_rules`,
 //! "Athlete stat rules" in docs/migration-0.6.5.md and
 //! docs/migration-0.7.0.md). Every site replaces whole instructions that are
@@ -35,7 +65,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // projectile gate: the inputs where the game forms 100 - Dodging, then
     // the band at the roll.
     Site {
-        rva: 0x100bd51,
+        rva: 0x1014a51,
         bytes: &[0x41, 0xb8, 0x64, 0x00, 0x00, 0x00],
         kind: Kind::Inputs {
             accuracy: R::Rax,
@@ -47,7 +77,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x100be4c,
+        rva: 0x1014b4c,
         bytes: &[0x48, 0xba, 0x15, 0x7c, 0x4a, 0x7f, 0xb9, 0x79, 0x37, 0x9e],
         kind: Kind::Band {
             inputs: 0,
@@ -60,7 +90,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // big AI function, path 1: the inputs once Accuracy is final (Dodging
     // was worked out before the loop), then the band.
     Site {
-        rva: 0xfec8ea,
+        rva: 0xff55ba,
         bytes: &[0x89, 0xd0, 0x0f, 0xaf, 0xc0],
         kind: Kind::Inputs {
             accuracy: R::Rdx,
@@ -72,7 +102,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0xfec9b2,
+        rva: 0xff5682,
         bytes: &[0x48, 0xba, 0x15, 0x7c, 0x4a, 0x7f, 0xb9, 0x79, 0x37, 0x9e],
         kind: Kind::Band {
             inputs: 2,
@@ -84,7 +114,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     },
     // big AI function, path 2: the same, the caster's id in a register.
     Site {
-        rva: 0xfeccfb,
+        rva: 0xff59cb,
         bytes: &[0x89, 0xd0, 0x0f, 0xaf, 0xc0],
         kind: Kind::Inputs {
             accuracy: R::Rdx,
@@ -96,7 +126,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0xfecdd2,
+        rva: 0xff5aa2,
         bytes: &[0x48, 0xba, 0x15, 0x7c, 0x4a, 0x7f, 0xb9, 0x79, 0x37, 0x9e],
         kind: Kind::Band {
             inputs: 4,
@@ -109,7 +139,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // area/casted-effect gate: the inputs where the game forms 100 -
     // Dodging, then the band.
     Site {
-        rva: 0x1037ec4,
+        rva: 0x1040c64,
         bytes: &[0xba, 0x64, 0x00, 0x00, 0x00],
         kind: Kind::Inputs {
             accuracy: R::Rax,
@@ -123,7 +153,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1037fbe,
+        rva: 0x1040d5e,
         bytes: &[0x48, 0xba, 0x15, 0x7c, 0x4a, 0x7f, 0xb9, 0x79, 0x37, 0x9e],
         kind: Kind::Band {
             inputs: 6,
@@ -136,7 +166,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // the fifth gate (reads Accuracy since 0.6.5): the inputs before the
     // game mixes the caster's id with the seed, then the band.
     Site {
-        rva: 0xfe9876,
+        rva: 0xff2546,
         bytes: &[0x48, 0x8b, 0x89, 0x90, 0x03, 0x00, 0x00],
         kind: Kind::Inputs {
             accuracy: R::Rax,
@@ -148,7 +178,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0xfe999d,
+        rva: 0xff266d,
         bytes: &[0x48, 0xba, 0x15, 0x7c, 0x4a, 0x7f, 0xb9, 0x79, 0x37, 0x9e],
         kind: Kind::Band {
             inputs: 8,
@@ -163,7 +193,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // keeps the value in rax up to a store after the site: the marker goes
     // into rax.
     Site {
-        rva: 0x156f833,
+        rva: 0x16f6f43,
         bytes: &[0x48, 0x6b, 0xc0, 0x46, 0xb9, 0x01, 0x00, 0x00, 0x00],
         kind: Kind::AccuracyProducer {
             output: Output::Register(R::Rax),
@@ -175,7 +205,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x156f9f9,
+        rva: 0x16f7109,
         bytes: &[0x48, 0x6b, 0xc0, 0x46, 0xb9, 0x01, 0x00, 0x00, 0x00],
         kind: Kind::AccuracyProducer {
             output: Output::Register(R::Rax),
@@ -187,7 +217,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x156fa99,
+        rva: 0x16f71a9,
         bytes: &[0x48, 0x6b, 0xc0, 0x46, 0xb9, 0x01, 0x00, 0x00, 0x00],
         kind: Kind::AccuracyProducer {
             output: Output::Register(R::Rax),
@@ -199,7 +229,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x156fb39,
+        rva: 0x16f7249,
         bytes: &[0x48, 0x6b, 0xc0, 0x46, 0xb9, 0x01, 0x00, 0x00, 0x00],
         kind: Kind::AccuracyProducer {
             output: Output::Register(R::Rax),
@@ -211,7 +241,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x156fbd9,
+        rva: 0x16f72e9,
         bytes: &[0x48, 0x6b, 0xc0, 0x46, 0xb9, 0x01, 0x00, 0x00, 0x00],
         kind: Kind::AccuracyProducer {
             output: Output::Register(R::Rax),
@@ -223,7 +253,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x156fde8,
+        rva: 0x16f74f8,
         bytes: &[0x48, 0x6b, 0xc0, 0x46, 0xb9, 0x01, 0x00, 0x00, 0x00],
         kind: Kind::AccuracyProducer {
             output: Output::Register(R::Rax),
@@ -237,7 +267,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // Accuracy producers of entity shots: the value stored for the hit test
     // (both paths store the same frame slot on 0.7.2).
     Site {
-        rva: 0x185ff24,
+        rva: 0x1bd9a46,
         bytes: &[
             0x48, 0x6b, 0xc0, 0x46, 0x48, 0x89, 0x85, 0x90, 0x01, 0x00, 0x00,
         ],
@@ -251,7 +281,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x18600a5,
+        rva: 0x1bd9bcb,
         bytes: &[
             0x48, 0x6b, 0xc0, 0x46, 0x48, 0x89, 0x85, 0x90, 0x01, 0x00, 0x00,
         ],
@@ -266,10 +296,10 @@ pub(crate) const STAT_SITES: &[Site] = &[
     },
     // The Dodging producer of the input phase (effective Dodging x 200).
     Site {
-        rva: 0x14b955a,
-        bytes: &[0x48, 0x69, 0xce, 0xc8, 0x00, 0x00, 0x00],
+        rva: 0x19fc6ab,
+        bytes: &[0x48, 0x69, 0xd6, 0xc8, 0x00, 0x00, 0x00],
         kind: Kind::DodgingProducer {
-            output: R::Rcx,
+            output: R::Rdx,
             entity: R::Rax,
         },
     },
@@ -277,7 +307,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // Accuracy value, read from the operand named by `accuracy`, to the body
     // and subtract the target's Dodging.
     Site {
-        rva: 0x1216714,
+        rva: 0x121f9b4,
         bytes: &[0x49, 0x2b, 0x94, 0x24, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -286,7 +316,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1216964,
+        rva: 0x121fc04,
         bytes: &[0x49, 0x2b, 0x94, 0x24, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -295,7 +325,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x155ee41,
+        rva: 0x16e3541,
         bytes: &[0x48, 0x2b, 0x95, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -304,7 +334,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x155f085,
+        rva: 0x16e3785,
         bytes: &[0x48, 0x2b, 0x96, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -313,7 +343,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x155f347,
+        rva: 0x16e3a47,
         bytes: &[0x48, 0x2b, 0x93, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -322,7 +352,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x155f5b6,
+        rva: 0x16e3cb6,
         bytes: &[0x49, 0x2b, 0x94, 0x24, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -331,7 +361,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1860822,
+        rva: 0x1bda342,
         bytes: &[0x49, 0x2b, 0x87, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rax,
@@ -340,7 +370,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1860e5e,
+        rva: 0x1bda91f,
         bytes: &[0x49, 0x2b, 0x87, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rax,
@@ -349,7 +379,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1860fa6,
+        rva: 0x1bdaac8,
         bytes: &[0x49, 0x2b, 0x94, 0x24, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -358,7 +388,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1861620,
+        rva: 0x1bdb140,
         bytes: &[0x49, 0x2b, 0x94, 0x24, 0xa0, 0x06, 0x00, 0x00],
         kind: Kind::Collision {
             output: R::Rdx,
@@ -370,7 +400,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
     // `sub output, [entity + dodging]`; the game then raises the margin to
     // 5000 (5 units) when it is lower.
     Site {
-        rva: 0x1216d93,
+        rva: 0x1220033,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -378,7 +408,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1216edb,
+        rva: 0x122017b,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -386,7 +416,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x12172f3,
+        rva: 0x1220593,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -394,7 +424,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x121744b,
+        rva: 0x12206eb,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -402,7 +432,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1217945,
+        rva: 0x1220be5,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -410,7 +440,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1217b72,
+        rva: 0x1220e12,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -418,7 +448,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x121bfc8,
+        rva: 0x1225108,
         bytes: &[0x49, 0x81, 0xfe, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::R14,
@@ -426,7 +456,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x121c124,
+        rva: 0x1225264,
         bytes: &[0x49, 0x81, 0xfe, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::R14,
@@ -434,7 +464,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1570fd1,
+        rva: 0x16f86e1,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -442,7 +472,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x1571222,
+        rva: 0x16f8932,
         bytes: &[0x48, 0x81, 0xf9, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rcx,
@@ -450,7 +480,7 @@ pub(crate) const STAT_SITES: &[Site] = &[
         },
     },
     Site {
-        rva: 0x158fca0,
+        rva: 0x1714fe0,
         bytes: &[0x48, 0x3d, 0x89, 0x13, 0x00, 0x00],
         kind: Kind::FlooredCollision {
             output: R::Rax,

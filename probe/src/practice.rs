@@ -3,8 +3,8 @@
 //! changes the real match). While it is on, in the match on screen:
 //! - every athlete but the controlled one holds still: its input becomes
 //!   "move to where you are", so it neither walks, attacks nor casts;
-//! - every champion's health is refilled each tick, and the no-cooldown
-//!   cheat (`test_cheats`) is on for the controlled champion;
+//! - every champion's health is refilled each tick, and the cooldown
+//!   cheat (`cheats`) gives the controlled champion at least 90 %;
 //! - Home+Insert places the enemy champions in a row at the cursor and
 //!   puts them back there every tick;
 //! - the draft picks the champions named in `practice_lineup` (a comma-

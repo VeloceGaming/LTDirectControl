@@ -110,15 +110,15 @@ class ProfileTest(unittest.TestCase):
     def test_enabled_family_with_a_draft_value_is_refused(self):
         # 1.7.4-dev3's crash: a placeholder in the shop's buyer report, which
         # no anchor covered. A draft value in a family that is off is fine.
-        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.2.json').read_text())
+        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.3.json').read_text())
         (self.root/'probe/src').mkdir(parents=True,exist_ok=True)
         shutil.copytree(verifier.ROOT/'probe/src/native_adapter',self.root/'probe/src/native_adapter')
-        folder=self.root/'probe/src/native_adapter/v072'
+        folder=self.root/'probe/src/native_adapter/v073'
         verifier.verify_no_placeholders(profile,folder)
         path=folder/'layout.rs'
         original=path.read_text(encoding='utf-8')
-        for old,draft in [('BUILD_LEN_SITE: usize = 0x1073872','BUILD_LEN_SITE: usize = usize::MAX - 3'),
-                          ('BUILD_LEN_SITE: usize = 0x1073872','BUILD_LEN_SITE: usize = 0x1073872; // REVIEW likely')]:
+        for old,draft in [('BUILD_LEN_SITE: usize = 0x1080d82','BUILD_LEN_SITE: usize = usize::MAX - 3'),
+                          ('BUILD_LEN_SITE: usize = 0x1080d82','BUILD_LEN_SITE: usize = 0x1080d82; // REVIEW likely')]:
             self.assertIn(old,original)
             path.write_text(original.replace(old,draft),encoding='utf-8')
             with self.assertRaises(AssertionError):

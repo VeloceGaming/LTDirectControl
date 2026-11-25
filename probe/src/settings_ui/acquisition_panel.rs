@@ -1,13 +1,13 @@
 //! Fixed Advanced body. Only complete portrait rows scroll; edits stay in the draft.
 use super::*;
 use crate::acquisition::{self, Champion};
-const COLS: usize = 8;
+pub(super) const COLS: usize = 8;
 pub(super) const HEIGHT: i32 = 475;
-const ROWS: usize = 5;
-const CELLS: usize = COLS * ROWS;
-const PITCH: i32 = 64;
-const GRID_W: i32 = (COLS as i32 - 1) * PITCH + 58;
-const GRID_Y: i32 = 112;
+pub(super) const ROWS: usize = 5;
+pub(super) const CELLS: usize = COLS * ROWS;
+pub(super) const PITCH: i32 = 64;
+pub(super) const GRID_W: i32 = (COLS as i32 - 1) * PITCH + 58;
+pub(super) const GRID_Y: i32 = 112;
 #[derive(Clone, Copy)]
 pub(super) enum Action {
     Select(usize),
@@ -86,7 +86,7 @@ pub(super) fn edit_plate(editing: bool) -> String {
         "color: #~6d6c6aff; back_color: #~242221ff; stroke: 1;".into()
     }
 }
-fn field_text(text: &str, width: f32) -> String {
+pub(super) fn field_text(text: &str, width: f32) -> String {
     let mut text = text.to_owned();
     let mut clipped = false;
     while crate::hud_style::width(&text, 18.) > width - 18. && !text.is_empty() {
@@ -205,7 +205,7 @@ pub(super) fn template() -> String {
         "Left",
         2009,
     ));
-    s.push_str("#slider:slider { x: 604px; y: 320px; width: 414px; height: 30px; z: 2006; background: Color { prop: { color: #00000000; } } foreground: Color { prop: { color: #00000000; } } view_min_ratio: 0.0; ratio: 0.0; #track:color { y: 12px; width: 100%; height: 6px; color: #~6d6c6aff; ignore_event: true; z: 2007; } #fill:color { y: 12px; width: 50%; height: 6px; color: #fdee00ff; ignore_event: true; z: 2008; } #thumb:color { x: 0px; y: 6px; width: 18px; height: 18px; pivot_x: 0.5; rounding: Uniform { rounding: 9; } color: #eeececff; ignore_event: true; z: 2009; } }");
+    s.push_str(&panel_slider_node("slider", (604, 320, 414)));
     s.push_str("}\n");
     s
 }
@@ -215,7 +215,7 @@ fn parse_radius(text: &str) -> Option<f64> {
         .ok()
         .filter(|n| n.is_finite() && (0. ..=acquisition::MAX_RADIUS).contains(n))
 }
-fn last_row(len: usize) -> usize {
+pub(super) fn last_row(len: usize) -> usize {
     len.div_ceil(COLS).saturating_sub(ROWS)
 }
 impl Panel {
@@ -502,47 +502,24 @@ impl Panel {
         let ceiling = ((chosen.max(effective as f64 / 1000.).max(150.) / 50.).ceil() * 50.)
             .min(acquisition::MAX_RADIUS);
         let ratio = (chosen / ceiling).clamp(0., 1.);
-        let path = format!("{PATH}.window.acquisition.slider");
         let editable = present
             && custom.is_some()
             && ui.drop.is_none()
             && ui.pending.is_none()
             && ui.capture.is_none();
-        if editable
-            && keys.focused
-            && keys.raw.0[1]
-            && ui.hovered(ctx, "acquisition.slider", cursor)
-        {
-            if let Some(r) = ctx.ui_slider_ratio(&path).filter(|r| r.is_finite()) {
-                acquisition::set_custom(
-                    &mut ui.draft,
-                    &self.name,
-                    Some((r.clamp(0., 1.) * ceiling).round()),
-                );
-                self.reset_fields();
-            }
-        } else {
-            ctx.ui_set_slider_ratio(&path, ratio);
-        }
-        ui.props(
+        if let Some(r) = ui.panel_slider(
             ctx,
             "acquisition.slider",
-            format!("ignore_event: {};", !editable),
-        );
-        ui.props(
-            ctx,
-            "acquisition.slider.fill",
-            format!(
-                "width: {:.2}%; color: #{};",
-                ratio * 100.,
-                if editable { "fdee00ff" } else { "989694ff" }
-            ),
-        );
-        ui.props(
-            ctx,
-            "acquisition.slider.thumb",
-            format!("x: {:.2}px;", (ratio * 414.).clamp(9., 405.)),
-        );
+            "acquisition_radius",
+            414.,
+            ratio,
+            editable,
+            cursor,
+            keys,
+        ) {
+            acquisition::set_custom(&mut ui.draft, &self.name, Some((r * ceiling).round()));
+            self.reset_fields();
+        }
         ui.props(
             ctx,
             "acquisition.number",
@@ -708,7 +685,7 @@ impl Panel {
                 ],
             )
         };
-        let (note, _) = crate::hud_style::wrap(&note, 13., 414.);
+        // The label wraps itself (CJK: see cooldown_panel.rs).
         ui.text(ctx, "acquisition.note", &note);
     }
 }

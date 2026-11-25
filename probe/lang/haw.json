@@ -418,5 +418,18 @@
  "Builds on #{n}": "Kūkulu ʻia ma luna o #{n}",
  "{gold} gold at this point in the queue": "{gold} gula ma kēia wahi o ka laina",
  "Next purchase on your HUD": "Ke kūʻai aʻe ma kāu HUD",
- "Drag into the band to queue it there": "Kauō i ka lipine e hoʻokomo ai ma laila"
+ "Drag into the band to queue it there": "Kauō i ka lipine e hoʻokomo ai ma laila",
+ "Cheats": "Nā hoʻopunipuni",
+ "Cooldown cheat: {value} %": "Hoʻopunipuni hoʻomaha: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Hoʻopunipuni hoʻomaha: {value} %, nā mea a pau o ka pāʻani",
+ "Cooldown reduction": "Hōʻemi hoʻomaha",
+ "Cooldown reduction · all champions": "Hōʻemi hoʻomaha · nā poʻokela a pau",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Loaʻa i kēlā me kēia poʻokela o ka pāʻani ma ka pale, me ka AI pū. Welina i URF.",
+ "Everyone in the match": "Nā mea a pau o ka pāʻani",
+ "Global": "Laulā",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Hōʻemi i ka hoʻomaha o nā mākau a me ka ult o ka mea pāʻani āu e hoʻokele ai, ma luna o nā mea. He hoʻopunipuni: hoʻololi ia i ka pāʻani maoli.",
+ "This champion uses the global value.": "Hoʻohana kēia poʻokela i ka waiwai laulā.",
+ "Your custom value overrides the global one for this champion.": "Pani kāu waiwai ponoʻī i ka waiwai laulā no kēia poʻokela.",
+ "{value} % · custom": "{value} % · ponoʻī",
+ "{value} % · global": "{value} % · laulā"
 }

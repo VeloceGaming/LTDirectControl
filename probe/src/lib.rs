@@ -25,6 +25,7 @@ mod athlete_rules;
 mod attack_trace;
 mod camera;
 mod camera_margin;
+mod cheats;
 mod client;
 mod clock;
 mod combat;
@@ -113,7 +114,6 @@ mod strategy_probe;
 mod team_draw;
 mod team_info;
 mod team_status;
-mod test_cheats;
 #[cfg(test)]
 mod test_support;
 mod tooltip_layout;
@@ -362,11 +362,10 @@ fn init(host: &StableHost) -> StableMod {
         session_gate: session_gate.clone(),
         rings: Mutex::default(),
     });
-    declaration.set_match_hook(test_cheats::CooldownHook {
+    declaration.set_match_hook(cheats::CooldownHook {
         movement: movement.clone(),
         logger: logger.clone(),
         applied: Mutex::default(),
-        cooldowns: Mutex::default(),
     });
     declaration.add_item_build_hook(purchase_tracker::BuildObserver(hud.clone()));
     // Practice tool: the lineup the AI drafts while it is on (practice.rs).

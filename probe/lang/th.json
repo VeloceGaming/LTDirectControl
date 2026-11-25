@@ -418,5 +418,18 @@
  "Builds on #{n}": "ต่อยอดจาก #{n}",
  "{gold} gold at this point in the queue": "{gold} ทองที่ตำแหน่งนี้ของรายการรอซื้อ",
  "Next purchase on your HUD": "การซื้อถัดไปบน HUD ของคุณ",
- "Drag into the band to queue it there": "ลากไปที่แถบเพื่อเพิ่มเข้ารอซื้อตรงนั้น"
+ "Drag into the band to queue it there": "ลากไปที่แถบเพื่อเพิ่มเข้ารอซื้อตรงนั้น",
+ "Cheats": "สูตรโกง",
+ "Cooldown cheat: {value} %": "สูตรโกงคูลดาวน์: {value}%",
+ "Cooldown cheat: {value} %, everyone in the match": "สูตรโกงคูลดาวน์: {value}% ทุกคนในแมตช์",
+ "Cooldown reduction": "ลดคูลดาวน์",
+ "Cooldown reduction · all champions": "ลดคูลดาวน์ · แชมเปี้ยนทั้งหมด",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "แชมเปี้ยนทุกตัวในแมตช์บนจอได้รับ รวมถึง AI ยินดีต้อนรับสู่ URF",
+ "Everyone in the match": "ทุกคนในแมตช์",
+ "Global": "ทั้งหมด",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "ลดคูลดาวน์สกิลและอัลติเมตของนักกีฬาที่คุณควบคุม เพิ่มจากไอเทม เป็นสูตรโกง: เปลี่ยนแมตช์จริง",
+ "This champion uses the global value.": "แชมเปี้ยนนี้ใช้ค่าทั้งหมด",
+ "Your custom value overrides the global one for this champion.": "ค่าที่กำหนดเองของคุณใช้แทนค่าทั้งหมดสำหรับแชมเปี้ยนนี้",
+ "{value} % · custom": "{value}% · กำหนดเอง",
+ "{value} % · global": "{value}% · ทั้งหมด"
 }

@@ -418,5 +418,18 @@
  "Builds on #{n}": "Baut auf #{n} auf",
  "{gold} gold at this point in the queue": "{gold} Gold an dieser Stelle der Vormerkungen",
  "Next purchase on your HUD": "Nächster Kauf auf deinem HUD",
- "Drag into the band to queue it there": "In die Leiste ziehen, um es dort vorzumerken"
+ "Drag into the band to queue it there": "In die Leiste ziehen, um es dort vorzumerken",
+ "Cheats": "Cheats",
+ "Cooldown cheat: {value} %": "Abklingzeit-Cheat: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Abklingzeit-Cheat: {value} %, alle im Match",
+ "Cooldown reduction": "Abklingzeitverkürzung",
+ "Cooldown reduction · all champions": "Abklingzeitverkürzung · alle Champions",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Jeder Champion im Match auf dem Bildschirm bekommt sie, auch die KI. Willkommen bei URF.",
+ "Everyone in the match": "Alle im Match",
+ "Global": "Global",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Verkürzt die Abklingzeiten von Fähigkeiten und Ultimate des Athleten, den du steuerst, zusätzlich zu Gegenständen. Ein Cheat: Er verändert das echte Match.",
+ "This champion uses the global value.": "Dieser Champion nutzt den globalen Wert.",
+ "Your custom value overrides the global one for this champion.": "Dein eigener Wert ersetzt für diesen Champion den globalen.",
+ "{value} % · custom": "{value} % · eigener Wert",
+ "{value} % · global": "{value} % · global"
 }

@@ -48,8 +48,6 @@ pub struct Keys {
     pub ping_retreat: bool,
     /// Cosmetic wheel owns physical edges; existing world orders continue.
     pub emote_capture: bool,
-    /// Home and End held together (test_cheats; not rebindable).
-    pub home_end: bool,
     /// Home and Insert held together (practice tool; not rebindable).
     pub home_insert: bool,
     /// Current primary/secondary champion-only binding states.
@@ -284,7 +282,6 @@ pub fn mapped(raw: Raw, focused: bool, cursor: Option<(f32, f32)>) -> Keys {
     let mut keys = Keys {
         focused,
         raw,
-        home_end: raw.0[0x24] && raw.0[0x23],
         home_insert: raw.0[0x24] && raw.0[0x2d],
         cursor,
         mapped: true,
@@ -382,17 +379,9 @@ mod tests {
         }
     }
     #[test]
-    fn home_and_end_together_make_the_test_chord() {
-        let mut raw = Raw::default();
-        raw.0[0x24] = true;
-        assert!(!mapped(raw, true, None).home_end);
-        raw.0[0x23] = true;
-        assert!(mapped(raw, true, None).home_end);
-    }
-    #[test]
     fn every_fixed_chord_key_is_polled() {
-        // Home, End (no cooldowns) and Insert (practice pull).
-        for key in [0x24, 0x23, 0x2d] {
+        // Home and Insert (practice pull).
+        for key in [0x24, 0x2d] {
             assert!(ALWAYS_POLLED.contains(&key), "{key:#x}");
         }
         let mut raw = Raw::default();

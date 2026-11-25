@@ -110,6 +110,11 @@
       "glyph": "ef_star",
       "size": 18,
       "tint": "000000c0"
+    },
+    {
+      "glyph": "ef_clock",
+      "size": 16,
+      "tint": "fdee00ff"
     }
   ],
   "files": {
@@ -134,6 +139,7 @@
     "ui/drawn_ef_list_26_eeecec.png": "46ca8f60e63996bf036bf5100439951d6ba38f3fd46b01bd761584c0d8d06084",
     "ui/drawn_ef_swap_32_eeecec.png": "6b88e14fcee774ad453c64c6eae043b72e201bafa7346c5d466e410732566031",
     "ui/drawn_ef_star_18_cbc9c7.png": "e6c7ca66bd55f3b90b6808fd55fb1f6f0822303294f3b4f0be102896335f3589",
-    "ui/drawn_ef_star_18_000000.png": "180fb87a7d4ec00ecd70fa185fba506f0c7099d8e967008348e2ddc9eb3e9a0e"
+    "ui/drawn_ef_star_18_000000.png": "180fb87a7d4ec00ecd70fa185fba506f0c7099d8e967008348e2ddc9eb3e9a0e",
+    "ui/drawn_ef_clock_16_fdee00.png": "a2e8e3634adfe772087726e1e9aac9cd9860661aba2ac1a8df9684c455a1864c"
   }
 }

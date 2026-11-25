@@ -418,5 +418,18 @@
  "Builds on #{n}": "Construído a partir do nº {n}",
  "{gold} gold at this point in the queue": "{gold} de ouro neste ponto da fila",
  "Next purchase on your HUD": "Próxima compra no seu HUD",
- "Drag into the band to queue it there": "Arraste para a barra para colocar na fila ali"
+ "Drag into the band to queue it there": "Arraste para a barra para colocar na fila ali",
+ "Cheats": "Trapaças",
+ "Cooldown cheat: {value} %": "Trapaça de recarga: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Trapaça de recarga: {value} %, todos na partida",
+ "Cooldown reduction": "Redução de recarga",
+ "Cooldown reduction · all champions": "Redução de recarga · todos os campeões",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Todo campeão da partida na tela recebe, IA incluída. Bem-vindo ao URF.",
+ "Everyone in the match": "Todos na partida",
+ "Global": "Global",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Reduz as recargas de habilidades e da suprema do atleta que você controla, somando aos itens. Uma trapaça: muda a partida real.",
+ "This champion uses the global value.": "Este campeão usa o valor global.",
+ "Your custom value overrides the global one for this champion.": "Seu valor personalizado substitui o global para este campeão.",
+ "{value} % · custom": "{value} % · personalizado",
+ "{value} % · global": "{value} % · global"
 }

@@ -1189,7 +1189,7 @@ fn an_inline_cancel_event_is_built_the_way_the_game_builds_it() {
     // 0.7.3 the move, attack, Q, W and R builders and the stop event are
     // 0.7.2's instruction for instruction apart from relocations).
     assert!(
-        matches!(GAME, "0.7.2" | "0.7.3"),
+        matches!(GAME, "0.7.3" | "0.7.4"),
         "no entry measurement for {GAME}"
     );
     assert_eq!(event.entry, 0x90);
@@ -1266,7 +1266,7 @@ fn the_assets_check_covers_the_fields_each_version_reads() {
     // instruction, field offsets included (docs/migration-0.7.2.md); 0.7.3:
     // 0.7.2's, the same fields (docs/migration-0.7.3.md).
     let furthest_getter_field = match GAME {
-        "0.7.2" | "0.7.3" => 0x4b8,
+        "0.7.3" | "0.7.4" => 0x4b8,
         other => panic!("no Assets measurement for {other}"),
     };
     let size = TOOLTIP_ASSETS_READ_SIZE;

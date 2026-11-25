@@ -17,7 +17,7 @@ plays (mostly).
 
 ## Status
 
-- Version **1.7.5**, for game versions **0.7.2** and **0.7.3** on Windows
+- Version **1.7.6**, for game versions **0.7.3** and **0.7.4** on Windows
   x64 only. The mod checks the game executable's
   fingerprint and stays inactive on any other build; a game update needs a
   mod update.

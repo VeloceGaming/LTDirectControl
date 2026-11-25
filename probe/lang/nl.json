@@ -418,5 +418,18 @@
  "Builds on #{n}": "Bouwt voort op #{n}",
  "{gold} gold at this point in the queue": "{gold} goud op deze plek in de wachtrij",
  "Next purchase on your HUD": "Volgende aankoop op je HUD",
- "Drag into the band to queue it there": "Sleep het naar de balk om het daar in de wachtrij te zetten"
+ "Drag into the band to queue it there": "Sleep het naar de balk om het daar in de wachtrij te zetten",
+ "Cheats": "Cheats",
+ "Cooldown cheat: {value} %": "Afkoelcheat: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Afkoelcheat: {value} %, iedereen in de wedstrijd",
+ "Cooldown reduction": "Afkoelverkorting",
+ "Cooldown reduction · all champions": "Afkoelverkorting · alle kampioenen",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Elke kampioen in de wedstrijd op het scherm krijgt het, AI inbegrepen. Welkom bij URF.",
+ "Everyone in the match": "Iedereen in de wedstrijd",
+ "Global": "Globaal",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Verkort de afkoeltijden van vaardigheden en ultimate van de atleet die je bestuurt, bovenop items. Een cheat: het verandert de echte wedstrijd.",
+ "This champion uses the global value.": "Deze kampioen gebruikt de globale waarde.",
+ "Your custom value overrides the global one for this champion.": "Je eigen waarde vervangt voor deze kampioen de globale.",
+ "{value} % · custom": "{value} % · eigen",
+ "{value} % · global": "{value} % · globaal"
 }

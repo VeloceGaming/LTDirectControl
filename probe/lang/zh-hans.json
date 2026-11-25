@@ -418,5 +418,18 @@
  "Builds on #{n}": "基于 #{n} 合成",
  "{gold} gold at this point in the queue": "排队中此位置需 {gold} 金币",
  "Next purchase on your HUD": "HUD 上的下一次购买",
- "Drag into the band to queue it there": "拖到下方栏中即可在该位置排队"
+ "Drag into the band to queue it there": "拖到下方栏中即可在该位置排队",
+ "Cheats": "作弊",
+ "Cooldown cheat: {value} %": "冷却作弊：{value}%",
+ "Cooldown cheat: {value} %, everyone in the match": "冷却作弊：{value}%，比赛中所有人",
+ "Cooldown reduction": "冷却缩减",
+ "Cooldown reduction · all champions": "冷却缩减 · 所有英雄",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "屏幕上这场比赛的每个英雄都会获得，包括AI。欢迎来到无限火力。",
+ "Everyone in the match": "比赛中所有人",
+ "Global": "全局",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "在装备之外，缩短你操控的选手的技能和大招冷却。这是作弊：会改变真实的比赛。",
+ "This champion uses the global value.": "该英雄使用全局数值。",
+ "Your custom value overrides the global one for this champion.": "该英雄使用自定义数值，覆盖全局数值。",
+ "{value} % · custom": "{value}% · 自定义",
+ "{value} % · global": "{value}% · 全局"
 }

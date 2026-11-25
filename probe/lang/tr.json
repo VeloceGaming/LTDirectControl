@@ -418,5 +418,18 @@
  "Builds on #{n}": "#{n} üzerine kurulur",
  "{gold} gold at this point in the queue": "Sıranın bu noktasında {gold} altın",
  "Next purchase on your HUD": "HUD'undaki sıradaki alım",
- "Drag into the band to queue it there": "Oraya sıraya eklemek için şeride sürükle"
+ "Drag into the band to queue it there": "Oraya sıraya eklemek için şeride sürükle",
+ "Cheats": "Hileler",
+ "Cooldown cheat: {value} %": "Bekleme hilesi: %{value}",
+ "Cooldown cheat: {value} %, everyone in the match": "Bekleme hilesi: %{value}, maçtaki herkes",
+ "Cooldown reduction": "Bekleme süresi azaltma",
+ "Cooldown reduction · all champions": "Bekleme süresi azaltma · tüm şampiyonlar",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Ekrandaki maçın her şampiyonu alır, yapay zekâ dahil. URF’ye hoş geldin.",
+ "Everyone in the match": "Maçtaki herkes",
+ "Global": "Genel",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Kontrol ettiğin sporcunun yetenek ve nihai bekleme sürelerini eşyalara ek olarak kısaltır. Bir hile: gerçek maçı değiştirir.",
+ "This champion uses the global value.": "Bu şampiyon genel değeri kullanır.",
+ "Your custom value overrides the global one for this champion.": "Özel değerin bu şampiyon için genel değerin yerine geçer.",
+ "{value} % · custom": "%{value} · özel",
+ "{value} % · global": "%{value} · genel"
 }

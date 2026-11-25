@@ -300,7 +300,7 @@ impl Client {
         acquisition::refresh(ctx, self.timing.generation());
         self.ensure_available_role(keys);
         self.choose_prepared_athlete(keys);
-        test_cheats::update(keys.home_end && battlefield, &self.logger);
+        cheats::note_cursor(keys.cursor);
         let pull = (keys.home_insert && battlefield)
             .then(|| {
                 let frame = self.camera.frame().filter(|f| f.valid())?;
@@ -538,20 +538,15 @@ impl Client {
         {
             crate::live_rating::draw(ctx, self.movement.hud_identity());
         }
-        // The no-cooldown test option changes the real match: always shown.
-        if test_cheats::active() {
-            ctx.draw_rect("UI", 18., 150., 260., 32., 1000, 6., 0x8a1c1cff);
-            ctx.draw_text(
-                "UI",
-                "TEST: no cooldowns (Home+End)",
-                "asset/base/font/set/regular",
-                (28., 154., 240., 24.),
-                1001,
-                16.,
-                0xffffffff,
-                mod_api_stable::TextAlignXV1::Left,
-                mod_api_stable::TextAlignYV1::Center,
-            );
+        // The cooldown cheat changes the real match: its glyph is always
+        // shown while it is on, the value in a tooltip on hover.
+        if let Some(cheat) = cheats::shown().filter(|_| {
+            matches!(
+                self.timing.ui_phase(),
+                Some(native_timing::Phase::Running | native_timing::Phase::Paused)
+            )
+        }) {
+            cheats::draw(ctx, cheat);
         }
         // The practice tool changes the real match too: its tag, and the
         // readout of your last shots (English only, like the test tag).

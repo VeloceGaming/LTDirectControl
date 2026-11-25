@@ -418,5 +418,18 @@
  "Builds on #{n}": "Собирается из №{n}",
  "{gold} gold at this point in the queue": "{gold} золота на этом месте очереди",
  "Next purchase on your HUD": "Следующая покупка на HUD",
- "Drag into the band to queue it there": "Перетащите на панель, чтобы поставить в очередь туда"
+ "Drag into the band to queue it there": "Перетащите на панель, чтобы поставить в очередь туда",
+ "Cheats": "Читы",
+ "Cooldown cheat: {value} %": "Чит перезарядки: {value} %",
+ "Cooldown cheat: {value} %, everyone in the match": "Чит перезарядки: {value} %, все в матче",
+ "Cooldown reduction": "Сокращение перезарядки",
+ "Cooldown reduction · all champions": "Сокращение перезарядки · все чемпионы",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "Получает каждый чемпион матча на экране, включая ИИ. Добро пожаловать в URF.",
+ "Everyone in the match": "Все в матче",
+ "Global": "Общее",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "Сокращает перезарядку умений и ульты управляемого вами спортсмена, сверх предметов. Это чит: он меняет настоящий матч.",
+ "This champion uses the global value.": "Этот чемпион использует общее значение.",
+ "Your custom value overrides the global one for this champion.": "Ваше значение заменяет общее для этого чемпиона.",
+ "{value} % · custom": "{value} % · своё",
+ "{value} % · global": "{value} % · общее"
 }

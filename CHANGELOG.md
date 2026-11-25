@@ -3,6 +3,47 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.6 — 2026-11-25
+
+Release of 1.7.6-dev1 to dev4 below (the author: "Works now, commit this as 1.7.6"), one DLL for game 0.7.3 and 0.7.4, every family on both; 0.7.2 dropped. Nothing changed between dev4 and this build apart from the version number and this entry. Seen in game by the author: the cooldown cheat, its Cheats tab, sliders, glyph and texts (dev2, on 0.7.3), every family on 0.7.4 (dev3), turning the cheat off at once (dev4). Not seen: this DLL on 0.7.3 after dev2.
+
+- **Cooldown cheat** (dev1 to dev4): Settings > Advanced > Cheats, 0 to 99 % for all champions with a value per champion, and Everyone in the match (URF); a clock glyph next to R while it is on. Replaces the Home+End test cheat.
+- **Settings:** the Cheats and Acquisition sliders drag like the Interface ones; their notes wrap correctly in Chinese, Japanese and Korean.
+- **Game 0.7.4** (dev3, docs/migration-0.7.4.md): every family carried; 0.7.2 dropped.
+- **Known issues:** as 1.7.5.
+
+## 1.7.6-dev4 (development) — 2026-11-25
+
+Development build, never for the Workshop. 1.7.6-dev3 (seen in game on 0.7.4 by the author: "Seems to be working well") with one fix to the cooldown cheat.
+
+- **Turning the cheat off** (or a champion leaving it) now takes effect at once. Seen in game on dev3: the reduction stayed until the champion's next visit to base. The mod removed its buff on the next tick, but removing a buff alone seems not to make the game recompute the champion's stats, while adding one does (guess). After the removal the mod adds `lt_cooldown_refresh`, a buff with no values that lasts one tick.
+
+## 1.7.6-dev3 (development) — 2026-11-25
+
+Development build, never for the Workshop. 1.7.6-dev2 (the cooldown cheat; seen in game on 0.7.3 by the author: "Looking good") moved to game 0.7.4 (Steam, 2026-11-25), every family; 0.7.2 dropped (the author). One DLL for 0.7.3 and 0.7.4. docs/migration-0.7.4.md is the record.
+
+- **Game 0.7.4** (`v074`, slot 1 in `hooks!`; 0.7.3 slot 2; `v072/` and its profile removed): carried by `tools/draft_version.py`, a function map seeded by 3,838 panic-location pairs (7,660 functions), and by hand: the 17 item tables (marker method), Hammerer W's skill table, the item AI bridge, the six AI environment tables (paired by their drop methods), the signal tables, the camera margin floats. The outline target now has 16 callers (0.7.3: 15), all hooked.
+- **Checks:** the verifier passes 0.7.4 and 0.7.3 (248 anchors, 41 layout guards, 443 tooltip guards, every family); no hooked or called function changed its arguments; the shop's buyer code keeps its shape; the stop event and the Assets getter and its callees are 0.7.3's instruction for instruction. One game vtable gained a method (the input dispatch reads +0x100 where 0.7.3 read +0xf8); the two slots the shared code reads (+0x158 player, +0x208 entity) are unchanged.
+- `mod.mod_info` base `>=0.7.3`.
+
+## 1.7.6-dev2 (development) — 2026-11-25
+
+Development build, never for the Workshop. 1.7.6-dev1 with the author's first findings fixed (dev1 seen in game 2026-11-25: the cheat works; the glyph was under the target stat panel, a Chinese note broke early, the URF line was too much, the Advanced sliders were hard to use).
+
+- **HUD glyph:** a 16 px yellow clock just right of the R tile, its bottom on the tile's bottom, no plate; the value in a tooltip above it on hover.
+- **Text:** the Cheats and Acquisition notes are wrapped by the label itself. The mod's own wrap measured CJK glyphs as 1 em, but the game draws them about a third wider, so the label broke those lines a second time.
+- **URF line:** "… Welcome to URF." (the joke after it removed), in all 16 languages.
+- **Sliders:** the Cheats and Acquisition sliders use the Interface rows' drag (`SettingsUi::panel_slider`): they grab only when the press starts on them, follow the cursor outside their box, reach both ends, keep the thumb under the cursor, and look like the rows' sliders (wide thumb, hover shade).
+
+## 1.7.6-dev1 (development) — 2026-11-25
+
+Development build, never for the Workshop. 1.7.5 with a cooldown cheat (the author, 2026-11-25).
+
+- **Cooldown cheat** (`cheats.rs`, Settings > Advanced > Cheats, a new tab laid out like Acquisition): a percentage from 0 to 99 for all champions, a per-champion value (Global / Custom, − and + in 1 % steps, a yellow frame on portraits with their own value), and "Everyone in the match" (URF: every champion of the match on screen, AI included). It reduces skill and ultimate cooldowns of the athlete you control, on top of items: a named permanent buff with the game's haste-style value 100 × p / (100 − p) (50 % → 100, 90 % → 900, 99 % → 9,900), replaced when the value changes, removed at 0. Only the match on screen; background simulations untouched. The practice tool keeps the controlled champion at 90 % at least.
+- **HUD:** a yellow clock glyph at the top left while the cheat changes the match; the value in a tooltip on hover.
+- **Removed:** the Home+End "no cooldowns" test cheat and its red tag (the cheat replaces it).
+- **Translations:** 13 new texts in all 16 languages.
+
 ## 1.7.5 — 2026-11-18
 
 Release of 1.7.5-dev1 to dev8 below (the author: "Just 1.7.5 and prepare the release already"), one DLL for game 0.7.2 and 0.7.3, every family on both; 0.7.1 dropped. Nothing changed between dev8 and this build apart from the version number and this entry. Seen in game on 0.7.3 by the author: the shop's build plan band (dev2), My builds (dev3, dev4: save, load, delete, Undo, card drag, the win–loss record from the result screen), the ready hint B (dev5), every family on 0.7.3 (dev6) and the outline (dev8). Not seen: this DLL on 0.7.2 (Steam had already moved to 0.7.3), dev1's Take Serpen answer while a team holds the Morgard buff (the case did not come up), the last-match card on a second match.

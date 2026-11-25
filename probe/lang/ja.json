@@ -418,5 +418,18 @@
  "Builds on #{n}": "#{n}をもとに作成",
  "{gold} gold at this point in the queue": "予約のこの位置で{gold}ゴールド",
  "Next purchase on your HUD": "HUDの次の購入",
- "Drag into the band to queue it there": "バーにドラッグしてその位置に予約"
+ "Drag into the band to queue it there": "バーにドラッグしてその位置に予約",
+ "Cheats": "チート",
+ "Cooldown cheat: {value} %": "クールダウンチート: {value}%",
+ "Cooldown cheat: {value} %, everyone in the match": "クールダウンチート: {value}%、試合の全員",
+ "Cooldown reduction": "クールダウン短縮",
+ "Cooldown reduction · all champions": "クールダウン短縮 · 全チャンピオン",
+ "Every champion in the match on screen gets it, AI included. Welcome to URF.": "画面の試合にいる全チャンピオンに適用されます。AIも含みます。URFへようこそ。",
+ "Everyone in the match": "試合の全員",
+ "Global": "全体",
+ "Shortens skill and ultimate cooldowns of the athlete you control, on top of items. A cheat: it changes the real match.": "操作中の選手のスキルとアルティメットのクールダウンを、アイテムに上乗せして短縮します。チートです:実際の試合が変わります。",
+ "This champion uses the global value.": "このチャンピオンは全体の値を使います。",
+ "Your custom value overrides the global one for this champion.": "このチャンピオンには全体の値ではなくカスタム値が使われます。",
+ "{value} % · custom": "{value}% · カスタム",
+ "{value} % · global": "{value}% · 全体"
 }
