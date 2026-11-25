@@ -200,16 +200,19 @@ pub unsafe fn observe(
     let when = crate::input_trace::before(Instant::now(), age.min(Duration::from_secs(5)));
     // Client pixels, mapped to the native 1920 x 1080 UI like `poll`.
     let mut rect = Rect::default();
-    let point =
-        (GetClientRect(window, &mut rect) != 0 && rect.right > rect.left && rect.bottom > rect.top)
-            .then(|| {
-                let x = (lparam & 0xffff) as u16 as i16 as f32;
-                let y = ((lparam >> 16) & 0xffff) as u16 as i16 as f32;
+    let point = (GetClientRect(window, &mut rect) != 0)
+        .then(|| {
+            let x = (lparam & 0xffff) as u16 as i16 as f32;
+            let y = ((lparam >> 16) & 0xffff) as u16 as i16 as f32;
+            crate::game_picture::to_ui(
+                (x, y),
                 (
-                    x * 1920.0 / (rect.right - rect.left) as f32,
-                    y * 1080.0 / (rect.bottom - rect.top) as f32,
-                )
-            });
+                    (rect.right - rect.left) as f32,
+                    (rect.bottom - rect.top) as f32,
+                ),
+            )
+        })
+        .flatten();
     if let Ok(mut tracker) = TRACKER.lock() {
         tracker
             .get_or_insert_with(Tracker::default)

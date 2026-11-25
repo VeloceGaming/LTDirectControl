@@ -387,7 +387,30 @@ def draft_profile(draft, profile, tooltip_result, new_version, ident):
                     if data.hex() != op['data_bytes']:
                         status['CAMERA_' + op['name']] = 'likely: the margin constant changed value'
             loads.append(row)
+        # The battlefield window's loads (1.7.7-dev2): each RIP-relative,
+        # its disp32 the instruction's last four bytes.
+        battlefield = []
+        for op in profile['camera'].get('battlefield_loads', []):
+            rva = int(op['rva'], 16)
+            size = len(bytes.fromhex(op['bytes']))
+            where, state, how = draft.resolve(rva)
+            status['CAMERA_BATTLEFIELD_' + op['name']] = f'{state}: {how}'
+            row = dict(op)
+            if where is None:
+                row['rva'] = None
+            else:
+                value, _ = draft.carried_bytes(rva, size)
+                row.update(rva=hex(where), bytes=value.hex())
+                if len(value) == size:
+                    target = where + size + struct.unpack_from('<i', value, size - 4)[0]
+                    data = draft.new.pe.get_data(target, 8)
+                    row.update(data_rva=hex(target), data_bytes=data.hex())
+                    if data.hex() != op['data_bytes']:
+                        status['CAMERA_BATTLEFIELD_' + op['name']] = 'likely: the window constant changed value'
+            battlefield.append(row)
         out['camera'] = dict(profile['camera'], reviewed=False, margin_loads=loads)
+        if battlefield:
+            out['camera']['battlefield_loads'] = battlefield
     out['draft'] = status
     return out
 

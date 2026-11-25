@@ -4,7 +4,6 @@ use mod_api_stable::StableClient;
 
 pub const MAP_SIZE: f32 = 352.;
 pub const PADDING: f32 = 4.;
-pub const STRIP_END: usize = 1560;
 
 pub fn content_rect(wide: bool, left: bool, custom: Option<(f32, f32)>) -> Rect {
     let (x, y) = custom.unwrap_or(if wide {

@@ -162,12 +162,14 @@ Key caps and tooltips that name a key show the binding as it is now
   `"Lock camera · {key}\nHold {follow} to follow"`): an unbound key's
   " · {name}" part goes at a line's end, and a line naming it elsewhere
   goes altogether.
-- Caps today: the HUD's shop, recall and skill caps (`hud_draw::HudKeys`;
-  since 1.6.0-dev5 the recall cap grows left so the recall icon stays
-  clear, the shop cap grows left until the gold number's end and then
-  right, a skill cap grows right up to its slot's 3 px inset), the
-  session strip's Tab cap (growing left with its button) and "Take control" label (`session_draw::SessionKeys`), the
-  state plate's start cap (the plate widens and stays centred).
+- Caps today: the HUD's shop and skill caps (`hud_draw::HudKeys`; the
+  shop cap sits on the next purchase's corner once it is affordable and
+  grows left, a skill cap grows right up to its slot's 3 px inset), the
+  pre-match chooser's start cap (Start and the panel widen with it,
+  `session_draw::chooser_layout`), the "Take control" label
+  (`session_draw::SessionKeys`) and the state plate's start cap (the plate
+  widens and stays centred). The recall and Tab caps were removed in
+  1.7.7 (their keys still work).
 
 ### Add a setting
 
@@ -255,6 +257,23 @@ the drawn one unless the element needs what only the game's UI tree can do.
 The design, the measured cost per draw command and the limits of the draw
 calls are in [investigation-direct-draw-hud.md](investigation-direct-draw-hud.md).
 
+#### The HUD's look (1.7.7)
+
+The in-match HUD is panels ("islands") with everything between them left
+to the battlefield; design pages in `design/hud/` (not in git). Shared
+pieces live in `hud_look.rs`: the palette, `slab` (a panel: stepped
+corners, a light edge, a hard shadow; all rectangles), `slab_bounds` (its
+click area) and `Presence` (a panel's 0.22 s slide in and out when the
+mod's HUD takes over from the game's). Anything drawn at a panel's edge
+must cut its corners the same way or its colour shows past them
+(`plate_draw::block`, `team_draw::cut`). A glyph from `drawn_glyphs::asset`
+exists only at the sizes and inks baked into `probe/ui/`; any other
+combination draws nothing (1.7.7-dev8's Watch eye), so test that each one
+a window asks for is baked. The top score panel (`score_bar.rs`) reads
+the game's own labels and hides them; the series score comes from each
+game's result screen (`series.rs`); the experience strip from the
+statistics document and the active save's `need_exp` (`hud_exp.rs`).
+
 #### A drawn element
 
 Each drawn window has three parts:
@@ -296,8 +315,10 @@ Rules:
   placed it. No scaling: the UI map is 1920 x 1080.
 - **Text**: `list.text` or, without allocating, `list.text_fmt(format_args!(..))`
   in the mod's fonts (`Font::Numeric` was the `bold_label` style,
-  `Font::Medium` was `label`). One colour per call; nothing wraps or
-  clips. An outline is four 1 px offset copies (`outlined_text`).
+  `Font::Medium` was `label`). One colour per call; nothing clips. A text
+  wider than its box wraps onto a second line (seen in game, 1.7.7-dev5:
+  the gold); give it room or size it to fit (`hud_draw::gold_size`).
+  Superseded 2026-11-26: this said "nothing wraps". An outline is four 1 px offset copies (`outlined_text`).
 - **Glyphs**: `draw_sprite` draws a PNG at its own size and cannot tint,
   so a glyph ships once per size and tint
   (`node tools/generate_endfield_glyphs.cjs --drawn`, listed in

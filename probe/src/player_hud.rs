@@ -24,11 +24,17 @@ const UNLOCK_LEVELS: [usize; 3] = [1, 3, 5];
 // Native UI coordinates are 1920 x 1080, independent of window scaling.
 const WIDTH: usize = 1920;
 const HEIGHT: usize = 146;
-const SKILL_X: usize = 832;
-const SKILL_Y: usize = 4;
-const SKILL_STEP: usize = 88;
+const SKILL_X: usize = crate::hud_draw::SKILL_X as usize;
+const SKILL_Y: usize = crate::hud_draw::SKILL_Y as usize;
+const SKILL_STEP: usize = crate::hud_draw::SKILL_STEP as usize;
 const SKILL_SIZE: usize = 80;
-const ITEM_Y: usize = 100;
+/// The next purchase's ready tag rests above the island (1.7.7-dev3).
+const READY_TAG_Y: f32 = -36.;
+/// Item and next purchase tooltips end at the island's right edge.
+fn tooltip_right(columns: usize) -> f32 {
+    let (x, _, w, _) = crate::hud_draw::island(columns);
+    x + w
+}
 const ITEM_SIZE: usize = 36;
 /// Skill slot cues (design note "HUD cues", 2026-10-17). The drain edge
 /// warms from its white to signal yellow over the last tenth of a cooldown.
@@ -478,14 +484,18 @@ fn tile_hover_in(
             SKILL_Y as f32,
             SKILL_SIZE as f32,
         ),
-        Tile::Next => (1390., ITEM_Y as f32, 36.),
+        Tile::Next => {
+            let columns = crate::hud_draw::item_columns(inventory_count.unwrap_or(0));
+            let (x, y) = crate::hud_draw::next_tile(columns);
+            (x, y, 36.)
+        }
         Tile::Item(i) => {
             let count = inventory_count.unwrap_or(0);
             if i >= count {
                 return false;
             }
-            let (x, y) = crate::inventory::hud_slot(count, i);
-            (x as f32, y as f32, ITEM_SIZE as f32)
+            let (x, y) = crate::hud_draw::item_slot(count, i);
+            (x, y, ITEM_SIZE as f32)
         }
     };
     Rect {
@@ -524,18 +534,21 @@ fn template() -> String {
         s.push('#');
         s.push_str(&inventory_tile(i));
     }
-    s.push_str("#next:empty { x: 1390px; y: 100px; width: 36px; height: 36px; z: 1001; ignore_event: true; #icon:image { x: 3px; y: 3px; width: 30px; height: 30px; z: 1003; sample_linear: false; ignore_event: true; visible: false; } }\n");
+    let (nx, ny) = crate::hud_draw::next_tile(3);
+    s.push_str(&format!("#next:empty {{ x: {nx}px; y: {ny}px; width: 36px; height: 36px; z: 1001; ignore_event: true; #icon:image {{ x: 3px; y: 3px; width: 30px; height: 30px; z: 1003; sample_linear: false; ignore_event: true; visible: false; }} }}\n"));
     // The shop's ready hint B (1.7.5-dev5): a tag with the next purchase and
     // a house rises above its tile when the gold first covers it
     // (`hud_motion_pass::a4_ready_tag`, `HudUi::ready_tag`).
-    s.push_str("#ready_tag:color { x: 1384px; y: 60px; width: 56px; height: 30px; z: 1004; color: #fdee00ff; visible: false; ignore_event: true; rounding: Uniform { rounding: 3; } #plate:color { x: 1px; y: 1px; width: 54px; height: 28px; z: 1005; color: #~1e1e1df0; ignore_event: true; rounding: Uniform { rounding: 2; } } #icon:image { x: 5px; y: 4px; width: 22px; height: 22px; z: 1006; sample_linear: false; ignore_event: true; visible: false; } #house:image { x: 32px; y: 7px; width: 16px; height: 16px; source: \"asset/lt_direct_control/ui/ef_recall\"; color: #fdee00ff; z: 1006; ignore_event: true; } }\n");
+    s.push_str("#ready_tag:color { x: 1130px; y: -36px; width: 56px; height: 30px; z: 1004; color: #fdee00ff; visible: false; ignore_event: true; rounding: Uniform { rounding: 3; } #plate:color { x: 1px; y: 1px; width: 54px; height: 28px; z: 1005; color: #~1e1e1df0; ignore_event: true; rounding: Uniform { rounding: 2; } } #icon:image { x: 5px; y: 4px; width: 22px; height: 22px; z: 1006; sample_linear: false; ignore_event: true; visible: false; } #house:image { x: 32px; y: 7px; width: 16px; height: 16px; source: \"asset/lt_direct_control/ui/ef_recall\"; color: #fdee00ff; z: 1006; ignore_event: true; } }\n");
     for id in ["purchase_coin", "purchase_check"] {
         let glyph = if id == "purchase_coin" {
             "ef_coin"
         } else {
             "ef_check"
         };
-        s.push_str(&crate::ui_graphics::image(id, glyph, 1430, 121, 17, 1003));
+        // Since 1.7.7-dev3 the next tile's fill shows the price: these stay
+        // hidden (`purchase`).
+        s.push_str(&crate::ui_graphics::image(id, glyph, 1130, 60, 17, 1003));
     }
     s.push_str(r##"#tooltip:color { x: 730px; y: -300px; width: 529px; height: 173px; z: 1110; color: #~1e1e1dd9; visible: false; ignore_event: true; rounding: Uniform { rounding: 8; }
         #art:color { x: 16px; y: 24px; width: 48px; height: 48px; z: 1111; color: #00000000; ignore_event: true; #icon:image { width: 48px; height: 48px; z: 1112; visible: false; ignore_event: true; sample_linear: false; } #png:image { width: 48px; height: 48px; z: 1112; visible: false; ignore_event: true; sample_linear: false; } }
@@ -622,6 +635,13 @@ pub struct HudUi {
     pub(crate) list: crate::draw_list::DrawList,
     /// `draw_list::check_origin`'s state.
     origin_checked: u8,
+    /// The panels' slide in and out (1.7.7-dev3), and the root's y last
+    /// written for it.
+    presence: crate::hud_look::Presence,
+    root_y: Option<f32>,
+    /// The active save's experience per level for this match (`hud_exp`),
+    /// read once per match.
+    exp_table: Option<(MatchKey, Option<Vec<usize>>)>,
 }
 impl HudUi {
     /// The visual cues keep the zero-usable-to-ready trigger. The return
@@ -933,7 +953,8 @@ impl HudUi {
         for i in 0..self.allocated_slots {
             let visible = i < count && self.playing;
             let (x, y) = if visible {
-                crate::inventory::hud_slot(count, i)
+                let (x, y) = crate::hud_draw::item_slot(count, i);
+                (x as isize, y as isize)
             } else {
                 (0, 0)
             };
@@ -958,6 +979,19 @@ impl HudUi {
             );
         }
         self.inventory_count = Some(count);
+        // The next tile and its ready tag follow the item columns.
+        let columns = crate::hud_draw::item_columns(count);
+        self.view.columns = columns;
+        let (nx, ny) = crate::hud_draw::next_tile(columns);
+        self.pk(
+            ctx,
+            nodes.next.root,
+            S1,
+            (nx as isize, ny as isize),
+            |(x, y)| format!("x: {x}px; y: {y}px;"),
+            log,
+        );
+        self.props(ctx, "ready_tag", format!("x: {}px;", nx as i32 - 10), log);
         if let Some(identity) = identity {
             if self.inventory_report != Some((identity, count)) {
                 log.write(&format!("INVENTORY HUD identity={identity:?} slots={count}; native target vector/owned lower bound"));
@@ -989,7 +1023,7 @@ impl HudUi {
             "ready_tag",
             format!(
                 "visible: true; y: {:.0}px; color: #fdee00{a:02x};",
-                60. + dy
+                READY_TAG_Y + dy
             ),
             log,
         );
@@ -1266,21 +1300,17 @@ impl HudUi {
         self.purchase_covered = (text == "0")
             .then(|| self.purchase_icon.as_ref().map(Icon::properties))
             .flatten();
-        self.view.next.gaps = !ready;
-        self.view.next.border = if ready { 0xfdee00ff } else { 0x989694ff };
+        self.view.next.gaps = false;
+        self.view.next.border = if ready {
+            0xfdee00ff
+        } else {
+            crate::hud_look::INK
+        };
         let blank = self.purchase_blank;
-        self.props(
-            ctx,
-            "purchase_coin",
-            format!("visible: {};", !ready && !blank),
-            log,
-        );
-        self.props(
-            ctx,
-            "purchase_check",
-            format!("visible: {};", ready && !blank),
-            log,
-        );
+        let _ = blank;
+        for node in ["purchase_coin", "purchase_check"] {
+            self.props(ctx, node, "visible: false;".into(), log);
+        }
         self.view.purchase.color = if ready { 0xfdee00ff } else { 0xcbc9c7ff };
         self.view.purchase.set(&text);
         self.view.next.progress = hundredths(progress);
@@ -1478,13 +1508,15 @@ impl HudUi {
             let width = (crate::hud_style::width(title, 20.) + 64.).clamp(160., 529.);
             let (title, lines) = crate::hud_style::wrap(title, 20., width - 64.);
             let height = lines * 26 + 32;
-            self.props(ctx,"tooltip",format!("visible: true; x: {}px; y: {}px; width: {width:.2}px; height: {height}px; color: #~1e1e1d{alpha:02x};",1556.-width,78.-height as f32),log);
+            self.props(ctx,"tooltip",format!("visible: true; x: {}px; y: {}px; width: {width:.2}px; height: {height}px; color: #~1e1e1d{alpha:02x};",tooltip_right(self.view.columns)-width,-8.-height as f32),log);
             self.props(ctx,"tooltip.title",format!("x: 52px; y: 16px; width: {}px; height: {}px; size: 20; line_height: 26; color: #ffffff{ink:02x};",width-64.,height-32),log);
             self.text(ctx, "tooltip.title", title, log);
             return;
         }
         let left = if has_art { 76. } else { 16. };
-        let bottom = (1080 - HEIGHT) as f32 + if skill { -8. } else { 78. };
+        // Above the island: skills from its left edge, items and the next
+        // purchase from its right edge (1.7.7-dev3).
+        let bottom = (1080 - HEIGHT) as f32 - 8.;
         self.tooltip_layout.prepare(
             title,
             body,
@@ -1499,12 +1531,12 @@ impl HudUi {
         let body = self.tooltip_layout.text();
         let extra = self.tooltip_layout.extra as f32;
         let max_scroll = self.tooltip_layout.max();
-        let x = if skill { 730 } else { 1556 - width };
-        let y = if skill {
-            -8 - height as i32
+        let x = if skill {
+            crate::hud_draw::ISLAND.0 as i32
         } else {
-            78 - height as i32
+            tooltip_right(self.view.columns) as i32 - width as i32
         };
+        let y = -8 - height as i32;
         self.props(ctx,"tooltip",format!("visible: true; x: {x}px; y: {y}px; width: {width}px; height: {height}px; color: #~1e1e1d{alpha:02x};"),log);
         self.props(ctx,"tooltip.title",format!("x: {left}px; y: 23px; width: {}px; height: {}px; size: 27; line_height: 32; color: #ffffff{ink:02x};",width as f32-34.-left,32.*title_lines as f32),log);
         self.text(ctx, "tooltip.title", title, log);
@@ -1685,22 +1717,24 @@ impl HudUi {
     /// battlefield orders), added to `out`: combat (2 px taller), strip,
     /// tooltip and feedback while shown, then item tiles above the strip.
     pub fn bounds(&self, ctx: &StableClient<'_>, out: &mut Vec<Rect>) {
-        if ctx.ui_visible(PATH) != Some(true) {
+        if ctx.ui_visible(PATH) != Some(true) || !self.view.shown {
             return;
         }
-        let start = out.len();
-        // The transparent root spans the viewport; only opaque surfaces block input.
+        // Only the panels block input; the battlefield runs between them.
+        let ingame = ctx.ui_node_rect("ingame");
+        let dy = crate::hud_draw::slide_offset(self.view.slide);
+        let drawn = |r: (f32, f32, f32, f32)| {
+            let (x, y, w, h) = crate::hud_draw::screen(ingame, crate::hud_look::slab_bounds(r));
+            Rect { x, y: y + dy, w, h }
+        };
+        if self.view.combat {
+            out.push(drawn(crate::hud_draw::island(self.view.columns)));
+        }
+        if self.view.kda_icon {
+            let (x, y, w, h) = crate::hud_look::slab_bounds(crate::hud_draw::TOP_RIGHT);
+            out.push(Rect { x, y, w, h });
+        }
         if let Some(nodes) = self.nodes.as_ref() {
-            let ingame = ctx.ui_node_rect("ingame");
-            let drawn = |r| {
-                let (x, y, w, h) = crate::hud_draw::screen(ingame, r);
-                Rect { x, y, w, h }
-            };
-            if self.view.combat {
-                let (x, y, w, h) = crate::hud_draw::COMBAT;
-                out.push(drawn((x, y - 2., w, h + 4.)));
-            }
-            out.push(drawn(crate::hud_draw::STRIP));
             let tooltip = self.cache.path(nodes.tooltip);
             if ctx.ui_visible(tooltip) == Some(true) {
                 if let Some((x, y, w, h)) = ctx.ui_node_rect(tooltip) {
@@ -1710,38 +1744,10 @@ impl HudUi {
                     }
                 }
             }
-            if self.view.feedback.shown {
-                out.push(drawn(crate::hud_draw::FEEDBACK));
-            }
-            for i in 0..self.inventory_count.unwrap_or(0) {
-                if crate::inventory::hud_slot(self.inventory_count.unwrap_or(0), i).1 < 90 {
-                    let rect = match nodes.items.get(i) {
-                        Some(item) => ctx.ui_node_rect(self.cache.path(item.root)),
-                        None => ctx.ui_node_rect(&format!("{PATH}.item{i}")),
-                    };
-                    if let Some((x, y, w, h)) = rect {
-                        out.push(Rect { x, y, w, h });
-                    }
-                }
-            }
         }
-        if out.len() == start {
-            if let Some((x, y, _, h)) = ctx.ui_node_rect("ingame") {
-                if self.playing {
-                    out.push(Rect {
-                        x: x + SKILL_X as f32,
-                        y: y + h - HEIGHT as f32 + SKILL_Y as f32,
-                        w: (SKILL_STEP * 2 + SKILL_SIZE) as f32,
-                        h: SKILL_SIZE as f32,
-                    });
-                }
-                out.push(Rect {
-                    x,
-                    y: y + h - 56.,
-                    w: crate::minimap::STRIP_END as f32,
-                    h: 56.,
-                });
-            }
+        if self.view.feedback.shown {
+            let (x, y, w, h) = crate::hud_draw::screen(ingame, crate::hud_draw::FEEDBACK);
+            out.push(Rect { x, y: y + dy, w, h });
         }
     }
     #[allow(clippy::too_many_arguments)]
@@ -1802,6 +1808,16 @@ impl HudUi {
         // Drawn only once the root shows this frame (it may be missing:
         // removed for a rebuild, its spawn not due yet).
         self.view.shown = false;
+        self.view.slide = self.presence.step(active && !crate::ui_root::hidden());
+        if !active && !self.presence.away() && !crate::ui_root::hidden() && ctx.ui_exists(PATH) {
+            // Handed back: the last frame's panels slide away, then hide.
+            self.slide_root(ctx);
+            self.view.shown = true;
+            self.root_rect = ctx.ui_node_rect(PATH);
+            self.hover = None;
+            self.pid(ctx, n.tooltip, "visible: false;", log);
+            return;
+        }
         if !active || crate::ui_root::hidden() {
             if !active {
                 self.hover = None;
@@ -1821,8 +1837,11 @@ impl HudUi {
         if !self.ensure_spawned(ctx, log) {
             return;
         }
+        // A fresh spawn resets the view: keep the slide's place.
+        self.view.slide = self.presence.eased();
         crate::ui_root::show(ctx, PATH);
         self.view.shown = !crate::ui_root::hidden();
+        self.slide_root(ctx);
         self.root_rect = ctx.ui_node_rect(PATH);
         let drawn = crate::hud_draw::origin(ctx.ui_node_rect("ingame"));
         crate::draw_list::check_origin(
@@ -1862,7 +1881,7 @@ impl HudUi {
         let shop_hover = playing
             && cursor.is_some_and(|p| {
                 self.root_rect.is_some_and(|(rx, ry, rw, rh)| {
-                    let (x, y, w, h) = crate::hud_draw::SHOP_HIT;
+                    let (x, y, w, h) = crate::hud_draw::shop_hit(self.view.columns);
                     let (sx, sy) = (rw / WIDTH as f32, rh / HEIGHT as f32);
                     Rect {
                         x: rx + x * sx,
@@ -1933,6 +1952,23 @@ impl HudUi {
         }
         // motion: B4
         self.view.level.color = pass::b4_level_lift(&mut self.pass, s.level, 0xffffffff);
+        // The experience strip: the curve as this match has it.
+        if self.exp_table.as_ref().is_none_or(|(k, _)| *k != s.key) {
+            let json =
+                ctx.setting_get_json(mod_api_stable::SettingTargetV1::GameSetting, "need_exp");
+            let table = json.as_deref().and_then(crate::hud_exp::table);
+            log.write(&format!(
+                "EXP TABLE need_exp={json:?} levels={}",
+                table.as_ref().map_or(0, |t| t.len() + 1)
+            ));
+            self.exp_table = Some((s.key, table));
+        }
+        self.view.exp = self
+            .exp_table
+            .as_ref()
+            .and_then(|(_, t)| t.as_deref())
+            .zip(crate::hud_exp::total(Some((s.key, s.player))))
+            .and_then(|(t, total)| crate::hud_exp::share(total, s.level, t));
         self.purchase(ctx, Some(s), log);
         self.view.coin.1 = 0xfdee00ff;
         for id in [n.purchase_coin, n.purchase_check] {
@@ -2002,6 +2038,15 @@ impl HudUi {
         }
         self.tooltip(ctx, s, cursor, n.tooltip, log);
     }
+    /// The root follows the panels' slide, carrying the tree's icons with
+    /// the drawn tiles (written only on a change).
+    fn slide_root(&mut self, ctx: &mut StableClient<'_>) {
+        let y = crate::hud_draw::slide_offset(self.view.slide);
+        crate::hud_look::set_bottom_slide(y);
+        if self.root_y != Some(y) && ctx.ui_set_properties(PATH, &format!("y: {y}px;")) {
+            self.root_y = Some(y);
+        }
+    }
     /// Spawn the strip if it is missing; false while it does not exist.
     /// One try a second.
     pub fn ensure_spawned(&mut self, ctx: &mut StableClient<'_>, log: &Logger) -> bool {
@@ -2015,6 +2060,7 @@ impl HudUi {
             return false;
         }
         self.spawn_attempted = Some(crate::clock::now());
+        self.root_y = None;
         self.cache.clear();
         self.icons_shown.clear();
         self.allocated_slots = 6;
@@ -2226,16 +2272,16 @@ impl HudUi {
             charge_display(skills.uses[i].filter(|_| !unavailable), skills.uses_max[i]),
         );
         self.view.skills[i].lock = !learned;
+        // A ready skill's frame is light, a skill that is not ready dark
+        // (1.7.7-dev3); yellow while you aim it.
         let color = if !learned {
-            "~4b4a49ff"
+            "0b0a09ff"
         } else if skills.aiming == Some(i) {
             "fdee00ff"
         } else if unavailable || skills.available[i].is_none() || !ready {
-            "~4b4a49ff"
-        } else if i == 2 {
-            "fdee00ff"
+            "0b0a09ff"
         } else {
-            "~4b4a49ff"
+            "eeececff"
         };
         let h = self.motion.tonal(&k.hover_key, f32::from(hover), 0.1);
         let press = self
@@ -2285,7 +2331,11 @@ impl HudUi {
         // Inventory rest positions are owned by inventory_layout.
         let back = crate::hud_motion::color_rgba(
             // Filled: background + 5; empty: + 13.
-            crate::ui_theme::shade_rgba(if s.items.get(i).is_some() { 5 } else { 13 }, 0xff),
+            if s.items.get(i).is_some() || purchase {
+                crate::ui_theme::shade_rgba(5, 0xff)
+            } else {
+                crate::hud_look::EMPTY_TILE
+            },
             crate::ui_theme::tone(0x3a3837ff),
             (h - press * 0.25).clamp(0., 1.),
         );
@@ -2298,8 +2348,7 @@ impl HudUi {
             // motion: B5 (restore the 1.3.2 border write)
             let item = s.items.get(i).map(String::as_str);
             let (b5_alpha, b5_edge) = pass::b5_item_bought(&mut self.pass, i, item);
-            let border =
-                crate::hud_motion::color_rgba(crate::ui_theme::tone(0x4b4a49ff), 0xffffffff, h);
+            let border = crate::hud_motion::color_rgba(crate::hud_look::INK, 0xffffffff, h);
             self.view.items[i].border = crate::hud_motion::color_rgba(border, 0xfdee00ff, b5_edge);
             // motion: C2, B5
             let brightness = pass::c2_item_press(&self.pass, press);
@@ -2315,7 +2364,7 @@ impl HudUi {
             self.view.next.border = if self.purchase_ready {
                 0xfdee00ff
             } else {
-                crate::hud_motion::color_rgba(0x989694ff, 0xffffffff, h)
+                crate::hud_motion::color_rgba(crate::hud_look::INK, 0xffffffff, h)
             };
             let opacity = if self.purchase_ready {
                 255.
@@ -2340,12 +2389,14 @@ impl HudUi {
     }
     /// The health bar's ticks: one per 100 health (more per tick past 3,200).
     fn health_ticks(&mut self, max: Option<usize>) {
+        let (_, width) = crate::hud_draw::health_bar(self.view.columns);
         for (i, tick) in self.view.ticks.iter_mut().enumerate() {
             *tick = max.filter(|max| *max > 0).and_then(|max| {
                 let step = max.div_ceil(3200).saturating_mul(100);
                 let value = (i + 1).saturating_mul(step);
                 (value < max).then(|| {
-                    ((780. + 360. * value as f64 / max as f64) * 100.).round() as f32 / 100.
+                    let x = ((f64::from(width) * value as f64 / max as f64) * 100.).round() as f32;
+                    (x / 100., value % 1000 == 0)
                 })
             });
         }
@@ -2544,8 +2595,10 @@ mod tests {
         };
         let mut list = crate::draw_list::DrawList::default();
         crate::hud_draw::build(&view, None, &mut list);
+        // Under the top right panel's K/D/A, at most the panel's width.
+        let (x, y, w, h) = crate::hud_draw::TOP_RIGHT;
         let line = crate::draw_list::Cmd::Rect {
-            rect: (0., 934. + 138., 300., 2.),
+            rect: (x, y + h - 3., w, 2.),
             z: 1004,
             rounding: 0.,
             color: 0xfdee00ff,

@@ -23,6 +23,7 @@ mod acquisition;
 mod ai_handback;
 mod athlete_rules;
 mod attack_trace;
+mod battlefield;
 mod camera;
 mod camera_margin;
 mod cheats;
@@ -37,7 +38,9 @@ mod effect_draw;
 mod emote_library;
 mod emotes;
 mod hud_draw;
+mod hud_exp;
 mod hud_icons;
+mod hud_look;
 mod hud_motion;
 // motion: pass
 #[cfg(test)]
@@ -47,6 +50,7 @@ mod fake_layout;
 #[cfg(test)]
 mod fake_ui;
 mod game_bundle;
+mod game_picture;
 mod ground_ring;
 mod hud_motion_pass;
 mod hud_nodes;
@@ -86,7 +90,9 @@ mod prewarm;
 mod purchase_tracker;
 mod result_audit;
 mod runtime_storage;
+mod score_bar;
 mod screen_effect;
+mod series;
 mod session_draw;
 mod session_ui;
 mod settings;

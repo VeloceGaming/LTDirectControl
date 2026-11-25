@@ -3001,6 +3001,48 @@
         "data_bytes": "0000b443",
         "game_value": 360.0
       }
+    ],
+    "battlefield_note": "The full-width battlefield window: the renderer's size and top and the camera update's view clamp read the game's (1920, 974) and (50, 1920), each the only readers of their constant. The camera family points the three loads at the mod's block: the game's values outside a takeover session, the whole 1920 x 1080 inside one (1.7.7-dev2, read from the code).",
+    "battlefield_loads": [
+      {
+        "name": "size_clamp",
+        "rva": "0x239fb04",
+        "bytes": "66440fdb0533d6ef01",
+        "offset": 5,
+        "data_rva": "0x429d140",
+        "data_bytes": "0000f04400807344",
+        "game_value": [
+          1920.0,
+          974.0
+        ],
+        "block_offset": 0
+      },
+      {
+        "name": "size_render",
+        "rva": "0x23a4272",
+        "bytes": "f20f103dc68eef01",
+        "offset": 4,
+        "data_rva": "0x429d140",
+        "data_bytes": "0000f04400807344",
+        "game_value": [
+          1920.0,
+          974.0
+        ],
+        "block_offset": 0
+      },
+      {
+        "name": "top_render",
+        "rva": "0x23a427a",
+        "bytes": "f20f10059e8fef01",
+        "offset": 4,
+        "data_rva": "0x429d220",
+        "data_bytes": "000048420000f044",
+        "game_value": [
+          50.0,
+          1920.0
+        ],
+        "block_offset": 16
+      }
     ]
   },
   "minimap": {

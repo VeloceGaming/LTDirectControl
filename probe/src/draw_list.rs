@@ -267,6 +267,30 @@ impl DrawList {
         }
         self.text(text, rect, z, style, color);
     }
+    /// How many commands the list holds (a start for [`Self::shift_from`]).
+    pub fn len(&self) -> usize {
+        self.cmds.len()
+    }
+    /// Move every command from index `from` on by `(dx, dy)`: a window's
+    /// slide in or out (`hud_look::Presence`, 1.7.7-dev3).
+    pub fn shift_from(&mut self, from: usize, (dx, dy): (f32, f32)) {
+        if dx == 0. && dy == 0. {
+            return;
+        }
+        let p = |(x, y): (f32, f32)| (x + dx, y + dy);
+        for cmd in self.cmds.iter_mut().skip(from) {
+            match cmd {
+                Cmd::Rect { rect, .. } | Cmd::Text { rect, .. } | Cmd::Svg { rect, .. } => {
+                    *rect = moved(*rect, (dx, dy));
+                }
+                Cmd::Line { from, to, .. } => {
+                    *from = p(*from);
+                    *to = p(*to);
+                }
+                Cmd::Sprite { at, .. } => *at = p(*at),
+            }
+        }
+    }
     /// A baked glyph PNG at its own size (`drawn_glyphs.rs`).
     pub fn sprite(&mut self, asset: &'static str, at: (f32, f32), z: i32, nearest: bool) {
         self.cmds.push(Cmd::Sprite {

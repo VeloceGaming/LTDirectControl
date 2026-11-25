@@ -216,23 +216,22 @@ pub fn poll() -> Keys {
         let window = GetForegroundWindow();
         let mut point = Point::default();
         let mut rect = Rect::default();
-        if GetCursorPos(&mut point) != 0
+        // In UI units on the game's picture; on a black bar (a screen of
+        // another shape) or outside the window there is no cursor.
+        (GetCursorPos(&mut point) != 0
             && ScreenToClient(window, &mut point) != 0
-            && GetClientRect(window, &mut rect) != 0
-            && rect.right > rect.left
-            && rect.bottom > rect.top
-            && point.x >= rect.left
-            && point.x < rect.right
-            && point.y >= rect.top
-            && point.y < rect.bottom
-        {
-            Some((
-                (point.x - rect.left) as f32 * 1920.0 / (rect.right - rect.left) as f32,
-                (point.y - rect.top) as f32 * 1080.0 / (rect.bottom - rect.top) as f32,
-            ))
-        } else {
-            None
-        }
+            && GetClientRect(window, &mut rect) != 0)
+            .then(|| {
+                crate::game_picture::to_ui(
+                    ((point.x - rect.left) as f32, (point.y - rect.top) as f32),
+                    (
+                        (rect.right - rect.left) as f32,
+                        (rect.bottom - rect.top) as f32,
+                    ),
+                )
+            })
+            .flatten()
+            .filter(|ui| crate::game_picture::on_picture(*ui))
     };
     let mut raw = Raw::default();
     if crate::ui_state::SETTINGS_OPEN.load(std::sync::atomic::Ordering::Relaxed) {

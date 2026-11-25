@@ -86,6 +86,36 @@ pub(crate) const CAMERA_MARGIN_LOADS: [(usize, [u8; 8], usize, [u8; 4]); 2] = [
         [0x00, 0x00, 0xb4, 0x43],
     ),
 ];
+/// The full-width battlefield window (`battlefield`, 1.7.7-dev2, read from
+/// the code): the camera update's view clamp (`pand xmm8, [rip+disp]`, 9
+/// bytes) and the renderer (`movsd xmm7` the size, `movsd xmm0` the top)
+/// read the game's (1920, 974) and (50, 1920), each the only readers of
+/// their constant. The camera family points them at the mod's block: (rva,
+/// the instruction, its data rva, the data's first 8 bytes, the offset in
+/// the mod's block).
+pub(crate) const BATTLEFIELD_LOADS: [crate::battlefield::Load; 3] = [
+    (
+        0x2761a64,
+        &[0x66, 0x44, 0x0f, 0xdb, 0x05, 0x83, 0x64, 0xb7, 0x01],
+        0x42d7ef0,
+        [0x00, 0x00, 0xf0, 0x44, 0x00, 0x80, 0x73, 0x44],
+        0,
+    ),
+    (
+        0x27661d2,
+        &[0xf2, 0x0f, 0x10, 0x3d, 0x16, 0x1d, 0xb7, 0x01],
+        0x42d7ef0,
+        [0x00, 0x00, 0xf0, 0x44, 0x00, 0x80, 0x73, 0x44],
+        0,
+    ),
+    (
+        0x27661da,
+        &[0xf2, 0x0f, 0x10, 0x05, 0xde, 0x1d, 0xb7, 0x01],
+        0x42d7fc0,
+        [0x00, 0x00, 0x48, 0x42, 0x00, 0x00, 0xf0, 0x44],
+        16,
+    ),
+];
 // Player record fields the shop reads: the owned items (pointer, length)
 // and the build plan (capacity, pointer, length); as on 0.6.5.
 pub(crate) const PLAYER_ITEMS_PTR: usize = 0x330;

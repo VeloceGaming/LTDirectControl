@@ -28,13 +28,20 @@ pub(crate) const PATH: &str = "ingame.lt_session_controls";
 const STRIP_W: f32 = crate::session_draw::STRIP.0;
 const VISION_X: f32 = crate::session_draw::VISION_X;
 const VISION_STEP: f32 = crate::session_draw::VISION_STEP;
-const TAB_X: f32 = 586.;
+const BUTTON: f32 = crate::session_draw::BUTTON;
+const ROW_Y: f32 = crate::session_draw::ROW_Y;
+/// The Tab button is gone from the row (1.7.7-dev5, the author); its key
+/// still opens the scoreboard. Kept hidden at the row's end.
+const TAB_X: f32 = crate::session_draw::STRIP_PANEL_W;
 /// Champion swap: a button floating above the strip's left end; its column
 /// of teammate portraits unfolds upward from it, in lane order from the
 /// top: top, jungle, mid, bottom, support (support next to the button).
-const SWAP_TILE: f32 = 56.;
+const SWAP_TILE: f32 = 44.;
 const SWAP_GAP: f32 = 4.;
-const SWAP_Y: f32 = -(SWAP_TILE + 8.);
+/// 10 px above the row's panel.
+const SWAP_Y: f32 = ROW_Y - 10. - SWAP_TILE;
+/// How far below its place the row starts when it rises.
+const ROW_SLIDE: f32 = 80.;
 /// Tile `lane` of the column when it is `unfold` (0..1) open, in strip units.
 fn swap_tile(lane: usize, unfold: f32) -> (f32, f32, f32, f32) {
     let above = (5 - lane.min(4)) as f32;
@@ -64,9 +71,9 @@ fn vision_hover_index(
     (0..3).find(|i| {
         Rect {
             x: bounds.x + (VISION_X + VISION_STEP * *i as f32) * sx,
-            y: bounds.y + 6. * sy,
-            w: 44. * sx,
-            h: 44. * sy,
+            y: bounds.y + ROW_Y * sy,
+            w: BUTTON * sx,
+            h: BUTTON * sy,
         }
         .contains(cursor)
     })
@@ -89,7 +96,7 @@ pub(crate) fn template_for_test() -> String {
 /// buttons as containers of their eye glyphs (whose ink tweens), and the
 /// tooltip. Everything else is drawn (`session_draw.rs`) at its node's z.
 fn template() -> String {
-    let mut s=String::from("lt_session_controls:empty { width: 512px; height: 80px; anchor_x: 0.5; anchor_y: 1; pivot_x: 0.5; pivot_y: 1; y: -62px; z: 1100; ignore_event: true;\n");
+    let mut s=String::from("lt_session_controls:empty { width: 512px; height: 84px; anchor_x: 0.5; anchor_y: 1; pivot_x: 0.5; pivot_y: 1; y: -10px; z: 1100; ignore_event: true;\n");
     for lane in 0..5 {
         s.push_str(&format!("#lane{lane}:empty {{ x: {}px; y: 4px; width: 72px; height: 72px; z: 1102; ignore_event: true; #portrait:image {{ x: 0px; y: 0px; anchor_x: 0.5; anchor_y: 0.5; pivot_x: 0.5; pivot_y: 0.5; width: 56px; height: 56px; z: 1104; sample_linear: false; ignore_event: true; visible: false; }} }}\n",lane*80));
     }
@@ -115,6 +122,11 @@ pub struct SessionUi {
     // motion: pass
     /// The HUD motion pass (hud_motion_pass.rs).
     pass: crate::hud_motion_pass::Pass,
+    /// The row rises from below when it appears and when it changes between
+    /// its buttons and the AI phase's Take control button (1.7.7-dev5), in
+    /// step with the HUD's panels (`hud_look::Presence`).
+    row_slide: crate::hud_look::Presence,
+    row_mode: Option<bool>,
     /// The strip's remaining tree nodes in `cache` (1.6.0).
     nodes: Option<std::sync::Arc<Nodes>>,
     /// What the drawn elements show (`session_draw.rs`), as their nodes
@@ -294,8 +306,18 @@ impl SessionUi {
         let hover = visible
             && cursor.is_some_and(|p| {
                 root.is_some_and(|(rx, ry, rw, rh)| {
-                    let sx = rw / if preparing { 512. } else { STRIP_W };
-                    let sy = rh / if preparing { 80. } else { 56. };
+                    let sx = rw
+                        / if preparing {
+                            self.view.chooser_w
+                        } else {
+                            STRIP_W
+                        };
+                    let sy = rh
+                        / if preparing {
+                            crate::session_draw::CHOOSER_H
+                        } else {
+                            56.
+                        };
                     Rect {
                         x: rx + x * sx,
                         y: ry + y * sy,
@@ -317,7 +339,12 @@ impl SessionUi {
             .motion
             .value(&b.select_key, if accent { 1. } else { 0. }, 0.1);
         let primary = node == "primary" && preparing;
-        let base = if preparing {
+        let base = if preparing && node.starts_with("lane") {
+            // The chooser's tiles: the team-blue frame (1.7.7-dev8).
+            crate::hud_look::BLUE
+        } else if preparing && node == "primary" {
+            crate::hud_look::INK
+        } else if preparing {
             crate::ui_theme::tone(0x4b4a49ff)
         } else if node == "swap" {
             // Floating over the battlefield, not on the strip: a light frame.
@@ -585,24 +612,45 @@ impl SessionUi {
         bounds: &mut Vec<Rect>,
     ) {
         let preparing = matches!(phase, Phase::Loading | Phase::Ready);
-        self.cache.props_keyed(ctx, n.root, S1, (preparing,), |(preparing,)| {
-            if preparing {
-                format!("width: 512px; height: 80px; anchor_x: 0.5; anchor_y: 1; pivot_x: 0.5; pivot_y: 1; y: {:.2}px; x: 0px;", -62.)
-            } else {
-                format!("width: {STRIP_W}px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 0px;")
-            }
-        });
-        self.view.preparing = preparing;
-        self.view.loading = phase == Phase::Loading;
+        let mode = (!preparing).then_some(phase == Phase::Ai);
+        if mode != self.row_mode {
+            self.row_mode = mode;
+            self.row_slide.set(false);
+        }
+        let slide = if preparing {
+            0.
+        } else {
+            (ROW_SLIDE * (1. - self.row_slide.step(true))).round()
+        };
+        self.view.slide = slide;
         // The keys the strip names, as bound now (a rebind shows at once).
         self.view.keys.follow(&crate::settings::current_shared());
+        let (start_rect, watch_rect, chooser_w) =
+            crate::session_draw::chooser_layout(self.view.keys.start.text());
+        self.view.chooser_w = chooser_w;
+        self.cache.props_keyed(
+            ctx,
+            n.root,
+            S1,
+            (preparing, slide, chooser_w),
+            |(preparing, slide, w)| {
+                if preparing {
+                    // The pre-match chooser: bottom centre (1.7.7-dev8).
+                    format!("width: {w}px; height: 84px; anchor_x: 0.5; anchor_y: 1; pivot_x: 0.5; pivot_y: 1; y: -10px; x: 0px;")
+                } else {
+                    format!("width: {STRIP_W}px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: {slide}px;")
+                }
+            },
+        );
+        self.view.preparing = preparing;
+        self.view.loading = phase == Phase::Loading;
         // A wider Tab key grows its cap and button to the left; a wider
         // "Take control" label grows the AI-phase primary button right.
         let tab_grow = self.view.keys.tab_cap() - crate::session_draw::TAB_CAP.0;
-        let take_width = self.view.keys.take_box() + 56.;
+        let take_width = self.view.keys.take_box() + 48.;
         for lane in 0..5 {
             if let Some(p) = players.iter().find(|p| p.lane == lane) {
-                self.portrait(ctx, n, lane, &p.champion, 56.);
+                self.portrait(ctx, n, lane, &p.champion, SWAP_TILE);
             }
         }
         let ai = phase == Phase::Ai;
@@ -675,7 +723,7 @@ impl SessionUi {
             self.cache
                 .props_keyed(ctx, *node, S1, (strip, i), |(strip, i)| {
                     format!(
-                        "x: {}px; y: 6px; width: 44px; height: 44px; visible: {strip};",
+                        "x: {}px; y: {ROW_Y}px; width: {BUTTON}px; height: {BUTTON}px; visible: {strip};",
                         VISION_X + VISION_STEP * i as f32
                     )
                 });
@@ -698,7 +746,10 @@ impl SessionUi {
             let ink = crate::hud_motion::color_rgba(0xb8b6b5ff, 0x393939ff, selected);
             self.cache
                 .props_keyed(ctx, *glyph_node, S1, (ink,), |(ink,)| {
-                    format!("x: 10px; y: 10px; width: 24px; height: 24px; color: #{ink:08x};")
+                    format!(
+                        "x: {0}px; y: {0}px; width: 24px; height: 24px; color: #{ink:08x};",
+                        (BUTTON - 24.) / 2.
+                    )
                 });
         }
         // GLYPHS: 0 ef_pause, 1 ef_play, 2 ef_eye, 3 ef_cpu, 4 ef_camera,
@@ -707,16 +758,16 @@ impl SessionUi {
         for (node, x, y, w, h, visible, accent, glyph, gsize) in [
             (
                 "primary",
-                if preparing { 408. } else { 0. },
-                if preparing { 16. } else { 6. },
+                if preparing { start_rect.0 } else { 0. },
+                if preparing { start_rect.1 } else { ROW_Y },
                 if preparing {
-                    48.
+                    start_rect.2
                 } else if ai {
                     take_width
                 } else {
-                    44.
+                    BUTTON
                 },
-                if preparing { 48. } else { 44. },
+                if preparing { start_rect.3 } else { BUTTON },
                 phase != Phase::Loading,
                 preparing || ai,
                 glyph,
@@ -724,25 +775,47 @@ impl SessionUi {
             ),
             (
                 "watch",
-                464.,
-                16.,
-                48.,
-                48.,
+                watch_rect.0,
+                watch_rect.1,
+                watch_rect.2,
+                watch_rect.3,
                 phase == Phase::Ready,
                 false,
                 2,
                 26.,
             ),
-            ("release", 48., 6., 44., 44., strip, false, 3, 26.),
-            ("camera", 96., 6., 44., 44., strip, camera.locked(), 4, 26.),
-            ("settings", 144., 6., 44., 44., strip, false, 5, 26.),
+            (
+                "release", BUTTON, ROW_Y, BUTTON, BUTTON, strip, false, 3, 26.,
+            ),
+            (
+                "camera",
+                2. * BUTTON,
+                ROW_Y,
+                BUTTON,
+                BUTTON,
+                strip,
+                camera.locked(),
+                4,
+                26.,
+            ),
+            (
+                "settings",
+                3. * BUTTON,
+                ROW_Y,
+                BUTTON,
+                BUTTON,
+                strip,
+                false,
+                5,
+                26.,
+            ),
             (
                 "tab",
                 TAB_X - tab_grow,
-                6.,
+                ROW_Y,
                 68. + tab_grow,
-                44.,
-                strip,
+                BUTTON,
+                false,
                 false,
                 6,
                 26.,
@@ -765,7 +838,7 @@ impl SessionUi {
                 root,
             );
         }
-        self.view.tab_key = strip;
+        self.view.tab_key = false;
         // The glyphs' own writes after their buttons' (primary 0, camera 3, tab 5).
         let glyphs = &mut self.view.glyphs;
         if ai {
@@ -782,7 +855,10 @@ impl SessionUi {
             let p = players.iter().find(|p| p.lane == lane);
             let b = &n.buttons[7 + lane];
             let (rect, visible) = if preparing {
-                ((lane as f32 * 80., 4., 72., 72.), phase == Phase::Ready)
+                (
+                    crate::session_draw::chooser_tile(lane),
+                    phase == Phase::Ready,
+                )
             } else {
                 (swap_tile(lane, unfold), unfold > 0.02 && p.is_some())
             };
@@ -892,8 +968,16 @@ impl SessionUi {
             let (text, lines) = crate::hud_style::wrap(&text, 20., width - 24.);
             let height = lines * 26 + 16;
             let (bx, by, bw, bh) = root.unwrap_or((0., 0., 1920., 1080.));
-            let sx = if preparing { 512. } else { STRIP_W } / bw;
-            let sy = if preparing { 80. } else { 56. } / bh;
+            let sx = if preparing {
+                self.view.chooser_w
+            } else {
+                STRIP_W
+            } / bw;
+            let sy = if preparing {
+                crate::session_draw::CHOOSER_H
+            } else {
+                56.
+            } / bh;
             let x =
                 ((tx + tw / 2. - bx) * sx - width / 2.).clamp(-bx * sx, 1920. - bx * sx - width);
             let y = (ty - by) * sy - height as f32 - 12.;
@@ -934,11 +1018,19 @@ impl SessionUi {
             return;
         }
         if let Some((x, y, w, h)) = root {
+            let sy = h / 56.;
             bounds.push(Rect {
                 x,
-                y,
-                w: if ai { w * 260. / STRIP_W } else { w },
-                h,
+                y: y + (ROW_Y - 2.) * sy,
+                // The row's panel (session_draw::STRIP_PANEL_W), or the
+                // AI phase's Take control button.
+                w: w * if ai {
+                    self.view.buttons[0].rect.2
+                } else {
+                    crate::session_draw::STRIP_PANEL_W
+                } / STRIP_W
+                    + 6.,
+                h: (BUTTON + 8.) * sy,
             });
         }
         bounds.extend(swap_bounds.into_iter().flatten());
@@ -967,13 +1059,16 @@ mod tests {
             };
             for i in 0..3 {
                 let p = (
-                    bounds.x + (VISION_X + VISION_STEP * i as f32 + 22.) * scale,
-                    bounds.y + 28. * scale,
+                    bounds.x + (VISION_X + VISION_STEP * i as f32 + 17.) * scale,
+                    bounds.y + (ROW_Y + 17.) * scale,
                 );
                 assert_eq!(vision_hover_index(true, Some(p), Some(bounds)), Some(i));
                 assert_eq!(vision_hover_index(false, Some(p), Some(bounds)), None);
             }
-            let gap = (bounds.x + (VISION_X + 45.) * scale, bounds.y + 28. * scale);
+            let gap = (
+                bounds.x + (VISION_X - 4.) * scale,
+                bounds.y + (ROW_Y + 17.) * scale,
+            );
             assert_eq!(vision_hover_index(true, Some(gap), Some(bounds)), None);
             assert_eq!(
                 vision_hover_index(true, Some((bounds.x, bounds.y)), Some(bounds)),
@@ -1006,8 +1101,8 @@ mod tests {
         // The column: folded onto its button, then one tile and gap per lane upward.
         // Top lane at the top, support next to the button.
         assert_eq!(swap_tile(3, 0.), (0., SWAP_Y, SWAP_TILE, SWAP_TILE));
-        assert_eq!(swap_tile(4, 1.).1, SWAP_Y - 60.);
-        assert_eq!(swap_tile(0, 1.).1, SWAP_Y - 300.);
+        assert_eq!(swap_tile(4, 1.).1, SWAP_Y - (SWAP_TILE + SWAP_GAP));
+        assert_eq!(swap_tile(0, 1.).1, SWAP_Y - 5. * (SWAP_TILE + SWAP_GAP));
         ui.events.lock().unwrap().swap = true;
         ui.close_swap();
         assert!(!ui.events.lock().unwrap().swap);
@@ -1032,7 +1127,7 @@ mod tests {
         let mut ui = SessionUi::default();
         ui.view.shown = true;
         ui.view.preparing = false;
-        for (k, x) in [0., 464., 48., 96., 144., TAB_X, 0.]
+        for (k, x) in [0., 464., BUTTON, 2. * BUTTON, 3. * BUTTON, TAB_X, 0.]
             .into_iter()
             .enumerate()
         {
@@ -1040,19 +1135,24 @@ mod tests {
             b.rect = if k == 6 {
                 (0., SWAP_Y, SWAP_TILE, SWAP_TILE)
             } else {
-                (x, 6., if k == 5 { 68. } else { 44. }, 44.)
+                (x, ROW_Y, if k == 5 { 68. } else { BUTTON }, BUTTON)
             };
-            b.shown = k != 1; // "watch" shows only in Ready.
+            // "watch" shows only in Ready; Tab is gone from the row.
+            b.shown = k != 1 && k != 5;
         }
         ui.view.vision = [(true, 0); 3];
+        // The swap column is folded: its tiles hidden.
+        for lane in &mut ui.view.lanes {
+            lane.shown = false;
+        }
         (ui, Some((8., 1024., STRIP_W, 56.)))
     }
     #[test]
     fn a_click_is_a_press_and_release_on_the_same_shown_button() {
         let (mut ui, root) = strip_ui();
         ui.root = root;
-        let pause = Some((30., 1050.));
-        let camera = Some((126., 1050.));
+        let pause = Some((8. + 17., 1024. + ROW_Y + 17.));
+        let camera = Some((8. + 2. * BUTTON + 17., 1024. + ROW_Y + 17.));
         // Press and release on Pause: one click, on the release.
         assert_eq!(ui.clicks(pause, true), None);
         assert_eq!(ui.clicks(pause, true), None);
@@ -1066,14 +1166,16 @@ mod tests {
         ui.clicks(camera, true);
         assert_eq!(ui.clicks(camera, false), None);
         // A hidden button takes no click ("watch" outside Ready).
-        let watch = Some((8. + 480., 1050.));
+        let watch = Some((8. + 480., 1024. + ROW_Y + 17.));
         ui.clicks(watch, true);
         assert_eq!(ui.clicks(watch, false), None);
-        // The vision group and Tab.
-        ui.clicks(Some((230., 1050.)), true);
-        assert_eq!(ui.clicks(Some((230., 1050.)), false), Some("vision_own"));
-        ui.clicks(Some((640., 1050.)), true);
-        assert_eq!(ui.clicks(Some((640., 1050.)), false), Some("tab"));
+        // The vision group; no Tab button any more.
+        let own = Some((8. + VISION_X + 17., 1024. + ROW_Y + 17.));
+        ui.clicks(own, true);
+        assert_eq!(ui.clicks(own, false), Some("vision_own"));
+        let tab = Some((8. + TAB_X + 20., 1024. + ROW_Y + 17.));
+        ui.clicks(tab, true);
+        assert_eq!(ui.clicks(tab, false), None);
         // Nothing while the strip is hidden.
         ui.view.shown = false;
         ui.clicks(pause, true);
@@ -1099,11 +1201,12 @@ mod tests {
         assert!(!t.contains("#more:") && !t.contains("#menu:") && !t.contains("ef_more"));
         // Drawn since 1.6.0-perf-dev3: no button runners left in the tree.
         assert!(!t.contains("color_icon_button") && !t.contains("#tab_key"));
-        // Pause 0, AI 48, camera 96, settings 144, vision 200-336, Tab after.
+        // Pause 0, AI 34, camera 68, settings 102, the divider, then the
+        // vision group to the panel's end (1.7.7-dev5).
         const {
-            assert!(VISION_X >= 144. + 44. + 8.);
-            assert!(VISION_X + 2. * VISION_STEP + 44. <= 342.);
-            assert!(TAB_X + 68. <= STRIP_W);
+            assert!(VISION_X >= 4. * BUTTON + 4.);
+            assert!(VISION_X + 2. * VISION_STEP + BUTTON <= crate::session_draw::STRIP_PANEL_W);
+            assert!(crate::session_draw::STRIP_PANEL_W <= STRIP_W);
         }
     }
 }

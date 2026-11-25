@@ -124,6 +124,10 @@ pub(crate) fn reset_session() {
     if let Ok(mut lease) = CAMERA_LEASE.lock() {
         *lease = None;
     }
+    // A new session starts with the game's own window and margins: the
+    // last owned viewer may have left them at the mod's (1.7.7-dev3).
+    // SAFETY: the client thread, the one that runs every viewer update.
+    unsafe { set_margins(false) };
 }
 pub(crate) unsafe fn camera_frame(
     view: usize,
@@ -136,15 +140,12 @@ pub(crate) unsafe fn camera_frame(
     let f = |offset| std::ptr::read_unaligned((view + offset) as *const f32);
     let wide = std::ptr::read((config + CONFIG_FULL_WIDTH) as *const u8) != 0;
     let left = std::ptr::read((config + CONFIG_COMPACT_SIDE) as *const u8) != 0;
-    // Viewport follows 0.6.3 renderer 23228cd..2322ae2. Minimap geometry
-    // matches the reviewed render/input operand plan, including custom placement.
+    // Viewport follows the renderer's full-width window (`battlefield`): the
+    // game's 1920 x 974 at y 50, or the whole screen while the mod holds it.
+    // Minimap geometry matches the reviewed render/input operand plan,
+    // including custom placement.
     let viewport = if wide {
-        Rect {
-            x: 0.,
-            y: 50.,
-            w: 1920.,
-            h: 974.,
-        }
+        crate::battlefield::viewport(BATTLEFIELD_FULL.load(Ordering::Acquire))
     } else {
         Rect {
             x: if left { f(0xf8) } else { 942. },
@@ -225,12 +226,49 @@ pub(crate) static CAMERA_MARGINS: AtomicUsize = AtomicUsize::new(0);
 /// unless the mod owns the camera (a bound lease outside AI control).
 /// Written on the client thread, the only one that runs the camera update.
 pub(crate) unsafe fn set_margins(owned: bool) {
+    set_battlefield(owned);
     let block = CAMERA_MARGINS.load(Ordering::Acquire);
     if block == 0 {
         return;
     }
     for (i, value) in crate::camera_margin::values(owned).into_iter().enumerate() {
         std::ptr::write_volatile((block + 4 * i) as *mut f32, value);
+    }
+}
+/// Whether viewer `view` may write the margins and the battlefield window:
+/// the lease's viewer while a lease is held, any viewer otherwise.
+fn owns_window(view: usize) -> bool {
+    CAMERA_LEASE
+        .lock()
+        .map_or(true, |l| l.as_ref().is_none_or(|l| l.view == view))
+}
+/// The address of the mod's battlefield window block, once the camera
+/// family is installed (`battlefield`).
+pub(crate) static BATTLEFIELD: AtomicUsize = AtomicUsize::new(0);
+/// The block holds the whole screen (read by `camera_frame` and the HUD).
+pub(crate) static BATTLEFIELD_FULL: AtomicBool = AtomicBool::new(false);
+/// Writes the window's size and top into the block (`battlefield`).
+pub(crate) unsafe fn write_battlefield(block: usize, full: bool) {
+    let v = crate::battlefield::values(full);
+    for (offset, values) in [
+        (crate::battlefield::SIZE_OFFSET, v.size),
+        (crate::battlefield::TOP_OFFSET, v.top),
+    ] {
+        for (i, value) in values.into_iter().enumerate() {
+            std::ptr::write_volatile((block + offset + 4 * i) as *mut f32, value);
+        }
+    }
+}
+/// The battlefield window for this viewer update: the whole screen while
+/// the mod owns the camera, else the game's own. Client thread only, like
+/// `set_margins`.
+pub(crate) unsafe fn set_battlefield(owned: bool) {
+    let block = BATTLEFIELD.load(Ordering::Acquire);
+    if block == 0 {
+        return;
+    }
+    if BATTLEFIELD_FULL.swap(owned, Ordering::AcqRel) != owned {
+        write_battlefield(block, owned);
     }
 }
 pub(crate) unsafe fn prepare_camera(
@@ -517,9 +555,6 @@ pub(crate) unsafe fn view_hook_body(
     dt: f32,
 ) {
     VIEW_ENTRIES.fetch_add(1, Ordering::Relaxed);
-    // The game's own camera margin unless this update's camera is owned
-    // (set again after `prepare_camera`).
-    set_margins(false);
     let original: ViewFn = std::mem::transmute(ORIGINAL_VIEW.load(Ordering::Acquire));
     let Some(shared) = SHARED.get() else {
         original(
@@ -548,6 +583,17 @@ pub(crate) unsafe fn view_hook_body(
             .cancel("Viewer entrance diagnostic panic", &shared.logger);
         false
     });
+    // The game's own camera margin and battlefield window unless this
+    // update's camera is owned (set again after `prepare_camera`). While a
+    // camera lease is held, only its viewer writes them: a match left
+    // mid-way keeps running its own viewer in the background, and its reset
+    // won the frame (seen in game 2026-11-25: the second match lost the full
+    // screen; that the game draws after every viewer has run is a guess that
+    // fits the log). With no lease every viewer resets them, as before.
+    let writes_window = owns_window(view);
+    if writes_window {
+        set_margins(false);
+    }
     // Camera, vision and the full-screen layout lease are their own family:
     // without it the viewer only paces frames and leaves the spectator's
     // camera and layout alone.
@@ -677,7 +723,7 @@ pub(crate) unsafe fn view_hook_body(
         shared.timing.cancel("Camera adapter panic", &shared.logger);
         restore_camera(view, config, ingame, shared);
     }
-    if camera {
+    if camera && writes_window {
         set_margins(
             CAMERA_LEASE
                 .lock()

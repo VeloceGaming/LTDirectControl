@@ -61,7 +61,7 @@ fn target_template() -> String {
     let mut s = format!("lt_stats_target:empty {{ x: {x}px; y: {y}px; width: {w}px; height: {h}px; z: 1000; ignore_event: true; visible: false;\n");
     panel(&mut s, stats_draw::TARGET_PANEL);
     let (fx, fy, fw, fh) = stats_draw::FACE;
-    s.push_str(&format!("#face:empty {{ x: {fx}px; y: {fy}px; width: {fw}px; height: {fh}px; ignore_event: true; z: 1003;\n#portrait:image {{ x: 1px; y: 1px; width: 62px; height: 62px; sample_linear: false; visible: false; ignore_event: true; z: 1005; }}\n#unit:image {{ x: 11px; y: 11px; width: 40px; height: 40px; source: \"asset/lt_direct_control/ui/hud_minion\"; color: #cbc9c7ff; visible: false; ignore_event: true; z: 1005; }}\n}}\n"));
+    s.push_str(&format!("#face:empty {{ x: {fx}px; y: {fy}px; width: {fw}px; height: {fh}px; ignore_event: true; z: 1003;\n#portrait:image {{ x: 2px; y: 2px; width: 62px; height: 62px; sample_linear: false; visible: false; ignore_event: true; z: 1005; }}\n#unit:image {{ x: 13px; y: 13px; width: 40px; height: 40px; source: \"asset/lt_direct_control/ui/hud_minion\"; color: #cbc9c7ff; visible: false; ignore_event: true; z: 1005; }}\n}}\n"));
     cells(&mut s, stats_draw::TARGET_CELLS);
     s.push_str("}\n}\n");
     s
@@ -148,6 +148,9 @@ impl StatsUi {
     ) {
         self.list.clear();
         let ingame = ctx.ui_node_rect("ingame");
+        // The wing's tab (1.7.7-dev3): a click toggles it as the binding does.
+        // The wing slides with the bottom island.
+        let dy = crate::hud_look::bottom_slide();
         // The binding toggles the own panel; the choice is remembered.
         if toggle && !self.previous_key && battlefield {
             let shown = crate::settings::current_shared().number("stats_panel_shown") == 1.;
@@ -167,7 +170,11 @@ impl StatsUi {
             if let Some(unit) = own.as_ref() {
                 if self.ensure(ctx, OWN, log) {
                     self.show(ctx, n.own, true);
+                    self.cache
+                        .props_keyed(ctx, n.own, 2, (dy,), |(dy,)| format!("y: {dy}px;"));
+                    let start = self.list.len();
                     stats_draw::own(unit, ingame, &mut self.list);
+                    self.list.shift_from(start, (0., dy));
                     crate::draw_list::check_origin(
                         "own stats panel",
                         stats_draw::own_origin(ingame),

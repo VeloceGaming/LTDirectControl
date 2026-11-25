@@ -34,10 +34,21 @@ pub fn values(owned: bool) -> [f32; 2] {
 /// `instruction` (a RIP-relative load at `site`, disp32 at +4, 8 bytes
 /// long) pointed at `target` instead.
 pub fn repoint(site: usize, instruction: [u8; 8], target: usize) -> Result<[u8; 8], String> {
-    let delta = i32::try_from(target as i128 - (site as i128 + 8))
-        .map_err(|_| "Camera margin outside RIP reach")?;
-    let mut bytes = instruction;
-    bytes[4..].copy_from_slice(&delta.to_le_bytes());
+    let bytes = repoint_load(site, &instruction, target)?;
+    Ok(bytes.try_into().expect("8 bytes"))
+}
+
+/// Any RIP-relative load whose disp32 is its last four bytes (no
+/// immediate after it), pointed at `target` instead.
+pub fn repoint_load(site: usize, instruction: &[u8], target: usize) -> Result<Vec<u8>, String> {
+    let len = instruction.len();
+    if len < 5 {
+        return Err("RIP load too short".into());
+    }
+    let delta = i32::try_from(target as i128 - (site as i128 + len as i128))
+        .map_err(|_| "RIP load target outside reach")?;
+    let mut bytes = instruction.to_vec();
+    bytes[len - 4..].copy_from_slice(&delta.to_le_bytes());
     Ok(bytes)
 }
 
@@ -85,5 +96,20 @@ mod tests {
         // The game's own operand, rebuilt from its target.
         let original = site + 8 + 0x013e1965;
         assert_eq!(repoint(site, instruction, original).unwrap(), instruction);
+    }
+    #[test]
+    fn a_nine_byte_load_keeps_its_prefix_and_counts_from_its_end() {
+        // 0.7.4's pand xmm8, [rip+disp] at 0x239fb04 (the camera clamp).
+        let instruction = [0x66, 0x44, 0x0f, 0xdb, 0x05, 0x33, 0xd6, 0xef, 0x01];
+        let site = 0x14239fb04;
+        let original = site + 9 + 0x01efd633;
+        assert_eq!(
+            repoint_load(site, &instruction, original).unwrap(),
+            instruction
+        );
+        let moved = repoint_load(site, &instruction, site + 9 + 0x40).unwrap();
+        assert_eq!(moved[..5], instruction[..5]);
+        assert_eq!(i32::from_le_bytes(moved[5..].try_into().unwrap()), 0x40);
+        assert!(repoint_load(site, &instruction[..4], original).is_err());
     }
 }

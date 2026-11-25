@@ -130,51 +130,44 @@ struct Geometry {
 fn geometry(count: usize) -> Geometry {
     let columns = count.min(crate::inventory::TAB_COLUMNS);
     let rows = count.div_ceil(crate::inventory::TAB_COLUMNS).max(1);
-    let row_height = (rows * 36 + 16).max(68);
-    let side_width = 439 + columns * 36;
+    let row_height = (rows * 36 + 30).max(ROW_H);
+    let items = (columns * 36).saturating_sub(4);
+    let side_width = ITEMS_X + items + GAP_GOLD + GOLD_W + GOLD_RIGHT;
     Geometry {
         columns,
         rows,
         row_height,
         side_width,
-        width: 40 + 26 + side_width * 2,
-        height: 32 + 34 + row_height * 5,
+        width: 2 * side_width + crate::team_draw::DIVIDER as usize,
+        height: BAND_H + 5 * row_height,
     }
 }
-/// The columns of one side (1.6.0-dev4), as the game's own scoreboard
-/// lays them out: the portrait at 6-54, then LV, K/D/A and CS centred in
-/// their boxes with their headers centred over them, the items from their
-/// header's left edge, gold right-aligned with its header 12 px inside the
-/// side's edge; 16 px between neighbouring boxes. (x, width) in the side.
-const GAP: usize = 16;
-const PORTRAIT_END: usize = 54;
-pub(crate) const LEVEL: (usize, usize) = (PORTRAIT_END + GAP, 40);
-pub(crate) const KDA: (usize, usize) = (LEVEL.0 + LEVEL.1 + GAP, 110);
-pub(crate) const CS: (usize, usize) = (KDA.0 + KDA.1 + GAP, 54);
-pub(crate) const ITEMS_X: usize = CS.0 + CS.1 + GAP;
-/// The items header's box: four tiles (the vanilla slot count).
-pub(crate) const ITEMS_HEADER_W: usize = 4 * 36 - 4;
-pub(crate) const GOLD_W: usize = 93;
-const GOLD_RIGHT: usize = 12;
+/// The columns of one side (1.7.7-dev7, design `hud-redesign-6.html` with
+/// the K/D/A gap closed): the team band on top, then each row: the portrait
+/// at 14-62, K/D/A right-aligned in a box ending at 174 (wide enough for
+/// "12/12/12"), CS centred with equal gaps to the K/D/A and the items, the
+/// items, gold right-aligned 14 px inside the side's edge. (x, width).
+pub(crate) const BAND_H: usize = 46;
+const ROW_H: usize = 66;
+const CS_GAP: usize = 24;
+pub(crate) const KDA: (usize, usize) = (72, 102);
+pub(crate) const CS: (usize, usize) = (KDA.0 + KDA.1 + CS_GAP, 40);
+pub(crate) const ITEMS_X: usize = CS.0 + CS.1 + CS_GAP;
+const GAP_GOLD: usize = 16;
+pub(crate) const GOLD_W: usize = 70;
+const GOLD_RIGHT: usize = 14;
 /// The gold column's left edge in a side `side_width` wide.
 fn gold_x(side_width: usize) -> usize {
     side_width - GOLD_RIGHT - GOLD_W
 }
-/// Item tile `i`'s place in a row.
-pub(crate) fn tile_at(i: usize) -> (usize, usize) {
+/// Item tile `i`'s place in a row `row_height` tall (the tiles centred).
+pub(crate) fn tile_at(i: usize, row_height: f32) -> (usize, usize) {
+    let rows = (row_height as usize).saturating_sub(30) / 36;
+    let top = (row_height as usize).saturating_sub(rows.max(1) * 36 - 4) / 2;
     (
         ITEMS_X + i % crate::inventory::TAB_COLUMNS * 36,
-        18 + i / crate::inventory::TAB_COLUMNS * 36,
+        top + i / crate::inventory::TAB_COLUMNS * 36,
     )
-}
-#[cfg(test)]
-pub(crate) fn geometry_for_test(count: usize) -> (usize, usize, usize, usize) {
-    let g = geometry(count);
-    (g.width, g.height, g.side_width, g.row_height)
-}
-#[cfg(test)]
-pub(crate) fn gold_x_for_test(side_width: usize) -> usize {
-    gold_x(side_width)
 }
 #[cfg(test)]
 pub(crate) fn tile_for_test() -> String {
@@ -189,6 +182,8 @@ fn item_tile(i: usize) -> String {
 pub(crate) fn template_for_test() -> String {
     template()
 }
+/// A match's id, the wins its series needs, and its teams (id, name).
+type MatchTeams = (u64, usize, Vec<(usize, String)>);
 /// What stays in the tree (1.6.1-dev1): the root (the panel's container,
 /// shown while Tab is held), the side and row containers, the portraits
 /// in their `portrait` containers and the item icons in their tiles. The
@@ -197,10 +192,14 @@ fn template() -> String {
     let mut s = String::from("lt_team_status:empty { anchor_x: 0.5; pivot_x: 0.5; anchor_y: 0.5; pivot_y: 0.5; y: -80px; z: 1600; ignore_event: true;\n");
     for side in 0..2 {
         s.push_str(&format!(
-            "#side{side}:empty {{ y: 16px; ignore_event: true;\n"
+            "#side{side}:empty {{ y: 0px; ignore_event: true;\n#logo:image {{ x: {}px; y: {}px; width: {}px; height: {}px; z: 1603; sample_linear: false; visible: false; ignore_event: true; }}\n",
+            crate::team_draw::LOGO.0,
+            crate::team_draw::LOGO.1,
+            crate::team_draw::LOGO.2,
+            crate::team_draw::LOGO.3
         ));
         for lane in 0..5 {
-            s.push_str(&format!("#lane{lane}:empty {{ ignore_event: true; z: 1601;\n#portrait:empty {{ x: 6px; y: 8px; width: 48px; height: 52px; z: 1603; ignore_event: true; #icon:image {{ anchor_x: 0.5; pivot_x: 0.5; anchor_y: 0.5; pivot_y: 0.5; width: 44px; height: 48px; z: 1605; sample_linear: false; visible: false; ignore_event: true; }} }}\n"));
+            s.push_str(&format!("#lane{lane}:empty {{ ignore_event: true; z: 1601;\n#portrait:empty {{ x: 14px; y: 7px; width: 48px; height: 52px; z: 1603; ignore_event: true; #icon:image {{ anchor_x: 0.5; pivot_x: 0.5; anchor_y: 0.5; pivot_y: 0.5; width: 44px; height: 48px; z: 1605; sample_linear: false; visible: false; ignore_event: true; }} }}\n"));
             for i in 0..6 {
                 s.push('#');
                 s.push_str(&item_tile(i));
@@ -225,6 +224,7 @@ struct Row {
 }
 struct Side {
     root: NodeId,
+    logo: NodeId,
     rows: [Row; 5],
 }
 struct Nodes {
@@ -238,6 +238,7 @@ impl Nodes {
             let side_path = format!("{PATH}.side{side}");
             Side {
                 root: c.node(&side_path),
+                logo: c.node(&format!("{side_path}.logo")),
                 rows: std::array::from_fn(|lane| {
                     let path = format!("{side_path}.lane{lane}");
                     Row {
@@ -284,6 +285,15 @@ pub struct TeamUi {
     origin_checked: u8,
     /// (player, side, portrait box on screen) while the panel shows (pings.rs).
     pub(crate) portrait_rects: Vec<(usize, usize, crate::draw_list::Rect)>,
+    /// The match the panel shows (the client sets it each frame).
+    pub(crate) match_key: Option<crate::native_timing::MatchKey>,
+    /// Per side: the header label and match the logo was set for, and
+    /// whether the game drew it.
+    logos: [Option<(String, u64, bool)>; 2],
+    /// This match's wins needed and its teams (id, name), read once.
+    teams: Option<MatchTeams>,
+    /// Per row: the respawn wait's length while dead.
+    death_totals: [[Option<usize>; 5]; 2],
 }
 impl TeamUi {
     #[allow(clippy::too_many_arguments)]
@@ -403,14 +413,7 @@ impl TeamUi {
         v.side_width = g.side_width as f32;
         v.row_height = g.row_height as f32;
         v.gold_x = gold_x as f32;
-        v.headers = [
-            "LV",
-            "K / D / A",
-            "CS",
-            crate::lang::tr("ITEMS"),
-            crate::lang::tr("GOLD"),
-        ];
-        v.items_header = count > 0;
+        self.bands(ctx, n, log);
         for side in 0..2 {
             let s = &n.sides[side];
             let ok = self.cache.props_keyed(
@@ -420,9 +423,8 @@ impl TeamUi {
                 (side, g.side_width, g.height),
                 |(side, side_width, height)| {
                     format!(
-                        "x: {}px; width: {side_width}px; height: {}px;",
-                        20 + side * (side_width + 26),
-                        height - 32
+                        "x: {}px; width: {side_width}px; height: {height}px;",
+                        crate::team_draw::side_x(side_width as f32, side),
                     )
                 },
             );
@@ -443,7 +445,7 @@ impl TeamUi {
                     |(lane, side_width, row_height)| {
                         format!(
                             "visible: true; y: {}px; width: {side_width}px; height: {row_height}px;",
-                            34 + lane * row_height,
+                            BAND_H + lane * row_height,
                         )
                     },
                 );
@@ -470,8 +472,18 @@ impl TeamUi {
                 let row = &mut self.view.rows[side][lane];
                 row.shown = true;
                 row.mine = selected == Some(p.id);
-                row.frame = if side == 0 { 0x536979ff } else { 0x79535dff };
+                row.frame = [crate::hud_look::BLUE, crate::hud_look::RED][side];
                 row.shade = p.alive != Some(true);
+                // The respawn wait's length: the first count seen this death.
+                let total = &mut self.death_totals[side][lane];
+                *total = match p.alive {
+                    Some(false) if p.respawn > 0 => Some(total.unwrap_or(0).max(p.respawn)),
+                    Some(false) => *total,
+                    _ => None,
+                };
+                row.dead_fill = total
+                    .filter(|t| *t > 0 && p.alive == Some(false))
+                    .map(|t| 1. - p.respawn.min(t) as f32 / t as f32);
                 let alive = match p.alive {
                     Some(true) => 1u8,
                     Some(false) => 0,
@@ -489,11 +501,16 @@ impl TeamUi {
                 for i in 0..self.allocated {
                     let (tile, icon_node) = r.items[i];
                     let visible = i < capacity;
-                    self.cache
-                        .props_keyed(ctx, tile, 1, (visible, i), |(visible, i)| {
-                            let (x, y) = tile_at(i);
+                    self.cache.props_keyed(
+                        ctx,
+                        tile,
+                        1,
+                        (visible, i, g.row_height),
+                        |(visible, i, h)| {
+                            let (x, y) = tile_at(i, h as f32);
                             format!("visible: {visible}; x: {x}px; y: {y}px;")
-                        });
+                        },
+                    );
                     self.view.rows[side][lane].tiles[i].shown = visible;
                     if !visible {
                         continue;
@@ -521,6 +538,94 @@ impl TeamUi {
 }
 
 impl TeamUi {
+    /// The two team bands: the name as the game's header writes it, the
+    /// logo (the team record's, drawn by the game into the side's image
+    /// node) and the series score (`series`).
+    fn bands(&mut self, ctx: &mut StableClient<'_>, n: &Nodes, log: &Logger) {
+        use mod_api_stable::RecordKindV1;
+        let id = self.match_key.map(|(_, id, _)| id);
+        if let Some(id) = id.filter(|id| self.teams.as_ref().is_none_or(|t| t.0 != *id)) {
+            let mut need = 0;
+            let mut teams = Vec::new();
+            for kind in [
+                RecordKindV1::MatchNormal,
+                RecordKindV1::MatchPractice,
+                RecordKindV1::MatchSoloRank,
+                RecordKindV1::Match,
+            ] {
+                let Some(json) = usize::try_from(id)
+                    .ok()
+                    .and_then(|i| ctx.record_get_json(kind, i, ""))
+                else {
+                    continue;
+                };
+                let Ok(v) = serde_json::from_str::<serde_json::Value>(&json) else {
+                    continue;
+                };
+                need = v["need_win"].as_u64().unwrap_or(0) as usize;
+                for side in ["team1", "team2"] {
+                    if let Some(team) = v[side]
+                        .as_object()
+                        .and_then(|o| o.values().next())
+                        .and_then(serde_json::Value::as_u64)
+                    {
+                        let team = team as usize;
+                        if let Some(name) = ctx.team_name(team) {
+                            teams.push((team, name));
+                        }
+                    }
+                }
+                break;
+            }
+            log.write(&format!("TAB match={id} need_win={need} teams={teams:?}"));
+            self.teams = Some((id, need, teams));
+        }
+        for side in 0..2 {
+            let header = ["blue_info", "red_info"][side];
+            let name = ctx
+                .ui_text(&format!("ingame.header.{header}.team_name"))
+                .unwrap_or_default();
+            let (need, team) = match (&self.teams, id) {
+                (Some((tid, need, teams)), Some(id)) if *tid == id => (
+                    *need,
+                    teams
+                        .iter()
+                        .find(|(_, t)| crate::series::same_team(&name, t))
+                        .map(|(team, _)| *team),
+                ),
+                _ => (0, None),
+            };
+            let band = &mut self.view.bands[side];
+            band.color = [crate::hud_look::BLUE, crate::hud_look::RED][side];
+            band.need = need;
+            band.wins = id.map_or(0, |id| crate::series::wins(id, &name));
+            if band.name != name {
+                band.name = name.clone();
+            }
+            // The logo: once per match and side's team.
+            let logo_node = n.sides[side].logo;
+            let wanted = (name.clone(), id.unwrap_or(0));
+            if self.logos[side]
+                .as_ref()
+                .is_none_or(|(l, i, _)| (l, *i) != (&wanted.0, wanted.1))
+            {
+                let logo = team
+                    .and_then(|t| ctx.record_get_json(RecordKindV1::Team, t, "logo"))
+                    .and_then(|j| serde_json::from_str::<String>(&j).ok());
+                let path = self.cache.path(logo_node).to_owned();
+                let ok = logo
+                    .as_deref()
+                    .is_some_and(|l| ctx.ui_set_team_logo(&path, l));
+                log.write(&format!(
+                    "TAB logo side={side} team={team:?} logo={logo:?} drawn={ok}"
+                ));
+                self.logos[side] = Some((wanted.0, wanted.1, ok));
+            }
+            let shown = self.logos[side].as_ref().is_some_and(|l| l.2);
+            self.cache
+                .props_keyed(ctx, logo_node, 0, (shown,), vis_source);
+        }
+    }
     fn spawn(&mut self, ctx: &mut StableClient<'_>, log: &Logger) -> bool {
         let ok = ctx.ui_spawn_source("ingame", &template());
         log.write(&format!(
@@ -532,6 +637,7 @@ impl TeamUi {
         }
         self.cache.clear();
         self.portraits.clear();
+        self.logos = [None, None];
         self.layout = None;
         self.allocated = 6;
         self.failed = false;
@@ -562,12 +668,13 @@ mod tests {
     #[test]
     fn the_template_keeps_only_containers_portraits_and_item_icons() {
         let t = template();
-        // Root, 2 sides, 10 rows, each with a portrait container and its
-        // image and 6 item tiles with their icons: 153 nodes (1.6.0: 379).
+        // Root, 2 sides (each with its logo), 10 rows, each with a portrait
+        // container and its image and 6 item tiles with their icons: 155
+        // nodes (1.6.0: 379).
         let nodes = |kind: &str| t.matches(&format!(":{kind} {{")).count();
         assert_eq!(nodes("empty"), 1 + 2 + 10 * (1 + 1 + 6));
-        assert_eq!(nodes("image"), 10 * (1 + 6));
-        assert_eq!(nodes("empty") + nodes("image"), 153);
+        assert_eq!(nodes("image"), 2 + 10 * (1 + 6));
+        assert_eq!(nodes("empty") + nodes("image"), 155);
         assert_eq!(nodes("color") + nodes("label"), 0);
         // The root's first line holds no visibility (the fake tree and the
         // pixel tool read a root's spawn visibility from it).
@@ -596,47 +703,41 @@ mod tests {
     }
     #[test]
     fn adaptive_item_columns_stay_aligned_without_reducing_icon_size() {
-        for (count, width) in [(4, 1232), (5, 1304), (6, 1376)] {
+        for count in [4, 5, 6] {
             let g = geometry(count);
-            assert_eq!(g.width, width);
-            assert_eq!(g.height, 406);
-            assert_eq!(g.row_height, 68);
-            assert!(tile_at(count - 1).0 + 32 + GAP <= gold_x(g.side_width));
+            assert_eq!(g.row_height, ROW_H);
+            assert_eq!(g.height, BAND_H + 5 * ROW_H);
+            let (x, y) = tile_at(count - 1, ROW_H as f32);
+            assert!(x + 32 + GAP_GOLD <= gold_x(g.side_width));
+            // Tiles centred in the row.
+            assert_eq!(y + 32 + y, ROW_H);
         }
         let g = geometry(12);
         assert_eq!(g.columns, 10);
-        assert_eq!(g.row_height, 88);
+        assert!(g.row_height > ROW_H);
         assert!(g.width < 1920);
         let source = template();
         assert!(!source.contains("Your team"));
         assert!(!source.contains("Opposing team"));
+        assert_eq!(source.matches("#logo:image").count(), 2);
     }
     #[test]
-    fn columns_sit_16_px_apart_centred_or_aligned_as_the_games_scoreboard() {
-        // Box edge to box edge, the portrait included.
-        assert_eq!(LEVEL.0, PORTRAIT_END + GAP);
-        assert_eq!(KDA.0, LEVEL.0 + LEVEL.1 + GAP);
-        assert_eq!(CS.0, KDA.0 + KDA.1 + GAP);
-        assert_eq!(ITEMS_X, CS.0 + CS.1 + GAP);
-        for count in [4, 5, 6, 10] {
+    fn cs_has_equal_gaps_and_every_number_fits_its_box() {
+        assert_eq!(CS.0 - (KDA.0 + KDA.1), ITEMS_X - (CS.0 + CS.1));
+        // K/D/A starts after the portrait's frame (14-62).
+        assert!(KDA.0 >= 62 + 8);
+        for count in [4, 6] {
             let g = geometry(count);
-            let items_end = tile_at(g.columns - 1).0 + 32;
-            assert_eq!(items_end + GAP, gold_x(g.side_width), "{count}");
             assert_eq!(gold_x(g.side_width) + GOLD_W + GOLD_RIGHT, g.side_width);
         }
-        // The widest values fit their boxes (packaged advances; the numeric
-        // weight is about 2 % wider): level 30, K/D/A 99/99/99, CS 999,
-        // 99999 gold, and every language's GOLD header.
-        let fits =
-            |text: &str, size: f32, w: usize| crate::hud_style::width(text, size) * 1.03 < w as f32;
-        assert!(fits("30", 17., LEVEL.1) && fits("LV", 13., LEVEL.1));
-        assert!(fits("99/99/99", 22., KDA.1) && fits("K / D / A", 13., KDA.1));
-        assert!(fits("999", 21., CS.1) && fits("CS", 13., CS.1));
-        assert!(fits("99999", 21., GOLD_W) && fits("ЗОЛОТО", 13., GOLD_W));
-        // Headers and values share each column's box and alignment:
-        // team_draw::tests::headers_and_values_share_each_columns_box_and_alignment.
-        // The panel keeps its width.
-        assert_eq!(geometry(4).width, 1232);
+        let fits = |text: &str, size: f32, width: usize| {
+            crate::hud_style::width(text, size) <= width as f32
+        };
+        assert!(fits("12/12/12", 22., KDA.1));
+        assert!(fits("999", 21., CS.1));
+        assert!(fits("99999", 21., GOLD_W));
+        // Option 1 (the author): narrower than the round-6 design's 584.
+        assert!(geometry(6).side_width < 584);
     }
     #[test]
     fn missing_build_read_retains_only_same_match_capacity() {

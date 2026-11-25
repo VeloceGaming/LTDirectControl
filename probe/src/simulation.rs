@@ -808,6 +808,8 @@ impl Simulation {
                         |path| player.statistics_json(path),
                         &self.logger,
                     );
+                    // The experience strip's total (1.7.7-dev5).
+                    crate::hud_exp::observe(key, hud_player, |path| player.statistics_json(path));
                     let champion = player.champion();
                     let cooldowns = player.cooldowns().map_or([0; 3], |(_, q, w, r)| [q, w, r]);
                     if !player.is_alive() {

@@ -14,18 +14,74 @@
 //! breathes, A1) and the tooltip (wrapped, scrolled, rich text).
 use crate::draw_list::{anchored, at, Align, DrawList, Rect, TextStyle};
 use crate::drawn_glyphs::asset;
+use crate::hud_look;
 use crate::key_cap::KeyText;
 
-/// The strip's root: 1920 x 146, bottom-centred in `ingame`.
+/// The strip's root: 1920 x 146, bottom-centred in `ingame`. Since
+/// 1.7.7-dev3 nothing fills it: the HUD is panels ("islands", `hud_look`)
+/// placed in it, and everything between them is battlefield.
 pub const ROOT: (f32, f32) = (1920., 146.);
-pub const SKILL_X: f32 = 832.;
-pub const SKILL_Y: f32 = 4.;
+/// The root's top in the 1080-high screen: the top right panel is placed
+/// from it.
+const ROOT_TOP: f32 = 1080. - ROOT.1;
+/// The bottom-centre island at three item columns (it grows right by a
+/// column for every two items past six): skills, items and the next
+/// purchase over the level and health row.
+pub const ISLAND: Rect = (722., 4., 476., 132.);
+pub const SKILL_X: f32 = 734.;
+pub const SKILL_Y: f32 = 14.;
 pub const SKILL_STEP: f32 = 88.;
-pub const NEXT: (f32, f32) = (1390., 100.);
-pub const SHOP_HIT: Rect = (1386., 90., 148., 52.);
-pub const COMBAT: Rect = (832., 4., 256., 80.);
-pub const STRIP: Rect = (0., 90., 1560., 56.);
-pub const FEEDBACK: Rect = (700., -42., 520., 30.);
+/// The first item tile; tiles are 36 px, 40 px apart across, 42 down.
+pub const ITEMS: (f32, f32) = (1002., 14.);
+pub const ITEM_STEP: (f32, f32) = (40., 42.);
+/// The next purchase's column (56 px wide) at three item columns: its tile
+/// centred at the top, the coin and gold under it.
+const NEXT_COLUMN: f32 = 1130.;
+/// The level block and the health bar's row.
+pub const HEALTH_Y: f32 = 102.;
+const LEVEL_X: f32 = 734.;
+const HEALTH_X: f32 = 762.;
+pub const FEEDBACK: Rect = (722., -42., 476., 30.);
+/// The top right panel: K/D/A and minions, above the input delay.
+pub const TOP_RIGHT: Rect = (1700., 12., 212., 38.);
+/// How far the panels travel when the HUD slides in or out.
+const SLIDE_DOWN: f32 = 160.;
+const SLIDE_RIGHT: f32 = 240.;
+/// Item columns for `count` tiles: three, more past six items.
+pub fn item_columns(count: usize) -> usize {
+    count.div_ceil(2).max(3)
+}
+/// The island's width past three item columns.
+fn extra(columns: usize) -> f32 {
+    40. * columns.saturating_sub(3) as f32
+}
+/// The island for `columns` item columns.
+pub fn island(columns: usize) -> Rect {
+    let (x, y, w, h) = ISLAND;
+    (x, y, w + extra(columns), h)
+}
+/// Item tile `index` of `count` (its corner in the root).
+pub fn item_slot(count: usize, index: usize) -> (f32, f32) {
+    let columns = item_columns(count);
+    (
+        ITEMS.0 + ITEM_STEP.0 * (index % columns) as f32,
+        ITEMS.1 + ITEM_STEP.1 * (index / columns) as f32,
+    )
+}
+/// The next purchase's tile corner for `columns` item columns.
+pub fn next_tile(columns: usize) -> (f32, f32) {
+    (NEXT_COLUMN + extra(columns) + 10., ITEMS.1)
+}
+/// The shop button: the next purchase's column, tile and gold.
+pub fn shop_hit(columns: usize) -> Rect {
+    // With a few px of room around the coin and the gold (1.7.7-dev7).
+    (NEXT_COLUMN + extra(columns) - 8., 6., 74., 88.)
+}
+/// The health bar (x, width) for `columns` item columns.
+pub fn health_bar(columns: usize) -> (f32, f32) {
+    let (x, _, w, _) = island(columns);
+    (HEALTH_X, x + w - 12. - HEALTH_X)
+}
 pub const DENIED_BANDS: usize = 10;
 pub const CHARGE_MARKS: usize = 6;
 pub const HEALTH_TICKS: usize = 32;
@@ -165,7 +221,10 @@ pub struct HudView {
     pub shown: bool,
     /// `combat` (no look; its rectangle blocks battlefield clicks).
     pub combat: bool,
-    pub edge: bool,
+    /// Item columns (`item_columns`), as the inventory has them.
+    pub columns: usize,
+    /// How far in the panels are (0 away, 1 in place: `hud_look::Presence`).
+    pub slide: f32,
     pub kda_icon: bool,
     pub cs_icon: bool,
     pub kills: Label,
@@ -176,8 +235,11 @@ pub struct HudView {
     pub level: Label,
     /// The health bar: shown, then the trail and fill (width %, colour).
     pub health: (bool, (f32, u32), (f32, u32)),
-    /// Each tick's x, when shown.
-    pub ticks: [Option<f32>; HEALTH_TICKS],
+    /// How far into the level the athlete is (0..1), when known: the
+    /// experience strip under the health (`hud_exp`).
+    pub exp: Option<f32>,
+    /// Each tick's x and whether it marks a thousand, when shown.
+    pub ticks: [Option<(f32, bool)>; HEALTH_TICKS],
     pub hp_current: Label,
     pub hp_max: Label,
     pub hourglass: bool,
@@ -239,30 +301,12 @@ pub const SKILL_CAP: (f32, f32) = (22., 14.);
 pub fn small_cap(key: &KeyText) -> f32 {
     crate::key_cap::width(key.text(), SMALL_CAP.0, SMALL_CAP.1, "B")
 }
-/// The recall cap's x at its default key; its right edge (700 px) stays
-/// 2 px before the recall icon (702 px), which never moves.
-const RECALL_CAP_X: f32 = 682.;
-/// Where the CS number's box ends: a recall cap grows left up to it.
-const CS_END: f32 = 588.;
-/// The shop cap's x at its default key.
-const SHOP_CAP_X: f32 = 1512.;
-/// Where the gold number's box ends: the shop cap never starts before it.
-const GOLD_END: f32 = 1508.;
-/// The recall cap's x and width (1.6.0-dev5): a wider key grows it left,
-/// so the icon stays uncovered; past the CS number (94 px of growth) it
-/// stops growing and the text may overflow it.
-pub fn recall_cap(key: &KeyText) -> (f32, f32) {
-    let right = RECALL_CAP_X + SMALL_CAP.0;
-    let w = small_cap(key).min(right - CS_END);
-    (right - w, w)
-}
-/// The shop cap's x and width (1.6.0-dev5): a wider key grows it left
-/// while the gold number stays uncovered (4 px), the rest to the right,
-/// past the shop button's frame as in dev4.
-pub fn shop_cap(key: &KeyText) -> (f32, f32) {
+/// The shop cap's x and width: on the next purchase's top right corner
+/// (shown once its price is covered), a wider key growing left.
+pub fn shop_cap(key: &KeyText, columns: usize) -> (f32, f32) {
     let w = small_cap(key);
-    let x = (SHOP_CAP_X - (w - SMALL_CAP.0)).max(GOLD_END);
-    (x, w)
+    let (x, _) = next_tile(columns);
+    (x + 36. + 6. - w, w)
 }
 /// The widest a skill cap gets: its 80 px slot less the cap's 3 px inset
 /// on both sides (1.6.0-dev5); a wider text overflows the cap.
@@ -278,7 +322,9 @@ impl Default for HudView {
         Self {
             shown: false,
             combat: true,
-            edge: true,
+            columns: 3,
+            slide: 1.,
+            exp: None,
             kda_icon: true,
             cs_icon: true,
             kills: Label::new(white),
@@ -335,7 +381,6 @@ impl HudView {
     /// not while Manual shopping has nothing queued (`blank`).
     pub fn shown_while_playing(&mut self, playing: bool, blank: bool) {
         self.combat = playing;
-        self.edge = playing;
         self.kda_icon = playing;
         self.cs_icon = playing;
         let [slash1, slash2] = &mut self.slash;
@@ -417,29 +462,30 @@ fn glyph(
 }
 /// A key cap with its key (shop, recall) at `x` and width `w` (from
 /// `shop_cap` or `recall_cap`); none while the action is unbound.
-fn key_cap(list: &mut DrawList, o: (f32, f32), (x, w, y): (f32, f32, f32), key: &KeyText) {
+/// At z `z` (its text one above).
+fn key_cap(list: &mut DrawList, o: (f32, f32), (x, w, y): (f32, f32, f32), key: &KeyText, z: i32) {
     if key.text().is_empty() {
         return;
     }
     let rect = at(o, (x, y, w, 20.));
-    list.rect(rect, 1002, 2., 0xeeececff);
+    list.rect(rect, z, 2., 0xeeececff);
     list.text(
         key.text(),
         rect,
-        1003,
+        z + 1,
         numeric(SMALL_CAP.1, Align::Center),
         0x393939ff,
     );
 }
-/// One skill slot (its icons are tree nodes at z 1003).
+/// One skill slot (its icons are tree nodes at z 1003): an ink frame, or
+/// a light one while ready (`player_hud` sets `border`).
 fn skill(list: &mut DrawList, o: (f32, f32), key: &KeyText, s: &SkillView) {
     if !s.shown {
         return;
     }
     let bg = crate::ui_theme::shade_rgba(5, 0xff);
-    list.rect(at(o, (0., 0., 80., 80.)), 1001, 2., s.border);
-    list.rect(at(o, (0., 3., 80., 80.)), 1000, 0., 0x00000066);
-    let inset = s.inset;
+    list.rect(at(o, (-2., -2., 84., 84.)), 1001, 0., s.border);
+    let inset = s.inset - 1.;
     list.rect(
         at(o, (inset, inset, 80. - 2. * inset, 80. - 2. * inset)),
         1002,
@@ -448,11 +494,11 @@ fn skill(list: &mut DrawList, o: (f32, f32), key: &KeyText, s: &SkillView) {
     );
     let (shade, height, shade_color) = s.shade;
     if shade {
-        list.rect(at(o, (1., 1., 78., height)), 1004, 0., shade_color);
+        list.rect(at(o, (0., 0., 80., height)), 1004, 0., shade_color);
     }
     if s.drain_edge.shown {
         list.rect(
-            at(o, (1., s.drain_edge.y, 78., 2.)),
+            at(o, (0., s.drain_edge.y, 80., 2.)),
             1005,
             0.,
             s.drain_edge.color,
@@ -462,7 +508,7 @@ fn skill(list: &mut DrawList, o: (f32, f32), key: &KeyText, s: &SkillView) {
     // its slot's inset (`skill_cap`).
     let cap = at(o, (3., 3., skill_cap(key), 22.));
     if !key.text().is_empty() {
-        list.rect(cap, 1005, 2., s.keycap);
+        list.rect(cap, 1005, 0., s.keycap);
     }
     label(
         list,
@@ -472,7 +518,7 @@ fn skill(list: &mut DrawList, o: (f32, f32), key: &KeyText, s: &SkillView) {
         numeric(30., Align::Center),
     );
     if s.comet.shown {
-        list.rect(at(o, (1., s.comet.y, 78., 2.)), 1005, 0., s.comet.color);
+        list.rect(at(o, (0., s.comet.y, 80., 2.)), 1005, 0., s.comet.color);
     }
     label(
         list,
@@ -498,7 +544,7 @@ fn skill(list: &mut DrawList, o: (f32, f32), key: &KeyText, s: &SkillView) {
     let (y, w, h) = CHARGE_MARK;
     for mark in &s.charges {
         if mark.shown {
-            list.rect(at(o, (mark.x, y, w, h)), 1008, 0., 0x817c77ff);
+            list.rect(at(o, (mark.x, y, w, h)), 1008, 0., hud_look::INK);
             list.rect(
                 at(o, (mark.x + 1., y + 1., w - 2., h - 2.)),
                 1009,
@@ -515,17 +561,17 @@ fn skill(list: &mut DrawList, o: (f32, f32), key: &KeyText, s: &SkillView) {
         cap,
         1006,
         numeric(SKILL_CAP.1, Align::Center),
-        0x393939ff,
+        hud_look::INK,
     );
 }
-/// An inventory tile (its icon is a tree node at z 1003).
+/// An inventory tile (its icon is a tree node at z 1003) in its ink frame.
 fn item(list: &mut DrawList, o: (f32, f32), t: &ItemView) {
     if !t.shown {
         return;
     }
     let o = (o.0 + t.x, o.1 + t.y);
-    list.rect(at(o, (0., 0., 36., 36.)), 1001, 2., t.border);
-    list.rect(at(o, (1., 1., 34., 34.)), 1002, 0., t.background);
+    list.rect(at(o, (0., 0., 36., 36.)), 1001, 0., t.border);
+    list.rect(at(o, (2., 2., 32., 32.)), 1002, 0., t.background);
     if t.unknown {
         list.text(
             "?",
@@ -536,34 +582,163 @@ fn item(list: &mut DrawList, o: (f32, f32), t: &ItemView) {
         );
     }
 }
-fn next(list: &mut DrawList, o: (f32, f32), n: &NextView) {
+/// The next purchase: dark until its price is covered, the covered share
+/// lit from the bottom up (the skills' "fills from the bottom" rule), and
+/// a yellow frame once it is affordable.
+fn next(list: &mut DrawList, o: (f32, f32), columns: usize, n: &NextView) {
     if !n.shown {
         return;
     }
-    let o = (o.0 + NEXT.0, o.1 + NEXT.1);
+    let (nx, ny) = next_tile(columns);
+    let o = (o.0 + nx, o.1 + ny);
     list.rect(at(o, (0., 0., 36., 36.)), 1001, 0., n.border);
-    list.rect(at(o, (1., 1., 34., 34.)), 1002, 0., n.background);
-    list.rect(at(o, (0., 40., 36., 3.)), 1001, 0., 0xffffff26);
+    list.rect(at(o, (2., 2., 32., 32.)), 1002, 0., n.background);
+    let covered = (n.progress / 100.).clamp(0., 1.);
+    if covered < 1. {
+        let dark = (32. * (1. - covered)).round();
+        list.rect(at(o, (2., 2., 32., dark)), 1004, 0., 0x0b0a099e);
+        list.rect(
+            at(o, (2., 2. + dark - 1., 32., 2.)),
+            1005,
+            0.,
+            hud_look::YELLOW,
+        );
+    }
+}
+/// The health row: the level block, then health in two tones over the
+/// lost part, a tick each 100 (thicker each 1,000), and the numbers.
+fn health_row(list: &mut DrawList, o: (f32, f32), v: &HudView) {
+    let (x, w) = health_bar(v.columns);
+    let y = HEALTH_Y;
+    if !v.health.0 {
+        return;
+    }
     list.rect(
-        at(o, (0., 40., 36. * n.progress / 100., 3.)),
-        1002,
+        at(o, (LEVEL_X - 2., y - 2., 28., 28.)),
+        1001,
         0.,
-        0xfdee00ff,
+        hud_look::INK,
     );
-    if n.gaps {
-        let bg = crate::ui_theme::rgba(0xff);
-        for side in 0..4 {
-            for j in 0..4 {
-                let t = (6 + j * 8) as f32;
-                let r = match side {
-                    0 => (t, 0., 4., 1.),
-                    1 => (t, 35., 4., 1.),
-                    2 => (0., t, 1., 4.),
-                    _ => (35., t, 1., 4.),
-                };
-                list.rect(at(o, r), 1002, 0., bg);
-            }
-        }
+    list.rect(at(o, (LEVEL_X, y, 24., 24.)), 1002, 0., hud_look::LEVEL);
+    label(
+        list,
+        &v.level,
+        at(o, (LEVEL_X, y, 24., 24.)),
+        1005,
+        numeric(20., Align::Center),
+    );
+    let (_, (trail, trail_color), (fill, _)) = v.health;
+    list.rect(
+        at(o, (x - 2., y - 2., w + 4., 28.)),
+        1001,
+        0.,
+        hud_look::INK,
+    );
+    // With the experience strip: health 18 px, a 2 px gap, the strip 4 px.
+    let hh = if v.exp.is_some() { 18. } else { 24. };
+    list.rect(at(o, (x, y, w, hh)), 1002, 0., hud_look::HURT);
+    list.rect(at(o, (x, y, w * trail / 100., hh)), 1002, 0., trail_color);
+    let (top, bottom) = if fill <= 30. {
+        hud_look::HEALTH_LOW
+    } else {
+        hud_look::HEALTH
+    };
+    list.rect(at(o, (x, y, w * fill / 100., hh / 2.)), 1003, 0., top);
+    list.rect(
+        at(o, (x, y + hh / 2., w * fill / 100., hh / 2.)),
+        1003,
+        0.,
+        bottom,
+    );
+    for (tx, thousand) in v.ticks.iter().flatten() {
+        let (tx, tw, th) = if *thousand {
+            (x + tx - 1., 3., hh)
+        } else {
+            (x + tx - 0.5, 2., (hh * 0.7).round())
+        };
+        list.rect(at(o, (tx, y, tw, th)), 1004, 0., 0x0b0a09bf);
+    }
+    if let Some(exp) = v.exp {
+        list.rect(at(o, (x, y + 20., w, 4.)), 1002, 0., hud_look::EXP_TRACK);
+        list.rect(
+            at(o, (x, y + 20., w * exp.clamp(0., 1.), 4.)),
+            1003,
+            0.,
+            hud_look::LEVEL,
+        );
+    }
+    let middle = x + w / 2.;
+    outlined(
+        list,
+        &v.hp_current,
+        at(o, (x, y, w / 2. + 4., hh)),
+        numeric(19., Align::End),
+    );
+    outlined(
+        list,
+        &v.hp_max,
+        at(o, (middle + 6., y + 1., w / 2. - 6., hh - 1.)),
+        numeric(13., Align::Start),
+    );
+    if v.hourglass {
+        glyph(
+            list,
+            o,
+            "ef_skull",
+            (middle - 26., y + 1., 22),
+            1005,
+            0xeeececff,
+        );
+    }
+    label(
+        list,
+        &v.respawn,
+        at(o, (middle, y, 40., 24.)),
+        1005,
+        numeric(22., Align::Center),
+    );
+}
+/// The top right panel: K/D/A, then minions.
+fn top_right(list: &mut DrawList, o: (f32, f32), v: &HudView) {
+    if !v.kda_icon {
+        return;
+    }
+    let (px, py, pw, ph) = TOP_RIGHT;
+    let top = (o.0, o.1 - ROOT_TOP);
+    hud_look::slab(list, at(top, TOP_RIGHT), 1000);
+    glyph(
+        list,
+        top,
+        "ef_swords",
+        (px + 10., py + 6., 26),
+        1003,
+        0xeeececff,
+    );
+    let row = |x: f32, w: f32| at(top, (x, py, w, ph));
+    let style = numeric(22., Align::Start);
+    label(list, &v.kills, row(px + 42., 26.), 1005, style);
+    label(list, &v.slash[0], row(px + 68., 10.), 1005, style);
+    label(list, &v.deaths, row(px + 78., 26.), 1005, style);
+    label(list, &v.slash[1], row(px + 104., 10.), 1005, style);
+    label(list, &v.assists, row(px + 114., 26.), 1005, style);
+    if v.cs_icon {
+        glyph(
+            list,
+            top,
+            "hud_minion",
+            (px + 144., py + 6., 26),
+            1003,
+            0xffffffff,
+        );
+    }
+    label(list, &v.cs, row(px + 172., pw - 174.), 1005, style);
+    if let Some(width) = v.hairline {
+        list.rect(
+            at(top, (px, py + ph - 3., width.min(pw), 2.)),
+            1004,
+            0.,
+            hud_look::YELLOW,
+        );
     }
 }
 /// The strip's commands for one frame (none while its root is hidden).
@@ -573,172 +748,51 @@ pub fn build(v: &HudView, ingame: Option<Rect>, list: &mut DrawList) {
         return;
     }
     let o = origin(ingame);
-    let bg = crate::ui_theme::rgba(0xff);
-    let edge = crate::ui_theme::tone(0x4b4a49ff);
-    list.rect(at(o, STRIP), 1000, 0., bg);
-    if v.edge {
-        list.rect(at(o, (0., 90., 1560., 1.)), 1001, 0., edge);
+    if v.combat {
+        hud_look::slab(list, at(o, island(v.columns)), 998);
     }
-    for x in [0., 1544.] {
-        list.rect(at(o, (x, 90., 16., 2.)), 1002, 0., 0xcbc9c7ff);
-    }
-    if v.kda_icon {
-        glyph(list, o, "ef_swords", (356., 105., 26), 1003, 0xeeececff);
-    }
-    if v.cs_icon {
-        glyph(list, o, "hud_minion", (510., 105., 26), 1003, 0xffffffff);
-    }
-    let row = |x: f32, w: f32| at(o, (x, 102., w, 32.));
-    label(
-        list,
-        &v.kills,
-        row(386., 30.),
-        1005,
-        numeric(24., Align::Start),
-    );
-    label(
-        list,
-        &v.slash[0],
-        row(416., 10.),
-        1005,
-        numeric(24., Align::Start),
-    );
-    label(
-        list,
-        &v.deaths,
-        row(426., 30.),
-        1005,
-        numeric(24., Align::Start),
-    );
-    label(
-        list,
-        &v.slash[1],
-        row(456., 10.),
-        1005,
-        numeric(24., Align::Start),
-    );
-    label(
-        list,
-        &v.assists,
-        row(466., 30.),
-        1005,
-        numeric(24., Align::Start),
-    );
-    label(
-        list,
-        &v.cs,
-        row(538., 50.),
-        1005,
-        numeric(24., Align::Start),
-    );
-    label(
-        list,
-        &v.level,
-        at(o, (730., 100., 40., 36.)),
-        1005,
-        numeric(24., Align::Center),
-    );
-    let (health, (trail, trail_color), (fill, fill_color)) = v.health;
-    if health {
-        list.rect(
-            at(o, (780., 106., 360., 24.)),
-            1001,
-            0.,
-            crate::ui_theme::tone(0x0e0d0cff),
-        );
-        list.rect(
-            at(o, (780., 106., 360. * trail / 100., 24.)),
-            1002,
-            0.,
-            trail_color,
-        );
-        list.rect(
-            at(o, (780., 106., 360. * fill / 100., 24.)),
-            1003,
-            0.,
-            fill_color,
-        );
-    }
-    for x in v.ticks.iter().flatten() {
-        list.rect(at(o, (*x, 106., 1., 24.)), 1004, 0., 0x00000073);
-    }
-    outlined(
-        list,
-        &v.hp_current,
-        at(o, (944., 106., 84., 24.)),
-        numeric(18., Align::Start),
-    );
-    outlined(
-        list,
-        &v.hp_max,
-        at(o, (1030., 106., 104., 24.)),
-        numeric(18., Align::Start),
-    );
-    if v.hourglass {
-        glyph(list, o, "ef_skull", (919., 106., 22), 1005, 0xeeececff);
-    }
-    label(
-        list,
-        &v.respawn,
-        at(o, (953., 106., 56., 24.)),
-        1005,
-        numeric(22., Align::Center),
-    );
+    health_row(list, o, v);
     for (i, (s, key)) in v.skills.iter().zip(&v.keys.skills).enumerate() {
         let slot = (o.0 + SKILL_X + SKILL_STEP * i as f32, o.1 + SKILL_Y);
         skill(list, slot, key, s);
     }
-    for t in v.items.iter().take(6) {
+    for t in &v.items {
         item(list, o, t);
     }
-    next(list, o, &v.next);
+    next(list, o, v.columns, &v.next);
+    let (nx, ny) = next_tile(v.columns);
     if v.next_unavailable {
         glyph(
             list,
             o,
             "ef_unavailable",
-            (1398., 108., 20),
+            (nx + 8., ny + 8., 20),
             1004,
             0xeeececff,
         );
     }
     if v.coin.0 {
-        glyph(list, o, "ef_coin", (1430., 99., 17), 1003, v.coin.1);
+        glyph(list, o, "ef_coin", (nx - 12., ny + 47., 17), 1003, v.coin.1);
     }
-    label(
-        list,
-        &v.gold,
-        at(o, (1450., 94., 58., 26.)),
-        1005,
-        numeric(21., Align::Start),
-    );
+    // The gold never wraps: a wide number gets a smaller size (1.7.7-dev6).
+    if v.gold.shown {
+        let size = gold_size(&v.gold.text);
+        list.text(
+            &v.gold.text,
+            at(o, (nx + 7., ny + 40., GOLD_W, 30.)),
+            1005,
+            numeric(size, Align::Start),
+            v.gold.color,
+        );
+    }
     if v.shop_hit.0 {
-        list.rect(at(o, SHOP_HIT), 1001, 2., v.shop_hit.1);
+        list.rect(at(o, shop_hit(v.columns)), 1000, 0., v.shop_hit.1);
     }
-    if v.shop_key {
-        let (x, w) = shop_cap(&v.keys.shop);
-        key_cap(list, o, (x, w, 97.), &v.keys.shop);
+    if v.shop_key && v.next.shown && v.next.progress >= 100. {
+        let (x, w) = shop_cap(&v.keys.shop, v.columns);
+        key_cap(list, o, (x, w, ny - 8.), &v.keys.shop, 1006);
     }
-    label(
-        list,
-        &v.purchase,
-        at(o, (1450., 117., 58., 23.)),
-        1005,
-        numeric(16., Align::Start),
-    );
-    if v.recall_key {
-        let (x, w) = recall_cap(&v.keys.recall);
-        key_cap(list, o, (x, w, 108.), &v.keys.recall);
-    }
-    if v.recall_icon {
-        glyph(list, o, "ef_recall", (702., 109., 20), 1003, 0xeeececff);
-    }
-    if v.recall.0 {
-        list.rect(at(o, (702., 131., 20., 3.)), 1004, 0., 0xfdee00ff);
-        for x in v.recall.1 {
-            list.rect(at(o, (x, 131., 3., 3.)), 1005, 0., bg);
-        }
-    }
+    // Recall is not drawn since 1.7.7-dev6 (its key still works).
     for (i, (shown, color)) in v.veils.iter().enumerate() {
         if *shown {
             let x = SKILL_X + SKILL_STEP * i as f32;
@@ -750,16 +804,14 @@ pub fn build(v: &HudView, ingame: Option<Rect>, list: &mut DrawList) {
             );
         }
     }
-    if let Some(width) = v.hairline {
-        list.rect(at(o, (0., 138., width, 2.)), 1004, 0., 0xfdee00ff);
-    }
     if v.feedback.shown {
         list.rect(at(o, FEEDBACK), 1112, 0., crate::ui_theme::tone(0x1e1e1df0));
         // The label sets no alignment: the runner's default (left, top; a
         // guess from the game's own templates, which spell out every other).
+        let (fx, fy, fw, fh) = FEEDBACK;
         list.text(
             &v.feedback.text,
-            at(o, (710., -42., 500., 30.)),
+            at(o, (fx + 10., fy, fw - 20., fh)),
             1113,
             TextStyle {
                 font: crate::draw_list::Font::Medium,
@@ -769,16 +821,33 @@ pub fn build(v: &HudView, ingame: Option<Rect>, list: &mut DrawList) {
             v.feedback.color,
         );
     }
-    // Tiles beyond the template's six were spawned after the tooltip.
-    for t in v.items.iter().skip(6) {
-        item(list, o, t);
+    let away = 1. - v.slide.clamp(0., 1.);
+    list.shift_from(0, (0., slide_offset(v.slide)));
+    let start = list.len();
+    top_right(list, o, v);
+    list.shift_from(start, ((SLIDE_RIGHT * away).round(), 0.));
+}
+/// The gold number's box, from the coin to the island's right edge.
+const GOLD_W: f32 = 50.;
+/// The gold's size: 21, smaller for a number too wide for its box.
+pub fn gold_size(text: &str) -> f32 {
+    let mut size: f32 = 21.;
+    while size > 14. && crate::hud_style::width(text, size) > GOLD_W - 2. {
+        size -= 1.;
     }
+    size
+}
+/// How far down the bottom panels are this frame (the strip root's y,
+/// which carries the tree's icons with the drawn tiles).
+pub fn slide_offset(slide: f32) -> f32 {
+    (SLIDE_DOWN * (1. - slide.clamp(0., 1.))).round()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::draw_list::Cmd;
+    const TOP: f32 = 934.;
     fn rects(v: &HudView, z: i32) -> Vec<(Rect, u32)> {
         let mut list = DrawList::default();
         build(v, None, &mut list);
@@ -791,31 +860,6 @@ mod tests {
                 _ => None,
             })
             .collect()
-    }
-    #[test]
-    fn a_ready_purchase_turns_the_next_tile_yellow_without_its_dashes() {
-        // The scripted HUD frames never reach a ready purchase.
-        let mut v = HudView {
-            shown: true,
-            ..Default::default()
-        };
-        let top = 934.;
-        let tile = ((1390., top + 100., 36., 36.), 0x989694ff);
-        let gaps = |v: &HudView| {
-            rects(v, 1002)
-                .iter()
-                .filter(|(r, _)| (r.2 == 4. && r.3 == 1.) || (r.2 == 1. && r.3 == 4.))
-                .count()
-        };
-        assert!(rects(&v, 1001).contains(&tile));
-        assert_eq!(gaps(&v), 16);
-        v.next.border = 0xfdee00ff;
-        v.next.gaps = false;
-        assert!(rects(&v, 1001).contains(&(tile.0, 0xfdee00ff)));
-        assert_eq!(gaps(&v), 0);
-        // Hidden while Manual shopping has nothing queued.
-        v.next.shown = false;
-        assert!(!rects(&v, 1001).iter().any(|(r, _)| r.0 == 1390.));
     }
     /// The texts drawn at z `z`, with their boxes.
     fn texts(v: &HudView, z: i32) -> Vec<(String, Rect)> {
@@ -831,79 +875,109 @@ mod tests {
             })
             .collect()
     }
+    fn shown() -> HudView {
+        HudView {
+            shown: true,
+            ..Default::default()
+        }
+    }
+    fn inside((x, y, w, h): Rect, (ix, iy, iw, ih): Rect) -> bool {
+        x >= ix && y >= iy && x + w <= ix + iw && y + h <= iy + ih
+    }
+    #[test]
+    fn the_island_holds_skills_items_next_purchase_and_health() {
+        for count in [4, 6] {
+            let columns = item_columns(count);
+            assert_eq!(columns, 3);
+            let island = island(columns);
+            // Centred under the battlefield, clear of the screen's bottom.
+            assert_eq!(island.0 + island.2 / 2., 960.);
+            assert!(island.1 + island.3 + 6. <= ROOT.1);
+            for i in 0..3 {
+                let x = SKILL_X + SKILL_STEP * i as f32;
+                assert!(inside((x - 2., SKILL_Y - 2., 84., 84.), island));
+            }
+            for i in 0..count {
+                let (x, y) = item_slot(count, i);
+                assert!(inside((x, y, 36., 36.), island), "item {i} of {count}");
+                assert!(x >= SKILL_X + 2. * SKILL_STEP + 82., "items right of R");
+            }
+            let (nx, ny) = next_tile(columns);
+            assert!(inside((nx, ny, 36., 36.), island));
+            assert!(nx >= item_slot(count, 2).0 + 36. + 8.);
+            let (hx, hw) = health_bar(columns);
+            assert!(inside((hx - 2., HEALTH_Y - 2., hw + 4., 28.), island));
+        }
+        // Eight items: four columns, the island one column wider.
+        assert_eq!(item_columns(8), 4);
+        assert_eq!(island(4).2, island(3).2 + 40.);
+        assert_eq!(item_slot(8, 4), (ITEMS.0, ITEMS.1 + ITEM_STEP.1));
+        assert!(inside(
+            (next_tile(4).0, next_tile(4).1, 36., 36.),
+            island(4)
+        ));
+    }
+    #[test]
+    fn the_next_purchase_lights_from_the_bottom_and_turns_yellow_when_affordable() {
+        let mut v = shown();
+        let (nx, ny) = next_tile(3);
+        let tile = (nx, TOP + ny, 36., 36.);
+        let dark = |v: &HudView| {
+            rects(v, 1004)
+                .iter()
+                .find(|(r, _)| r.0 == nx + 2. && r.1 == TOP + ny + 2.)
+                .map(|(r, _)| r.3)
+        };
+        v.next.progress = 25.;
+        assert!(rects(&v, 1001).contains(&(tile, v.next.border)));
+        assert_eq!(dark(&v), Some(24.));
+        // No shop cap until the price is covered.
+        assert!(!rects(&v, 1002).iter().any(|(r, _)| r.1 == TOP + ny - 8.));
+        v.next.progress = 100.;
+        v.next.border = 0xfdee00ff;
+        assert_eq!(dark(&v), None);
+        assert!(rects(&v, 1001).contains(&(tile, 0xfdee00ff)));
+        let (cx, cw) = shop_cap(&v.keys.shop, 3);
+        // Over the next purchase's icon (a tree node at z 1003).
+        assert!(rects(&v, 1006).contains(&((cx, TOP + ny - 8., cw, 20.), 0xeeececff)));
+        // Hidden while Manual shopping has nothing queued.
+        v.next.shown = false;
+        assert!(!rects(&v, 1001).iter().any(|(r, _)| r.0 == nx));
+    }
     #[test]
     fn caps_name_the_bound_keys_grow_clear_of_their_neighbours_and_hide_when_unbound() {
         use crate::settings::Chord;
-        let top = 934.;
-        let mut v = HudView {
-            shown: true,
-            ..Default::default()
-        };
-        // Defaults: today's caps.
-        assert!(rects(&v, 1002).contains(&((1512., top + 97., 18., 20.), 0xeeececff)));
-        assert!(rects(&v, 1002).contains(&((682., top + 108., 18., 20.), 0xeeececff)));
+        let mut v = shown();
+        // Q on its slot; no recall cap or house any more (1.7.7-dev6).
         assert!(texts(&v, 1006)
             .iter()
-            .any(|(t, r)| t == "Q" && *r == (835., top + 7., 22., 22.)));
-        assert_eq!(shop_cap(&v.keys.shop), (1512., 18.));
-        assert_eq!(recall_cap(&v.keys.recall), (682., 18.));
-        // Shift + B for the shop: S+B, 4 px to the left (up to the gold
-        // number's end at 1508 px), the rest to the right.
+            .any(|(t, r)| t == "Q" && *r == (SKILL_X + 3., TOP + SKILL_Y + 3., 22., 22.)));
+        assert!(!rects(&v, 1002)
+            .iter()
+            .any(|(r, _)| r.1 == TOP + 108. && r.3 == 20.));
+        // A wide gold number shrinks to fit its box instead of wrapping.
+        assert_eq!(gold_size("104"), 21.);
+        let wide = gold_size("88888");
+        assert!(wide < 21. && crate::hud_style::width("88888", wide) <= GOLD_W - 2.);
+        // The shop cap grows left from the next tile's corner.
         v.keys.shop.set(Some(Chord {
             code: 0x42,
             mods: 1,
         }));
-        let wide = small_cap(&v.keys.shop);
-        assert!(wide > 22.);
-        assert!(rects(&v, 1002).contains(&((1508., top + 97., wide, 20.), 0xeeececff)));
-        assert!(texts(&v, 1003)
-            .iter()
-            .any(|(t, r)| t == "S+B" && *r == (1508., top + 97., wide, 20.)));
-        // A key up to 4 px wider (W) grows left only.
-        let mut narrow = KeyText::new("shop");
-        narrow.set(Some(Chord {
-            code: 0x57,
-            mods: 0,
-        }));
-        let w = small_cap(&narrow);
-        assert!(w > 18. && w <= 22.);
-        assert_eq!(shop_cap(&narrow), (1512. - (w - 18.), w));
-        // Shift + B for recall: the cap grows left, its right edge stays
-        // at 700 px, before the icon at 702 px.
-        v.keys.recall.set(Some(Chord {
-            code: 0x42,
-            mods: 1,
-        }));
-        let (x, w) = recall_cap(&v.keys.recall);
-        assert_eq!((x + w, w), (700., wide));
-        assert!(rects(&v, 1002).contains(&((x, top + 108., w, 20.), 0xeeececff)));
-        // The widest chord stops at the CS number's end (588 px).
-        v.keys.recall.set(Some(Chord {
-            code: 0x7b,
-            mods: 7,
-        }));
-        let (x, w) = recall_cap(&v.keys.recall);
-        assert!(x >= 588. && x + w == 700.);
-        // Recall unbound: no cap, no letter.
-        v.keys.recall.set(None);
-        assert!(!rects(&v, 1002)
-            .iter()
-            .any(|(r, _)| r.1 == top + 108. && r.3 == 20.));
-        assert!(!texts(&v, 1003).iter().any(|(_, r)| r.1 == top + 108.));
+        let (sx, sw) = shop_cap(&v.keys.shop, 3);
+        assert_eq!(sx + sw, next_tile(3).0 + 42.);
         // Q on Mouse4: M4, the cap wider to the right; R unbound: no cap.
         v.keys.skills[0].set(Some(Chord { code: 5, mods: 0 }));
         v.keys.skills[2].set(None);
         let m4 = skill_cap(&v.keys.skills[0]);
         assert!(m4 > 22.);
-        assert!(rects(&v, 1005).contains(&((835., top + 7., m4, 22.), 0xeeececff)));
+        assert!(
+            rects(&v, 1005).contains(&((SKILL_X + 3., TOP + SKILL_Y + 3., m4, 22.), 0xeeececff))
+        );
         let letters = texts(&v, 1006);
         assert!(letters.iter().any(|(t, _)| t == "M4"));
         assert!(letters.iter().any(|(t, _)| t == "W"));
         assert_eq!(letters.len(), 2);
-        let r_slot = 832. + 2. * 88. + 3.;
-        assert!(!rects(&v, 1005)
-            .iter()
-            .any(|(r, _)| r.0 == r_slot && r.3 == 22.));
         // The widest chord is clamped to its slot: 3 px inset each side.
         v.keys.skills[1].set(Some(Chord {
             code: 0x7b,
@@ -911,5 +985,26 @@ mod tests {
         }));
         assert_eq!(skill_cap(&v.keys.skills[1]), 74.);
         assert!(crate::key_cap::width("C+S+A+F12", 22., 14., "W") > 74.);
+    }
+    #[test]
+    fn the_panels_slide_down_and_right_while_away() {
+        let mut v = shown();
+        v.kills.set("3");
+        let find = |v: &HudView| {
+            let t = texts(v, 1005);
+            let kills = t.iter().find(|(s, _)| s == "3").map(|(_, r)| *r);
+            let island = rects(v, 1000).first().map(|(r, _)| *r);
+            (kills, island)
+        };
+        let (kills, island) = find(&v);
+        let (k, i) = (kills.unwrap(), island.unwrap());
+        // The K/D/A sits in the top right panel, above the input delay (y 56).
+        assert!(k.1 >= TOP_RIGHT.1 && k.1 + k.3 <= 56.);
+        v.slide = 0.;
+        let (k0, i0) = find(&v);
+        assert_eq!(k0.unwrap(), (k.0 + 240., k.1, k.2, k.3));
+        assert_eq!(i0.unwrap(), (i.0, i.1 + 160., i.2, i.3));
+        assert_eq!(slide_offset(0.), 160.);
+        assert_eq!(slide_offset(1.), 0.);
     }
 }

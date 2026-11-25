@@ -41,18 +41,18 @@ const WIDTH: usize = 1920;
 /// The state plate's own root: it shows while the AI drives your athlete,
 /// when the HUD strip is hidden, so it cannot live under the strip's root.
 pub const PLATE_PATH: &str = "ingame.lt_state_plate";
-/// Centred under the game's clock (60 x 28 at y 44); its bottom edge (148)
-/// stays above the kill callouts, which start at y 150.
-const PLATE_Y: usize = 100;
-const PLATE_H: usize = 48;
-/// Glyph and key cap (or count): 116 px. The skull alone: 48 px.
-const PLATE_WIDE: usize = 116;
-const PLATE_NARROW: usize = 48;
-/// The glyph is 30 px, inset 9 px from the top; 20 px from the left on the
-/// wide plate (glyph, 10 px gap, 36 px cap, 20 px), 9 px on the narrow one.
+/// Centred under the game's clock (its tab ends at y 72); its bottom edge
+/// with the panel's edge and shadow (144) stays above the kill callouts,
+/// which start at y 150.
+const PLATE_Y: usize = 96;
+const PLATE_H: usize = 44;
+/// The colour block and a key cap (or count): 108 px. The skull alone:
+/// the block, 44 px.
+const PLATE_WIDE: usize = 108;
+const PLATE_NARROW: usize = 44;
+/// The glyph is 30 px, centred in the 44 px block.
 const PLATE_GLYPH: usize = 30;
-const PLATE_PAD_WIDE: usize = 20;
-const PLATE_PAD_NARROW: usize = 9;
+const PLATE_PAD: usize = (PLATE_NARROW - PLATE_GLYPH) / 2;
 /// The wide plate's width and its cap's width for key `text` (shown when
 /// `key`): 116 and 36 at F11; a wider key widens both by the same whole
 /// pixels, so the plate stays centred under the clock and the cap keeps
@@ -74,10 +74,10 @@ fn plate_template() -> String {
     s.push_str(&crate::ui_graphics::image(
         "glyph",
         "ef_skull",
-        PLATE_PAD_WIDE,
+        PLATE_PAD,
         (PLATE_H - PLATE_GLYPH) / 2,
         PLATE_GLYPH,
-        1121,
+        1124,
     ));
     s.push_str("}\n");
     s
@@ -108,6 +108,9 @@ pub struct StatePlate {
     origin_checked: u8,
     /// The key the cap names: the start binding as bound now (1.6.0-dev4).
     key: Option<crate::key_cap::KeyText>,
+    /// The first respawn count seen for this death: the wait's length, so
+    /// the block can fill as respawn nears (1.7.7-dev3).
+    death_total: Option<usize>,
 }
 impl StatePlate {
     fn nodes(&mut self) -> &Nodes {
@@ -163,6 +166,14 @@ impl StatePlate {
         if state.is_some() {
             self.last = state;
         }
+        match state {
+            Some(Plate::Dead(Some(seconds))) => {
+                let total = self.death_total.get_or_insert(seconds);
+                *total = (*total).max(seconds);
+            }
+            Some(Plate::Dead(None)) => {}
+            _ => self.death_total = None,
+        }
         // motion: pass
         self.pass.frame();
         // motion: S1 (restore `let alpha = f32::from(u8::from(state.is_some()));`)
@@ -184,9 +195,9 @@ impl StatePlate {
         key_text.follow(&crate::settings::current_shared(), "start");
         let bound = !key_text.text().is_empty();
         let (glyph, ink, key, count) = match plate {
-            Plate::Paused => (0u8, 0xfdee00ff, bound, None),
-            Plate::Ai => (1, 0xeeececff, bound, None),
-            Plate::Dead(seconds) => (2, 0xeeececff, false, seconds),
+            Plate::Paused => (0u8, crate::hud_look::INK, bound, None),
+            Plate::Ai => (1, crate::hud_look::INK, bound, None),
+            Plate::Dead(seconds) => (2, crate::hud_look::PAPER, false, seconds),
         };
         let (wide, cap) = wide_plate(key_text.text(), key);
         let width = if key || count.is_some() {
@@ -196,7 +207,6 @@ impl StatePlate {
         };
         // The plate's own alpha (it must not need the motion module).
         let a = |color: u32| (color & !255) | ((color & 255) as f32 * alpha).round() as u32;
-        let back = (240. * alpha).round() as u8;
         let n = self.nodes();
         let (root, glyph_node) = (n.root, n.glyph);
         let c = &mut self.cache;
@@ -209,24 +219,32 @@ impl StatePlate {
             0,
             (width, glyph, a(ink)),
             |(width, glyph, ink)| {
+                let _ = width;
                 format!(
-                    "x: {}px; source: \"asset/lt_direct_control/ui/{}\"; color: #{ink:08x};",
-                    if width != PLATE_NARROW {
-                        PLATE_PAD_WIDE
-                    } else {
-                        PLATE_PAD_NARROW
-                    },
+                    "x: {PLATE_PAD}px; source: \"asset/lt_direct_control/ui/{}\"; color: #{ink:08x};",
                     GLYPHS[glyph as usize],
                 )
             },
         );
+        let fill = match (count, self.death_total) {
+            (Some(left), Some(total)) if total > 0 => {
+                Some(1. - left.min(total) as f32 / total as f32)
+            }
+            _ => None,
+        };
         let view = crate::plate_draw::PlateView {
             x: (WIDTH / 2 - width / 2) as f32,
             width: width as f32,
-            back: crate::ui_theme::tone(0x1e1e_1d00 | u32::from(back)),
-            key: key.then(|| (a(0xeeececff), a(0x393939ff))),
+            kind: match plate {
+                Plate::Paused => crate::plate_draw::Kind::Paused,
+                Plate::Dead(_) => crate::plate_draw::Kind::Dead,
+                Plate::Ai => crate::plate_draw::Kind::Ai,
+            },
+            alpha,
+            fill,
+            key,
             cap,
-            count: count.map(|n| (n, a(0xffffffff))),
+            count,
         };
         let origin = ctx.ui_node_rect("ingame").map_or((0., 0.), |r| (r.0, r.1));
         let key_text = self.key.as_ref().map_or("", |k| k.text());
@@ -254,11 +272,12 @@ mod tests {
     fn the_plate_is_centred_under_the_clock_and_clear_of_the_kill_callouts() {
         let plate = plate_template();
         // Lower and bigger (1.3.6): still centred, still clear of the kill callouts.
-        assert!(plate.contains("x: 902px; y: 100px; width: 116px; height: 48px;"));
+        assert!(plate.contains("x: 906px; y: 96px; width: 108px; height: 44px;"));
         assert_eq!(PLATE_Y as f32, crate::plate_draw::PLATE_Y);
         assert_eq!(PLATE_H as f32, crate::plate_draw::PLATE_H);
-        const { assert!(PLATE_Y + PLATE_H < 150) };
-        const { assert!(PLATE_PAD_WIDE * 2 + PLATE_GLYPH + 10 + 36 == PLATE_WIDE) };
+        assert_eq!(PLATE_NARROW as f32, crate::plate_draw::BLOCK);
+        // With the panel's 2 px edge and 4 px shadow.
+        const { assert!(PLATE_Y + PLATE_H + 4 < 150) };
     }
     #[test]
     fn the_plate_widens_with_a_wider_start_key_and_stays_centred() {
@@ -270,8 +289,10 @@ mod tests {
         let plate = crate::plate_draw::PlateView {
             x: (WIDTH / 2 - width / 2) as f32,
             width: width as f32,
-            back: 0x1e1e1dff,
-            key: Some((0xeeececff, 0x393939ff)),
+            kind: crate::plate_draw::Kind::Paused,
+            alpha: 1.,
+            fill: None,
+            key: true,
             cap,
             count: None,
         };
@@ -285,8 +306,14 @@ mod tests {
                 _ => None,
             })
             .collect();
-        // Centred plate; the cap 60 px in, 20 px clear of the right edge.
-        assert!((rects[0].0 + rects[0].2 / 2. - 960.).abs() <= 0.5);
-        assert_eq!(rects[1].0 + rects[1].2 + 20., rects[0].0 + rects[0].2);
+        // The panel's fill (its 6th rectangle, full width) is centred; the
+        // cap is centred in the part right of the colour block.
+        let fill = rects[5];
+        assert!((fill.0 + fill.2 / 2. - 960.).abs() <= 0.5);
+        let cap = rects[8];
+        assert_eq!(cap.2, plate.cap);
+        let left = cap.0 - (fill.0 + crate::plate_draw::BLOCK);
+        let right = fill.0 + fill.2 - (cap.0 + cap.2);
+        assert!((left - right).abs() <= 1. && left >= 10.);
     }
 }

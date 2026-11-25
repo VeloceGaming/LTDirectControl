@@ -334,6 +334,15 @@ addition (not to be copied).
     trait slots and the decision that the post-set clip after a manual set
     cannot be fixed: [investigation-traits.md](investigation-traits.md);
     mock: `design/traits/mock-real-moments.html` (local).
+21. **More cheats** (idea, 2026-11-25; saved, not now, the author). More
+    rows on Settings > Advanced > Cheats, built like the cooldown cheat
+    (one value for all champions, optional per-champion values, "everyone
+    in the match", the HUD glyph, the one-tick refresh buff when turned
+    off). Read from the code: the official interface's buff (`BuffV1`) has
+    move speed, attack speed, range and size (`radius_mult`) values, and
+    `undying`, `cc_immune` and `ignore_wall` switches, so no new hook is
+    needed. Guess: how each behaves in game (a cooldown value of -100
+    froze the cast); each needs a test in a match.
 ## Done
 
 - Performance overhaul (1.6.0, 2026-10-25; seen in game by the author on 0.6.4, 0.6.5 and 0.7.0 Beta 2): typed UI writes, then the HUD strip, state plate, session strip, stats panels and screen effect drawn directly; about 96 fps against 82 on 1.5.3 on the same match, the mod's own work per frame halved. The former item 19 (the A/B with `perf_hide_mod_ui`, the probe `perf_draw_probe`) is recorded in [investigation-direct-draw-hud.md](investigation-direct-draw-hud.md); both switches ship, default off. Accepted as is: the match-start hitch.

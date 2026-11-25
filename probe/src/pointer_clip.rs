@@ -1,6 +1,7 @@
 //! Keeps the pointer inside the game window while the player controls a
 //! running match, so edge scrolling works next to a second monitor. The
-//! clip is the window's client area; it is renewed every frame (the window
+//! clip is the game's picture in the window's client area (never the black
+//! bars of a screen of another shape); it is renewed every frame (the window
 //! may move, and Windows drops a clip when focus changes) and released as
 //! soon as it is not wanted.
 use crate::Logger;
@@ -72,18 +73,23 @@ mod platform {
             }
             let mut rect = Rect::default();
             let mut origin = Point::default();
-            if GetClientRect(window, &mut rect) == 0
-                || ClientToScreen(window, &mut origin) == 0
-                || rect.right <= rect.left
-                || rect.bottom <= rect.top
-            {
+            if GetClientRect(window, &mut rect) == 0 || ClientToScreen(window, &mut origin) == 0 {
                 return false;
             }
+            // The game's picture only: never the black bars of a screen of
+            // another shape, so edge scrolling starts at the picture's edge.
+            let Some((x, y, w, h)) = crate::game_picture::picture(
+                (rect.right - rect.left) as f32,
+                (rect.bottom - rect.top) as f32,
+            ) else {
+                return false;
+            };
+            let (left, top) = (origin.x + x.round() as i32, origin.y + y.round() as i32);
             let area = Rect {
-                left: origin.x,
-                top: origin.y,
-                right: origin.x + (rect.right - rect.left),
-                bottom: origin.y + (rect.bottom - rect.top),
+                left,
+                top,
+                right: left + w.round() as i32,
+                bottom: top + h.round() as i32,
             };
             ClipCursor(&area) != 0
         }

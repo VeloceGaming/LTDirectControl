@@ -1059,6 +1059,16 @@ def verify_sources(profile, root=ROOT):
         assert numbers(declaration(adapter, 'CAMERA_MARGIN_LOADS')) == expected, 'CAMERA_MARGIN_LOADS'
         assert 'crate::camera_margin::repoint(site, *bytes, block + 4 * i)' in adapter
         assert 'crate::camera_margin::values(false)' in adapter
+        # The battlefield window's three loads (1.7.7-dev2), with the offset
+        # of the mod's value each reads.
+        expected = []
+        for op in profile['camera']['battlefield_loads']:
+            expected += [int(op['rva'], 16), *bytes.fromhex(op['bytes']),
+                         int(op['data_rva'], 16), *bytes.fromhex(op['data_bytes']),
+                         op['block_offset']]
+        assert numbers(declaration(adapter, 'BATTLEFIELD_LOADS')) == expected, 'BATTLEFIELD_LOADS'
+        assert 'crate::camera_margin::repoint_load(site, bytes, block + offset)' in adapter
+        assert 'write_battlefield(block, false)' in adapter
         # The snap flag the camera family sets while following (1.7.2-dev8):
         # the update copies it at its start (movzx ebp, byte [rsi + d]), in
         # follow mode skips the easing when it is set (mov edx, [r14]; cmp
@@ -1296,6 +1306,34 @@ def verify(profile_path, executable=DEFAULT_EXE, check_sources=True):
             data = bytes.fromhex(op['data_bytes'])
             assert len(data) == 4 and image.pe.get_data(target, 4) == data, op['name']
             assert struct.unpack('<f', data)[0] == op['game_value'], op['name']
+        # The battlefield window's loads (1.7.7-dev2): the clamp's 9-byte
+        # pand reads the size as a 16-byte operand; the renderer's two 8-byte
+        # movsd read the size and the top. Each a RIP-relative load whose
+        # disp32 ends the instruction, reading the game's two floats. That no
+        # other instruction reads those constants was checked by hand for
+        # 0.7.3 and 0.7.4 (docs/migration-0.7.4.md); re-check on a new version.
+        assert [op['name'] for op in cam['battlefield_loads']] == ['size_clamp', 'size_render', 'top_render']
+        mnemonic = {'size_clamp': ('pand', 9, 0), 'size_render': ('movsd', 8, 0), 'top_render': ('movsd', 8, 16)}
+        for op in cam['battlefield_loads']:
+            rva = int(op['rva'], 16)
+            value = bytes.fromhex(op['bytes'])
+            name, size, block = mnemonic[op['name']]
+            assert len(value) == size and op['offset'] == size - 4, op['name']
+            assert op['block_offset'] == block, op['name']
+            assert image.pe.get_data(rva, size) == value, op['name']
+            ins = list(image.cs.disasm(value, image.base + rva))
+            assert len(ins) == 1 and ins[0].size == size and ins[0].mnemonic == name, op['name']
+            assert ins[0].disp_offset == size - 4, op['name']
+            assert any(o.type == X86_OP_MEM and o.mem.base == X86_REG_RIP for o in ins[0].operands), op['name']
+            target = rva + size + struct.unpack_from('<i', value, size - 4)[0]
+            assert target == int(op['data_rva'], 16), op['name']
+            data = bytes.fromhex(op['data_bytes'])
+            assert len(data) == 8 and image.pe.get_data(target, 8) == data, op['name']
+            assert list(struct.unpack('<2f', data)) == op['game_value'], op['name']
+            if name == 'pand':
+                # The 16-byte operand: the size, then zeros.
+                assert target % 16 == 0 and image.pe.get_data(target + 8, 8) == bytes(8), op['name']
+        assert cam['battlefield_loads'][0]['data_rva'] == cam['battlefield_loads'][1]['data_rva']
     if 'STATS_SITE_0' in profile['anchors']:
         import verify_stat_sites
         verify_stat_sites.verify(profile, image, tables_folder(profile))

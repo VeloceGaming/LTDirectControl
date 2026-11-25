@@ -1,7 +1,7 @@
 //! The HUD motion pass (experimental; design notes "HUD motion pass" and
 //! "HUD motion, second pass", 2026-10-17). Every item of the notes is a
 //! function here named after its letter and number (`a1_purchase_breathe`,
-//! `b2_gold_roll`, `s2_pause_brackets`, ...).
+//! `b2_gold_roll`, ...).
 //!
 //! Pruning: every edit an item made outside this module carries the comment
 //! `motion: <item>` (search for "motion: B5", for example); where an item
@@ -775,39 +775,8 @@ pub fn s1_plate_fade(p: &mut Pass, shown: bool) -> f32 {
     p.motion.tonal("s1", target, S1_FADE)
 }
 
-/// S2's brackets sit this far in from the screen's edges.
-const S2_INSET: f32 = 16.;
-const S2_FADE: f32 = 0.2;
-/// S2 Pause brackets: while the match is paused, four signal-yellow corner
-/// brackets 16 px in from the screen's corners: the minimap frame's tick at
-/// twice its size (legs 23 px), 2 px wide. They fade in over 200 ms tonal
-/// and out on resume; steady while paused. Drawn lines, so they take no
-/// clicks. Called after rendering.
-pub fn s2_pause_brackets(ctx: &mut mod_api_stable::StableClient<'_>, paused: bool) {
-    let alpha = draw_pass(
-        |p| {
-            if p.on {
-                p.motion.tonal("s2", f32::from(u8::from(paused)), S2_FADE)
-            } else {
-                0.
-            }
-        },
-        0.,
-    );
-    if alpha <= 0. {
-        return;
-    }
-    let (x, y, w, h) = ctx.ui_node_rect("ingame").unwrap_or((0., 0., 1920., 1080.));
-    let inset = (
-        x + S2_INSET,
-        y + S2_INSET,
-        w - 2. * S2_INSET,
-        h - 2. * S2_INSET,
-    );
-    for (corner, dir) in corners(inset) {
-        tick(ctx, corner, dir, 2., 0., 2., fade(YELLOW, alpha));
-    }
-}
+// S2 Pause brackets: removed in 1.7.7-dev6 (the author: no yellow frame
+// on the screen's edges while paused).
 
 /// S5's breathing cycle at a severity (0.35 at the low-health threshold, 1
 /// at no health): 3 s at the threshold down to 1 s at near-zero health.

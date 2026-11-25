@@ -46,6 +46,15 @@ As 0.7.3 (docs/migration-0.7.3.md):
   The render-command drop glue and its caller did not move (0x001c6c50);
   its jump table is 0x0403e1d4.
 - **Camera margin floats** (90 and 360): read from the two moved loads.
+- **Battlefield window** (added in 1.7.7-dev2, after this migration): the
+  full-width window (1920, 974) at 0x0429d140 is read only by the camera
+  clamp's `pand` at 0x0239fb04 and the renderer's `movsd` at 0x023a4272;
+  its top (50, 1920) at 0x0429d220 only by the renderer's `movsd` at
+  0x023a427a (a scan of every RIP-relative operand in `.text`). 0.7.3: the
+  same three loads at 0x02761a64, 0x027661d2 and 0x027661da, constants
+  0x042d7ef0 and 0x042d7fc0, also each read only there. Repeat that scan
+  on a new version: a new reader would see the game's values while the
+  renderer and the clamp see the mod's.
 
 ## Checks
 

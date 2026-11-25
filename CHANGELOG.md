@@ -3,6 +3,117 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.7 — 2026-11-26
+
+Release of 1.7.7-dev1 to dev9 below (the author: "test passed" on dev9, and yes to committing it all as a release), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev9 and this build apart from the version number, this entry and `docs/modding.md`. Seen in game by the author on 0.7.4: the full-height battlefield and the island HUD (dev3 to dev6), the top score panel (dev4), the experience strip with the author's level mod's curve (dev5), the Tab panel with logos and series score (dev7), the start panel (dev8, dev9). Not seen: dev1's pointer on a 16:10 screen (the laptop test is still to come), and this DLL on 0.7.3.
+
+- **Full-height battlefield** (dev2): while you control your athlete the battlefield fills the whole screen.
+- **In-match HUD redesign** (dev3 to dev6): panels instead of bars.
+  - **Bottom centre:** skills, items, the next purchase lighting from the bottom as gold covers it, and gold, with level, health and an experience strip.
+  - **Stats wing** beside it.
+  - **Top:** a compact score panel; kills, deaths, assists and minions at the top right.
+  - **Bottom left:** a compact button row.
+  - **Target panel** and **state plate** in the same look.
+  - The panels slide in and out when you take or hand back control.
+- **Tab panel** (dev7): team bands with logos, names with rank and the series score; tighter rows.
+- **Start panel** (dev8, dev9): one row at the bottom centre.
+- **Fixes:** the pointer on screens that are not 16:9 (dev1); a match left mid-way no longer shrinks the next match's battlefield (dev3).
+- **Known issues:** as 1.7.6.
+
+## 1.7.7-dev9 (development) — 2026-11-26
+
+Development build, never for the Workshop. One fix to 1.7.7-dev8 (seen in game by the author: the chooser is good, but Watch showed no eye; "go ahead").
+
+- **Watch's eye:** dev8 asked for the eye glyph in a grey that was never baked (`drawn_glyphs` holds it in one ink), so nothing was drawn. It uses the baked eye now, and while loading a see-through layer dims it. A test checks that every glyph the chooser draws is baked.
+- **Checks:** fmt, clippy with warnings denied, 783 tests; the UI write records made again.
+
+## 1.7.7-dev8 (development) — 2026-11-26
+
+Development build, never for the Workshop. The pre-match chooser in the panel look (design `design/hud/hud-redesign-8.html`, the author: "make the selection thick outline a bit thinner and goes outward so the top left number doesn't get push down. Go ahead."). Seen in game on dev7 by the author: "Test passed" (the Tab panel; it stays as it is).
+
+- **Chooser:** one panel at the bottom centre, its bottom on the island's line (y 1070): five portrait tiles in lane order, Start and Watch, one row of 60 px cells 8 px apart, 12 px from the panel's edge. Each tile has a team-blue frame and its lane's number (Ctrl + 1..5) inside the top left corner; the chosen tile's frame is yellow with a 2 px yellow ring outside the cell. Start is a yellow button with the play glyph and the start key (it widens with the key, the panel with it); Watch a quieter cell after it. While loading, Start shows the hourglass, dimmed, and Watch dims; the tiles stay choosable.
+- **Checks:** fmt, clippy with warnings denied, 782 tests (new: the chooser's row, gaps, padding and the outward ring); the UI write records made again.
+
+## 1.7.7-dev7 (development) — 2026-11-26
+
+Development build, never for the Workshop. Build B: the Tab panel (design `design/hud/hud-redesign-6.html`, with the K/D/A gap closed: the author's option 1; "go ahead and build dev7"), plus two fixes held from dev6's test (seen in game on dev6: the rest works).
+
+- **Tab panel** (`team_draw.rs`, `team_status.rs`): one panel, two team halves (blue left, as the current game has the sides). Each half: a band in the team's colour with its logo (no tile behind it, the author), the name as the game's header writes it (rank included) and the series squares, one per win needed, a won game light. Rows 66 px with no header row: the portrait at its old size in a team-colour frame with the level badge on its corner, K/D/A right-aligned, CS midway between it and the items, the items and gold. Your athlete: a yellow frame, a marker at the row's left edge and a lighter fill. A dead athlete: a dark shade that lifts from the bottom as respawn nears, and the seconds. Everything at the panel's corners is cut like the panel's corners. The words LV, K/D/A, CS, ITEMS and GOLD are gone (their translations too).
+- **Logos:** the team record's logo (`custom:custom_team_logo/<id>` in the author's save), drawn by the game's own logo call into an image node; the team is found by its name in the match record's teams. Log lines `TAB match=…` and `TAB logo …`.
+- **Series score** (`series.rs`): read from each game's result screen (`blue_team`, `blue_set`, `red_team`, `red_set`) and kept by team name for the match's next games; the wins needed from the match record (`need_win`). Log line `SERIES <team> has won <n>`.
+- **Target stats panel:** the portrait at its size before the redesign (the game fits it in 62 x 62), in a 66 px frame centred beside the stats; the panel is 272 wide (dev6's narrower frame let wide portraits show past it).
+- **Shop highlight:** covers the next purchase's column, coin and gold with a few px of room.
+- **Checks:** fmt, clippy with warnings denied, 781 tests (new: no colour crosses the panel's cut corners, CS's equal gaps, the series squares, team-name matching); the UI write records made again.
+
+## 1.7.7-dev6 (development) — 2026-11-26
+
+Development build, never for the Workshop. Fixes to 1.7.7-dev5 from the author's test ("go ahead for dev6"). Seen in game on dev5: the experience table the game reports is the author's level mod's curve (`EXP TABLE`: 150 to 4,200, 18 levels).
+
+- **Pre-match chooser** (lane portraits, start, watch): the screen's centre; it sat where the old bottom band was.
+- **Recall:** no longer drawn on the island (dev5 left its cap and house there); its key works as before.
+- **Button row:** 40 px buttons (34 were hard to click), 290 px wide.
+- **Paused:** no yellow corner brackets on the screen's edges (motion S2 removed, the author).
+- **Gold:** a number too wide for its box gets a smaller size instead of wrapping onto a second line.
+- **Target stats panel:** the portrait's frame is as tall as the four stat rows, the portrait centred in it.
+- **For Build B, read from the log:** the match record never says who won each game (`need_win` only, even in game 3); each game's result screen shows the series score so far (`blue_set`, `red_set`); the game does not save mid-series (the author), so the mod can carry it from game to game. Team logos are the save's custom ones (`custom:custom_team_logo/<id>`), which the game's logo call draws.
+- **Checks:** fmt, clippy with warnings denied, 779 tests; the UI write records made again.
+
+## 1.7.7-dev5 (development) — 2026-11-26
+
+Development build, never for the Workshop. On 1.7.7-dev4 (seen in game by the author: "The rest looks good"), the design round `design/hud/hud-redesign-4.html` (Row A, the author's choice, without Tab and recall), "you can go ahead", plus the reading Build B (the Tab panel) needs.
+
+- **Bottom-left button row:** compact, 34 px buttons on one panel 248 px wide (was 486): pause, AI, camera, settings, then the three vision buttons. The Tab button and the recall hint are gone (their keys work as before). The swap button is 44 px, 10 px above the row. The row rises from below when it appears and whenever it changes between its buttons and the AI phase's Take control button.
+- **One bottom line:** the row, the stats wing and the island all end at screen y 1070.
+- **Target stats panel** (top left): the panel look; a health bar like the island's with the level in its purple block (allies green, enemies team red, an ally at 30 % or less the low-health red), the portrait in a team-colour frame, then the 12 stats.
+- **Experience strip** (`hud_exp.rs`): a 4 px purple strip under the island's health (health 18 px). The total is the game's statistics document's `exp` (seen in game on dev4: 180 at level 2, 444 at level 3); the experience each level needs is read from the active save's game settings (`need_exp`) once per match, so a mod's curve and level cap apply (the author plays with one); full at the cap. A log line `EXP TABLE` records the table read. Guess, to see in game: that a level mod's curve shows in that setting. dev4's `STATS DOCUMENT` log line is gone.
+- **For Build B** (read from the code and the mod's records): the match record holds the series length (`need_win`) and both teams' ids, team records hold each team's logo (the game's `ui_set_team_logo` draws it), and the header's team names read fine; who won each game was not found. One log line per match, `MATCH RECORD` and `TEAM RECORD`, records them in full to look for it.
+- **Checks:** fmt, clippy with warnings denied, 779 tests (new: the experience share); the UI write records made again (row, stats panels, HUD).
+
+## 1.7.7-dev4 (development) — 2026-11-26
+
+Development build, never for the Workshop. Fixes to 1.7.7-dev3 from the author's first look (seen in game on 0.7.4: the second match now fills the screen again; the issues below), "You can go ahead".
+
+- **Stats wing:** it overlapped the bottom-left button panel; it now sits between that panel and the island. The tab that switched it is gone (the author: its key already does).
+- **State plate:** the colour block's left corners were square and showed past the panel's cut corners (seen in game: paused and AI plates); they are cut to match, the respawn fill too.
+- **Top score panel** (`score_bar.rs`): dev3's panel under the game's numbers did not show (seen in game; rejected: drawn at z -10, it sat behind the battlefield) and could not match the design. Now the mod draws the whole panel as designed: it reads the game's kills, gold, objectives and clock from the game's labels every frame, draws them, and shows the game's own icons in image nodes of its own, tinted per side and dimmed while a count is 0. The game's score, kills and clock hide with its team names; its two buff timer boxes stay.
+- **Shop key:** drawn over the next purchase's icon (it was under it).
+- **Experience strip: not yet.** Read from the code: the mod interface gives the level, not experience; the game's settings hold experience per level (`need_exp`), and its overhead bars draw an experience gauge. For the strip, one log line `STATS DOCUMENT` per level (up to 4) records the controlled athlete's statistics document, to see whether it holds experience.
+- **Checks:** fmt, clippy with warnings denied, 778 tests; the UI write records made again (stats wing, plate, shop key).
+
+## 1.7.7-dev3 (development) — 2026-11-26
+
+Development build, never for the Workshop. Build A of the in-match HUD redesign (design `design/hud/hud-redesign-3.html`, accepted by the author; "go ahead for Build A"), on 1.7.7-dev2 (seen in game by the author on 0.7.4: the battlefield shows under the HUD and the kill announcements sit fine, but the extra battlefield took no clicks and the second match lost the full screen). The HUD is now panels ("islands", `hud_look.rs`) instead of full-width bars; everything between them is battlefield.
+
+- **Bottom centre:** one panel with Q, W and R, the item tiles (3 x 2; a column more per two items past six), the next purchase, gold, and the level and health row. A ready skill has a light frame, one that is not ready a dark one. The next purchase is dark and lights from the bottom as the gold covers its price; its frame turns yellow and the shop key shows once it is affordable (the "-396" line is gone; its tooltip stays). Health has a tick each 100 (thicker each 1,000) and turns red at 30 % or less.
+- **Stats wing:** the stats panel left of the island, with a tab between them; a click on the tab switches it as the Stats key does.
+- **Top right:** K/D/A and minions on a panel above the input delay.
+- **Bottom left:** the buttons on one panel; Tab moved next to the vision buttons, recall right after it.
+- **Top** (`score_bar.rs`): the game's 1920-wide bar fades out and its team names, logos and side bars hide; a panel is drawn under the game's own score, kills and clock (the game keeps drawing them). Guess, to see in game: that the panel shows under the numbers (it is drawn at z -10; the game's nodes set no z).
+- **State plate:** a colour block for the state (yellow paused, dark red dead, light while the AI drives), then the key or the respawn seconds; while dead the block fills orange from the bottom as respawn nears (the first count seen is the wait's length).
+- **Switching between the game's HUD and the mod's** (the author: "It need an animation for transition"): the bottom island and the stats wing slide up from below, the top right panel in from the right and the score panel down from above, over 0.22 s, while the game's bar fades. Handing the athlete back slides them out the same way, so for those 0.22 s both HUDs show. Not animated: the battlefield's height (974 and 1080 switch at once), the game's own panels (hidden and shown at once, as before) and the bottom-left button row. Guess: that a bottom-anchored root moves down for a positive y.
+- **Clicks:** only the panels catch clicks; the game's top bar blocks only while the game's own HUD shows.
+- **Tooltips:** above the island, skills' from its left edge, items' from its right edge; the next purchase's ready tag rises above its tile.
+- **Second match fix** (`view.rs`): a match left mid-way keeps running its own viewer in the background, and its reset of the battlefield window won each frame. While a camera lease is held only its viewer writes the window and the camera margins; with none, every viewer resets them as before, and a new session starts with the game's values. The mod's log fits this; that the game draws after every viewer has run is a guess.
+- **For Build B** (the Tab panel): a one-off log line `TEAM PARTS` with what the game's team name, logo and series-pip parts hold.
+- **Checks:** fmt, clippy with warnings denied, 777 tests (new: the island's layout, the next purchase's fill, the slide, the panel shape). The UI write records (`probe/testdata/ui_identity`, `ui_draw`) were made again for the HUD strip, stats panels, session strip and state plate: they change on purpose.
+
+## 1.7.7-dev2 (development) — 2026-11-25
+
+Development build, never for the Workshop. 1.7.7-dev1 (not yet seen in game) plus a first look at a full-height battlefield (the author: "Go ahead with the battlefield dev build, if it proved to be feasible and maintainable"). The HUD is not redesigned yet.
+
+- **Read from the code (0.7.3 and 0.7.4):** in the full-width layout the game draws the battlefield in a fixed 1920 x 974 window at y 50, two constants read by three loads: the renderer's size and top, and the camera update's view clamp. The renderer shows the middle of a 2048-square picture of the world, so 1080 rows fit; the same size also sets the renderer's visible-world bounds.
+- **Now** (`battlefield.rs`, `BATTLEFIELD_LOADS` in each version's `layout.rs`): the camera family points the three loads at the mod's own block, the same technique as the camera margins. While the mod owns the camera the block holds 1920 x 1080 at y 0; otherwise the game's values. The mod's click mapping (`camera_frame`) follows the same window.
+- **First look:** the game's top bar and the mod's band are see-through (60 %) while the battlefield runs under them; they still catch clicks.
+- **Checks:** the verifier checks each load's instruction, its target and the game's floats on both versions; `draft_version.py` carries them. Guess, to see in game: units near the new top and bottom edges, the minimap's view box, and the kill announcements.
+
+## 1.7.7-dev1 (development) — 2026-11-25
+
+Development build, never for the Workshop. 1.7.6 with one fix: the pointer on screens that are not 16:9.
+
+- **Seen in game by the author** (1.7.6 on a 2560 x 1600 laptop): the game keeps its 1920 x 1080 picture and adds black bars above and below; the battlefield is the same. The mod's pointer was off there.
+- **Cause, read from the code:** the mod stretched the whole window onto 1920 x 1080, bars included, so on 2560 x 1600 a point at the picture's top edge read as UI y 54, not 0 (clicks drawn toward the middle, up to about 54 UI units at the top and bottom edges).
+- **Now** (`game_picture.rs`): the picture's place in the window (the largest 16:9 area, centred) maps window pixels to UI units for the pointer (`platform_input::poll`) and the timed presses (`mouse_presses::observe`). On a bar there is no cursor. The pointer lock keeps the pointer on the picture, off the bars (the author's choice), so edge scrolling starts at the picture's edge. Unchanged on 16:9. Guess: bars at the sides of a wider screen, and centred bars.
+
 ## 1.7.6 — 2026-11-25
 
 Release of 1.7.6-dev1 to dev4 below (the author: "Works now, commit this as 1.7.6"), one DLL for game 0.7.3 and 0.7.4, every family on both; 0.7.2 dropped. Nothing changed between dev4 and this build apart from the version number and this entry. Seen in game by the author: the cooldown cheat, its Cheats tab, sliders, glyph and texts (dev2, on 0.7.3), every family on 0.7.4 (dev3), turning the cheat off at once (dev4). Not seen: this DLL on 0.7.3 after dev2.

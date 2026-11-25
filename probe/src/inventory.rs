@@ -1,7 +1,6 @@
 //! Presentation capacity follows the buyer's full native target vector, not
 //! catalogue size, the current number of purchases, or a recognized mod ID.
 pub const READ_LIMIT: usize = 64;
-pub const HUD_COLUMNS: usize = 6;
 pub const TAB_COLUMNS: usize = 10;
 pub const PURCHASE: usize = usize::MAX;
 
@@ -18,13 +17,7 @@ pub fn slots(plan: Option<usize>, owned: usize, retained: Option<usize>) -> usiz
         .max(owned)
         .min(READ_LIMIT)
 }
-pub fn hud_slot(count: usize, index: usize) -> (usize, isize) {
-    let columns = count.clamp(1, HUD_COLUMNS);
-    let rows = count.div_ceil(HUD_COLUMNS);
-    let x = 1390 - columns * 40 + (index % HUD_COLUMNS) * 40;
-    let y = 100 - ((rows.saturating_sub(1) - index / HUD_COLUMNS) * 40) as isize;
-    (x, y)
-}
+// The HUD's tile places: `hud_draw::item_slot`.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -33,8 +26,6 @@ mod tests {
         for n in [4, 5, 6] {
             for owned in 0..=n {
                 assert_eq!(slots(Some(n), owned, None), n);
-                assert_eq!(hud_slot(n, n - 1), (1350, 100));
-                assert_eq!(hud_slot(n, 0).0, 1390 - n * 40);
             }
         }
     }
@@ -45,7 +36,5 @@ mod tests {
         assert_eq!(slots(Some(4), 6, None), 6);
         assert_eq!(slots(None, 0, None), 0);
         assert_eq!(slots(Some(65), 8, None), 8);
-        assert_eq!(hud_slot(8, 6), (1150, 100));
-        assert_eq!(hud_slot(8, 0), (1150, 60));
     }
 }

@@ -519,6 +519,18 @@ pub fn minimap_installed() -> bool {
         false
     }
 }
+/// The battlefield fills the whole screen this frame (`battlefield`): the
+/// camera family holds it while the mod owns the camera.
+pub fn battlefield_full() -> bool {
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    {
+        hooks!(false, battlefield_full())
+    }
+    #[cfg(not(all(windows, target_arch = "x86_64")))]
+    {
+        false
+    }
+}
 /// Patches the athlete stat rules in, once a session, when this game
 /// version supports them. Call only at the title screen, with the setting
 /// On. None when there is nothing to do.

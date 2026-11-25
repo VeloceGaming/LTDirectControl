@@ -12,6 +12,8 @@ pub(crate) struct ClientObservations {
     pub(crate) info: team_info::TeamInfo,
     pub(crate) hud_ui: player_hud::HudUi,
     pub(crate) state_plate: player_hud::StatePlate,
+    /// The top score panel over the full battlefield (1.7.7-dev3).
+    pub(crate) score_bar: score_bar::ScoreBar,
     pub(crate) targeting: platform_input::ChampionOnlyToggle,
     pub(crate) session_ui: session_ui::SessionUi,
     pub(crate) settings_ui: settings_ui::SettingsUi,
@@ -241,6 +243,14 @@ impl Client {
         self.install_once(ctx);
         let scene = ctx.client_scene_kind();
         let battlefield = scene == Some(mod_api_stable::ClientSceneKindV1::InGame);
+        // The series score for the Tab panel (1.7.7-dev7): the match while it
+        // runs, the score from each game's result screen.
+        crate::series::observe(
+            ctx,
+            self.timing.match_key().filter(|_| battlefield),
+            scene == Some(mod_api_stable::ClientSceneKindV1::MatchResult),
+            &self.logger,
+        );
         pointer_clip::update(
             pointer_clip::wanted(
                 settings::current_shared().number("pointer_clip") == 1.,
@@ -421,6 +431,7 @@ impl Client {
                     &o.screen_effect.list,
                     &o.hud_ui.list,
                     &o.state_plate.list,
+                    &o.score_bar.list,
                     &o.stats_ui.list,
                     &o.session_ui.list,
                     &o.team_ui.list,
@@ -457,11 +468,6 @@ impl Client {
         if native_adapter::minimap_installed() {
             minimap::draw_frame(ctx, &self.camera);
         }
-        // motion: S2
-        hud_motion_pass::s2_pause_brackets(
-            ctx,
-            self.timing.phase() == Some(native_timing::Phase::Paused),
-        );
         // motion: S7
         let target_panel = (ctx.ui_visible(stats_ui::TARGET) == Some(true))
             .then(|| ctx.ui_node_rect(&format!("{}.panel", stats_ui::TARGET)))
@@ -923,6 +929,13 @@ impl Client {
                 .state_plate
                 .apply(ctx, phase, plate_snapshot.as_deref(), &self.logger);
             observations.hud_ui.bounds(ctx, hud_bounds);
+            observations.score_bar.apply(
+                ctx,
+                native_adapter::battlefield_full(),
+                self.timing.match_key(),
+                &self.logger,
+            );
+            hud_bounds.extend(observations.score_bar.bounds());
             observations.stats_ui.apply(
                 ctx,
                 battlefield,
@@ -943,6 +956,7 @@ impl Client {
                 } else {
                     Vec::new()
                 };
+                team_ui.match_key = self.timing.match_key();
                 team_ui.apply(
                     ctx,
                     team_active,
@@ -1127,8 +1141,10 @@ impl Client {
         blocked.extend_from_slice(hud_bounds);
         command_blocked.clear();
         command_blocked.extend_from_slice(hud_bounds);
-        for path in [
-            "ingame.header",
+        // The game's top bar is a compact panel over the full battlefield
+        // (`score_bar`, in `hud_bounds`); its full width blocks otherwise.
+        let header = (!native_adapter::battlefield_full()).then_some("ingame.header");
+        for path in header.into_iter().chain([
             "ingame.player_info",
             "ingame.wide_data.camera_buttons",
             "ingame.wide_bottom",
@@ -1137,7 +1153,7 @@ impl Client {
             "ingame.speed_buttons",
             "ingame.strategy_info",
             "ingame.player_detail",
-        ] {
+        ]) {
             let visible = ctx.ui_visible(path) == Some(true)
                 && path
                     .match_indices('.')

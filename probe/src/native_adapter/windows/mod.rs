@@ -61,6 +61,10 @@ pub(in crate::native_adapter) use stats::{
 };
 pub(in crate::native_adapter) use view::reset_session;
 use view::*;
+/// The battlefield fills the whole screen this frame (`battlefield`).
+pub(in crate::native_adapter) fn battlefield_full() -> bool {
+    BATTLEFIELD_FULL.load(Ordering::Acquire)
+}
 
 pub(in crate::native_adapter) fn verified_base() -> Option<usize> {
     PATCHES.get()?;
@@ -368,6 +372,12 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             spots.push((family::CAMERA, *rva, holds(*rva, bytes)));
             spots.push((family::CAMERA, *data, holds(*data, value)));
         }
+        // The battlefield window's three loads and the game's constants
+        // they read (`battlefield`).
+        for (rva, bytes, data, value, _) in &BATTLEFIELD_LOADS {
+            spots.push((family::CAMERA, *rva, holds(*rva, bytes)));
+            spots.push((family::CAMERA, *data, holds(*data, value)));
+        }
         if on(family::OUTLINE) {
             spots.extend(OUTLINE_SITES.iter().map(|(rva, expected)| {
                 (family::OUTLINE, *rva, read_call(base + rva) == *expected)
@@ -529,12 +539,29 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
         } else {
             None
         };
+        // The mod's battlefield window (size, then top), written each frame
+        // by the viewer hook on the client thread; a fresh page, so the
+        // 16-byte operand the clamp reads is aligned.
+        let battlefield = if on(family::CAMERA) {
+            let block = allocate_near(base + BATTLEFIELD_LOADS[0].0)?;
+            write_battlefield(block, false);
+            Some(block)
+        } else {
+            None
+        };
         let mut patches: Vec<(usize, Vec<u8>, Vec<u8>)> = Vec::new();
         if let Some(block) = margins {
             for (i, (rva, bytes, _, _)) in CAMERA_MARGIN_LOADS.iter().enumerate() {
                 let site = base + rva;
                 let patch = crate::camera_margin::repoint(site, *bytes, block + 4 * i)?;
                 patches.push((site, bytes.to_vec(), patch.to_vec()));
+            }
+        }
+        if let Some(block) = battlefield {
+            for (rva, bytes, _, _, offset) in &BATTLEFIELD_LOADS {
+                let site = base + rva;
+                let patch = crate::camera_margin::repoint_load(site, bytes, block + offset)?;
+                patches.push((site, bytes.to_vec(), patch));
             }
         }
         for (_, rva, expected, destination, jump) in &specs {
@@ -667,6 +694,12 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             CAMERA_MARGINS.store(block, Ordering::Release);
             if let Some(shared) = SHARED.get() {
                 shared.logger.write("CAMERA MARGIN installed: the camera update's map margin reads the mod's floats (the game's 90 and 360 unless a takeover session owns the camera)");
+            }
+        }
+        if let Some(block) = battlefield {
+            BATTLEFIELD.store(block, Ordering::Release);
+            if let Some(shared) = SHARED.get() {
+                shared.logger.write("BATTLEFIELD installed: the renderer and the camera clamp read the mod's window (the game's 1920x974 at y 50 unless a takeover session owns the camera, then 1920x1080)");
             }
         }
         OUTLINE_READY.store(on(family::OUTLINE), Ordering::Release);

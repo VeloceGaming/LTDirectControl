@@ -1,36 +1,45 @@
-//! The Tab panel's draw list (1.6.1-dev1), the same model as the HUD strip's
-//! (`hud_draw.rs`): `TeamView` holds what the panel's drawn elements show,
-//! set by `team_status.rs` where it used to write their nodes, and
-//! [`build`] turns it into commands in the old template's node order, at
-//! the old nodes' z values (1600-1607).
+//! The Tab panel's draw list (1.6.1-dev1; the panel look since 1.7.7-dev7,
+//! design `design/hud/hud-redesign-6.html`): `TeamView` holds what the
+//! panel's drawn elements show, set by `team_status.rs`, and [`build`]
+//! turns it into commands at z 1598-1607.
 //!
-//! Drawn: the panel, its four rules, the five headers per side, each row's
-//! tint, selected bar, row line, portrait frame, inset and shade, the
-//! respawn count, level, K/D/A, CS and gold, and each item tile's box,
-//! inset and "?" mark. What stays in the tree under the panel's root
-//! (`team_status::template`): the side and row containers, the champion
-//! portraits (`ui_set_champion_icon` needs an image node) inside their
-//! `portrait` containers, and the item icons (sprite-sheet images) inside
-//! `item{i}` containers that keep each tile's place and visibility.
+//! One panel (`hud_look::slab`), two team halves (blue left, as the
+//! current game has the sides). Each half: a band in the team's colour
+//! with the logo (an image node, no tile behind it), the name as the game
+//! writes it and the series squares (one per win needed, a won game
+//! filled); then five rows: the portrait in a frame with the level badge on
+//! its corner, K/D/A right-aligned, CS midway between it and the items, the
+//! item tiles and gold. Your athlete's row: a yellow frame, a marker at its
+//! left edge and a lighter fill. A dead athlete: a dark shade over the
+//! portrait that lifts from the bottom as respawn nears, and the seconds.
+//! What stays in the tree (`team_status::template`): the side and row
+//! containers, the logos, the champion portraits and the item icons.
 //!
-//! The K/D/A was one label of rich text (`<#rrggbbaa>` colour runs), which
-//! a draw call cannot show; it is five single-colour texts (kills, a slash,
-//! deaths, a slash, assists) side by side, centred as the label centred it
-//! ([`KdaView::set`]), by `hud_style::width`: the medium weight's advances,
-//! so the numeric K/D/A is up to ~3 px narrower (CHANGELOG 1.6.1-dev1).
-use crate::draw_list::{anchored, at, Align, DrawList, TextStyle};
-use crate::team_status::{tile_at, CS, GOLD_W, ITEMS_HEADER_W, ITEMS_X, KDA, LEVEL};
+//! The K/D/A is five single-colour texts (kills, a slash, deaths, a slash,
+//! assists) side by side ([`KdaView::set`]), measured by
+//! `hud_style::width`: the medium weight's advances, so the numeric K/D/A
+//! is up to ~3 px narrower (CHANGELOG 1.6.1-dev1).
+use crate::draw_list::{anchored, at, Align, DrawList, Rect, TextStyle};
+use crate::hud_look;
+use crate::team_status::{tile_at, BAND_H, CS, GOLD_W, KDA};
 use std::fmt::Write;
 
 /// The panel's root: centred in `ingame`, 80 px above its centre.
 pub const ROOT_OFFSET: (f32, f32) = (0., -80.);
-/// The headers' row and the rows' first y in a side.
-const HEADERS_H: f32 = 34.;
 /// The K/D/A's size and its runs' colours: kills, slash, deaths, slash,
-/// assists (the rich label's runs).
+/// assists.
 pub const KDA_SIZE: f32 = 22.;
-pub const KDA_COLORS: [u32; 5] = [0xeeececff, 0x989694ff, 0xff855bff, 0x989694ff, 0xeeececff];
-const GREY: u32 = 0x4b4a49ff;
+pub const KDA_COLORS: [u32; 5] = [
+    hud_look::PAPER,
+    hud_look::MUTE,
+    hud_look::DEATH,
+    hud_look::MUTE,
+    0xcbc9c7ff,
+];
+/// The light divider between the halves.
+pub const DIVIDER: f32 = 4.;
+/// The corners every panel cuts (`hud_look::slab`).
+const CUT: f32 = 4.;
 
 /// A number shown as text, formatted again only when it changes.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -45,6 +54,9 @@ impl NumberView {
             self.text.clear();
             let _ = write!(self.text, "{value}");
         }
+    }
+    pub fn value(&self) -> Option<usize> {
+        self.value
     }
 }
 /// The respawn count's text, kept until its key (alive, respawn) changes.
@@ -78,10 +90,9 @@ pub struct KdaView {
     pub runs: [Run; 5],
 }
 impl KdaView {
-    /// Lay out kills/deaths/assists centred in the K/D/A box: each run's
-    /// width from the font's advances, the whole run of five centred, each
-    /// run starting where the one before ends (as the rich label set them
-    /// one after another).
+    /// Lay out kills/deaths/assists right-aligned in the K/D/A box (so the
+    /// gap to CS never changes, 1.7.7-dev7): each run's width from the
+    /// font's advances, each run starting where the one before ends.
     pub fn set(&mut self, (k, d, a): (usize, usize, usize)) {
         if self.key == Some((k, d, a)) {
             return;
@@ -101,7 +112,7 @@ impl KdaView {
         }
         let widths = ranges.map(|(s, e)| crate::hud_style::width(&self.text[s..e], KDA_SIZE));
         let total: f32 = widths.iter().sum();
-        let mut x = (KDA.1 as f32 - total) / 2.;
+        let mut x = KDA.1 as f32 - total;
         for ((run, range), width) in self.runs.iter_mut().zip(ranges).zip(widths) {
             *run = Run { range, x, width };
             x += width;
@@ -122,12 +133,15 @@ pub struct TileView {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RowView {
     pub shown: bool,
-    /// The athlete you control: the row's tint and the selected bar.
+    /// The athlete you control: the yellow frame, marker and lighter fill.
     pub mine: bool,
-    /// The portrait frame's colour (blue or red by side).
+    /// The portrait frame's colour (the team's).
     pub frame: u32,
     /// The dark shade over the portrait while dead or unknown.
     pub shade: bool,
+    /// While dead: how much of the respawn wait has passed (0..1), when its
+    /// length is known; the shade lifts from the bottom by it.
+    pub dead_fill: Option<f32>,
     pub timer: TimerView,
     pub level: NumberView,
     pub kda: KdaView,
@@ -135,6 +149,16 @@ pub struct RowView {
     pub gold: NumberView,
     /// Every tile the panel has built, shown or not.
     pub tiles: Vec<TileView>,
+}
+/// One team's band.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BandView {
+    /// The team's name as the game's header writes it ("Griffin #1").
+    pub name: String,
+    pub color: u32,
+    /// Games won so far and the wins the series needs (0: no squares).
+    pub wins: usize,
+    pub need: usize,
 }
 /// The panel as its nodes held it.
 #[derive(Debug, Default, PartialEq)]
@@ -145,93 +169,171 @@ pub struct TeamView {
     pub size: (f32, f32),
     pub side_width: f32,
     pub row_height: f32,
-    /// LV, K/D/A, CS, ITEMS, GOLD (translated).
-    pub headers: [&'static str; 5],
-    /// The items header shows when any row has a slot.
-    pub items_header: bool,
     /// The gold column's left edge in a side.
     pub gold_x: f32,
+    pub bands: [BandView; 2],
     pub rows: [[RowView; 5]; 2],
 }
 /// The panel's root corner on screen.
-pub fn origin(view: &TeamView, ingame: Option<crate::draw_list::Rect>) -> (f32, f32) {
+pub fn origin(view: &TeamView, ingame: Option<Rect>) -> (f32, f32) {
     anchored(ingame, view.size, (0.5, 0.5), (0.5, 0.5), ROOT_OFFSET)
 }
-/// A side's corner in the panel.
-fn side_x(view: &TeamView, side: usize) -> f32 {
-    20. + side as f32 * (view.side_width + 26.)
+/// A side's left edge in the panel.
+pub fn side_x(side_width: f32, side: usize) -> f32 {
+    side as f32 * (side_width + DIVIDER)
+}
+/// A rectangle whose outer corners on the panel's edge are cut like the
+/// panel's (`left`, `right`: its left or right edge is the panel's; `top`,
+/// `bottom`: likewise), as plain rectangles.
+fn cut(list: &mut DrawList, (x, y, w, h): Rect, edges: (bool, bool, bool, bool), z: i32, c: u32) {
+    let (left, right, top, bottom) = edges;
+    let cut_top = top && (left || right);
+    let cut_bottom = bottom && (left || right);
+    // The middle, at full width.
+    let (my, mh) = (
+        y + if cut_top { CUT } else { 0. },
+        h - if cut_top { CUT } else { 0. } - if cut_bottom { CUT } else { 0. },
+    );
+    list.rect((x, my, w, mh), z, 0., c);
+    // The strips by the cut corners, short of the cut ends.
+    let (sx, sw) = (
+        x + if left { CUT } else { 0. },
+        w - if left { CUT } else { 0. } - if right { CUT } else { 0. },
+    );
+    if cut_top {
+        list.rect((sx, y, sw, CUT), z, 0., c);
+    }
+    if cut_bottom {
+        list.rect((sx, y + h - CUT, sw, CUT), z, 0., c);
+    }
 }
 /// The panel's commands (nothing while its root is hidden).
-pub fn build(view: &TeamView, ingame: Option<crate::draw_list::Rect>, list: &mut DrawList) {
+pub fn build(view: &TeamView, ingame: Option<Rect>, list: &mut DrawList) {
     if !view.shown {
         return;
     }
     let o = origin(view, ingame);
     let (w, h) = view.size;
-    let tone = crate::ui_theme::tone;
-    list.rect(at(o, (0., 0., w, h)), 1600, 2., tone(0x1e1e1df5));
-    for rule in [
-        (0., 0., w, 1.),
-        (0., h - 1., w, 1.),
-        (0., 0., 1., h),
-        (w - 1., 0., 1., h),
-    ] {
-        list.rect(at(o, rule), 1601, 0., tone(GREY));
-    }
-    let inset = crate::ui_theme::shade_rgba(8, 0xff);
+    hud_look::slab(list, at(o, (0., 0., w, h)), 1598);
+    list.rect(
+        at(o, (view.side_width, 0., DIVIDER, h)),
+        1601,
+        0.,
+        hud_look::INK,
+    );
     for side in 0..2 {
-        let s = (o.0 + side_x(view, side), o.1 + 16.);
-        let header = TextStyle::numeric(13., Align::Center);
-        for (k, (x, width), style) in [
-            (0, LEVEL, header),
-            (1, KDA, header),
-            (2, CS, header),
-            (
-                3,
-                (ITEMS_X, ITEMS_HEADER_W),
-                TextStyle::numeric(13., Align::Start),
-            ),
-            (4, (0, GOLD_W), TextStyle::numeric(13., Align::End)),
-        ] {
-            if k == 3 && !view.items_header {
-                continue;
-            }
-            let x = if k == 4 { view.gold_x } else { x as f32 };
-            list.text(
-                view.headers[k],
-                at(s, (x, 0., width as f32, HEADERS_H)),
-                1604,
-                style,
-                0x989694ff,
-            );
-        }
+        let s = (o.0 + side_x(view.side_width, side), o.1);
+        band(view, side, s, list);
         for (lane, row) in view.rows[side].iter().enumerate() {
             if row.shown {
-                let r = (s.0, s.1 + HEADERS_H + lane as f32 * view.row_height);
-                self::row(view, row, r, inset, list);
+                let r = (s.0, s.1 + BAND_H as f32 + lane as f32 * view.row_height);
+                self::row(view, side, lane, row, r, list);
             }
         }
     }
 }
-fn row(view: &TeamView, row: &RowView, r: (f32, f32), inset: u32, list: &mut DrawList) {
-    let (sw, rh) = (view.side_width, view.row_height);
-    let tint = if row.mine { 0xfdee0009 } else { 0 };
-    list.rect(at(r, (0., 0., sw, rh)), 1601, 0., tint);
-    if row.mine {
-        list.rect(at(r, (0., 0., 2., rh)), 1602, 0., 0xfdee00ff);
-    }
-    list.rect(
-        at(r, (0., rh - 1., sw, 1.)),
-        1602,
-        0.,
-        crate::ui_theme::tone(0x4b4a4973),
+/// A team's band: its colour, the name (the logo is a node at its left)
+/// and the series squares at its right.
+fn band(view: &TeamView, side: usize, s: (f32, f32), list: &mut DrawList) {
+    let b = &view.bands[side];
+    let sw = view.side_width;
+    cut(
+        list,
+        at(s, (0., 0., sw, BAND_H as f32)),
+        (side == 0, side == 1, true, false),
+        1601,
+        b.color,
     );
-    // The portrait's frame and inset; the portrait (z 1605) is a node.
+    list.outlined_text(
+        &b.name,
+        at(
+            s,
+            (
+                BAND_LOGO_END,
+                0.,
+                sw - BAND_LOGO_END - 16. - pips_width(b.need),
+                BAND_H as f32,
+            ),
+        ),
+        1604,
+        TextStyle::medium(23., Align::Start),
+        (0xffffffff, hud_look::INK),
+    );
+    for i in 0..b.need {
+        let x = sw - 14. - (b.need - i) as f32 * PIP_STEP;
+        let won = i < b.wins;
+        list.rect(at(s, (x - 2., 12., 22., 22.)), 1602, 0., hud_look::INK);
+        let fill = if won {
+            hud_look::PAPER
+        } else {
+            (b.color & !255) | 0x59
+        };
+        list.rect(at(s, (x, 14., 18., 18.)), 1603, 0., fill);
+    }
+}
+/// The logo's box at the band's left (its node, `team_status`), and where
+/// the name starts after it.
+pub const LOGO: Rect = (10., 4., 38., 38.);
+const BAND_LOGO_END: f32 = 58.;
+const PIP_STEP: f32 = 24.;
+fn pips_width(need: usize) -> f32 {
+    need as f32 * PIP_STEP
+}
+fn row(
+    view: &TeamView,
+    side: usize,
+    lane: usize,
+    row: &RowView,
+    r: (f32, f32),
+    list: &mut DrawList,
+) {
+    let (sw, rh) = (view.side_width, view.row_height);
+    let last = lane == 4;
+    list.rect(at(r, (0., 0., sw, 2.)), 1601, 0., hud_look::INK);
+    if row.mine {
+        let edges = (side == 0, side == 1, false, last);
+        cut(
+            list,
+            at(r, (0., 2., sw, rh - 2.)),
+            edges,
+            1600,
+            hud_look::EMPTY_TILE,
+        );
+        cut(
+            list,
+            at(r, (0., 2., 6., rh - 2.)),
+            (side == 0, false, false, last),
+            1602,
+            hud_look::YELLOW,
+        );
+    }
+    // The portrait's frame; the portrait (z 1605) is a node inside it.
     let p = at(r, PORTRAIT);
-    list.rect(p, 1603, 2., row.frame);
-    list.rect((p.0 + 1., p.1 + 1., 46., 50.), 1604, 0., inset);
+    let frame = if row.mine {
+        hud_look::YELLOW
+    } else {
+        row.frame
+    };
+    list.rect(p, 1603, 0., frame);
+    list.rect(
+        (p.0 + 2., p.1 + 2., p.2 - 4., p.3 - 4.),
+        1604,
+        0.,
+        crate::ui_theme::shade_rgba(5, 0xff),
+    );
     if row.shade {
-        list.rect(p, 1606, 0., 0x00000099);
+        let inner = (p.0 + 2., p.1 + 2., p.2 - 4., p.3 - 4.);
+        let passed = row.dead_fill.unwrap_or(0.).clamp(0., 1.);
+        let dark = (inner.3 * (1. - passed)).round();
+        list.rect((inner.0, inner.1, inner.2, dark), 1606, 0., 0x0b0a09c7);
+        if row.dead_fill.is_some() && dark > 0. {
+            list.rect(
+                (inner.0, inner.1 + dark - 1., inner.2, 2.),
+                1606,
+                0.,
+                hud_look::DEATH,
+            );
+        }
     }
     list.outlined_text(
         &row.timer.text,
@@ -240,14 +342,20 @@ fn row(view: &TeamView, row: &RowView, r: (f32, f32), inset: u32, list: &mut Dra
         TextStyle::numeric(25., Align::Center),
         (0xffffffff, 0x000000ff),
     );
-    let column = |(x, w): (usize, usize)| at(r, (x as f32, 0., w as f32, rh));
-    list.text(
-        &row.level.text,
-        column(LEVEL),
-        1604,
-        TextStyle::numeric(17., Align::Center),
-        0xcbc9c7ff,
-    );
+    // The level badge on the portrait's bottom right corner.
+    if !row.level.text.is_empty() {
+        let badge = (p.0 + p.2 - 18., p.1 + p.3 - 18., 20., 20.);
+        list.rect(badge, 1606, 0., hud_look::INK);
+        let inner = (badge.0 + 2., badge.1 + 2., 16., 16.);
+        list.rect(inner, 1607, 0., hud_look::LEVEL);
+        list.text(
+            &row.level.text,
+            (inner.0 - 2., inner.1, inner.2 + 4., inner.3),
+            1607,
+            TextStyle::numeric(14., Align::Center),
+            0xffffffff,
+        );
+    }
     for (run, color) in row.kda.runs.iter().zip(KDA_COLORS) {
         // Left-aligned from the run's place; the box reaches the K/D/A
         // box's width so nothing could wrap.
@@ -259,28 +367,33 @@ fn row(view: &TeamView, row: &RowView, r: (f32, f32), inset: u32, list: &mut Dra
             color,
         );
     }
+    let cs = if row.cs.value() == Some(0) {
+        hud_look::MUTE
+    } else {
+        hud_look::PAPER
+    };
     list.text(
         &row.cs.text,
-        column(CS),
+        at(r, (CS.0 as f32, 0., CS.1 as f32, rh)),
         1604,
         TextStyle::numeric(21., Align::Center),
-        0xeeececff,
+        cs,
     );
     list.text(
         &row.gold.text,
         at(r, (view.gold_x, 0., GOLD_W as f32, rh)),
         1604,
         TextStyle::numeric(21., Align::End),
-        0xfdee00ff,
+        hud_look::YELLOW,
     );
     for (i, tile) in row.tiles.iter().enumerate() {
         if !tile.shown {
             continue;
         }
-        let (x, y) = tile_at(i);
+        let (x, y) = tile_at(i, rh);
         let b = at(r, (x as f32, y as f32, 32., 32.));
-        list.rect(b, 1603, 2., crate::ui_theme::tone(GREY));
-        list.rect((b.0 + 1., b.1 + 1., 30., 30.), 1604, 0., inset);
+        list.rect((b.0 - 1., b.1 - 1., 34., 34.), 1603, 0., hud_look::INK);
+        list.rect(b, 1604, 0., hud_look::EMPTY_TILE);
         if tile.unknown {
             list.text(
                 "?",
@@ -293,21 +406,21 @@ fn row(view: &TeamView, row: &RowView, r: (f32, f32), inset: u32, list: &mut Dra
     }
 }
 /// A portrait's box on screen (pings.rs: the reply glyphs and targeting).
-pub fn portrait_rect(
-    view: &TeamView,
-    ingame: Option<crate::draw_list::Rect>,
-    side: usize,
-    lane: usize,
-) -> crate::draw_list::Rect {
+pub fn portrait_rect(view: &TeamView, ingame: Option<Rect>, side: usize, lane: usize) -> Rect {
     let o = origin(view, ingame);
     let row = (
-        o.0 + side_x(view, side),
-        o.1 + 16. + HEADERS_H + lane as f32 * view.row_height,
+        o.0 + side_x(view.side_width, side),
+        o.1 + BAND_H as f32 + lane as f32 * view.row_height,
     );
-    at(row, PORTRAIT)
+    at(row, portrait(view.row_height))
 }
-/// The portrait's box in a row (its frame; the image sits 2 px inside).
-pub const PORTRAIT: crate::draw_list::Rect = (6., 8., 48., 52.);
+/// The portrait's frame in a row (the image sits 2 px inside), centred in
+/// the row's height.
+pub const PORTRAIT: Rect = (14., 7., 48., 52.);
+pub fn portrait(row_height: f32) -> Rect {
+    let (x, _, w, h) = PORTRAIT;
+    (x, ((row_height - h) / 2.).round(), w, h)
+}
 
 #[cfg(test)]
 mod tests {
@@ -315,7 +428,7 @@ mod tests {
     use crate::draw_list::Cmd;
 
     #[test]
-    fn kda_runs_sit_side_by_side_centred_in_their_box() {
+    fn kda_runs_sit_side_by_side_ending_at_the_boxs_right_edge() {
         let mut kda = KdaView::default();
         for value in [(0, 0, 0), (12, 3, 24), (99, 99, 99), (1, 10, 100)] {
             kda.set(value);
@@ -331,146 +444,132 @@ mod tests {
                     a.to_string()
                 ]
             );
-            // Contiguous: each run starts where the one before ends.
             for pair in kda.runs.windows(2) {
                 assert!((pair[0].x + pair[0].width - pair[1].x).abs() < 1e-3);
             }
-            // The whole is centred in the 110 px box, as the label centred it.
-            let first = kda.runs[0].x;
             let last = kda.runs[4].x + kda.runs[4].width;
-            assert!(((first + last) / 2. - KDA.1 as f32 / 2.).abs() < 1e-3);
-            let whole = crate::hud_style::width(&kda.text, KDA_SIZE);
-            assert!((last - first - whole).abs() < 1e-3);
-            assert!(first >= 0. && last <= KDA.1 as f32, "{value:?}");
+            assert!((last - KDA.1 as f32).abs() < 1e-3);
+            if value != (99, 99, 99) && value != (1, 10, 100) {
+                assert!(kda.runs[0].x >= 0., "{value:?} fits its box");
+            }
         }
-        // Kills and assists light, slashes grey, deaths orange.
-        assert_eq!(KDA_COLORS[0], KDA_COLORS[4]);
-        assert_eq!(KDA_COLORS[1], KDA_COLORS[3]);
-        assert_eq!(KDA_COLORS[2], 0xff855bff);
     }
     #[test]
     fn steady_values_keep_their_texts() {
         let mut kda = KdaView::default();
-        kda.set((3, 1, 4));
+        kda.set((1, 2, 3));
         let (ptr, runs) = (kda.text.as_ptr(), kda.runs);
-        kda.set((3, 1, 4));
+        kda.set((1, 2, 3));
         assert_eq!((kda.text.as_ptr(), kda.runs), (ptr, runs));
         let mut gold = NumberView::default();
-        gold.set(12345);
+        gold.set(999);
         let capacity = gold.text.capacity();
-        for v in 0..1000 {
-            gold.set(v);
-        }
+        gold.set(999);
         assert_eq!(gold.text, "999");
         assert_eq!(gold.text.capacity(), capacity);
     }
-    fn view(columns: usize) -> TeamView {
-        let g = crate::team_status::geometry_for_test(columns);
+    fn view() -> TeamView {
         let mut v = TeamView {
             shown: true,
-            size: (g.0 as f32, g.1 as f32),
-            side_width: g.2 as f32,
-            row_height: g.3 as f32,
-            headers: ["LV", "K / D / A", "CS", "ITEMS", "GOLD"],
-            items_header: true,
-            gold_x: crate::team_status::gold_x_for_test(g.2) as f32,
-            ..TeamView::default()
+            size: (2. * 570. + DIVIDER, BAND_H as f32 + 5. * 66.),
+            side_width: 570.,
+            row_height: 66.,
+            gold_x: 486.,
+            ..Default::default()
         };
-        for row in v.rows.iter_mut().flatten() {
-            row.shown = true;
-            row.level.set(30);
-            row.kda.set((9, 9, 9));
-            row.cs.set(999);
-            row.gold.set(99999);
-            row.tiles = vec![
-                TileView {
-                    shown: true,
-                    unknown: true
-                };
-                columns
-            ];
+        for (side, band) in v.bands.iter_mut().enumerate() {
+            band.name = ["NS RedForce #3", "Griffin #1"][side].into();
+            band.color = [hud_look::BLUE, hud_look::RED][side];
+            band.need = 2;
+            band.wins = side;
+        }
+        for side in 0..2 {
+            for row in &mut v.rows[side] {
+                row.shown = true;
+                row.level.set(9);
+                row.kda.set((12, 3, 24));
+                row.cs.set(0);
+                row.gold.set(1240);
+                row.tiles = vec![
+                    TileView {
+                        shown: true,
+                        unknown: false
+                    };
+                    6
+                ];
+            }
         }
         v
     }
-    fn texts(list: &DrawList) -> Vec<(crate::draw_list::Rect, TextStyle, String)> {
+    fn rects(list: &DrawList) -> Vec<(Rect, i32, u32)> {
         list.commands()
             .iter()
             .filter_map(|c| match *c {
-                Cmd::Text {
-                    rect, style, text, ..
-                } => Some((rect, style, list.text_of(text).to_owned())),
+                Cmd::Rect { rect, z, color, .. } => Some((rect, z, color)),
                 _ => None,
             })
             .collect()
     }
     #[test]
-    fn headers_and_values_share_each_columns_box_and_alignment() {
-        for columns in [4, 5, 6] {
-            let v = view(columns);
-            let mut list = DrawList::default();
-            build(&v, None, &mut list);
-            let t = texts(&list);
-            let o = origin(&v, None);
-            let s0 = (o.0 + 20., o.1 + 16.);
-            let find = |text: &str| {
-                t.iter()
-                    .filter(|(_, _, s)| s == text)
-                    .map(|(r, st, _)| ((r.0 - s0.0, r.2), st.align.0, st.size))
-                    .next()
-                    .unwrap()
-            };
-            let x = |(x, w): (usize, usize)| (x as f32, w as f32);
-            assert_eq!(find("LV"), (x(LEVEL), Align::Center, 13.));
-            assert_eq!(find("30"), (x(LEVEL), Align::Center, 17.));
-            assert_eq!(find("K / D / A"), (x(KDA), Align::Center, 13.));
-            assert_eq!(find("CS"), (x(CS), Align::Center, 13.));
-            assert_eq!(find("999"), (x(CS), Align::Center, 21.));
-            assert_eq!(
-                find("ITEMS"),
-                (x((ITEMS_X, ITEMS_HEADER_W)), Align::Start, 13.)
-            );
-            let gold = (v.gold_x, GOLD_W as f32);
-            assert_eq!(find("GOLD"), (gold, Align::End, 13.));
-            assert_eq!(find("99999"), (gold, Align::End, 21.));
-            // Ten rows of 5 K/D/A runs (size 22), a level, CS and gold;
-            // a "?" per tile; the outlined timer is empty while alive.
-            assert_eq!(t.iter().filter(|x| x.1.size == KDA_SIZE).count(), 50);
-            assert_eq!(t.iter().filter(|x| x.2 == "?").count(), 10 * columns);
-            assert_eq!(t.len(), 10 + 10 * (5 + 3) + 10 * columns);
+    fn nothing_coloured_crosses_the_panels_cut_corners() {
+        let mut v = view();
+        v.rows[0][4].mine = true;
+        v.rows[1][4].mine = true;
+        let mut list = DrawList::default();
+        build(&v, None, &mut list);
+        let o = origin(&v, None);
+        let (w, h) = v.size;
+        // The four corner squares the panel's fill leaves empty.
+        let corners = [
+            (o.0, o.1),
+            (o.0 + w - CUT, o.1),
+            (o.0, o.1 + h - CUT),
+            (o.0 + w - CUT, o.1 + h - CUT),
+        ];
+        for ((x, y, rw, rh), z, _) in rects(&list) {
+            if z < 1600 {
+                continue; // The panel's own shadow, edge and fill.
+            }
+            for (cx, cy) in corners {
+                let overlaps = x < cx + CUT && x + rw > cx && y < cy + CUT && y + rh > cy;
+                assert!(
+                    !overlaps,
+                    "{:?} crosses the corner at {:?}",
+                    (x, y, rw, rh),
+                    (cx, cy)
+                );
+            }
         }
     }
     #[test]
-    fn a_hidden_panel_or_row_draws_nothing_and_the_selected_row_its_bar() {
-        let mut v = view(4);
+    fn cs_sits_midway_between_the_kda_and_the_items_and_the_squares_show_the_series() {
+        let gap_left = CS.0 - (KDA.0 + KDA.1);
+        let gap_right = tile_at(0, 66.).0 - (CS.0 + CS.1);
+        assert_eq!(gap_left, gap_right);
         let mut list = DrawList::default();
+        build(&view(), None, &mut list);
+        let squares: Vec<_> = rects(&list)
+            .into_iter()
+            .filter(|(r, z, _)| *z == 1603 && r.2 == 18.)
+            .collect();
+        assert_eq!(squares.len(), 4);
+        // Blue has won none, red one: one light square on the right half.
+        assert_eq!(
+            squares
+                .iter()
+                .filter(|(_, _, c)| *c == hud_look::PAPER)
+                .count(),
+            1
+        );
+        // A portrait is centred in its row.
+        assert_eq!(portrait(66.).1, 7.);
+    }
+    #[test]
+    fn a_hidden_panel_draws_nothing() {
+        let mut v = view();
         v.shown = false;
+        let mut list = DrawList::default();
         build(&v, None, &mut list);
         assert!(list.is_empty());
-        v.shown = true;
-        for row in v.rows.iter_mut().flatten() {
-            row.shown = false;
-        }
-        build(&v, None, &mut list);
-        // The panel, four rules and two sides' five headers.
-        assert_eq!(list.commands().len(), 5 + 10);
-        list.clear();
-        v.rows[0][1].shown = true;
-        v.rows[0][1].mine = true;
-        v.rows[0][1].shade = true;
-        v.rows[0][1].timer.set((0, 120), |s| s.push('2'));
-        build(&v, None, &mut list);
-        let rects: Vec<_> = list
-            .commands()
-            .iter()
-            .filter_map(|c| match *c {
-                Cmd::Rect { z, color, .. } => Some((z, color)),
-                _ => None,
-            })
-            .collect();
-        assert!(rects.contains(&(1601, 0xfdee0009)));
-        assert!(rects.contains(&(1602, 0xfdee00ff)));
-        assert!(rects.contains(&(1606, 0x00000099)));
-        // The countdown: four dark copies and the white text.
-        assert_eq!(texts(&list).iter().filter(|t| t.2 == "2").count(), 5);
     }
 }

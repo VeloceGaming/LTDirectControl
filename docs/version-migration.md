@@ -269,7 +269,7 @@ the rest is open. The order that worked, and what to play for each:
 | Family | Play |
 | --- | --- |
 | Session | Hold at start, start, pause, resume, AI hand-back and reclaim, a full match; game speed normal at 30 and 60 fps |
-| Camera, Minimap | Layout, lock and follow, edge pan, zoom, vision; minimap size, clicks, drag |
+| Camera, Minimap | Layout, lock and follow, edge pan, zoom, vision; the battlefield fills the screen under the top bar and the band, clicks land there; minimap size, clicks, drag. Before building, check that the battlefield window's two constants have no reader besides the three loads in `BATTLEFIELD_LOADS` (scan every RIP-relative operand) |
 | Movement, Combat | Move, attack-move, stop, recall and cancel, attacks, attack cancel, Q/W/R, cast on release |
 | Shop | Open, queue, buy, gold, build, slot count; with an item mod installed |
 | Outline | Hover and target outlines on both teams |
