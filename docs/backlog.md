@@ -193,18 +193,15 @@ addition (not to be copied).
    rebuild was declined as unsafe, and moving the HUD to direct draws
    is a rewrite not worth a 2 % frame gain. The optimisation pass ends
    here by the author's decision.
-9. **Enemy threat info on hover** (idea, 2026-10-12). Hovering an enemy
-   shows which of its skills are on cooldown. Its attack range ring was
-   part of the idea, but the other direct-control mod already has that, so
-   the cooldowns are the part that would be new. Cheat/fun section by the
-   2026-10-15 rule.
+9. **Enemy threat info on hover**: declined 2026-11-21, see Declined.
 10. **Mechanical polish** (ideas, 2026-10-12). Input buffering (the next
     skill is queued during an animation and fires on the first possible
     tick); cast at maximum range when the cursor is beyond a skill's range,
     as a setting; spectate a teammate while dead, with a key to cycle. All
     three lean on the mod's low input delay. 2026-10-15: buffering and
     spectate-while-dead are main features (standard MOBA behaviour); see
-    items 16 and 17.
+    items 16 and 17. **Superseded 2026-11-21 (the author):** input
+    buffering is declined with the casting bar; the other two ideas stay.
 11. **Practice tool** (idea, 2026-10-12). A sandbox toggle: reset
     cooldowns, set gold and level, refill health, spawn a target dummy.
     The no-cooldown test cheat (Home+End) is the start of it; it would also
@@ -229,11 +226,7 @@ addition (not to be copied).
 13. **Ultra rapid fire mode** (idea the user liked, 2026-10-12). A match
     option where everyone has almost no cooldowns; the no-cooldown test
     cheat is most of it. Cheat/fun section.
-14. **Career wall** (idea the user liked, 2026-10-12). A page of the
-    player's manual-control records: kills, pentakills, most-played
-    champion, win streaks. Fits the direction the user named the same day:
-    playing as one athlete, like a sports game's career mode. Lower
-    priority since 2026-10-15: the match itself comes first.
+14. **Career wall**: declined 2026-11-21, see Declined.
 15. **Athlete stat rules in manual matches** (the user's first priority;
     design agreed 2026-10-15, not built). **Superseded 2026-10-21:** built
     and released in 1.3.0 as an experimental setting, Off by default
@@ -297,12 +290,7 @@ addition (not to be copied).
       longer needed, 2026-10-16: 1.2.11 hooks the 11 shape-A floors as
       well, so the margin setting reaches every shot; see the 0.6.4
       investigation, section 7a.)
-16. **Casting bar** (accepted 2026-10-15, with item 10's buffering).
-    A bar under the champion showing the current action's progress with
-    the hit tick marked and a pip for the buffered skill; display only.
-    Guess: skill actions carry the same duration and hit-tick fields the
-    attack hook already reads, to confirm on 0.6.4. What the user finds
-    lacking in today's one-slot, one-second buffer is still to be named.
+16. **Casting bar**: declined 2026-11-21, see Declined.
 17. **Death recap** (2026-10-15). While dead, the damage sources of the
     last few seconds. A standard MOBA feature, so a main feature; pairs
     with spectating a teammate while dead (item 10).
@@ -332,6 +320,17 @@ addition (not to be copied).
     planned: the ready hint A on the HUD strip (corners snap
     onto the next-purchase tile once when the gold first covers it; never
     in base; the yellow breathing stays).
+20. **Traits follow your play** (idea, the author 2026-11-21; on hold, the
+    author is thinking it through). The controlled athlete's real moments
+    in a set (jungle invade, lane intervention, fight join, aggressive or
+    defensive play, read from its real positions and actions) nudge its
+    trait values automatically, at most a few points per set (one feedback
+    click is 6 to 7). Shown and switched on the feedback screen's own panel.
+    Proposed in two stages: detect and show only, then write the values.
+    Open: the rules, the cap, whether unused traits decay. Findings, the
+    trait slots and the decision that the post-set clip after a manual set
+    cannot be fixed: [investigation-traits.md](investigation-traits.md);
+    mock: `design/traits/mock-real-moments.html` (local).
 ## Done
 
 - Performance overhaul (1.6.0, 2026-10-25; seen in game by the author on 0.6.4, 0.6.5 and 0.7.0 Beta 2): typed UI writes, then the HUD strip, state plate, session strip, stats panels and screen effect drawn directly; about 96 fps against 82 on 1.5.3 on the same match, the mod's own work per frame halved. The former item 19 (the A/B with `perf_hide_mod_ui`, the probe `perf_draw_probe`) is recorded in [investigation-direct-draw-hud.md](investigation-direct-draw-hud.md); both switches ship, default off. Accepted as is: the match-start hitch.
@@ -388,6 +387,27 @@ addition (not to be copied).
 - Shop "Vanilla order" option, default on (0.67.0).
 
 ## Declined
+
+- **Enemy threat info on hover, career wall, casting bar and input buffering** (backlog items 9, 14, 16 and part of 10), declined by the author on 2026-11-21 when choosing what follows the shop build plan. The death recap (item 17) stays open, not now. The items as they stood:
+
+  9. **Enemy threat info on hover** (idea, 2026-10-12). Hovering an enemy
+     shows which of its skills are on cooldown. Its attack range ring was
+     part of the idea, but the other direct-control mod already has that, so
+     the cooldowns are the part that would be new. Cheat/fun section by the
+     2026-10-15 rule.
+
+  14. **Career wall** (idea the user liked, 2026-10-12). A page of the
+      player's manual-control records: kills, pentakills, most-played
+      champion, win streaks. Fits the direction the user named the same day:
+      playing as one athlete, like a sports game's career mode. Lower
+      priority since 2026-10-15: the match itself comes first.
+
+  16. **Casting bar** (accepted 2026-10-15, with item 10's buffering).
+      A bar under the champion showing the current action's progress with
+      the hit tick marked and a pip for the buffered skill; display only.
+      Guess: skill actions carry the same duration and hit-tick fields the
+      attack hook already reads, to confirm on 0.6.4. What the user finds
+      lacking in today's one-slot, one-second buffer is still to be named.
 
 - A refactor of the five source files over 3,000 lines (`movement.rs`,
   `abilities.rs`, `player_hud.rs`, `shop_ui.rs`, `skill_preview.rs`) and

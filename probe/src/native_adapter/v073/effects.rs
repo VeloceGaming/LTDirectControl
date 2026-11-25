@@ -1,3 +1,13 @@
+//! Game 0.7.3 (its Steam update of 2026-11-18), carried from 0.7.2 by
+//! tools/draft_version.py, a function map seeded by panic locations, and by
+//! hand (docs/migration-0.7.3.md, 1.7.5-dev6): every family, each value read
+//! again from the 0.7.3 executable. The explanations below were carried with
+//! the values; addresses they name in the text may be an older version's.
+//!
+//! Game 0.7.2 (its Steam update of 2026-11-12). The reader family below
+//! (research builds only) is not carried: `usize::MAX - n` marks an address
+//! not carried (no address can have it), and no profile enables it.
+//!
 //! Game 0.7.1: the skill effects the preview reader recognises.
 //! Not reviewed for 0.7.1: the reader family (research builds only) is off
 //! on this executable, so these are never read. Each holds a distinct value

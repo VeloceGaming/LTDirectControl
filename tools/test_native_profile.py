@@ -91,17 +91,17 @@ class ProfileTest(unittest.TestCase):
     def test_reviewed_profile_cannot_verify_stale_rust_addresses(self):
         # A stale address in a version's tables must be refused even when
         # the rest of the profile matches (see verify_sources).
-        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.1.json').read_text())
+        profile=json.loads((verifier.ROOT/'tools/native_profiles/0.7.3.json').read_text())
         # Every supported game version's tables match its own profile.
         for other in sorted((verifier.ROOT/'tools/native_profiles').glob('*.json')):
             verifier.verify_sources(json.loads(other.read_text()))
         (self.root/'probe/src').mkdir(parents=True,exist_ok=True)
         shutil.copytree(verifier.ROOT/'probe/src/native_adapter',self.root/'probe/src/native_adapter')
         verifier.verify_sources(profile,self.root)
-        path=self.root/'probe/src/native_adapter/v071/layout.rs'
+        path=self.root/'probe/src/native_adapter/v073/layout.rs'
         original=path.read_text()
-        for old,stale in [('WORKER_SITE: usize = 0x9224db','WORKER_SITE: usize = 0x922400'),
-                          ('VIEW_ORIGINAL: usize = 0x90bf70','VIEW_ORIGINAL: usize = 0x90bf00')]:
+        for old,stale in [('WORKER_SITE: usize = 0xc05ac2','WORKER_SITE: usize = 0xc05a00'),
+                          ('VIEW_ORIGINAL: usize = 0xbeb2d0','VIEW_ORIGINAL: usize = 0xbeb200')]:
             self.assertIn(old,original)
             path.write_text(original.replace(old,stale))
             with self.assertRaises(AssertionError):

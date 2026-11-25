@@ -1066,9 +1066,13 @@ def verify_sources(profile, root=ROOT):
         # (mov [rsi + d], cl).
         guards = profile['layout_anchors']
         snap = struct.pack('<I', numbers(declaration(adapter, 'VIEW_FOLLOW_SNAP'))[0])
-        assert guards['VIEW_LAYOUT_FOLLOW_SNAP_READ']['bytes'] == (bytes.fromhex('0fb6ae') + snap).hex()
+        # The registers are the game's choice (ebp, r14 on 0.7.2; ebx, r13 on
+        # 0.7.3): the shape and the field are checked.
+        at = f'{struct.unpack("<I", snap)[0]:#x}'
+        assert masked(bytes.fromhex(guards['VIEW_LAYOUT_FOLLOW_SNAP_READ']['bytes'])) == [f'movzx R, byte ptr [R + {at}]']
         assert guards['VIEW_LAYOUT_FOLLOW_SNAP_WRITE']['bytes'] == (bytes.fromhex('888e') + snap).hex()
-        assert guards['VIEW_LAYOUT_FOLLOW_SNAP_TEST']['bytes'].startswith('418b1683fa01410f94c04408c50f85')
+        test = masked(bytes.fromhex(guards['VIEW_LAYOUT_FOLLOW_SNAP_TEST']['bytes']))
+        assert test[:4] == ['mov R, dword ptr [R]', 'cmp R, 1', 'sete R', 'or R, R'] and test[4].startswith('jne'), test
     anchors = profile['anchors']
     assert json.loads(declaration(identity, 'EXPECTED_SHA')) == profile['executable_sha256']
     assert numbers(declaration(identity, 'PE_TIMESTAMP')) == [int(profile['timestamp'], 16)]
@@ -1183,6 +1187,43 @@ def verify_sources(profile, root=ROOT):
         assert numbers(declaration(preview,name)) == [int(anchors[anchor]['rva'],16)]
 
 
+def verify_outline_setters(profile, image):
+    """The outline's shader parameter setters are the functions the unit
+    renderer calls (docs/version-migration.md: their siblings differ only in
+    stack layout). 1.7.5-dev6 shipped them 1 and 3 bytes into the right
+    functions, with prologue bytes read from those wrong places: the hook
+    stepped aside in game. Both must be function starts the renderer calls."""
+    adapter = adapter_source(profile)
+    renderer = numbers(declaration(adapter, 'OUTLINE_ORIGINAL'))[0]
+    called = set()
+    for i in image.decoded(image.enclosing(renderer)):
+        if i.mnemonic == 'call' and re.fullmatch(r'0x[0-9a-f]+', i.op_str):
+            called.add(int(i.op_str, 16) - image.base)
+    for name in ('OUTLINE_FLOAT_PARAM', 'OUTLINE_COLOR_PARAM'):
+        setter = numbers(declaration(adapter, name))[0]
+        assert setter in called, f'{name} {setter:#x} is not called by the unit renderer {renderer:#x}'
+        assert image.enclosing(setter)[0] == setter, f'{name} {setter:#x} is not a function start'
+
+
+def verify_startup_bytes(profile, image):
+    """Every (address, expected bytes) pair the hooks check when they install
+    (`entries` in windows/mod.rs) holds in this executable. 1.7.5-dev7 gave
+    the outline's float setter the colour setter's prologue (equal on 0.7.2,
+    not on 0.7.3), and the outline stepped aside in game."""
+    adapter = adapter_source(profile)
+    hooks = (ROOT / 'probe/src/native_adapter/windows/mod.rs').read_text(encoding='utf-8')
+    block = hooks[hooks.index('let entries = ['):]
+    block = block[:block.index('];')]
+    pairs = re.findall(r'\(\s*([A-Z_]+)(?:\[(\d)\])?,\s*([A-Z_]+)\.as_slice\(\)\s*\)', block)
+    assert len(pairs) >= 20, pairs
+    for name, index, expected_name in pairs:
+        rva = numbers(declaration(adapter, name))[int(index or 0)]
+        expected = bytes(numbers(declaration(adapter, expected_name)))
+        if rva == 0:
+            continue  # a version without that function (CANCEL_RECALL_EVENT)
+        assert image.pe.get_data(rva, len(expected)) == expected, f'{expected_name} differs at {name} {rva:#x}'
+
+
 def verify(profile_path, executable=DEFAULT_EXE, check_sources=True):
     profile = json.loads(Path(profile_path).read_text())
     if profile.get('schema') != 1 or profile.get('reviewed') is not True:
@@ -1258,6 +1299,10 @@ def verify(profile_path, executable=DEFAULT_EXE, check_sources=True):
     if 'STATS_SITE_0' in profile['anchors']:
         import verify_stat_sites
         verify_stat_sites.verify(profile, image, tables_folder(profile))
+    if check_sources and 'outline' in profile.get('families', ['outline']):
+        verify_outline_setters(profile, image)
+    if check_sources:
+        verify_startup_bytes(profile, image)
     if check_sources:
         verify_sources(profile)
     return profile

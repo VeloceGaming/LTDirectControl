@@ -3,6 +3,42 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.5 — 2026-11-18
+
+Release of 1.7.5-dev1 to dev8 below (the author: "Just 1.7.5 and prepare the release already"), one DLL for game 0.7.2 and 0.7.3, every family on both; 0.7.1 dropped. Nothing changed between dev8 and this build apart from the version number and this entry. Seen in game on 0.7.3 by the author: the shop's build plan band (dev2), My builds (dev3, dev4: save, load, delete, Undo, card drag, the win–loss record from the result screen), the ready hint B (dev5), every family on 0.7.3 (dev6) and the outline (dev8). Not seen: this DLL on 0.7.2 (Steam had already moved to 0.7.3), dev1's Take Serpen answer while a team holds the Morgard buff (the case did not come up), the last-match card on a second match.
+
+- **Shop build plan** (dev2 to dev5): the band (reorder by drag, remove with Undo, prices by position, the HUD's next purchase, gold on the reach line, drag in from the grid, Recommended and saved builds), My builds (six numbered builds per champion, the last match, Load / delete with Undo, win–loss per build, two main stats), the ready hint B on the HUD.
+- **Game 0.7.3** (dev6 to dev8, docs/migration-0.7.3.md): every family carried; the worker hook forwards four arguments; the outline's setters and their prologue fixed in dev7 and dev8.
+- **Verifier:** shape-checked camera snap guards; the outline setters must be functions the unit renderer calls; every install-time byte check must hold in the executable.
+- **Team call** (dev1): the Serpen-or-push rule answered yes during a Take Serpen.
+- **Removed:** game 0.7.1; dev1's map diagnostic (the walk back was another mod, Pro Match Pacing).
+- **Known issues:** as 1.7.4 (a pit call's rows can read declined for a moment; newly signed athletes not selectable until the save is reloaded).
+
+## 1.7.5-dev8 (development) — 2026-11-18
+
+Development build, never for the Workshop. 1.7.5-dev7 with the outline's float setter prologue fixed on 0.7.3. **Seen in game 2026-11-18** (the author, game 0.7.3: "it works fine now"; log: 15 outline sites, families 0x77f).
+
+- **Outline on 0.7.3, second fix:** dev7 still stepped aside (seen in game by the author: "Still halo only"; the log named 0x2f86640). The float and colour setters began with the same bytes on 0.7.2, so the migration scripts gave `OUTLINE_FLOAT_PROLOGUE` the colour setter's 0.7.3 bytes; on 0.7.3 they differ (the float setter saves one register less, `sub rsp, 0x1b0`). It now holds the float setter's own bytes. No other byte pattern had two candidates.
+- **Verifier:** every (address, expected bytes) pair the hooks check when they install (`entries` in `windows/mod.rs`) must hold in the executable (`verify_startup_bytes`); it refuses dev7's tables. 0.7.2 passes it.
+
+## 1.7.5-dev7 (development) — 2026-11-18
+
+Development build, never for the Workshop. 1.7.5-dev6 with the outline fixed on 0.7.3. **Seen in game 2026-11-18** (the author): the outline still stepped aside (fixed in dev8).
+
+- **Outline on 0.7.3:** dev6 placed the two shader parameter setters 1 and 3 bytes into the right functions (`OUTLINE_FLOAT_PARAM` 0x2f86641, `OUTLINE_COLOR_PARAM` 0x2f85b63) and read their prologue bytes there, so the hook found the renderer "changed" and stepped aside to the ground rings (seen in game by the author on 0.7.3). They are 0x2f86640 and 0x2f85b60: the functions the unit renderer (0.99 aligned with 0.7.2's) calls at 0.7.2's call sites, with the same five arguments. The cause was the migration scripts lining up a function's first instruction with the second of its counterpart; no other address had it (all function-start addresses checked).
+- **Verifier:** the outline setters must be function starts the unit renderer calls (`verify_outline_setters`); it refuses dev6's tables.
+
+## 1.7.5-dev6 (development) — 2026-11-18
+
+Development build, never for the Workshop. Game 0.7.3 (Steam, 2026-11-18) supported next to 0.7.2, **every family on both**; 0.7.1 dropped (the author: "a full migration. Nothing can wait."). docs/migration-0.7.3.md is the record. **Seen in game 2026-11-18** (the author, game 0.7.3): everything worked except the outline, which stepped aside to the ground rings (fixed in dev7).
+
+- **`v073/`** in 0.7.1's slot (`hooks!` 1), its profile `tools/native_profiles/0.7.3.json`; `v071/` and `0.7.1.json` removed; `mod.mod_info` needs game 0.7.2 or later.
+- **Carried** by `tools/draft_version.py`, a function map seeded by Rust panic locations (3,119 pairs; 9,197 functions mapped), per-address placement, and by hand: the session worker, camera snap guards, the in-game UI downcast, the outline's 15 sites and drop glue, the 17 item tooltip tables, the skill and item bridge tables, the six AI environment tables, the signal tables, one minimap operand.
+- **Worker hook takes four arguments** (`windows/view.rs`): 0.7.3's frame send passes the sender as two words and the frame in r9. The hook forwards all four registers on both versions and keys the session on the first word.
+- **Verifier** (`tools/verify_native_profile.py`): the camera snap guards are checked by shape with registers masked (0.7.3 keeps the copy in ebx and tests through r13).
+- **Tests:** the inline cancel-recall entry (0x90) and the Assets getter's furthest field (+0x4b8) measured for 0.7.3; the worker hook's forwarding with four arguments.
+- **Not verified:** anything in game on 0.7.3; this DLL on 0.7.2.
+
 ## 1.7.5-dev5 (development) — 2026-11-18
 
 Development build, never for the Workshop. The HUD's ready hint changes from design A to design B (the author: the corners were "not good in game, so perhaps change it to design B", then "go ahead"). Everything else as 1.7.5-dev4. Not seen in game.

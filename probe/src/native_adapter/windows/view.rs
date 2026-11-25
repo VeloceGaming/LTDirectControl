@@ -6,7 +6,11 @@ pub(crate) static ORIGINAL_WORKER: AtomicUsize = AtomicUsize::new(0);
 pub(crate) static ORIGINAL_VIEW: AtomicUsize = AtomicUsize::new(0);
 // Sender::send: output Result pointer, sender pointer, owned frame pointer.
 // The native caller inspects the output memory, not RAX, after return.
-pub(crate) type WorkerFn = unsafe extern "system" fn(usize, usize, usize);
+/// The worker send: (result, sender, ...). 0.7.3 passes the sender as two
+/// words (rdx, r8) and the frame in r9; 0.7.2 the sender in rdx and the frame
+/// in r8. The hook forwards all four registers on both (a fourth is ignored
+/// by 0.7.2's send) and keys the session on rdx only.
+pub(crate) type WorkerFn = unsafe extern "system" fn(usize, usize, usize, usize);
 // Verified: four GP arguments, four stack pointer/usize arguments, then
 // stack f32 dt. Native caller ignores the result (update returns unit).
 pub(crate) type ViewFn =
@@ -358,7 +362,12 @@ pub(crate) unsafe fn prepare_camera(
     }
 }
 
-pub(crate) unsafe extern "system" fn worker_hook(output: usize, sender: usize, frame: usize) {
+pub(crate) unsafe extern "system" fn worker_hook(
+    output: usize,
+    sender: usize,
+    third: usize,
+    fourth: usize,
+) {
     STOP_TICKET.set(None);
     WORKER_ENTRIES.fetch_add(1, Ordering::Relaxed);
     let original: WorkerFn = std::mem::transmute(ORIGINAL_WORKER.load(Ordering::Acquire));
@@ -367,7 +376,7 @@ pub(crate) unsafe extern "system" fn worker_hook(output: usize, sender: usize, f
     crate::perf::worker_thread();
     let tick = crate::perf::time(crate::perf::Section::WorkerSend);
     let send = crate::worker_watch::hook(crate::worker_watch::Step::Send);
-    original(output, sender, frame);
+    original(output, sender, third, fourth);
     drop(send);
     drop(tick);
     let _after = crate::perf::time(crate::perf::Section::WorkerAfterSend);

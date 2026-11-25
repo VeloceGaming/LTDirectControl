@@ -68,7 +68,7 @@ pub(crate) struct BlockStatus {
 macro_rules! hooks {
     ($default:expr, $($call:tt)+) => {
         match ACTIVE.load(Ordering::Acquire) {
-            1 => v071::windows::$($call)+,
+            1 => v073::windows::$($call)+,
             2 => v072::windows::$($call)+,
             _ => $default,
         }
@@ -330,7 +330,7 @@ pub fn arm_stop(
 pub fn capture_trace(label: &str, logger: &Logger) {
     #[cfg(all(windows, target_arch = "x86_64"))]
     hooks!(
-        v071::windows::capture_trace(label, logger),
+        v073::windows::capture_trace(label, logger),
         capture_trace(label, logger)
     );
     #[cfg(not(all(windows, target_arch = "x86_64")))]
@@ -344,7 +344,7 @@ pub fn capture_trace(label: &str, logger: &Logger) {
 pub fn thread_stack(thread: u64) -> Result<Vec<String>, &'static str> {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
-        hooks!(v071::windows::thread_stack(thread), thread_stack(thread))
+        hooks!(v073::windows::thread_stack(thread), thread_stack(thread))
     }
     #[cfg(not(all(windows, target_arch = "x86_64")))]
     {
@@ -356,7 +356,7 @@ pub fn thread_stack(thread: u64) -> Result<Vec<String>, &'static str> {
 pub fn thread_alive(thread: u64) -> bool {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
-        hooks!(v071::windows::thread_alive(thread), thread_alive(thread))
+        hooks!(v073::windows::thread_alive(thread), thread_alive(thread))
     }
     #[cfg(not(all(windows, target_arch = "x86_64")))]
     {
@@ -453,10 +453,10 @@ pub fn install(skip: u32) -> Result<(&'static str, u32), String> {
     #[cfg(all(windows, target_arch = "x86_64"))]
     {
         let sha = FINGERPRINT.get_or_init(host::executable_sha).clone()?;
-        if sha == v071::identity::EXPECTED_SHA {
+        if sha == v073::identity::EXPECTED_SHA {
             ACTIVE.store(1, Ordering::Release);
-            let families = v071::windows::install(&sha, skip)?;
-            Ok((v071::identity::GAME, families))
+            let families = v073::windows::install(&sha, skip)?;
+            Ok((v073::identity::GAME, families))
         } else if sha == v072::identity::EXPECTED_SHA {
             ACTIVE.store(2, Ordering::Release);
             let families = v072::windows::install(&sha, skip)?;
@@ -577,7 +577,7 @@ pub fn reset_session() {
 // `hooks!` and its fingerprint in `install`.
 // (clippy: loading windows/ more than once is the point.)
 #[cfg(all(windows, target_arch = "x86_64"))]
-mod v071 {
+mod v073 {
     use super::*;
     // The live reader's tables: research builds only (stage C).
     #[cfg(feature = "research")]

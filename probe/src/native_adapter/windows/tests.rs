@@ -499,8 +499,8 @@ fn identical_move_does_not_suppress_changed_goals_holds_busy_or_forced_actions()
     assert!(!unsafe { repeated_move(address, 300_000, 400_000, false) });
 }
 static RECEIVED: std::sync::Mutex<Vec<u64>> = std::sync::Mutex::new(Vec::new());
-unsafe extern "system" fn fake_worker(a: usize, b: usize, c: usize) {
-    *RECEIVED.lock().unwrap() = vec![a as u64, b as u64, c as u64];
+unsafe extern "system" fn fake_worker(a: usize, b: usize, c: usize, d: usize) {
+    *RECEIVED.lock().unwrap() = vec![a as u64, b as u64, c as u64, d as u64];
     // Model send's sret output so forwarding verifies output memory too.
     std::ptr::write(a as *mut usize, usize::MAX);
 }
@@ -915,11 +915,11 @@ fn windows_hash_rel32_and_forwarding_abi() {
     assert_eq!(*RECEIVED.lock().unwrap(), vec![11, 22, 33, 44]);
     unsafe {
         let mut sent = 0usize;
-        worker_hook(&mut sent as *mut usize as usize, 22, 33);
+        worker_hook(&mut sent as *mut usize as usize, 22, 33, 44);
         assert_eq!(sent, usize::MAX);
         assert_eq!(
             *RECEIVED.lock().unwrap(),
-            vec![&mut sent as *mut usize as u64, 22, 33]
+            vec![&mut sent as *mut usize as u64, 22, 33, 44]
         );
     }
     let worker_relay = unsafe {
@@ -932,11 +932,11 @@ fn windows_hash_rel32_and_forwarding_abi() {
     let relay_worker: WorkerFn = unsafe { std::mem::transmute(worker_relay) };
     unsafe {
         let mut sent = 0usize;
-        relay_worker(&mut sent as *mut usize as usize, 55, 66);
+        relay_worker(&mut sent as *mut usize as usize, 55, 66, 77);
         assert_eq!(sent, usize::MAX);
         assert_eq!(
             *RECEIVED.lock().unwrap(),
-            vec![&mut sent as *mut usize as u64, 55, 66]
+            vec![&mut sent as *mut usize as u64, 55, 66, 77]
         );
     }
     // SHARED is intentionally absent: passthrough preserves all nine
@@ -1184,9 +1184,15 @@ fn an_inline_cancel_event_is_built_the_way_the_game_builds_it() {
         std::ptr::write_unaligned((list + 0x10) as *mut usize, length + 1);
     }
     unsafe extern "system" fn append_nothing(_: usize, _: usize) {}
-    // The event list's entry: 0x70 bytes on Beta 2, 0x90 on 0.7.0 and 0.7.2
-    // (read from the stop event and the game's own inline builds).
-    assert_eq!((GAME, event.entry), ("0.7.2", 0x90));
+    // The event list's entry: 0x70 bytes on Beta 2, 0x90 on 0.7.0, 0.7.2 and
+    // 0.7.3 (read from the stop event and the game's own inline builds; on
+    // 0.7.3 the move, attack, Q, W and R builders and the stop event are
+    // 0.7.2's instruction for instruction apart from relocations).
+    assert!(
+        matches!(GAME, "0.7.2" | "0.7.3"),
+        "no entry measurement for {GAME}"
+    );
+    assert_eq!(event.entry, 0x90);
     let mut entries = vec![0xabu8; 4 * event.entry];
     let mut list = [4usize, entries.as_mut_ptr() as usize, 1];
     let holder = list.as_mut_ptr() as usize;
@@ -1257,9 +1263,10 @@ fn the_assets_check_covers_the_fields_each_version_reads() {
     // 0.7.0: the getter and its callee are Beta 2's instruction for
     // instruction, so the same fields (docs/migration-0.7.0.md).
     // 0.7.1 and 0.7.2: the getter and its callee are 0.7.0's instruction for
-    // instruction, field offsets included (docs/migration-0.7.2.md).
+    // instruction, field offsets included (docs/migration-0.7.2.md); 0.7.3:
+    // 0.7.2's, the same fields (docs/migration-0.7.3.md).
     let furthest_getter_field = match GAME {
-        "0.7.1" | "0.7.2" => 0x4b8,
+        "0.7.2" | "0.7.3" => 0x4b8,
         other => panic!("no Assets measurement for {other}"),
     };
     let size = TOOLTIP_ASSETS_READ_SIZE;
