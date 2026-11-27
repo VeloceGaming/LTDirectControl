@@ -246,6 +246,12 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
         // its probe lines stay in research builds).
         #[cfg(not(feature = "research"))]
         let enabled = enabled & !family::READERS;
+        // Steering is part of the movement family (`family::STEERING`).
+        let enabled = if enabled & family::MOVEMENT != 0 {
+            enabled | family::STEERING
+        } else {
+            enabled
+        };
         let on = |family: u32| enabled & family != 0;
         if !on(family::SESSION) {
             return Err(
@@ -307,10 +313,10 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             (family::COMBAT, SKILL_QUEUE_ANCHORS[1]),
             (family::COMBAT, SKILL_QUEUE_ANCHORS[2]),
             (
-                family::MOVEMENT,
+                family::STEERING,
                 (STEER_ORIGINAL, STEER_PROLOGUE.as_slice()),
             ),
-            (family::MOVEMENT, (DIRECT_STEP, DIRECT_PROLOGUE.as_slice())),
+            (family::STEERING, (DIRECT_STEP, DIRECT_PROLOGUE.as_slice())),
             (family::COMBAT, (AIM_ORIGINAL, AIM_PROLOGUE.as_slice())),
             (
                 family::OUTLINE,
@@ -383,6 +389,13 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                 (family::OUTLINE, *rva, read_call(base + rva) == *expected)
             }));
         }
+        if on(family::STEERING) {
+            spots.push((
+                family::STEERING,
+                STEER_SITE,
+                read_call(base + STEER_SITE) == STEER_BYTES,
+            ));
+        }
         let (families, taken) =
             crate::native_profile::families_to_install(enabled, &spots).map_err(|rva| {
                 format!("Native entry differs or another mod hooked it (rva {rva:#x}); no hooks installed")
@@ -450,7 +463,7 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                 false,
             ),
             (
-                family::MOVEMENT,
+                family::STEERING,
                 STEER_SITE,
                 STEER_BYTES,
                 steer_hook as *const () as usize,
@@ -502,13 +515,31 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
         }
         let minimap_plan = if on(family::MINIMAP) {
             let constants_address = allocate_near(base + VIEW_SITE)?;
-            let minimap_plan =
-                crate::minimap::native::plan(MINIMAP_PROFILE, base, constants_address)?;
+            // The map-scale numbers: writable, rewritten when the map's size
+            // changes (`refresh_map_edge`), so not in `constants`.
+            let scales_address = allocate_near(base + VIEW_SITE)?;
+            let mut minimap_plan = crate::minimap::native::plan(
+                MINIMAP_PROFILE,
+                base,
+                constants_address,
+                scales_address,
+            )?;
             if !minimap_plan.verify() {
                 return Err(
                     "Minimap operands or shared source constants differ; no hooks installed".into(),
                 );
             }
+            let taken = minimap_plan.take_over();
+            if taken != 0 {
+                if let Some(shared) = SHARED.get() {
+                    shared.logger.write(&format!("MINIMAP took over {taken} map-scale operands another mod had pointed at its own numbers; they follow the map's size (`MAP EDGE`)"));
+                }
+            }
+            let scales =
+                crate::minimap::native::scale_block(&minimap_plan.scales, crate::map_edge::world());
+            std::ptr::copy_nonoverlapping(scales.as_ptr(), scales_address as *mut u8, scales.len());
+            // Published before the patches point at the block.
+            let _ = MINIMAP_SCALES.set((scales_address, minimap_plan.scales.clone()));
             std::ptr::copy_nonoverlapping(
                 minimap_plan.constants.as_ptr(),
                 constants_address as *mut u8,
@@ -627,6 +658,8 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                 },
                 Ordering::Release,
             );
+        }
+        if on(family::STEERING) {
             ORIGINAL_STEER.store(base + STEER_ORIGINAL, Ordering::Release);
             ORIGINAL_DIRECT_STEP.store(base + DIRECT_STEP, Ordering::Release);
         }
@@ -683,12 +716,38 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             if on(family::MINIMAP) {
                 shared.logger.write("MINIMAP installed content=352 padding=4 wide_origin=1564,724 frame=360; native markers/fog/camera/input scaled; private constants read-only");
             }
-            if !taken.is_empty() {
+            let lost = |family: u32| {
+                taken
+                    .iter()
+                    .filter(|(owner, _)| *owner == family)
+                    .map(|(_, rva)| *rva)
+                    .collect::<Vec<_>>()
+            };
+            let outline = lost(family::OUTLINE);
+            if !outline.is_empty() {
                 shared.logger.write(&format!(
-                    "NATIVE OUTLINE stepped aside: another mod changed the unit renderer spots {taken:#x?}; hover and target outlines and the attack-click flash are off (ground rings stand in), every other family installed"
+                    "NATIVE OUTLINE stepped aside: another mod changed the unit renderer spots {outline:#x?}; hover and target outlines and the attack-click flash are off (ground rings stand in), every other family installed"
+                ));
+            }
+            let steering = lost(family::STEERING);
+            if !steering.is_empty() {
+                shared.logger.write(&format!(
+                    "NATIVE STEERING stepped aside: another mod changed the steering spots {steering:#x?}; your champion walks by the game's (or that mod's) pathfinding instead of straight lines, every other family installed"
                 ));
             }
             shared.logger.write(&format!("NATIVE PATCH_READBACK families={families:#x} sites={} worker_rva={WORKER_SITE:x} worker_extra_rvas={:x?} view_delay_rvas={:x?} viewer_rva={VIEW_SITE:x} move_rva={MOVE_SITE:x} input_rva={INPUT_SITE:x} attack_rva={ATTACK_SITE:x} auto_attack_rva={AUTO_ATTACK_SITE:x} skill_rvas={SKILL_SITES:x?} steering_rva={STEER_SITE:x} aim_rva={AIM_SITE:x} outline_sites={} verified=true", patches.len(), WORKER_EXTRA_SITES.iter().map(|(rva, _)| *rva).collect::<Vec<_>>(), VIEW_DELAY_SITES.iter().map(|(rva, _, _)| *rva).collect::<Vec<_>>(), outline_sites.len()));
+        }
+        if on(family::CAMERA) {
+            let held = MAP_EDGE_WRITES.iter().all(|(rva, bytes)| {
+                std::slice::from_raw_parts((base + rva) as *const u8, bytes.len()) == bytes
+            });
+            if held {
+                for (at, (rva, bytes)) in MAP_EDGE_AT.iter().zip(&MAP_EDGE_WRITES) {
+                    at.store(base + rva + bytes.len(), Ordering::Release);
+                }
+            } else if let Some(shared) = SHARED.get() {
+                shared.logger.write("MAP EDGE not read: the game's map-edge instructions differ; the base map's size is used");
+            }
         }
         if let Some(block) = margins {
             CAMERA_MARGINS.store(block, Ordering::Release);

@@ -1,0 +1,1708 @@
+## 0
+## 1
+## 2
+## 3
+## 4
+## 5
+R 924,-23,80,36 997 r=0 #0b0a098c
+R 920,-19,88,28 997 r=0 #0b0a098c
+R 919,-29,82,40 998 r=0 #eeececff
+R 914,-24,92,30 998 r=0 #eeececff
+R 920,-27,80,36 999 r=0 #1c1a18ff
+R 916,-23,88,28 999 r=0 #1c1a18ff
+R 704,-51,520,38 1000 r=0 #0b0a098c
+R 700,-47,528,30 1000 r=0 #0b0a098c
+R 699,-57,522,42 1001 r=0 #eeececff
+R 694,-52,532,32 1001 r=0 #eeececff
+R 700,-55,520,38 1002 r=0 #1c1a18ff
+R 696,-51,528,30 1002 r=0 #1c1a18ff
+R 894,-55,48,38 1003 r=0 #5b73ffff
+R 978,-55,48,38 1003 r=0 #ef6471ff
+T 894,-55,48,38 1005 numeric 28 #ffffffff CC "1"
+T 978,-55,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,-17,88,26 1005 numeric 19 #eeececff CC "00:35"
+T 799,-55,64,38 1005 numeric 19 #eeececff RC "3.3K"
+T 1057,-55,64,38 1005 numeric 19 #eeececff LC "3.1K"
+## 6
+R 924,-9,80,36 997 r=0 #0b0a098c
+R 920,-5,88,28 997 r=0 #0b0a098c
+R 919,-15,82,40 998 r=0 #eeececff
+R 914,-10,92,30 998 r=0 #eeececff
+R 920,-13,80,36 999 r=0 #1c1a18ff
+R 916,-9,88,28 999 r=0 #1c1a18ff
+R 704,-37,520,38 1000 r=0 #0b0a098c
+R 700,-33,528,30 1000 r=0 #0b0a098c
+R 699,-43,522,42 1001 r=0 #eeececff
+R 694,-38,532,32 1001 r=0 #eeececff
+R 700,-41,520,38 1002 r=0 #1c1a18ff
+R 696,-37,528,30 1002 r=0 #1c1a18ff
+R 894,-41,48,38 1003 r=0 #5b73ffff
+R 978,-41,48,38 1003 r=0 #ef6471ff
+T 894,-41,48,38 1005 numeric 28 #ffffffff CC "1"
+T 978,-41,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,-3,88,26 1005 numeric 19 #eeececff CC "00:36"
+T 799,-41,64,38 1005 numeric 19 #eeececff RC "3.4K"
+T 1057,-41,64,38 1005 numeric 19 #eeececff LC "3.1K"
+## 7
+R 924,3,80,36 997 r=0 #0b0a098c
+R 920,7,88,28 997 r=0 #0b0a098c
+R 919,-3,82,40 998 r=0 #eeececff
+R 914,2,92,30 998 r=0 #eeececff
+R 920,-1,80,36 999 r=0 #1c1a18ff
+R 916,3,88,28 999 r=0 #1c1a18ff
+R 704,-25,520,38 1000 r=0 #0b0a098c
+R 700,-21,528,30 1000 r=0 #0b0a098c
+R 699,-31,522,42 1001 r=0 #eeececff
+R 694,-26,532,32 1001 r=0 #eeececff
+R 700,-29,520,38 1002 r=0 #1c1a18ff
+R 696,-25,528,30 1002 r=0 #1c1a18ff
+R 894,-29,48,38 1003 r=0 #5b73ffff
+R 978,-29,48,38 1003 r=0 #ef6471ff
+T 894,-29,48,38 1005 numeric 28 #ffffffff CC "1"
+T 978,-29,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,9,88,26 1005 numeric 19 #eeececff CC "00:37"
+T 799,-29,64,38 1005 numeric 19 #eeececff RC "3.5K"
+T 1057,-29,64,38 1005 numeric 19 #eeececff LC "3.2K"
+## 8
+R 924,13,80,36 997 r=0 #0b0a098c
+R 920,17,88,28 997 r=0 #0b0a098c
+R 919,7,82,40 998 r=0 #eeececff
+R 914,12,92,30 998 r=0 #eeececff
+R 920,9,80,36 999 r=0 #1c1a18ff
+R 916,13,88,28 999 r=0 #1c1a18ff
+R 704,-15,520,38 1000 r=0 #0b0a098c
+R 700,-11,528,30 1000 r=0 #0b0a098c
+R 699,-21,522,42 1001 r=0 #eeececff
+R 694,-16,532,32 1001 r=0 #eeececff
+R 700,-19,520,38 1002 r=0 #1c1a18ff
+R 696,-15,528,30 1002 r=0 #1c1a18ff
+R 894,-19,48,38 1003 r=0 #5b73ffff
+R 978,-19,48,38 1003 r=0 #ef6471ff
+T 894,-19,48,38 1005 numeric 28 #ffffffff CC "1"
+T 978,-19,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,19,88,26 1005 numeric 19 #eeececff CC "00:38"
+T 799,-19,64,38 1005 numeric 19 #eeececff RC "3.5K"
+T 1057,-19,64,38 1005 numeric 19 #eeececff LC "3.2K"
+## 9
+R 924,21,80,36 997 r=0 #0b0a098c
+R 920,25,88,28 997 r=0 #0b0a098c
+R 919,15,82,40 998 r=0 #eeececff
+R 914,20,92,30 998 r=0 #eeececff
+R 920,17,80,36 999 r=0 #1c1a18ff
+R 916,21,88,28 999 r=0 #1c1a18ff
+R 704,-7,520,38 1000 r=0 #0b0a098c
+R 700,-3,528,30 1000 r=0 #0b0a098c
+R 699,-13,522,42 1001 r=0 #eeececff
+R 694,-8,532,32 1001 r=0 #eeececff
+R 700,-11,520,38 1002 r=0 #1c1a18ff
+R 696,-7,528,30 1002 r=0 #1c1a18ff
+R 894,-11,48,38 1003 r=0 #5b73ffff
+R 978,-11,48,38 1003 r=0 #ef6471ff
+T 894,-11,48,38 1005 numeric 28 #ffffffff CC "1"
+T 978,-11,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,27,88,26 1005 numeric 19 #eeececff CC "00:39"
+T 799,-11,64,38 1005 numeric 19 #eeececff RC "3.6K"
+T 1057,-11,64,38 1005 numeric 19 #eeececff LC "3.3K"
+## 10
+R 924,27,80,36 997 r=0 #0b0a098c
+R 920,31,88,28 997 r=0 #0b0a098c
+R 919,21,82,40 998 r=0 #eeececff
+R 914,26,92,30 998 r=0 #eeececff
+R 920,23,80,36 999 r=0 #1c1a18ff
+R 916,27,88,28 999 r=0 #1c1a18ff
+R 704,-1,520,38 1000 r=0 #0b0a098c
+R 700,3,528,30 1000 r=0 #0b0a098c
+R 699,-7,522,42 1001 r=0 #eeececff
+R 694,-2,532,32 1001 r=0 #eeececff
+R 700,-5,520,38 1002 r=0 #1c1a18ff
+R 696,-1,528,30 1002 r=0 #1c1a18ff
+R 894,-5,48,38 1003 r=0 #5b73ffff
+R 978,-5,48,38 1003 r=0 #ef6471ff
+T 894,-5,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,-5,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,33,88,26 1005 numeric 19 #eeececff CC "00:40"
+T 799,-5,64,38 1005 numeric 19 #eeececff RC "3.6K"
+T 1057,-5,64,38 1005 numeric 19 #eeececff LC "3.3K"
+T 792,15,20,18 1005 numeric 15 #eeececff LC "1"
+## 11
+R 924,32,80,36 997 r=0 #0b0a098c
+R 920,36,88,28 997 r=0 #0b0a098c
+R 919,26,82,40 998 r=0 #eeececff
+R 914,31,92,30 998 r=0 #eeececff
+R 920,28,80,36 999 r=0 #1c1a18ff
+R 916,32,88,28 999 r=0 #1c1a18ff
+R 704,4,520,38 1000 r=0 #0b0a098c
+R 700,8,528,30 1000 r=0 #0b0a098c
+R 699,-2,522,42 1001 r=0 #eeececff
+R 694,3,532,32 1001 r=0 #eeececff
+R 700,0,520,38 1002 r=0 #1c1a18ff
+R 696,4,528,30 1002 r=0 #1c1a18ff
+R 894,0,48,38 1003 r=0 #5b73ffff
+R 978,0,48,38 1003 r=0 #ef6471ff
+T 894,0,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,0,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,38,88,26 1005 numeric 19 #eeececff CC "00:41"
+T 799,0,64,38 1005 numeric 19 #eeececff RC "3.7K"
+T 1057,0,64,38 1005 numeric 19 #eeececff LC "3.3K"
+T 792,20,20,18 1005 numeric 15 #eeececff LC "1"
+## 12
+R 924,35,80,36 997 r=0 #0b0a098c
+R 920,39,88,28 997 r=0 #0b0a098c
+R 919,29,82,40 998 r=0 #eeececff
+R 914,34,92,30 998 r=0 #eeececff
+R 920,31,80,36 999 r=0 #1c1a18ff
+R 916,35,88,28 999 r=0 #1c1a18ff
+R 704,7,520,38 1000 r=0 #0b0a098c
+R 700,11,528,30 1000 r=0 #0b0a098c
+R 699,1,522,42 1001 r=0 #eeececff
+R 694,6,532,32 1001 r=0 #eeececff
+R 700,3,520,38 1002 r=0 #1c1a18ff
+R 696,7,528,30 1002 r=0 #1c1a18ff
+R 894,3,48,38 1003 r=0 #5b73ffff
+R 978,3,48,38 1003 r=0 #ef6471ff
+T 894,3,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,3,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,41,88,26 1005 numeric 19 #eeececff CC "00:42"
+T 799,3,64,38 1005 numeric 19 #eeececff RC "3.7K"
+T 1057,3,64,38 1005 numeric 19 #eeececff LC "3.4K"
+T 792,23,20,18 1005 numeric 15 #eeececff LC "1"
+## 13
+R 924,37,80,36 997 r=0 #0b0a098c
+R 920,41,88,28 997 r=0 #0b0a098c
+R 919,31,82,40 998 r=0 #eeececff
+R 914,36,92,30 998 r=0 #eeececff
+R 920,33,80,36 999 r=0 #1c1a18ff
+R 916,37,88,28 999 r=0 #1c1a18ff
+R 704,9,520,38 1000 r=0 #0b0a098c
+R 700,13,528,30 1000 r=0 #0b0a098c
+R 699,3,522,42 1001 r=0 #eeececff
+R 694,8,532,32 1001 r=0 #eeececff
+R 700,5,520,38 1002 r=0 #1c1a18ff
+R 696,9,528,30 1002 r=0 #1c1a18ff
+R 894,5,48,38 1003 r=0 #5b73ffff
+R 978,5,48,38 1003 r=0 #ef6471ff
+T 894,5,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,5,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,43,88,26 1005 numeric 19 #eeececff CC "00:43"
+T 799,5,64,38 1005 numeric 19 #eeececff RC "3.8K"
+T 1057,5,64,38 1005 numeric 19 #eeececff LC "3.4K"
+T 792,25,20,18 1005 numeric 15 #eeececff LC "1"
+## 14
+R 924,39,80,36 997 r=0 #0b0a098c
+R 920,43,88,28 997 r=0 #0b0a098c
+R 919,33,82,40 998 r=0 #eeececff
+R 914,38,92,30 998 r=0 #eeececff
+R 920,35,80,36 999 r=0 #1c1a18ff
+R 916,39,88,28 999 r=0 #1c1a18ff
+R 704,11,520,38 1000 r=0 #0b0a098c
+R 700,15,528,30 1000 r=0 #0b0a098c
+R 699,5,522,42 1001 r=0 #eeececff
+R 694,10,532,32 1001 r=0 #eeececff
+R 700,7,520,38 1002 r=0 #1c1a18ff
+R 696,11,528,30 1002 r=0 #1c1a18ff
+R 894,7,48,38 1003 r=0 #5b73ffff
+R 978,7,48,38 1003 r=0 #ef6471ff
+T 894,7,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,7,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,45,88,26 1005 numeric 19 #eeececff CC "00:44"
+T 799,7,64,38 1005 numeric 19 #eeececff RC "3.8K"
+T 1057,7,64,38 1005 numeric 19 #eeececff LC "3.5K"
+T 792,27,20,18 1005 numeric 15 #eeececff LC "1"
+## 15
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:45"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "3.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 16
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:46"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "3.9K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 17
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:47"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.0K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.6K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 18
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:48"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.0K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.6K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 19
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:49"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.1K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 20
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:50"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.1K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 21
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:51"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 22
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:52"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.8K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 23
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:53"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.8K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 24
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:54"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.3K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.9K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 25
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:55"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.3K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.9K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 26
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:56"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.4K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "3.9K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 27
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:57"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.5K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.0K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 28
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:58"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.5K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.0K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 29
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "1"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "00:59"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.6K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.1K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 30
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:00"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.6K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.1K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 31
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:01"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.7K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.1K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 32
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:02"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.7K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.2K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 33
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:03"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.2K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 34
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:04"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.3K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 35
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:05"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.3K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 36
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:06"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "4.9K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.3K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 37
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:07"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.0K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.4K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 38
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:08"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.0K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.4K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 39
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:09"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.1K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 40
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:10"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.1K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 41
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:11"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 42
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:12"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.6K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 43
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:13"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.6K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 44
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:14"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.3K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 45
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:15"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.3K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 46
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:16"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.4K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 47
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:17"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.5K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.8K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 48
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:18"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.5K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.8K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 49
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:19"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.6K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.9K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "1"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 50
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:20"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.6K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.9K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 51
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:21"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.7K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "4.9K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 52
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:22"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.7K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.0K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 53
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:23"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.0K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 54
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:24"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.1K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 55
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:25"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.8K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.1K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 56
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:26"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.9K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.1K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 57
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:27"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "5.9K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.2K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 58
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:28"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.0K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.2K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 59
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "2"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:29"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.1K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.3K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 60
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:30"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.1K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.3K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 61
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:31"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.3K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 62
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:32"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.4K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 63
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:33"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.2K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.4K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 64
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:34"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.3K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 65
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:35"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.3K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 66
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:36"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.4K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.5K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 67
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:37"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.4K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.6K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 68
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:38"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.5K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.6K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 69
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "4"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:39"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.6K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "1"
+## 70
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:40"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.6K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "2"
+## 71
+R 924,40,80,36 997 r=0 #0b0a098c
+R 920,44,88,28 997 r=0 #0b0a098c
+R 919,34,82,40 998 r=0 #eeececff
+R 914,39,92,30 998 r=0 #eeececff
+R 920,36,80,36 999 r=0 #1c1a18ff
+R 916,40,88,28 999 r=0 #1c1a18ff
+R 704,12,520,38 1000 r=0 #0b0a098c
+R 700,16,528,30 1000 r=0 #0b0a098c
+R 699,6,522,42 1001 r=0 #eeececff
+R 694,11,532,32 1001 r=0 #eeececff
+R 700,8,520,38 1002 r=0 #1c1a18ff
+R 696,12,528,30 1002 r=0 #1c1a18ff
+R 894,8,48,38 1003 r=0 #5b73ffff
+R 978,8,48,38 1003 r=0 #ef6471ff
+T 894,8,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,8,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,46,88,26 1005 numeric 19 #eeececff CC "01:41"
+T 799,8,64,38 1005 numeric 19 #eeececff RC "6.7K"
+T 1057,8,64,38 1005 numeric 19 #eeececff LC "5.7K"
+T 792,28,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,28,20,18 1005 numeric 15 #eeececff LC "2"
+## 72
+R 924,39,80,36 997 r=0 #0b0a098c
+R 920,43,88,28 997 r=0 #0b0a098c
+R 919,33,82,40 998 r=0 #eeececff
+R 914,38,92,30 998 r=0 #eeececff
+R 920,35,80,36 999 r=0 #1c1a18ff
+R 916,39,88,28 999 r=0 #1c1a18ff
+R 704,11,520,38 1000 r=0 #0b0a098c
+R 700,15,528,30 1000 r=0 #0b0a098c
+R 699,5,522,42 1001 r=0 #eeececff
+R 694,10,532,32 1001 r=0 #eeececff
+R 700,7,520,38 1002 r=0 #1c1a18ff
+R 696,11,528,30 1002 r=0 #1c1a18ff
+R 894,7,48,38 1003 r=0 #5b73ffff
+R 978,7,48,38 1003 r=0 #ef6471ff
+T 894,7,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,7,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,45,88,26 1005 numeric 19 #eeececff CC "01:42"
+T 799,7,64,38 1005 numeric 19 #eeececff RC "6.7K"
+T 1057,7,64,38 1005 numeric 19 #eeececff LC "5.8K"
+T 792,27,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,27,20,18 1005 numeric 15 #eeececff LC "2"
+## 73
+R 924,38,80,36 997 r=0 #0b0a098c
+R 920,42,88,28 997 r=0 #0b0a098c
+R 919,32,82,40 998 r=0 #eeececff
+R 914,37,92,30 998 r=0 #eeececff
+R 920,34,80,36 999 r=0 #1c1a18ff
+R 916,38,88,28 999 r=0 #1c1a18ff
+R 704,10,520,38 1000 r=0 #0b0a098c
+R 700,14,528,30 1000 r=0 #0b0a098c
+R 699,4,522,42 1001 r=0 #eeececff
+R 694,9,532,32 1001 r=0 #eeececff
+R 700,6,520,38 1002 r=0 #1c1a18ff
+R 696,10,528,30 1002 r=0 #1c1a18ff
+R 894,6,48,38 1003 r=0 #5b73ffff
+R 978,6,48,38 1003 r=0 #ef6471ff
+T 894,6,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,6,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,44,88,26 1005 numeric 19 #eeececff CC "01:43"
+T 799,6,64,38 1005 numeric 19 #eeececff RC "6.8K"
+T 1057,6,64,38 1005 numeric 19 #eeececff LC "5.8K"
+T 792,26,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,26,20,18 1005 numeric 15 #eeececff LC "2"
+## 74
+R 924,36,80,36 997 r=0 #0b0a098c
+R 920,40,88,28 997 r=0 #0b0a098c
+R 919,30,82,40 998 r=0 #eeececff
+R 914,35,92,30 998 r=0 #eeececff
+R 920,32,80,36 999 r=0 #1c1a18ff
+R 916,36,88,28 999 r=0 #1c1a18ff
+R 704,8,520,38 1000 r=0 #0b0a098c
+R 700,12,528,30 1000 r=0 #0b0a098c
+R 699,2,522,42 1001 r=0 #eeececff
+R 694,7,532,32 1001 r=0 #eeececff
+R 700,4,520,38 1002 r=0 #1c1a18ff
+R 696,8,528,30 1002 r=0 #1c1a18ff
+R 894,4,48,38 1003 r=0 #5b73ffff
+R 978,4,48,38 1003 r=0 #ef6471ff
+T 894,4,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,4,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,42,88,26 1005 numeric 19 #eeececff CC "01:44"
+T 799,4,64,38 1005 numeric 19 #eeececff RC "6.8K"
+T 1057,4,64,38 1005 numeric 19 #eeececff LC "5.9K"
+T 792,24,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,24,20,18 1005 numeric 15 #eeececff LC "2"
+## 75
+R 924,32,80,36 997 r=0 #0b0a098c
+R 920,36,88,28 997 r=0 #0b0a098c
+R 919,26,82,40 998 r=0 #eeececff
+R 914,31,92,30 998 r=0 #eeececff
+R 920,28,80,36 999 r=0 #1c1a18ff
+R 916,32,88,28 999 r=0 #1c1a18ff
+R 704,4,520,38 1000 r=0 #0b0a098c
+R 700,8,528,30 1000 r=0 #0b0a098c
+R 699,-2,522,42 1001 r=0 #eeececff
+R 694,3,532,32 1001 r=0 #eeececff
+R 700,0,520,38 1002 r=0 #1c1a18ff
+R 696,4,528,30 1002 r=0 #1c1a18ff
+R 894,0,48,38 1003 r=0 #5b73ffff
+R 978,0,48,38 1003 r=0 #ef6471ff
+T 894,0,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,0,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,38,88,26 1005 numeric 19 #eeececff CC "01:45"
+T 799,0,64,38 1005 numeric 19 #eeececff RC "6.8K"
+T 1057,0,64,38 1005 numeric 19 #eeececff LC "5.9K"
+T 792,20,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,20,20,18 1005 numeric 15 #eeececff LC "2"
+## 76
+R 924,28,80,36 997 r=0 #0b0a098c
+R 920,32,88,28 997 r=0 #0b0a098c
+R 919,22,82,40 998 r=0 #eeececff
+R 914,27,92,30 998 r=0 #eeececff
+R 920,24,80,36 999 r=0 #1c1a18ff
+R 916,28,88,28 999 r=0 #1c1a18ff
+R 704,0,520,38 1000 r=0 #0b0a098c
+R 700,4,528,30 1000 r=0 #0b0a098c
+R 699,-6,522,42 1001 r=0 #eeececff
+R 694,-1,532,32 1001 r=0 #eeececff
+R 700,-4,520,38 1002 r=0 #1c1a18ff
+R 696,0,528,30 1002 r=0 #1c1a18ff
+R 894,-4,48,38 1003 r=0 #5b73ffff
+R 978,-4,48,38 1003 r=0 #ef6471ff
+T 894,-4,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-4,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,34,88,26 1005 numeric 19 #eeececff CC "01:46"
+T 799,-4,64,38 1005 numeric 19 #eeececff RC "6.9K"
+T 1057,-4,64,38 1005 numeric 19 #eeececff LC "5.9K"
+T 792,16,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,16,20,18 1005 numeric 15 #eeececff LC "2"
+## 77
+R 924,22,80,36 997 r=0 #0b0a098c
+R 920,26,88,28 997 r=0 #0b0a098c
+R 919,16,82,40 998 r=0 #eeececff
+R 914,21,92,30 998 r=0 #eeececff
+R 920,18,80,36 999 r=0 #1c1a18ff
+R 916,22,88,28 999 r=0 #1c1a18ff
+R 704,-6,520,38 1000 r=0 #0b0a098c
+R 700,-2,528,30 1000 r=0 #0b0a098c
+R 699,-12,522,42 1001 r=0 #eeececff
+R 694,-7,532,32 1001 r=0 #eeececff
+R 700,-10,520,38 1002 r=0 #1c1a18ff
+R 696,-6,528,30 1002 r=0 #1c1a18ff
+R 894,-10,48,38 1003 r=0 #5b73ffff
+R 978,-10,48,38 1003 r=0 #ef6471ff
+T 894,-10,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-10,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,28,88,26 1005 numeric 19 #eeececff CC "01:47"
+T 799,-10,64,38 1005 numeric 19 #eeececff RC "6.9K"
+T 1057,-10,64,38 1005 numeric 19 #eeececff LC "6.0K"
+T 792,10,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,10,20,18 1005 numeric 15 #eeececff LC "2"
+## 78
+R 924,15,80,36 997 r=0 #0b0a098c
+R 920,19,88,28 997 r=0 #0b0a098c
+R 919,9,82,40 998 r=0 #eeececff
+R 914,14,92,30 998 r=0 #eeececff
+R 920,11,80,36 999 r=0 #1c1a18ff
+R 916,15,88,28 999 r=0 #1c1a18ff
+R 704,-13,520,38 1000 r=0 #0b0a098c
+R 700,-9,528,30 1000 r=0 #0b0a098c
+R 699,-19,522,42 1001 r=0 #eeececff
+R 694,-14,532,32 1001 r=0 #eeececff
+R 700,-17,520,38 1002 r=0 #1c1a18ff
+R 696,-13,528,30 1002 r=0 #1c1a18ff
+R 894,-17,48,38 1003 r=0 #5b73ffff
+R 978,-17,48,38 1003 r=0 #ef6471ff
+T 894,-17,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-17,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,21,88,26 1005 numeric 19 #eeececff CC "01:48"
+T 799,-17,64,38 1005 numeric 19 #eeececff RC "7.0K"
+T 1057,-17,64,38 1005 numeric 19 #eeececff LC "6.0K"
+T 792,3,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,3,20,18 1005 numeric 15 #eeececff LC "2"
+## 79
+R 924,5,80,36 997 r=0 #0b0a098c
+R 920,9,88,28 997 r=0 #0b0a098c
+R 919,-1,82,40 998 r=0 #eeececff
+R 914,4,92,30 998 r=0 #eeececff
+R 920,1,80,36 999 r=0 #1c1a18ff
+R 916,5,88,28 999 r=0 #1c1a18ff
+R 704,-23,520,38 1000 r=0 #0b0a098c
+R 700,-19,528,30 1000 r=0 #0b0a098c
+R 699,-29,522,42 1001 r=0 #eeececff
+R 694,-24,532,32 1001 r=0 #eeececff
+R 700,-27,520,38 1002 r=0 #1c1a18ff
+R 696,-23,528,30 1002 r=0 #1c1a18ff
+R 894,-27,48,38 1003 r=0 #5b73ffff
+R 978,-27,48,38 1003 r=0 #ef6471ff
+T 894,-27,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-27,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,11,88,26 1005 numeric 19 #eeececff CC "01:49"
+T 799,-27,64,38 1005 numeric 19 #eeececff RC "7.1K"
+T 1057,-27,64,38 1005 numeric 19 #eeececff LC "6.1K"
+T 792,-7,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,-7,20,18 1005 numeric 15 #eeececff LC "2"
+## 80
+R 924,-6,80,36 997 r=0 #0b0a098c
+R 920,-2,88,28 997 r=0 #0b0a098c
+R 919,-12,82,40 998 r=0 #eeececff
+R 914,-7,92,30 998 r=0 #eeececff
+R 920,-10,80,36 999 r=0 #1c1a18ff
+R 916,-6,88,28 999 r=0 #1c1a18ff
+R 704,-34,520,38 1000 r=0 #0b0a098c
+R 700,-30,528,30 1000 r=0 #0b0a098c
+R 699,-40,522,42 1001 r=0 #eeececff
+R 694,-35,532,32 1001 r=0 #eeececff
+R 700,-38,520,38 1002 r=0 #1c1a18ff
+R 696,-34,528,30 1002 r=0 #1c1a18ff
+R 894,-38,48,38 1003 r=0 #5b73ffff
+R 978,-38,48,38 1003 r=0 #ef6471ff
+T 894,-38,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-38,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,0,88,26 1005 numeric 19 #eeececff CC "01:50"
+T 799,-38,64,38 1005 numeric 19 #eeececff RC "7.1K"
+T 1057,-38,64,38 1005 numeric 19 #eeececff LC "6.1K"
+T 792,-18,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,-18,20,18 1005 numeric 15 #eeececff LC "2"
+## 81
+R 924,-20,80,36 997 r=0 #0b0a098c
+R 920,-16,88,28 997 r=0 #0b0a098c
+R 919,-26,82,40 998 r=0 #eeececff
+R 914,-21,92,30 998 r=0 #eeececff
+R 920,-24,80,36 999 r=0 #1c1a18ff
+R 916,-20,88,28 999 r=0 #1c1a18ff
+R 704,-48,520,38 1000 r=0 #0b0a098c
+R 700,-44,528,30 1000 r=0 #0b0a098c
+R 699,-54,522,42 1001 r=0 #eeececff
+R 694,-49,532,32 1001 r=0 #eeececff
+R 700,-52,520,38 1002 r=0 #1c1a18ff
+R 696,-48,528,30 1002 r=0 #1c1a18ff
+R 894,-52,48,38 1003 r=0 #5b73ffff
+R 978,-52,48,38 1003 r=0 #ef6471ff
+T 894,-52,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-52,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,-14,88,26 1005 numeric 19 #eeececff CC "01:51"
+T 799,-52,64,38 1005 numeric 19 #eeececff RC "7.2K"
+T 1057,-52,64,38 1005 numeric 19 #eeececff LC "6.1K"
+T 792,-32,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,-32,20,18 1005 numeric 15 #eeececff LC "2"
+## 82
+R 924,-36,80,36 997 r=0 #0b0a098c
+R 920,-32,88,28 997 r=0 #0b0a098c
+R 919,-42,82,40 998 r=0 #eeececff
+R 914,-37,92,30 998 r=0 #eeececff
+R 920,-40,80,36 999 r=0 #1c1a18ff
+R 916,-36,88,28 999 r=0 #1c1a18ff
+R 704,-64,520,38 1000 r=0 #0b0a098c
+R 700,-60,528,30 1000 r=0 #0b0a098c
+R 699,-70,522,42 1001 r=0 #eeececff
+R 694,-65,532,32 1001 r=0 #eeececff
+R 700,-68,520,38 1002 r=0 #1c1a18ff
+R 696,-64,528,30 1002 r=0 #1c1a18ff
+R 894,-68,48,38 1003 r=0 #5b73ffff
+R 978,-68,48,38 1003 r=0 #ef6471ff
+T 894,-68,48,38 1005 numeric 28 #ffffffff CC "5"
+T 978,-68,48,38 1005 numeric 28 #ffffffff CC "3"
+T 916,-30,88,26 1005 numeric 19 #eeececff CC "01:52"
+T 799,-68,64,38 1005 numeric 19 #eeececff RC "7.2K"
+T 1057,-68,64,38 1005 numeric 19 #eeececff LC "6.2K"
+T 792,-48,20,18 1005 numeric 15 #eeececff LC "2"
+T 1170,-48,20,18 1005 numeric 15 #eeececff LC "2"
+## 83
+## 84
+## 85
+## 86
+## 87
+## 88
+## 89

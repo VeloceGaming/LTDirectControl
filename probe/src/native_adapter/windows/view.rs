@@ -219,6 +219,38 @@ pub(crate) unsafe fn set_free_config(config: usize, at: (f32, f32)) {
     std::ptr::write_unaligned((config + CONFIG_CAMERA + 4) as *mut f32, x);
     std::ptr::write_unaligned((config + CONFIG_CAMERA + 8) as *mut f32, y);
 }
+/// The addresses of the game's two map-edge numbers (`MAP_EDGE_WRITES`),
+/// once the camera family is installed and their instructions held the
+/// expected bytes.
+pub(crate) static MAP_EDGE_AT: [AtomicUsize; 2] = [AtomicUsize::new(0), AtomicUsize::new(0)];
+/// The minimap's writable map-scale block and its reviewed values, once the
+/// minimap family is installed (`minimap::native::scale_block`).
+pub(crate) static MINIMAP_SCALES: OnceLock<(usize, Vec<[f32; 4]>)> = OnceLock::new();
+/// Reads the game's map edge (`map_edge`). Another mod may change the
+/// numbers at any time before a match (Summoner's Rift does when it
+/// loads), so it is read every frame: two reads of the game's code.
+unsafe fn refresh_map_edge(shared: &Shared) {
+    let [a, b] = [&MAP_EDGE_AT[0], &MAP_EDGE_AT[1]].map(|at| at.load(Ordering::Acquire));
+    if a == 0 || b == 0 {
+        return;
+    }
+    let [x, y] = [a, b].map(|at| std::ptr::read_volatile(at as *const i32));
+    // A square map: both numbers agree, or neither is believed.
+    if x != y || x <= 0 {
+        return;
+    }
+    if crate::map_edge::set(x as u64) {
+        if let Some((block, scales)) = MINIMAP_SCALES.get() {
+            let bytes = crate::minimap::native::scale_block(scales, crate::map_edge::world());
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), *block as *mut u8, bytes.len());
+        }
+        shared.logger.write(&format!(
+            "MAP EDGE world={} (base {}): clicks, minimap, aim and pings use it; the mod's wall grid only on the base map",
+            crate::map_edge::world(),
+            crate::map_edge::BASE
+        ));
+    }
+}
 /// The address of the mod's two camera margin floats, once the camera
 /// family is installed (`camera_margin`).
 pub(crate) static CAMERA_MARGINS: AtomicUsize = AtomicUsize::new(0);
@@ -271,6 +303,61 @@ pub(crate) unsafe fn set_battlefield(owned: bool) {
         write_battlefield(block, owned);
     }
 }
+/// `set_free_config`, remembered for `recentre_at_border`.
+unsafe fn keep_free(config: usize, at: (f32, f32)) {
+    set_free_config(config, at);
+    if let Ok(mut target) = FREE_TARGET.lock() {
+        *target = Some(crate::camera::on_map(at));
+    }
+}
+/// The followed champion's entity id for this viewer update (0: none).
+static FOLLOW_ACTOR: AtomicUsize = AtomicUsize::new(0);
+/// The free camera's centre the mod set for this viewer update.
+static FREE_TARGET: std::sync::Mutex<Option<(f32, f32)>> = std::sync::Mutex::new(None);
+/// After the viewer update, while the mod drives the camera: the camera
+/// where the mod put it. A map mod may clamp the camera to its map after
+/// the game's update (2026-11-27: Summoner's Rift keeps the whole view on
+/// its map, and writes the clamped centre into the free camera's target),
+/// which undoes the mod's margin (`camera_margin`): a locked camera left
+/// the champion off centre along every border, and unlocking snapped the
+/// camera back. A free centre the mod set is put back, with the target.
+/// Following, only an axis on which the champion stands within half a view
+/// of the border is set, from his drawn position (`sprite_draw`: the last
+/// frame's drawing, one frame behind); elsewhere the game's own follow is
+/// left as it is. On the base map both writes change nothing.
+pub(crate) unsafe fn recentre_at_border(view: usize, config: usize) {
+    let free = FREE_TARGET.lock().ok().and_then(|mut t| t.take());
+    if let Some((x, y)) = free {
+        std::ptr::write_unaligned((view + 0x114) as *mut f32, x);
+        std::ptr::write_unaligned((view + 0x118) as *mut f32, y);
+        if std::ptr::read_unaligned((config + CONFIG_CAMERA) as *const u32) == 1 {
+            std::ptr::write_unaligned((config + CONFIG_CAMERA + 4) as *mut f32, x);
+            std::ptr::write_unaligned((config + CONFIG_CAMERA + 8) as *mut f32, y);
+        }
+    }
+    let actor = FOLLOW_ACTOR.swap(0, Ordering::Relaxed);
+    if actor == 0 {
+        return;
+    }
+    let Some(frame) = camera_frame(view, config) else {
+        return;
+    };
+    let Some((drawn, _)) = crate::native_adapter::sprite_draw(actor) else {
+        return;
+    };
+    let half = (
+        frame.viewport.w / 2. * frame.extent.0 / 2048.,
+        frame.viewport.h / 2. * frame.extent.1 / 2048.,
+    );
+    let edge = crate::map_edge::units();
+    let near = |v: f32, half: f32| v.is_finite() && (v < half + 1. || v > edge - half - 1.);
+    if near(drawn.0, half.0) {
+        std::ptr::write_unaligned((view + 0x114) as *mut f32, drawn.0);
+    }
+    if near(drawn.1, half.1) {
+        std::ptr::write_unaligned((view + 0x118) as *mut f32, drawn.1);
+    }
+}
 pub(crate) unsafe fn prepare_camera(
     view: usize,
     config: usize,
@@ -279,6 +366,10 @@ pub(crate) unsafe fn prepare_camera(
     dt: f32,
     shared: &Shared,
 ) {
+    FOLLOW_ACTOR.store(0, Ordering::Relaxed);
+    if let Ok(mut target) = FREE_TARGET.lock() {
+        *target = None;
+    }
     // Bind before reading the viewport, including the bootstrap frame. The
     // spectator's compact preference can survive into a different match.
     if let Ok(mut lease) = CAMERA_LEASE.lock() {
@@ -383,17 +474,18 @@ pub(crate) unsafe fn prepare_camera(
         &shared.logger,
     );
     match request {
-        Some(crate::camera::Request::Free(at)) => set_free_config(config, at),
+        Some(crate::camera::Request::Free(at)) => keep_free(config, at),
         Some(crate::camera::Request::Follow(player, _)) => {
             if champion.is_none() || player != target.player {
                 return;
             }
             set_follow_config(view, config, target.side, target.lane as u32);
+            FOLLOW_ACTOR.store(shared.abilities.observed_actor(), Ordering::Relaxed);
         }
         // Nothing to change; a free target is still kept on the map.
         None if native_mode == 1 => {
             if let Some(at) = native.target {
-                set_free_config(config, at);
+                keep_free(config, at);
             }
         }
         None => {}
@@ -534,6 +626,7 @@ pub(crate) unsafe extern "system" fn view_hook(
         dt,
     );
     if let Some(shared) = SHARED.get() {
+        refresh_map_edge(shared);
         // Native text is resolved after the original update, while this
         // viewer's Assets borrow is still live. The adapter owns no pointers.
         if installed(family::TOOLTIPS) {
@@ -770,6 +863,9 @@ pub(crate) unsafe fn view_hook_body(
         actual_dt,
     );
     drop(snapshot);
+    if camera && catch_unwind(AssertUnwindSafe(|| recentre_at_border(view, config))).is_err() {
+        shared.timing.cancel("Camera adapter panic", &shared.logger);
+    }
     // Reassert after the viewer too, before render/camera capture, without
     // recapturing our own forced value as the spectator's preference.
     if camera {

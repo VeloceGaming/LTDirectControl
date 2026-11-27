@@ -133,8 +133,17 @@ pub(crate) unsafe fn valid_command_vec(vector: NativeCommandVec) -> bool {
         && vector.capacity <= 128
         && (vector.capacity == 0 || (vector.pointer >= 0x10000 && vector.pointer.is_multiple_of(8)))
 }
+/// A canvas transform (move, mirror, rotate, scale) and the restore that
+/// ends it: read from the drawing backend's jump table (0.7.4 handlers
+/// 0xf60b6 and 0xf6929, 2026-11-26). Neither owns memory. A mod may draw a
+/// unit's sprites between them (2026-11-27: Summoner's Rift scales its own
+/// minion and monster art so); the outline passes keep them around their
+/// sprites, so each pass is drawn in the same canvas.
+const TAG_TRANSFORM: u64 = 18;
+const TAG_RESTORE: u64 = 19;
 pub(crate) unsafe fn supported_outline_commands(vector: NativeCommandVec) -> bool {
-    (0..vector.length).all(|i| command_tag((vector.pointer + i * COMMAND_SIZE) as *const u8) <= 18)
+    (0..vector.length)
+        .all(|i| command_tag((vector.pointer + i * COMMAND_SIZE) as *const u8) <= TAG_RESTORE)
 }
 pub(crate) unsafe fn record_outline_commands(vector: NativeCommandVec) {
     for i in 0..vector.length {
@@ -150,9 +159,11 @@ pub(crate) unsafe fn sprite_count(vector: NativeCommandVec) -> usize {
         .filter(|i| command_tag((vector.pointer + i * COMMAND_SIZE) as *const u8) == 3)
         .count()
 }
-/// Consume an independently rendered pass: move sprites to the supplied
-/// destination and drop every other known command through the game. With
-/// no destination, drop all commands for a normal-drawing fallback.
+/// Consume an independently rendered pass: move sprites, and the canvas
+/// transforms and restores around them, to the supplied destination and
+/// drop every other known command through the game. With no destination,
+/// drop all commands for a normal-drawing fallback (a restore owns nothing
+/// and is left as it is).
 /// Unknown tags are never passed to a destructor that may interpret them
 /// incorrectly. The caller disables the prototype on such a layout fault.
 pub(crate) unsafe fn take_outline_commands(
@@ -164,14 +175,15 @@ pub(crate) unsafe fn take_outline_commands(
     for i in 0..vector.length {
         let source = (vector.pointer + i * COMMAND_SIZE) as *const u8;
         let tag = command_tag(source);
-        if let Some(destination) = destination.filter(|_| tag == 3) {
+        let kept = matches!(tag, 3 | TAG_TRANSFORM | TAG_RESTORE);
+        if let Some(destination) = destination.filter(|_| kept) {
             std::ptr::copy_nonoverlapping(
                 source,
                 destination.add(moved * COMMAND_SIZE),
                 COMMAND_SIZE,
             );
             moved += 1;
-        } else if tag <= 18 {
+        } else if tag <= TAG_TRANSFORM {
             drop_command(source as usize);
         }
     }
@@ -249,10 +261,34 @@ pub(crate) unsafe fn restyle_outline(
     weight: f32,
     color: [f32; 4],
 ) {
+    // The scale of the canvas a sprite is drawn in: a transform's scale at
+    // +0x24/+0x28 (read from the 0.7.4 handler, 2026-11-26), until its
+    // restore. The nudge is divided by it, so the outline is as thick on
+    // screen as on a sprite drawn in the plain canvas.
+    let mut scale = (1f32, 1f32);
     for i in 0..vector.length {
         let command = (vector.pointer + i * COMMAND_SIZE) as *mut u8;
-        if command_tag(command) != 3 {
-            continue;
+        match command_tag(command) {
+            3 => {}
+            TAG_TRANSFORM => {
+                let usable = |v: f32| {
+                    if v.is_finite() && v.abs() >= 0.05 {
+                        v.abs()
+                    } else {
+                        1.
+                    }
+                };
+                scale = (
+                    usable(*(command.add(0x24) as *const f32)),
+                    usable(*(command.add(0x28) as *const f32)),
+                );
+                continue;
+            }
+            TAG_RESTORE => {
+                scale = (1., 1.);
+                continue;
+            }
+            _ => continue,
         }
         rewrite_command(
             command,
@@ -260,7 +296,8 @@ pub(crate) unsafe fn restyle_outline(
             &[(b"flash", 1.)],
             Some(color),
         );
-        let (dx, dy) = [(-weight, 0.), (weight, 0.), (0., -weight), (0., weight)][pass];
+        let (wx, wy) = (weight / scale.0, weight / scale.1);
+        let (dx, dy) = [(-wx, 0.), (wx, 0.), (0., -wy), (0., wy)][pass];
         let x = command.add(0x78) as *mut f32;
         let y = command.add(0x7c) as *mut f32;
         *x += dx;

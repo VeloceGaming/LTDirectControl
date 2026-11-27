@@ -11,7 +11,7 @@
 
 /// (glyph, size in px, tint 0xRRGGBBAA, asset). The tint is the node's
 /// image colour; white means none.
-pub const BAKED: [(&str, u32, u32, &str); 23] = [
+pub const BAKED: [(&str, u32, u32, &str); 24] = [
     (
         "ef_swords",
         26,
@@ -151,6 +151,13 @@ pub const BAKED: [(&str, u32, u32, &str); 23] = [
         16,
         0xfdee00ff,
         "asset/lt_direct_control/ui/drawn_ef_clock_16_fdee00",
+    ),
+    // Take control's play glyph (1.7.8-dev2).
+    (
+        "ef_play",
+        26,
+        0xfdee00ff,
+        "asset/lt_direct_control/ui/drawn_ef_play_26_fdee00",
     ),
 ];
 /// The baked PNG for `glyph` at `size` px tinted `tint`. A 32 px glyph with

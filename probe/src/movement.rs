@@ -1023,17 +1023,12 @@ impl Movement {
             return;
         };
         let Some(frame) = camera.frame() else { return };
-        let radius = range as f32 / 1000.;
-        for i in 0..128 {
-            let point = |j: usize| {
-                let theta = j as f32 * std::f32::consts::TAU / 128.;
-                frame.project_unclipped(
-                    position.0 as f32 / 1000. + theta.cos() * radius,
-                    position.1 as f32 / 1000. + theta.sin() * radius,
-                )
-            };
-            crate::abilities::draw_segment(ctx, frame, point(i), point(i + 1), 0xffd700cc);
-        }
+        // The ring (1.7.9-dev9, attack_ring.rs): the view is top-down, so a
+        // circle on the ground is a circle on screen.
+        let (x, y) = (position.0 as f32 / 1000., position.1 as f32 / 1000.);
+        let center = frame.project_unclipped(x, y);
+        let edge = frame.project_unclipped(x + range as f32 / 1000., y);
+        crate::attack_ring::draw(ctx, frame, center, edge.0 - center.0);
     }
     fn target_markers(
         &self,

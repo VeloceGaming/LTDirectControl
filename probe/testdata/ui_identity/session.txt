@@ -5,612 +5,387 @@
 ## frame 2
 # bounds=[] hovers=0 clicks=0
 ## frame 3
-S ingame.lt_session_controls len=2663 fnv=4b36378b761ae106
-P ingame.lt_session_controls | width: 524px; height: 84px; anchor_x: 0.5; anchor_y: 1; pivot_x: 0.5; pivot_y: 1; y: -10px; x: 0px;
-P ingame.lt_session_controls.lane0.portrait | visible: false;
-P ingame.lt_session_controls.lane1.portrait | visible: false;
-P ingame.lt_session_controls.lane2.portrait | visible: false;
-P ingame.lt_session_controls.vision_own | x: 166px; y: 6px; width: 40px; height: 40px; visible: false;
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #b8b6b5ff;
-P ingame.lt_session_controls.vision_other | x: 206px; y: 6px; width: 40px; height: 40px; visible: false;
-P ingame.lt_session_controls.vision_other.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #b8b6b5ff;
-P ingame.lt_session_controls.vision_all | x: 246px; y: 6px; width: 40px; height: 40px; visible: false;
-P ingame.lt_session_controls.vision_all.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #b8b6b5ff;
-P ingame.lt_session_controls.lane0 | x: 12px; y: 12.00px; width: 60px; height: 60px; visible: false;
-P ingame.lt_session_controls.lane0.portrait | x: 0px; y: 0px;
-P ingame.lt_session_controls.lane0.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane1 | x: 80px; y: 12.00px; width: 60px; height: 60px; visible: false;
-P ingame.lt_session_controls.lane1.portrait | x: 0px; y: 0px;
-P ingame.lt_session_controls.lane1.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane2 | x: 148px; y: 12.00px; width: 60px; height: 60px; visible: false;
-P ingame.lt_session_controls.lane2.portrait | x: 0px; y: 0px;
-P ingame.lt_session_controls.lane2.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane3 | x: 216px; y: 12.00px; width: 60px; height: 60px; visible: false;
-P ingame.lt_session_controls.lane3.portrait | x: 0px; y: 0px;
-P ingame.lt_session_controls.lane3.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane4 | x: 284px; y: 12.00px; width: 60px; height: 60px; visible: false;
-P ingame.lt_session_controls.lane4.portrait | x: 0px; y: 0px;
-P ingame.lt_session_controls.lane4.portrait | color: #ffffffff;
+S ingame.lt_session_controls len=3219 fnv=f78ad2a66c168c9a
+P ingame.lt_session_controls.lane0 | visible: false;
+P ingame.lt_session_controls.lane1 | visible: false;
+P ingame.lt_session_controls.lane2 | visible: false;
+P ingame.lt_session_controls.lane3 | visible: false;
+P ingame.lt_session_controls.lane4 | visible: false;
+P ingame.lt_session_controls.vision_own | visible: false;
+P ingame.lt_session_controls.vision_other | visible: false;
+P ingame.lt_session_controls.vision_all | visible: false;
 P ingame.lt_session_controls.tooltip | visible: false;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+P ingame.lt_session_controls | anchor_x: 0; anchor_y: 0; pivot_x: 0; pivot_y: 0; x: 0px; y: 0px; width: 1920px; height: 1080px;
+P ingame.lt_session_controls.pick0 | visible: false;
+P ingame.lt_session_controls.pick1 | visible: false;
+P ingame.lt_session_controls.pick2 | visible: false;
+P ingame.lt_session_controls.pick3 | visible: false;
+P ingame.lt_session_controls.pick4 | visible: false;
+C ingame.lt_session_controls.deck_face ghost 32x32@2
+P ingame.lt_session_controls.deck_face | x: 532px; y: 1036px; visible: true;
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 4
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #acaaa9ff;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 5
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #908f8eff;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 6
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #6c6b6aff;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 7
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #4e4e4eff;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 8
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #3e3e3eff;
-P ingame.lt_session_controls.lane0 | x: 12px; y: 12.00px; width: 60px; height: 60px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 80px; y: 12.00px; width: 60px; height: 60px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 148px; y: 12.00px; width: 60px; height: 60px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 216px; y: 12.00px; width: 60px; height: 60px; visible: true;
-P ingame.lt_session_controls.lane4 | x: 284px; y: 12.00px; width: 60px; height: 60px; visible: true;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+P ingame.lt_session_controls.deck_face | visible: false;
+C ingame.lt_session_controls.pick0 hammerer 32x32@2
+P ingame.lt_session_controls.pick0 | x: 900px; y: 1024px; visible: true;
+C ingame.lt_session_controls.pick1 ghost 32x32@2
+P ingame.lt_session_controls.pick1 | x: 942px; y: 1020px; visible: true;
+C ingame.lt_session_controls.pick2 wind_mage 32x32@2
+P ingame.lt_session_controls.pick2 | x: 984px; y: 1024px; visible: true;
+# bounds=[800.0,1008.0,322.0,62.0] hovers=0 clicks=0
 ## frame 9
-P ingame.lt_session_controls.vision_own.glyph | x: 8px; y: 8px; width: 24px; height: 24px; color: #393939ff;
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0] hovers=0 clicks=0
 ## frame 10
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0] hovers=0 clicks=0
 ## frame 11
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0] hovers=0 clicks=0
 ## frame 12
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0] hovers=0 clicks=0
 ## frame 13
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+P ingame.lt_session_controls.pick0 | x: 900px; y: 1022px; visible: true;
+# bounds=[800.0,1008.0,322.0,62.0 898.0,980.0,86.0,30.0] hovers=0 clicks=0
 ## frame 14
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 898.0,980.0,86.0,30.0] hovers=0 clicks=0
 ## frame 15
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 898.0,980.0,86.0,30.0] hovers=0 clicks=0
 ## frame 16
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+P ingame.lt_session_controls.pick0 | x: 900px; y: 1024px; visible: true;
+# bounds=[800.0,1008.0,322.0,62.0 800.0,980.0,80.0,30.0] hovers=0 clicks=0
 ## frame 17
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 800.0,980.0,80.0,30.0] hovers=0 clicks=0
 ## frame 18
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 800.0,980.0,80.0,30.0] hovers=0 clicks=0
 ## frame 19
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 982.0,980.0,130.0,30.0] hovers=0 clicks=0
 ## frame 20
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 982.0,980.0,130.0,30.0] hovers=0 clicks=0
 ## frame 21
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 982.0,980.0,130.0,30.0] hovers=0 clicks=0
 ## frame 22
-# bounds=[698.0,992.0,237.6,72.0] hovers=0 clicks=0
+# bounds=[800.0,1008.0,322.0,62.0 982.0,980.0,130.0,30.0] hovers=0 clicks=0
 ## frame 23
+P ingame.lt_session_controls.pick0 | visible: false;
+P ingame.lt_session_controls.pick1 | visible: false;
+P ingame.lt_session_controls.pick2 | visible: false;
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 80px;
-P ingame.lt_session_controls.vision_own | x: 166px; y: 6px; width: 40px; height: 40px; visible: true;
-P ingame.lt_session_controls.vision_other | x: 206px; y: 6px; width: 40px; height: 40px; visible: true;
-P ingame.lt_session_controls.vision_all | x: 246px; y: 6px; width: 40px; height: 40px; visible: true;
-P ingame.lt_session_controls.lane0 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1108.0,296.0,48.0 8.0,1056.0,44.0,44.0] hovers=0 clicks=0
+C ingame.lt_session_controls.lane0.portrait hammerer 32x32@2
+P ingame.lt_session_controls.lane0.portrait | visible: true;
+C ingame.lt_session_controls.lane1.portrait ghost 32x32@2
+P ingame.lt_session_controls.lane1.portrait | visible: true;
+C ingame.lt_session_controls.lane2.portrait wind_mage 32x32@2
+P ingame.lt_session_controls.lane2.portrait | visible: true;
+# bounds=[8.0,1098.0,336.0,56.0] hovers=0 clicks=0
 ## frame 24
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 63px;
-# bounds=[8.0,1091.0,296.0,48.0 8.0,1039.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1081.0,336.0,56.0] hovers=0 clicks=0
 ## frame 25
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 49px;
-# bounds=[8.0,1077.0,296.0,48.0 8.0,1025.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1067.0,336.0,56.0] hovers=0 clicks=0
 ## frame 26
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 37px;
-# bounds=[8.0,1065.0,296.0,48.0 8.0,1013.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1055.0,336.0,56.0] hovers=0 clicks=0
 ## frame 27
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 27px;
-# bounds=[8.0,1055.0,296.0,48.0 8.0,1003.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1045.0,336.0,56.0] hovers=0 clicks=0
 ## frame 28
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 19px;
-# bounds=[8.0,1047.0,296.0,48.0 8.0,995.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1037.0,336.0,56.0] hovers=0 clicks=0
 ## frame 29
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 13px;
-# bounds=[8.0,1041.0,296.0,48.0 8.0,989.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1031.0,336.0,56.0] hovers=0 clicks=0
 ## frame 30
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 8px;
-# bounds=[8.0,1036.0,296.0,48.0 8.0,984.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1026.0,336.0,56.0] hovers=0 clicks=0
 ## frame 31
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 5px;
-# bounds=[8.0,1033.0,296.0,48.0 8.0,981.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1023.0,336.0,56.0] hovers=0 clicks=0
 ## frame 32
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 3px;
-# bounds=[8.0,1031.0,296.0,48.0 8.0,979.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1021.0,336.0,56.0] hovers=0 clicks=0
 ## frame 33
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 1px;
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1d00;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffff00;
-T ingame.lt_session_controls.tooltip.text = Pause · 
-F11
-# bounds=[8.0,1029.0,296.0,48.0 8.0,977.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1019.0,336.0,56.0] hovers=0 clicks=0
 ## frame 34
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 0px;
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1d10;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffff13;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 35
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1d34;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffff3d;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 36
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1d67;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffff79;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 37
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1d9a;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffffb5;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 38
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1dbe;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffffe0;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 39
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1dd2;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #fffffff7;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 40
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1dd8;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #fffffffe;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 41
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 125.28px; height: 68px; color: #1e1e1dd9;
-P ingame.lt_session_controls.tooltip.text | width: 101.28px; height: 52px; color: #ffffffff;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 42
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 43
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 44
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 45
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 46
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 47
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 48
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 49
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 50
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 51
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1d00;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffff00;
-T ingame.lt_session_controls.tooltip.text = Lock camera · Y
-Hold Spc to follow
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 52
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1d10;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffff13;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 53
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1d34;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffff3d;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 54
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1d67;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffff79;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 55
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1d9a;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffffb5;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 56
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1dbe;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffffe0;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 57
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1dd2;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #fffffff7;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 58
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1dd8;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #fffffffe;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 59
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 342.10px; height: 68px; color: #1e1e1dd9;
-P ingame.lt_session_controls.tooltip.text | width: 318.1px; height: 52px; color: #ffffffff;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 60
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 61
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1d00;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffff00;
-T ingame.lt_session_controls.tooltip.text = Opposing-team 
-vision
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 62
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1d10;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffff13;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 63
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1d34;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffff3d;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 64
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1d67;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffff79;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 65
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1d9a;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffffb5;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 66
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1dbe;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffffe0;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 67
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1dd2;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #fffffff7;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 68
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1dd8;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #fffffffe;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 69
-P ingame.lt_session_controls.tooltip | visible: true; x: 108.81px; y: -74.00px; width: 234.38px; height: 68px; color: #1e1e1dd9;
-P ingame.lt_session_controls.tooltip.text | width: 210.38002px; height: 52px; color: #ffffffff;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 70
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 71
-P ingame.lt_session_controls.tooltip | visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 72
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 73
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 74
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 75
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 76
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 77
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 78
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 79
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 80
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 81
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 82
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 83
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 84
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 85
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 86
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 87
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 88
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 89
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 90
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 91
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 92
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 93
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 94
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 95
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 96
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 97
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 98
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 99
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 100
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 101
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 102
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 103
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 104
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 105
-P ingame.lt_session_controls.lane0.portrait | color: #ffffff00;
-P ingame.lt_session_controls.lane1.portrait | color: #ffffff00;
-P ingame.lt_session_controls.lane2.portrait | color: #ffffff00;
-P ingame.lt_session_controls.lane3.portrait | color: #ffffff00;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+P ingame.lt_session_controls.lane0 | x: 124px; y: -136px; visible: true;
+P ingame.lt_session_controls.lane1 | x: 124px; y: -96px; visible: true;
+P ingame.lt_session_controls.lane2 | x: 124px; y: -56px; visible: true;
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 106
-P ingame.lt_session_controls.lane0 | x: 0px; y: -137.49px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -119.59px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -101.69px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -83.80px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -65.90px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,886.5,44.0,89.5] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 107
-P ingame.lt_session_controls.lane0 | x: 0px; y: -193.67px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -164.54px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -135.40px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -106.27px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -77.13px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,830.3,44.0,145.7] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 108
-P ingame.lt_session_controls.lane0 | x: 0px; y: -227.65px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -191.72px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -155.79px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -119.86px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane3.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -83.93px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,796.3,44.0,179.7] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 109
-P ingame.lt_session_controls.lane0 | x: 0px; y: -248.95px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -208.76px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -168.57px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -128.38px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -88.19px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,775.1,44.0,200.9] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 110
-P ingame.lt_session_controls.lane0 | x: 0px; y: -262.85px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -219.88px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -176.91px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -133.94px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -90.97px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,761.2,44.0,214.8] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 111
-P ingame.lt_session_controls.lane0 | x: 0px; y: -272.12px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -227.30px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -182.47px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -137.65px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -92.82px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,751.9,44.0,224.1] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0 124.0,882.0,52.0,132.0] hovers=0 clicks=0
 ## frame 112
-P ingame.lt_session_controls.lane0 | x: 0px; y: -278.37px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane0.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -232.30px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1.portrait | color: #ffffffff;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -186.22px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -140.15px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -94.07px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,745.6,44.0,230.4] hovers=0 clicks=0
+P ingame.lt_session_controls.lane0 | visible: false;
+P ingame.lt_session_controls.lane1 | visible: false;
+P ingame.lt_session_controls.lane2 | visible: false;
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 113
-P ingame.lt_session_controls.lane0 | x: 0px; y: -192.47px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -163.58px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -134.68px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -105.79px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -76.89px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,831.5,44.0,144.5] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 114
-P ingame.lt_session_controls.lane0 | x: 0px; y: -138.54px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -120.43px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -102.33px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -84.22px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -66.11px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,885.5,44.0,90.5] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 115
-P ingame.lt_session_controls.lane0 | x: 0px; y: -105.93px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -94.34px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -82.76px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -71.17px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -59.59px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,918.1,44.0,57.9] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 116
-P ingame.lt_session_controls.lane0 | x: 0px; y: -85.48px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -77.99px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -70.49px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -62.99px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -55.50px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,938.5,44.0,37.5] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 117
-P ingame.lt_session_controls.lane0 | x: 0px; y: -72.15px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -67.32px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -62.49px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -57.66px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -52.83px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,951.9,44.0,24.1] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 118
-P ingame.lt_session_controls.lane0 | x: 0px; y: -63.24px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -60.19px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -57.14px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -54.10px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -51.05px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,960.8,44.0,15.2] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 119
-P ingame.lt_session_controls.lane0 | x: 0px; y: -57.24px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -55.39px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -53.55px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -51.70px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -49.85px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,966.8,44.0,9.2] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 120
-P ingame.lt_session_controls.lane0 | x: 0px; y: -53.23px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -52.18px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -51.14px; width: 44px; height: 44px; visible: true;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -50.09px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -49.05px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0 8.0,970.8,44.0,5.2] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 121
-P ingame.lt_session_controls.lane0 | x: 0px; y: -50.63px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -50.10px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -49.58px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -49.05px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -48.53px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 122
-P ingame.lt_session_controls.lane0 | x: 0px; y: -49.05px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -48.84px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -48.63px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -48.42px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -48.21px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 123
-P ingame.lt_session_controls.lane0 | x: 0px; y: -48.24px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -48.19px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -48.14px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -48.10px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -48.05px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 124
-P ingame.lt_session_controls.lane0 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane1 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane2 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane3 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-P ingame.lt_session_controls.lane4 | x: 0px; y: -48.00px; width: 44px; height: 44px; visible: false;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 125
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 126
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 127
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 128
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1d00;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffff00;
-T ingame.lt_session_controls.tooltip.text = Resume · 
-F11
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 129
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1d10;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffff13;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 130
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1d34;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffff3d;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 131
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1d67;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffff79;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 132
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1d9a;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffffb5;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 133
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1dbe;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffffe0;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 134
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1dd2;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #fffffff7;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 135
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1dd8;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #fffffffe;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 136
-P ingame.lt_session_controls.tooltip | visible: true; x: -8.00px; y: -74.00px; width: 143.62px; height: 68px; color: #1e1e1dd9;
-P ingame.lt_session_controls.tooltip.text | width: 119.62001px; height: 52px; color: #ffffffff;
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 137
-# bounds=[8.0,1028.0,296.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1018.0,336.0,56.0] hovers=0 clicks=0
 ## frame 138
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 80px;
-P ingame.lt_session_controls.vision_own | x: 166px; y: 6px; width: 40px; height: 40px; visible: false;
-P ingame.lt_session_controls.vision_other | x: 206px; y: 6px; width: 40px; height: 40px; visible: false;
-P ingame.lt_session_controls.vision_all | x: 246px; y: 6px; width: 40px; height: 40px; visible: false;
-P ingame.lt_session_controls.tooltip | visible: false;
-# bounds=[8.0,1108.0,258.0,48.0 8.0,1056.0,44.0,44.0] hovers=0 clicks=0
+P ingame.lt_session_controls | anchor_x: 0; anchor_y: 0; pivot_x: 0; pivot_y: 0; x: 0px; y: 0px; width: 1920px; height: 1080px;
+P ingame.lt_session_controls.deck_face | x: 532px; y: 1036px; visible: true;
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 139
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 63px;
-# bounds=[8.0,1091.0,258.0,48.0 8.0,1039.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 140
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 49px;
-# bounds=[8.0,1077.0,258.0,48.0 8.0,1025.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 141
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 37px;
-# bounds=[8.0,1065.0,258.0,48.0 8.0,1013.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 142
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 27px;
-# bounds=[8.0,1055.0,258.0,48.0 8.0,1003.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 143
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 19px;
-# bounds=[8.0,1047.0,258.0,48.0 8.0,995.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 144
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 13px;
-# bounds=[8.0,1041.0,258.0,48.0 8.0,989.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 145
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 8px;
-# bounds=[8.0,1036.0,258.0,48.0 8.0,984.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 146
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 5px;
-# bounds=[8.0,1033.0,258.0,48.0 8.0,981.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 147
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 3px;
-# bounds=[8.0,1031.0,258.0,48.0 8.0,979.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 148
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 1px;
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1d00;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffff00;
-T ingame.lt_session_controls.tooltip.text = Take control · 
-F11
-# bounds=[8.0,1029.0,258.0,48.0 8.0,977.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 149
-P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 0px;
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1d10;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffff13;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 150
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1d34;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffff3d;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 151
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1d67;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffff79;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 152
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1d9a;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffffb5;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 153
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1dbe;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffffe0;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 154
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1dd2;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #fffffff7;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 155
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1dd8;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #fffffffe;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 156
-P ingame.lt_session_controls.tooltip | visible: true; x: 33.76px; y: -74.00px; width: 184.48px; height: 68px; color: #1e1e1dd9;
-P ingame.lt_session_controls.tooltip.text | width: 160.48px; height: 52px; color: #ffffffff;
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 157
-# bounds=[8.0,1028.0,258.0,48.0 8.0,976.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[432.0,1022.0,144.0,58.0] hovers=0 clicks=0
 ## frame 158
+P ingame.lt_session_controls.deck_face | visible: false;
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 80px;
-P ingame.lt_session_controls.vision_own | x: 166px; y: 6px; width: 40px; height: 40px; visible: true;
-P ingame.lt_session_controls.vision_other | x: 206px; y: 6px; width: 40px; height: 40px; visible: true;
-P ingame.lt_session_controls.vision_all | x: 246px; y: 6px; width: 40px; height: 40px; visible: true;
-P ingame.lt_session_controls.tooltip | visible: false;
-# bounds=[8.0,1108.0,296.0,48.0 8.0,1056.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1098.0,336.0,56.0] hovers=0 clicks=0
 ## frame 159
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 63px;
-# bounds=[8.0,1091.0,296.0,48.0 8.0,1039.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1081.0,336.0,56.0] hovers=0 clicks=0
 ## frame 160
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 49px;
-# bounds=[8.0,1077.0,296.0,48.0 8.0,1025.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1067.0,336.0,56.0] hovers=0 clicks=0
 ## frame 161
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 37px;
-# bounds=[8.0,1065.0,296.0,48.0 8.0,1013.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1055.0,336.0,56.0] hovers=0 clicks=0
 ## frame 162
 P ingame.lt_session_controls | width: 656px; height: 56px; anchor_x: 0; anchor_y: 1; pivot_x: 0; pivot_y: 1; x: 8px; y: 27px;
-# bounds=[8.0,1055.0,296.0,48.0 8.0,1003.0,44.0,44.0] hovers=0 clicks=0
+# bounds=[8.0,1045.0,336.0,56.0] hovers=0 clicks=0
 ## frame 163
 V ingame.lt_session_controls false
 # bounds=[] hovers=0 clicks=0

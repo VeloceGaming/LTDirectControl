@@ -21,7 +21,6 @@
 //! | B4 | level colour, learned drain, shade write, icon brightness |
 //! | B5 | item border, item icon tint, next-item opacity |
 //! | B6, D1 | one call each near the top of `HudUi::apply`, drawn in hud_draw.rs; D1 now plays on kills only |
-//! | B8 | session strip: sweep (drawn in session_draw.rs), portrait opacity; client.rs: swap landing |
 //! | C1 | key cap colour, shade write (hover computed earlier in the skill loop) |
 //! | C2 | item icon tint |
 //! | D2 | minimap.rs corner points |
@@ -62,7 +61,6 @@ use crate::hud_motion::{easing, Motion};
 use std::{collections::HashMap, sync::Mutex, time::Instant};
 
 const TONAL: f32 = 0.1;
-const FADE: f32 = 0.117;
 const YELLOW: u32 = 0xfdee00ff;
 /// The design sheet's `--signal-warning`.
 const WARNING: u32 = 0xff642eff;
@@ -593,73 +591,8 @@ impl B6 {
     }
 }
 
-static B8_LANDED: Mutex<Option<Instant>> = Mutex::new(None);
-/// B8, the swap landing: called where a champion swap succeeds.
-pub fn b8_swap_landed() {
-    if let Ok(mut landed) = B8_LANDED.lock() {
-        *landed = Some(crate::clock::now());
-    }
-}
-const B8_STEP: f32 = 0.05;
-const B8_SWEEP: f32 = 0.3;
-/// B8 Swap stagger, the column: while it unfolds, the portrait images
-/// appear 50 ms apart, nearest the button (support) first. Returns the
-/// portrait's opacity; the tiles and their clicks are untouched.
-pub fn b8_swap_stagger(p: &mut Pass, lane: usize, open: bool) -> f32 {
-    if p.change("b8_open", f64::from(u8::from(open))) == Some(0.) {
-        p.mark("b8_open");
-    }
-    match p.age("b8_open").filter(|_| p.on && open) {
-        Some(age) if age < (4 - lane.min(4)) as f32 * B8_STEP => 0.,
-        _ => 1.,
-    }
-}
-/// B8 Swap stagger, the landing: a yellow hairline sweeps the swap
-/// button's bottom edge over 300 ms ease, then fades over 117 ms. The
-/// column folds away as the swap lands, so the button carries the sweep
-/// rather than the chosen portrait.
-pub fn b8_swap_sweep(p: &Pass, in_match: bool, width: f32) -> B8 {
-    let age = B8_LANDED
-        .lock()
-        .ok()
-        .and_then(|l| *l)
-        .map(|at| crate::clock::since(at).as_secs_f32())
-        .filter(|age| p.on && in_match && *age < B8_SWEEP + FADE);
-    B8(age.map(|age| {
-        (
-            width * ease(age / B8_SWEEP),
-            fade(YELLOW, 1. - tonal((age - B8_SWEEP) / FADE)),
-        )
-    }))
-}
-/// B8's sweep line under the session strip's root before 1.6.0-perf-dev3
-/// (now drawn: a 2 px hairline on the swap button's bottom edge).
-#[cfg(test)]
-pub const B8_NODE: &str = "b8_sweep";
-/// The sweep line's width and colour this frame, or hidden.
-#[derive(Clone, Copy)]
-pub struct B8(Option<(f32, u32)>);
-impl B8 {
-    #[cfg(test)]
-    fn source((shown, width, color): (bool, f32, u32)) -> String {
-        if !shown {
-            return "visible: false;".into();
-        }
-        format!("visible: true; width: {width:.2}px; color: #{color:08x};")
-    }
-    #[cfg(test)]
-    fn key(self) -> (bool, f32, u32) {
-        self.0.map_or((false, 0., 0), |(w, c)| (true, w, c))
-    }
-    /// For the draw list: the sweep's width and colour, when shown.
-    pub fn view(self) -> Option<(f32, u32)> {
-        self.0.map(|(width, color)| (hundredths(width), color))
-    }
-    #[cfg(test)]
-    fn sources(self) -> Writes {
-        vec![(B8_NODE.into(), Self::source(self.key()))]
-    }
-}
+// B8 Swap stagger and sweep: removed in 1.7.9-dev9 (the button row was
+// redesigned, session_row.rs; its swap column appears at once).
 
 // ---- C. Interaction --------------------------------------------------------
 
@@ -763,17 +696,8 @@ pub fn d2_minimap_ticks(center: (f32, f32)) -> f32 {
 
 // ---- S. Second pass (design note "HUD motion, second pass") ---------------
 
-const S1_FADE: f32 = 0.15;
-/// S1 State plate, the fade (the plate itself is a feature in player_hud.rs,
-/// shown with the switch Off too): it fades in and out over 150 ms tonal,
-/// the B6 banner fade lengthened. Returns its opacity; Off: 1 or 0.
-pub fn s1_plate_fade(p: &mut Pass, shown: bool) -> f32 {
-    let target = f32::from(u8::from(shown));
-    if !p.on {
-        return target;
-    }
-    p.motion.tonal("s1", target, S1_FADE)
-}
+// S1 State plate fade: replaced in 1.7.9-dev9 by the plate's own slide-in
+// (plate_draw.rs; the author: it disappears at once).
 
 // S2 Pause brackets: removed in 1.7.7-dev6 (the author: no yellow frame
 // on the screen's edges while paused).
@@ -1044,13 +968,8 @@ mod tests {
         assert_eq!(b5_item_bought(&mut p, 0, Some("x")), (1., 0.));
         b5_next_item(&mut p, Some("a"));
         assert_eq!(b5_next_item(&mut p, Some("b")), 1.);
-        b8_swap_stagger(&mut p, 0, false);
-        assert_eq!(b8_swap_stagger(&mut p, 0, true), 1.);
         assert_eq!(c1_slot_hover(&mut p, 0, true), 0.);
         assert_eq!(c2_item_press(&p, 1.), 1.);
-        // The plate switches.
-        assert_eq!(s1_plate_fade(&mut p, true), 1.);
-        assert_eq!(s1_plate_fade(&mut p, false), 0.);
     }
     #[test]
     fn off_writes_the_end_state_of_every_new_node() {
@@ -1060,7 +979,6 @@ mod tests {
             .sources()
             .into_iter()
             .chain(a3_drain_comet(&mut p, 0, true, 30., 0xffffffff).sources())
-            .chain(b8_swap_sweep(&p, true, 56.).sources())
             .chain(d1_stats_hairline(&mut p, Some(3), true).sources())
             .chain(s6_window_entrance(&mut p, true, 1360.))
         {

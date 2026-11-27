@@ -1,0 +1,9 @@
+{
+  "files": {
+    "ui/deck_pad_ink.png": "b1291618229a9af2963182ca2e3096e3d281d1cb8633c0f89f1394b2ef6ca401",
+    "ui/deck_hourglass.png": "c9d1f783b10be50abafb5ef3a5f074eab3f32b6717f8966d02f373260e6d75f4",
+    "ui/deck_eye.png": "98c58e1c2c2dbe2203c03fd1202acafd0e80467d2bb817f88319f1c192aefb50",
+    "ui/deck_eye_half.png": "435765710c6fe6080e413d5fc5a679a0ca9a3347ba5374dcbb03853972af6f45",
+    "ui/deck_eye_shut.png": "576fd784a5cff28a7b5d0212cc77c4dc9044ac50531d109f13da371ae43cd6f3"
+  }
+}

@@ -378,7 +378,7 @@ impl Client {
             .flatten();
         native_adapter::set_selection_draws(controls && battlefield);
         let skills = self.abilities.hud_skills();
-        let status = self.abilities.feedback().unwrap_or_default();
+        let chip = self.abilities.feedback_chip();
         let mut frame = Frame {
             keys,
             battlefield,
@@ -388,7 +388,7 @@ impl Client {
             snapshot,
             artwork,
             skills,
-            status,
+            chip,
         };
         let mut hud_bounds = FRAME_RECTS.with(|r| std::mem::take(&mut *r.borrow_mut()));
         hud_bounds.clear();
@@ -668,7 +668,7 @@ struct Frame {
     snapshot: Option<std::sync::Arc<player_hud::Snapshot>>,
     artwork: Option<player_hud::Artwork>,
     skills: abilities::HudSkills,
-    status: String,
+    chip: Option<crate::hud_draw::Chip>,
 }
 
 impl Client {
@@ -785,8 +785,6 @@ impl Client {
                 if let Ok(_gate) = self.session_gate.write() {
                     if self.movement.choose_prepared(key, lane, keys, &self.logger) {
                         ui_sound::click();
-                        // motion: B8
-                        hud_motion_pass::b8_swap_landed();
                         if phase == Some(native_timing::Phase::Ready) {
                             crate::settings::set_option("preferred_role", lane as f64);
                         }
@@ -870,7 +868,7 @@ impl Client {
             ref snapshot,
             ref artwork,
             skills,
-            ref status,
+            chip,
         } = *frame;
         let mut hovered_skill = None;
         if let Ok(mut observations) = self.observations.lock() {
@@ -895,7 +893,7 @@ impl Client {
                 snapshot.as_deref(),
                 artwork.as_ref(),
                 skills,
-                status,
+                chip,
                 keys.cursor.filter(|_| keys.focused),
                 keys.left && keys.focused && !keys.emote_capture,
                 &self.hud,

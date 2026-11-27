@@ -38,15 +38,17 @@ impl CameraFrame {
         if !self.valid() || !self.minimap.contains(point) {
             return None;
         }
+        let edge = crate::map_edge::world() as f32;
         Some((
-            ((point.0 - self.minimap.x) / self.minimap.w * 960_000.).round() as u64,
-            ((point.1 - self.minimap.y) / self.minimap.h * 960_000.).round() as u64,
+            ((point.0 - self.minimap.x) / self.minimap.w * edge).round() as u64,
+            ((point.1 - self.minimap.y) / self.minimap.h * edge).round() as u64,
         ))
     }
     pub fn project_minimap(self, point: (u64, u64)) -> (f32, f32) {
+        let edge = crate::map_edge::world();
         (
-            self.minimap.x + point.0.min(960_000) as f32 / 960_000. * self.minimap.w,
-            self.minimap.y + point.1.min(960_000) as f32 / 960_000. * self.minimap.h,
+            self.minimap.x + point.0.min(edge) as f32 / edge as f32 * self.minimap.w,
+            self.minimap.y + point.1.min(edge) as f32 / edge as f32 * self.minimap.h,
         )
     }
     pub fn valid(self) -> bool {
@@ -70,10 +72,25 @@ impl CameraFrame {
             + (point.0 - self.viewport.x - self.viewport.w / 2.0) * self.extent.0 / 2048.0;
         let y = self.center.1
             + (point.1 - self.viewport.y - self.viewport.h / 2.0) * self.extent.1 / 2048.0;
-        if !(0.0..=960.0).contains(&x) || !(0.0..=960.0).contains(&y) {
+        let edge = crate::map_edge::units();
+        if !(0.0..=edge).contains(&x) || !(0.0..=edge).contains(&y) {
             return None;
         }
         Some(((x * 1000.0).round() as u64, (y * 1000.0).round() as u64))
+    }
+    /// The world point under `point` (world units, x 1000 = map units),
+    /// on the map or past its border; None over the HUD, the minimap or
+    /// outside the viewport.
+    pub fn unproject_free(self, point: (f32, f32)) -> Option<(f32, f32)> {
+        if !self.valid() || !self.viewport.contains(point) || self.minimap.contains(point) {
+            return None;
+        }
+        Some((
+            self.center.0
+                + (point.0 - self.viewport.x - self.viewport.w / 2.0) * self.extent.0 / 2048.0,
+            self.center.1
+                + (point.1 - self.viewport.y - self.viewport.h / 2.0) * self.extent.1 / 2048.0,
+        ))
     }
     /// The ground point of a move or attack-move order at `point`: like
     /// `unproject`, but a point past the map's border is the nearest point
@@ -129,16 +146,18 @@ impl Request {
         }
     }
 }
-/// `at` kept on the map (0..=960 world units each way). The mod owns the
+/// `at` kept on the map (0..=960 world units each way on the base map;
+/// `map_edge` on a bigger one). The mod owns the
 /// game's camera clamp while it owns the camera (`camera_margin`), so every
 /// centre it writes is kept on the map here: the camera may centre a
 /// champion at the map's edge, never a point past it.
 pub fn on_map(at: (f32, f32)) -> (f32, f32) {
+    let edge = crate::map_edge::units();
     let axis = |v: f32| {
         if v.is_finite() {
-            v.clamp(0., 960.)
+            v.clamp(0., edge)
         } else {
-            480.
+            edge / 2.
         }
     };
     (axis(at.0), axis(at.1))

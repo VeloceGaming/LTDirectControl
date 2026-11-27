@@ -50,9 +50,6 @@ impl KeyText {
     pub fn text(&self) -> &str {
         &self.text
     }
-    pub fn chord(&self) -> Option<Chord> {
-        self.chord
-    }
 }
 /// A cap's width for `text`: `base` (its width today) while the text is no
 /// wider than `widest`, the widest default text the cap was drawn for;
@@ -83,50 +80,17 @@ pub fn tip(translated: &str, key: &KeyText) -> String {
         translated.replace("{key}", key.text())
     }
 }
-/// A tooltip naming several keys, one line per key (1.6.0-dev5: the
-/// camera's "Lock camera · {key}" and "Hold {follow} to follow"): each
-/// `{name}` becomes its key's short name. For an unbound key, a line that
-/// ends with it loses its " · {name}" part as in [`tip`]; any other line
-/// naming it is dropped.
-pub fn tip_lines(translated: &str, keys: &[(&str, &KeyText)]) -> String {
-    let mut out = String::new();
-    'line: for line in translated.split('\n') {
-        let mut line = line.to_owned();
-        for (name, key) in keys {
-            let slot = format!("{{{name}}}");
-            if !line.contains(&slot) {
-                continue;
-            }
-            if !key.text().is_empty() {
-                line = line.replace(&slot, key.text());
-            } else if line.trim_end().ends_with(&slot) {
-                line = line
-                    .replace(&slot, "")
-                    .trim_end_matches(|c: char| c.is_whitespace() || c == '·')
-                    .to_owned();
-            } else {
-                continue 'line;
-            }
-        }
-        if !out.is_empty() {
-            out.push('\n');
-        }
-        out.push_str(&line);
-    }
-    out
-}
 
 #[cfg(test)]
 mod tests {
     use super::*;
     /// The texts that name a key in a tooltip, as the windows look them up.
-    const TIPS: [&str; 6] = [
+    const TIPS: [&str; 5] = [
         "Start · {key}",
         "Pause · {key}",
         "Resume · {key}",
         "Take control · {key}",
         "Return control to AI · {key}",
-        "Team details · {key}",
     ];
     #[test]
     fn a_cap_rebuilds_its_text_only_when_the_chord_changes() {
@@ -183,45 +147,6 @@ mod tests {
         k.set(None);
         assert_eq!(tip("Start · {key}", &k), "Start");
         assert_eq!(tip("一時停止 · {key}", &k), "一時停止");
-    }
-    #[test]
-    fn the_camera_tooltip_names_both_keys_or_drops_an_unbound_ones_part() {
-        let mut lock = KeyText::new("camera_toggle");
-        let mut follow = KeyText::new("follow");
-        let text = "Lock camera · {key}\nHold {follow} to follow";
-        let tip = |lock: &KeyText, follow: &KeyText| {
-            tip_lines(text, &[("key", lock), ("follow", follow)])
-        };
-        assert_eq!(tip(&lock, &follow), "Lock camera · Y\nHold Spc to follow");
-        follow.set(Some(Chord { code: 5, mods: 0 }));
-        lock.set(Some(Chord {
-            code: 0x59,
-            mods: 1,
-        }));
-        assert_eq!(tip(&lock, &follow), "Lock camera · S+Y\nHold M4 to follow");
-        follow.set(None);
-        assert_eq!(tip(&lock, &follow), "Lock camera · S+Y");
-        lock.set(None);
-        assert_eq!(tip(&lock, &follow), "Lock camera");
-        follow.set(Some(Chord {
-            code: 0x20,
-            mods: 0,
-        }));
-        assert_eq!(tip(&lock, &follow), "Lock camera\nHold Spc to follow");
-        // A wording that names an unbound key mid-line (Japanese puts the
-        // follow key first) drops that line.
-        let mut none = KeyText::new("follow");
-        none.set(None);
-        let ja = "カメラ固定 · {key}\n{follow}長押しで追従";
-        let y = KeyText::new("camera_toggle");
-        assert_eq!(
-            tip_lines(ja, &[("key", &y), ("follow", &none)]),
-            "カメラ固定 · Y"
-        );
-        assert_eq!(
-            tip_lines(ja, &[("key", &none), ("follow", &follow)]),
-            "カメラ固定\nSpc長押しで追従"
-        );
     }
     #[test]
     fn every_language_keeps_each_key_tooltip_with_one_key_at_its_end() {

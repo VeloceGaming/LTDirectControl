@@ -29,20 +29,27 @@ pub mod family {
     /// The signal probe (research builds only, separate from `ALL` like
     /// `STATS`): logs the AI team's signal queues, read-only.
     pub const SIGNALS: u32 = 1 << 10;
-    /// Families another mod may already hold: their hooks only draw, so
-    /// the others install without them (2026-10-18: a champion pack's
-    /// high-definition frames hook the unit renderer on game 0.6.4).
-    pub const MAY_STEP_ASIDE: u32 = OUTLINE;
+    /// Steering: the champion walks straight to the point clicked where
+    /// the base map's walls allow it. Part of `MOVEMENT`, installed with
+    /// it and never enabled by name (separate from `ALL` like `STATS`).
+    pub const STEERING: u32 = 1 << 11;
+    /// Families another mod may already hold, so the others install
+    /// without them: the outline only draws (2026-10-18: a champion pack's
+    /// high-definition frames hook the unit renderer on game 0.6.4);
+    /// without steering the game's own pathfinding, or the other mod's,
+    /// walks the champion (2026-11-27: the Workshop's Summoner's Rift, a
+    /// bigger map with its own pathfinding, replaces the game's steering).
+    pub const MAY_STEP_ASIDE: u32 = OUTLINE | STEERING;
 }
 /// The families to install from `enabled`, given each checked spot as
 /// (family, rva, holds the expected bytes). A differing spot of a family
 /// that may step aside drops that family only; the spots it lost are
-/// returned for the log. A differing spot of any other family refuses
+/// returned with their family for the log. A differing spot of any other family refuses
 /// everything: `Err` names the first one.
 pub fn families_to_install(
     enabled: u32,
     spots: &[(u32, usize, bool)],
-) -> Result<(u32, Vec<usize>), usize> {
+) -> Result<(u32, Vec<(u32, usize)>), usize> {
     let mut families = enabled;
     let mut taken = Vec::new();
     for &(owner, rva, holds) in spots {
@@ -51,7 +58,7 @@ pub fn families_to_install(
         }
         if family::MAY_STEP_ASIDE & owner == owner {
             families &= !owner;
-            taken.push(rva);
+            taken.push((owner, rva));
         } else {
             return Err(rva);
         }
@@ -131,7 +138,20 @@ mod tests {
         ];
         assert_eq!(
             families_to_install(enabled, &taken),
-            Ok((enabled & !family::OUTLINE, vec![0x20, 0x30]))
+            Ok((
+                enabled & !family::OUTLINE,
+                vec![(family::OUTLINE, 0x20), (family::OUTLINE, 0x30)]
+            ))
+        );
+        // Steering taken (a map mod's own pathfinding): movement stays.
+        let enabled = family::ALL | family::STEERING;
+        let steering = [
+            (family::MOVEMENT, 0x10, true),
+            (family::STEERING, 0x60, false),
+        ];
+        assert_eq!(
+            families_to_install(enabled, &steering),
+            Ok((enabled & !family::STEERING, vec![(family::STEERING, 0x60)]))
         );
         // Any other family differing still refuses everything.
         let moved = [

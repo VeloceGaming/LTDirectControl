@@ -80,11 +80,32 @@ pub(crate) mod native {
         pub site: usize,
         pub expected: Vec<u8>,
         pub bytes: Vec<u8>,
+        /// A map-scale operand: where its 4-byte RIP displacement starts.
+        /// Another mod may have pointed it at its own number (Summoner's
+        /// Rift does, for its bigger map); the mod takes it over, since its
+        /// own number is the map's size over this minimap's (`scales`).
+        pub takes_over: Option<usize>,
     }
     pub struct Plan {
         pub patches: Vec<BytePatch>,
         pub constants: Vec<u8>,
         pub guards: Vec<(usize, Vec<u8>)>,
+        /// The map-scale operands' reviewed values (world units per minimap
+        /// pixel on the base map: 960 / 352, or 0), in the order of the
+        /// writable scale block (`scale_block`).
+        pub scales: Vec<[f32; 4]>,
+    }
+    /// The reviewed world units per minimap pixel on the base map.
+    const BASE_SCALE: f32 = 960. / 352.;
+    /// The scale block for a map `edge` world units wide: each reviewed
+    /// value times the map's size over the base map's.
+    pub fn scale_block(scales: &[[f32; 4]], edge: u64) -> Vec<u8> {
+        let ratio = edge as f32 / crate::map_edge::BASE as f32;
+        scales
+            .iter()
+            .flatten()
+            .flat_map(|v| (v * ratio).to_le_bytes())
+            .collect()
     }
     fn hex(s: &str) -> Result<Vec<u8>, String> {
         if !s.len().is_multiple_of(2) {
@@ -107,8 +128,15 @@ pub(crate) mod native {
         .map_err(|_| "Invalid minimap RVA".into())
     }
     /// `profile` is the game version's reviewed profile
-    /// (tools/native_profiles), which lists the operands.
-    pub fn plan(profile: &str, base: usize, constants_address: usize) -> Result<Plan, String> {
+    /// (tools/native_profiles), which lists the operands. The map-scale
+    /// operands point into the writable block at `scales_address`, the
+    /// others into the read-only block at `constants_address`.
+    pub fn plan(
+        profile: &str,
+        base: usize,
+        constants_address: usize,
+        scales_address: usize,
+    ) -> Result<Plan, String> {
         let p: Value = serde_json::from_str(profile).map_err(|e| e.to_string())?;
         let map = &p["minimap"];
         if map["reviewed"] != true || map["map_size"] != 352 || map["padding"] != 4 {
@@ -118,6 +146,7 @@ pub(crate) mod native {
             patches: Vec::new(),
             constants: Vec::new(),
             guards: Vec::new(),
+            scales: Vec::new(),
         };
         for op in map["operands"]
             .as_array()
@@ -131,25 +160,34 @@ pub(crate) mod native {
                 .as_u64()
                 .ok_or("Missing minimap operand offset")? as usize;
             let mut bytes = expected.clone();
+            let mut takes_over = None;
             let replacement = match op["kind"].as_str() {
                 Some("rip_f32x4") => {
-                    let values = op["values"]
+                    let listed = op["values"]
                         .as_array()
                         .filter(|v| v.len() == 4)
                         .ok_or("Invalid minimap constant")?;
-                    let address = constants_address
-                        .checked_add(plan.constants.len())
-                        .ok_or("Minimap constant overflow")?;
+                    let mut values = [0f32; 4];
+                    for (value, v) in values.iter_mut().zip(listed) {
+                        *value = v.as_f64().ok_or("Invalid minimap float")? as f32;
+                        if !value.is_finite() {
+                            return Err("Nonfinite minimap float".into());
+                        }
+                    }
+                    let address = if values.iter().any(|v| (v - BASE_SCALE).abs() < 1e-4) {
+                        takes_over = Some(offset);
+                        plan.scales.push(values);
+                        scales_address.checked_add(16 * (plan.scales.len() - 1))
+                    } else {
+                        let at = constants_address.checked_add(plan.constants.len());
+                        plan.constants
+                            .extend(values.iter().flat_map(|v| v.to_le_bytes()));
+                        at
+                    }
+                    .ok_or("Minimap constant overflow")?;
                     let delta =
                         i32::try_from(address as i128 - (site as i128 + bytes.len() as i128))
                             .map_err(|_| "Minimap constants outside RIP reach")?;
-                    for v in values {
-                        let v = v.as_f64().ok_or("Invalid minimap float")? as f32;
-                        if !v.is_finite() {
-                            return Err("Nonfinite minimap float".into());
-                        }
-                        plan.constants.extend_from_slice(&v.to_le_bytes());
-                    }
                     let guard_address = base
                         .checked_add(rva(&op["data_rva"])?)
                         .ok_or("Minimap guard overflow")?;
@@ -174,9 +212,14 @@ pub(crate) mod native {
                 site,
                 expected,
                 bytes,
+                takes_over,
             });
         }
-        if plan.constants.len() > 0x1000 || !constants_address.is_multiple_of(16) {
+        if plan.constants.len() > 0x1000
+            || 16 * plan.scales.len() > 0x1000
+            || !constants_address.is_multiple_of(16)
+            || !scales_address.is_multiple_of(16)
+        {
             return Err("Minimap constant block alignment/size differs".into());
         }
         Ok(plan)
@@ -184,13 +227,34 @@ pub(crate) mod native {
     #[cfg(all(windows, target_arch = "x86_64"))]
     impl Plan {
         /// These addresses all belong to the fingerprinted resident executable.
+        /// A map-scale operand's displacement may differ (`takes_over`).
         pub unsafe fn verify(&self) -> bool {
             self.patches.iter().all(|p| {
-                std::slice::from_raw_parts(p.site as *const u8, p.expected.len()) == p.expected
+                let now = std::slice::from_raw_parts(p.site as *const u8, p.expected.len());
+                match p.takes_over {
+                    Some(at) => {
+                        now[..at] == p.expected[..at] && now[at + 4..] == p.expected[at + 4..]
+                    }
+                    None => now == p.expected,
+                }
             }) && self
                 .guards
                 .iter()
                 .all(|(site, b)| std::slice::from_raw_parts(*site as *const u8, b.len()) == b)
+        }
+        /// After `verify`: a map-scale operand another mod pointed at its
+        /// own number gets that mod's bytes as its expected bytes, so a
+        /// failed install puts them back. Returns how many there were.
+        pub unsafe fn take_over(&mut self) -> usize {
+            let mut taken = 0;
+            for p in self.patches.iter_mut().filter(|p| p.takes_over.is_some()) {
+                let now = std::slice::from_raw_parts(p.site as *const u8, p.expected.len());
+                if now != p.expected {
+                    p.expected = now.to_vec();
+                    taken += 1;
+                }
+            }
+            taken
         }
     }
 }
@@ -263,8 +327,30 @@ mod tests {
         ] {
             let base = 0x140000000usize;
             let constants = base + 0x6000000;
-            let p = native::plan(profile, base, constants).unwrap();
+            let scales = constants + 0x1000;
+            let p = native::plan(profile, base, constants, scales).unwrap();
             assert_eq!(p.patches.len(), 54);
+            // The four map-scale operands point into the scale block, which
+            // follows the map's size.
+            assert_eq!(p.scales.len(), 4);
+            assert_eq!(
+                p.patches.iter().filter(|p| p.takes_over.is_some()).count(),
+                4
+            );
+            let lanes = |edge| {
+                native::scale_block(&p.scales, edge)
+                    .chunks(4)
+                    .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
+                    .filter(|v| *v != 0.)
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(lanes(960_000).len(), 8);
+            assert!(lanes(960_000)
+                .iter()
+                .all(|v| (v - 960. / 352.).abs() < 1e-4));
+            assert!(lanes(1_937_454)
+                .iter()
+                .all(|v| (v - 1937.454 / 352.).abs() < 1e-3));
             assert!(!p.guards.is_empty());
             assert_eq!(p.constants.len() % 16, 0);
             assert!(p.constants.len() < 4096);
@@ -273,8 +359,9 @@ mod tests {
                 assert_ne!(patch.bytes, patch.expected);
                 assert!((base..base + image).contains(&patch.site));
             }
-            assert!(native::plan(profile, base, usize::MAX & !15).is_err());
-            assert!(native::plan(profile, base, constants + 1).is_err());
+            assert!(native::plan(profile, base, usize::MAX & !15, scales).is_err());
+            assert!(native::plan(profile, base, constants + 1, scales).is_err());
+            assert!(native::plan(profile, base, constants, scales + 1).is_err());
         }
     }
 }

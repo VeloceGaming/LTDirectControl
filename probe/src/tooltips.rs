@@ -535,6 +535,15 @@ fn complete_text(text: String) -> Option<String> {
     (!text.trim().is_empty() && crate::native_tooltips::unresolved_parameters(&text).is_empty())
         .then_some(text)
 }
+/// An item's effect text as written (its `option`, before the game fills
+/// in values), in the game's language; None when it has none.
+pub fn item_option(ctx: &StableClient<'_>, key: &str, spec: Option<&Value>) -> Option<String> {
+    let lookup = spec
+        .and_then(|s| s.get("key"))
+        .and_then(Value::as_str)
+        .unwrap_or(key);
+    translated(ctx, &format!("#asset/base/text/item?{lookup}.option"))
+}
 pub fn item(ctx: &StableClient<'_>, key: &str, spec: Option<&Value>) -> String {
     let name = spec
         .and_then(|s| s.get("name"))

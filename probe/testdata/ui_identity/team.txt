@@ -1,4 +1,18 @@
 ## frame 0
+S ingame.header len=63 fnv=4eea30435cbd1f88
+T ingame.header.blue_info.team_name = NS RedForce #3
+T ingame.header.red_info.team_name = Griffin #1
+T ingame.header.blue_stat.kill = 1
+T ingame.header.red_stat.kill = 1
+T ingame.header.blue_stat.gold.value = 3.1K
+T ingame.header.red_stat.gold.value = 2.9K
+T ingame.header.blue_stat.tower.value = 0
+T ingame.header.red_stat.tower.value = 0
+T ingame.header.blue_stat.morgard.value = 0
+T ingame.header.red_stat.morgard.value = 0
+T ingame.header.blue_stat.serpen.value = 0
+T ingame.header.red_stat.serpen.value = 0
+T ingame.header.game_time.value = 00:30
 ## frame 1
 ## frame 2
 ## frame 3
@@ -10,7 +24,8 @@ P ingame.lt_team_status.side0.logo | visible: false;
 P ingame.lt_team_status.side1.logo | visible: false;
 P ingame.lt_team_status.side0 | x: 0px; width: 502px; height: 376px;
 P ingame.lt_team_status.side0.lane0 | visible: true; y: 46px; width: 502px; height: 66px;
-P ingame.lt_team_status.side0.lane0.portrait.icon | visible: false;
+C ingame.lt_team_status.side0.lane0.portrait.icon hammerer 44x48@2
+P ingame.lt_team_status.side0.lane0.portrait.icon | visible: true;
 P ingame.lt_team_status.side0.lane0.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side0.lane0.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side0.lane0.item1 | visible: true; x: 298px; y: 17px;
@@ -22,7 +37,8 @@ P ingame.lt_team_status.side0.lane0.item3.icon | visible: false;
 P ingame.lt_team_status.side0.lane0.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side0.lane0.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side0.lane1 | visible: true; y: 112px; width: 502px; height: 66px;
-P ingame.lt_team_status.side0.lane1.portrait.icon | visible: false;
+C ingame.lt_team_status.side0.lane1.portrait.icon ghost 44x48@2
+P ingame.lt_team_status.side0.lane1.portrait.icon | visible: true;
 P ingame.lt_team_status.side0.lane1.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side0.lane1.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side0.lane1.item1 | visible: true; x: 298px; y: 17px;
@@ -34,7 +50,8 @@ P ingame.lt_team_status.side0.lane1.item3.icon | visible: false;
 P ingame.lt_team_status.side0.lane1.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side0.lane1.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side0.lane2 | visible: true; y: 178px; width: 502px; height: 66px;
-P ingame.lt_team_status.side0.lane2.portrait.icon | visible: false;
+C ingame.lt_team_status.side0.lane2.portrait.icon wind_mage 44x48@2
+P ingame.lt_team_status.side0.lane2.portrait.icon | visible: true;
 P ingame.lt_team_status.side0.lane2.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side0.lane2.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side0.lane2.item1 | visible: true; x: 298px; y: 17px;
@@ -46,7 +63,8 @@ P ingame.lt_team_status.side0.lane2.item3.icon | visible: false;
 P ingame.lt_team_status.side0.lane2.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side0.lane2.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side0.lane3 | visible: true; y: 244px; width: 502px; height: 66px;
-P ingame.lt_team_status.side0.lane3.portrait.icon | visible: false;
+C ingame.lt_team_status.side0.lane3.portrait.icon dokkaebi 44x48@2
+P ingame.lt_team_status.side0.lane3.portrait.icon | visible: true;
 P ingame.lt_team_status.side0.lane3.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side0.lane3.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side0.lane3.item1 | visible: true; x: 298px; y: 17px;
@@ -58,7 +76,8 @@ P ingame.lt_team_status.side0.lane3.item3.icon | visible: false;
 P ingame.lt_team_status.side0.lane3.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side0.lane3.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side0.lane4 | visible: true; y: 310px; width: 502px; height: 66px;
-P ingame.lt_team_status.side0.lane4.portrait.icon | visible: false;
+C ingame.lt_team_status.side0.lane4.portrait.icon werewolf 44x48@2
+P ingame.lt_team_status.side0.lane4.portrait.icon | visible: true;
 P ingame.lt_team_status.side0.lane4.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side0.lane4.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side0.lane4.item1 | visible: true; x: 298px; y: 17px;
@@ -71,7 +90,8 @@ P ingame.lt_team_status.side0.lane4.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side0.lane4.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side1 | x: 506px; width: 502px; height: 376px;
 P ingame.lt_team_status.side1.lane0 | visible: true; y: 46px; width: 502px; height: 66px;
-P ingame.lt_team_status.side1.lane0.portrait.icon | visible: false;
+C ingame.lt_team_status.side1.lane0.portrait.icon hammerer 44x48@2
+P ingame.lt_team_status.side1.lane0.portrait.icon | visible: true;
 P ingame.lt_team_status.side1.lane0.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side1.lane0.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side1.lane0.item1 | visible: true; x: 298px; y: 17px;
@@ -83,7 +103,8 @@ P ingame.lt_team_status.side1.lane0.item3.icon | visible: false;
 P ingame.lt_team_status.side1.lane0.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side1.lane0.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side1.lane1 | visible: true; y: 112px; width: 502px; height: 66px;
-P ingame.lt_team_status.side1.lane1.portrait.icon | visible: false;
+C ingame.lt_team_status.side1.lane1.portrait.icon ghost 44x48@2
+P ingame.lt_team_status.side1.lane1.portrait.icon | visible: true;
 P ingame.lt_team_status.side1.lane1.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side1.lane1.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side1.lane1.item1 | visible: true; x: 298px; y: 17px;
@@ -95,7 +116,8 @@ P ingame.lt_team_status.side1.lane1.item3.icon | visible: false;
 P ingame.lt_team_status.side1.lane1.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side1.lane1.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side1.lane2 | visible: true; y: 178px; width: 502px; height: 66px;
-P ingame.lt_team_status.side1.lane2.portrait.icon | visible: false;
+C ingame.lt_team_status.side1.lane2.portrait.icon wind_mage 44x48@2
+P ingame.lt_team_status.side1.lane2.portrait.icon | visible: true;
 P ingame.lt_team_status.side1.lane2.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side1.lane2.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side1.lane2.item1 | visible: true; x: 298px; y: 17px;
@@ -107,7 +129,8 @@ P ingame.lt_team_status.side1.lane2.item3.icon | visible: false;
 P ingame.lt_team_status.side1.lane2.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side1.lane2.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side1.lane3 | visible: true; y: 244px; width: 502px; height: 66px;
-P ingame.lt_team_status.side1.lane3.portrait.icon | visible: false;
+C ingame.lt_team_status.side1.lane3.portrait.icon dokkaebi 44x48@2
+P ingame.lt_team_status.side1.lane3.portrait.icon | visible: true;
 P ingame.lt_team_status.side1.lane3.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side1.lane3.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side1.lane3.item1 | visible: true; x: 298px; y: 17px;
@@ -119,7 +142,8 @@ P ingame.lt_team_status.side1.lane3.item3.icon | visible: false;
 P ingame.lt_team_status.side1.lane3.item4 | visible: false; x: 406px; y: 17px;
 P ingame.lt_team_status.side1.lane3.item5 | visible: false; x: 442px; y: 17px;
 P ingame.lt_team_status.side1.lane4 | visible: true; y: 310px; width: 502px; height: 66px;
-P ingame.lt_team_status.side1.lane4.portrait.icon | visible: false;
+C ingame.lt_team_status.side1.lane4.portrait.icon werewolf 44x48@2
+P ingame.lt_team_status.side1.lane4.portrait.icon | visible: true;
 P ingame.lt_team_status.side1.lane4.item0 | visible: true; x: 262px; y: 17px;
 P ingame.lt_team_status.side1.lane4.item0.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_0";
 P ingame.lt_team_status.side1.lane4.item1 | visible: true; x: 298px; y: 17px;

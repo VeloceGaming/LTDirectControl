@@ -85,6 +85,8 @@ fn view_top(page: usize) -> f32 {
 const CONTENT_X: i32 = 273;
 const CONTENT_W: i32 = 1042;
 const CONTROL_X: i32 = 634; // Row-relative control column (386 px wide).
+/// The most colour swatches a row shows (`Control::Swatches`).
+const SWATCHES: usize = 6;
 const ROWS: usize = 9;
 const SECTIONS: usize = 5;
 const HEADS: usize = 3;
@@ -208,6 +210,8 @@ enum Event {
     Page(usize),
     Advanced(usize),
     Seg(usize, usize),
+    /// A colour swatch (row slot, colour) (1.7.9-dev9).
+    Swatch(usize, usize),
     Toggle(usize),
     Field(usize),
     Popup(usize),
@@ -411,6 +415,29 @@ fn row_template(i: usize) -> String {
             "",
         ));
     }
+    // Swatches (1.7.9-dev9): a row of colour squares, the chosen colour's
+    // name under them.
+    for j in 0..SWATCHES {
+        c.push_str(&button(
+            &format!("sw{j}"),
+            (CONTROL_X + j as i32 * 48, 10, 40, 40),
+            2,
+            "",
+            1,
+            2006,
+            "",
+        ));
+    }
+    c.push_str(&label(
+        "sw_name",
+        (CONTROL_X, 54, 386, 22),
+        14,
+        "",
+        false,
+        "b8b6b5ff",
+        "Left",
+        2006,
+    ));
     // Colour: the shared text field plus a swatch of the typed colour.
     c.push_str(&format!(
         "#hex_box:empty {{ x: {CONTROL_X}px; y: 17px; width: 386px; height: 50px; visible: false; ignore_event: true; z: 2006;\n{}#swatch:color {{ x: 266px; y: 0px; width: 120px; height: 50px; color: #~6d6c6aff; back_color: #{}; stroke: 1; rounding: Uniform {{ rounding: 2; }} ignore_event: true; z: 2007; }}\n}}\n",
@@ -837,6 +864,25 @@ fn hex_step(
     }
 }
 impl SettingsUi {
+    /// The HUD preview's scene (1.7.8): show navigation page `page` and, on
+    /// Advanced, its subpage `advanced`, as the window's own clicks would.
+    #[cfg(test)]
+    pub(crate) fn preview_page(
+        &mut self,
+        (page, advanced): (usize, usize),
+        timing: &NativeTiming,
+        store: &settings::Settings,
+        log: &Logger,
+    ) {
+        self.handle(Event::Page(page), Keys::default(), timing, store, log);
+        self.handle(
+            Event::Advanced(advanced),
+            Keys::default(),
+            timing,
+            store,
+            log,
+        );
+    }
     pub fn open(
         &mut self,
         timing: &NativeTiming,
@@ -1145,6 +1191,14 @@ impl SettingsUi {
                 }
                 self.drop = None;
             }
+            Event::Swatch(slot, choice) => {
+                if let Some(Entry::Opt(i)) = self.slots[slot] {
+                    if matches!(OPTIONS[i].control, Control::Swatches(v) if choice < v.len()) {
+                        self.draft.set(OPTIONS[i].key, choice as f64);
+                    }
+                }
+                self.drop = None;
+            }
             Event::Toggle(slot) => {
                 if let Some(Entry::Opt(i)) = self.slots[slot] {
                     if matches!(OPTIONS[i].control, Control::Toggle) {
@@ -1218,6 +1272,9 @@ impl SettingsUi {
                 items.push((format!("row{i}.key{j}"), Event::Key(i, j)));
             }
             items.push((format!("row{i}.check_hit"), Event::Toggle(i)));
+            for j in 0..SWATCHES {
+                items.push((format!("row{i}.sw{j}"), Event::Swatch(i, j)));
+            }
             items.push((format!("row{i}.field"), Event::Field(i)));
         }
         for k in 0..POPUP_MAX {
@@ -1764,7 +1821,7 @@ impl SettingsUi {
         );
         self.props(ctx, &format!("{row}.shade"), format!("y: {}px;", h - 1));
         let hidden = "visible: false; ignore_event: true;";
-        let mut show = [false; 6]; // segmented, field, slider, checkbox, colour, keys
+        let mut show = [false; 7]; // segmented, field, slider, checkbox, colour, keys, swatches
         match entry {
             Entry::Bind(index) => {
                 let def = &BINDINGS[index];
@@ -1954,6 +2011,33 @@ impl SettingsUi {
                         show[4] = true;
                         self.render_color(ctx, &row, index, value as u32);
                     }
+                    Control::Swatches(colours) => {
+                        show[6] = true;
+                        for j in 0..SWATCHES {
+                            let node = format!("{row}.sw{j}");
+                            let Some((_, rgb)) = colours.get(j) else {
+                                self.props(ctx, &node, hidden.into());
+                                continue;
+                            };
+                            let chosen = value as usize == j;
+                            let hover = self.hovered(ctx, &node, cursor);
+                            let (edge, stroke) = if chosen {
+                                ("eeececff", 3)
+                            } else if hover {
+                                ("b8b6b5ff", 2)
+                            } else {
+                                ("4b4a49ff", 1)
+                            };
+                            self.props(ctx, &node, format!("visible: true; ignore_event: false; btn: {{ back_color: #{rgb:06x}ff; color: #{edge}; stroke: {stroke}; }}"));
+                        }
+                        // The names are the ring's (the one swatch option).
+                        let name = crate::attack_ring::names()
+                            .get(value as usize)
+                            .copied()
+                            .unwrap_or("");
+                        self.text(ctx, &format!("{row}.sw_name"), name);
+                        self.visible(ctx, &format!("{row}.sw_name"), true);
+                    }
                     Control::Slider(lo, hi, step, unit) => {
                         show[2] = true;
                         self.props(
@@ -2052,6 +2136,12 @@ impl SettingsUi {
         }
         if !show[4] {
             self.visible(ctx, &format!("{row}.hex_box"), false);
+        }
+        if !show[6] {
+            for j in 0..SWATCHES {
+                self.props(ctx, &format!("{row}.sw{j}"), hidden.into());
+            }
+            self.visible(ctx, &format!("{row}.sw_name"), false);
         }
     }
     /// The colour row: typed text updates the draft when it is a valid
@@ -2545,8 +2635,12 @@ mod tests {
         // + 90 for the HUD tooltips row; + 238 for the Sounds section (a
         // heading and three switches); + 62 for the HUD motion switch (motion: switch);
         // + 28 for Unit highlight, a three-way choice instead of a switch;
-        // + 62 for the Live rating switch (1.6.2-dev1).
-        assert_eq!(max_scroll(3), 57. + 142. + 90. + 238. + 62. + 28. + 62.);
+        // + 62 for the Live rating switch (1.6.2-dev1); + 90 for the attack
+        // range colour's swatches (1.7.9-dev9).
+        assert_eq!(
+            max_scroll(3),
+            57. + 142. + 90. + 238. + 62. + 28. + 62. + 90.
+        );
         assert_eq!(max_scroll(PAGE_EMOTES), 0.);
         let (camera, _) = layout(2);
         assert_eq!(camera[1].1, 34.);

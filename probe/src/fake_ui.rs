@@ -31,6 +31,9 @@ pub struct FakeUi {
     pub sources: HashMap<String, String>,
     /// While set, property and text writes are refused (a failing host).
     pub refuse_writes: bool,
+    /// Each label's last text (1.7.8: windows that read the game's labels,
+    /// the score panel and the Tab panel's team names).
+    texts: HashMap<String, String>,
 }
 thread_local! {
     static UI: RefCell<FakeUi> = RefCell::new(FakeUi::default());
@@ -141,6 +144,28 @@ unsafe extern "C" fn set_text(
             return false;
         }
         u.log.push(format!("T {path} = {value}"));
+        u.texts.insert(path.to_owned(), value.to_owned());
+        true
+    })
+}
+/// A label's last text, as the game answers `ui_text` (1.7.8).
+unsafe extern "C" fn get_text(
+    _: *const c_void,
+    p: *const u8,
+    n: usize,
+    buf: *mut u8,
+    cap: usize,
+    out_len: *mut usize,
+) -> bool {
+    let path = text(p, n);
+    with(|u| {
+        let Some(value) = u.texts.get(path) else {
+            return false;
+        };
+        *out_len = value.len();
+        if !buf.is_null() && cap >= value.len() {
+            std::ptr::copy_nonoverlapping(value.as_ptr(), buf, value.len());
+        }
         true
     })
 }
@@ -242,6 +267,47 @@ unsafe extern "C" fn register_path_events(
     })
 }
 
+/// The game's champion portrait call (1.7.8, for the HUD preview): the
+/// node shows `champion`'s idle frame fitted to `w` x `h` at sprite `scale`;
+/// recorded as `C <path> <champion> <w>x<h>@<scale>`.
+#[allow(clippy::too_many_arguments)]
+unsafe extern "C" fn set_champion_icon(
+    _: *mut c_void,
+    p: *const u8,
+    n: usize,
+    c: *const u8,
+    cn: usize,
+    w: f32,
+    h: f32,
+    scale: f32,
+) -> bool {
+    let (path, champion) = (text(p, n), text(c, cn));
+    with(|u| {
+        if !u.exists(path) || u.refuse_writes || champion.is_empty() {
+            return false;
+        }
+        u.log.push(format!("C {path} {champion} {w}x{h}@{scale}"));
+        true
+    })
+}
+/// The game's team logo call (1.7.8, for the HUD preview); recorded as
+/// `O <path> <logo>`.
+unsafe extern "C" fn set_team_logo(
+    _: *mut c_void,
+    p: *const u8,
+    n: usize,
+    l: *const u8,
+    ln: usize,
+) -> bool {
+    let (path, logo) = (text(p, n), text(l, ln));
+    with(|u| {
+        if !u.exists(path) || u.refuse_writes {
+            return false;
+        }
+        u.log.push(format!("O {path} {logo}"));
+        true
+    })
+}
 struct Tables {
     ui: UiVtableV1,
 }
@@ -257,11 +323,14 @@ fn ui_table() -> UiVtableV1 {
     t.get_visible = Some(get_visible);
     t.set_visible = Some(set_visible);
     t.set_text = Some(set_text);
+    t.get_text = Some(get_text);
     t.spawn_source = Some(spawn_source);
     t.set_properties = Some(set_properties);
     t.remove_node = Some(remove_node);
     t.node_rect = Some(node_rect);
     t.register_path_events = Some(register_path_events);
+    t.set_champion_icon = Some(set_champion_icon);
+    t.set_team_logo = Some(set_team_logo);
     t
 }
 /// This thread's fake UI table (`fake_draw::frame` answers UI calls with it).

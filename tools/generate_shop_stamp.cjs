@@ -24,7 +24,7 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
   const files = { [file]: hash(fs.readFileSync(output)) };
   fs.writeFileSync(path.join(root, 'tools/records/shop-stamp.json'), JSON.stringify({
     source, source_sha256: hash(original), rotation_degrees_clockwise: angle,
-    display_size: [64, 64], raster_size: [128, 128], wrapper_sha256: hash(svg), files,
+    display_size: [52, 52], raster_size: [128, 128], wrapper_sha256: hash(svg), files,
     rendering: 'Original PNG embedded unchanged in a centred SVG wrapper; rendered to PNG for the existing native image runner.'
   }, null, 2) + '\n');
   const manifestPath = path.join(root, 'tools/records/ui-graphics.json');

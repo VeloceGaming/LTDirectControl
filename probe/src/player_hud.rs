@@ -862,6 +862,10 @@ impl HudUi {
     pub(crate) fn item_text(&self, ctx: &StableClient<'_>, key: &str) -> String {
         crate::tooltips::item(ctx, key, self.item_spec(key))
     }
+    /// An item's effect text as written (`tooltips::item_option`).
+    pub(crate) fn item_option(&self, ctx: &StableClient<'_>, key: &str) -> Option<String> {
+        crate::tooltips::item_option(ctx, key, self.item_spec(key))
+    }
     pub(crate) fn item_icon(&self, key: &str) -> Option<Icon> {
         self.item_spec(key)
             .and_then(hud_icons::item_icon)
@@ -1745,10 +1749,6 @@ impl HudUi {
                 }
             }
         }
-        if self.view.feedback.shown {
-            let (x, y, w, h) = crate::hud_draw::screen(ingame, crate::hud_draw::FEEDBACK);
-            out.push(Rect { x, y: y + dy, w, h });
-        }
     }
     #[allow(clippy::too_many_arguments)]
     pub fn apply(
@@ -1759,7 +1759,7 @@ impl HudUi {
         snapshot: Option<&Snapshot>,
         artwork: Option<&Artwork>,
         skills: HudSkills,
-        status: &str,
+        chip: Option<crate::hud_draw::Chip>,
         cursor: Option<(f32, f32)>,
         pressed: bool,
         hud: &PlayerHud,
@@ -1776,7 +1776,7 @@ impl HudUi {
             snapshot,
             artwork,
             skills,
-            status,
+            chip,
             cursor,
             pressed,
         };
@@ -1797,7 +1797,7 @@ impl HudUi {
             snapshot,
             artwork,
             skills,
-            status,
+            chip,
             cursor,
             pressed,
         } = f;
@@ -1921,8 +1921,7 @@ impl HudUi {
             self.view.hidden_while_watching();
             return;
         }
-        self.view.feedback.shown = !status.is_empty();
-        self.view.feedback.set(status);
+        self.view.chip = chip;
         for slash in &mut self.view.slash {
             slash.set("/");
         }
@@ -2410,7 +2409,7 @@ struct Frame<'a> {
     snapshot: Option<&'a Snapshot>,
     artwork: Option<&'a Artwork>,
     skills: HudSkills,
-    status: &'a str,
+    chip: Option<crate::hud_draw::Chip>,
     cursor: Option<(f32, f32)>,
     pressed: bool,
 }
@@ -2672,7 +2671,7 @@ mod tests {
         }
     }
     #[test]
-    fn state_plate_prefers_paused_then_dead_then_ai_and_counts_from_ticks() {
+    fn state_plate_prefers_paused_then_dead_and_counts_from_ticks() {
         use Phase::*;
         // Paused wins over dead (and over everything else).
         assert_eq!(
@@ -2683,9 +2682,9 @@ mod tests {
             plate_state(Some(Paused), Some(true), 0),
             Some(Plate::Paused)
         );
-        // Dead wins over AI; whole seconds rounded up from ticks.
+        // Whole seconds rounded up from ticks.
         assert_eq!(
-            plate_state(Some(Ai), Some(false), 601),
+            plate_state(Some(Running), Some(false), 601),
             Some(Plate::Dead(Some(11)))
         );
         assert_eq!(
@@ -2697,10 +2696,12 @@ mod tests {
             plate_state(Some(Running), Some(false), 0),
             Some(Plate::Dead(None))
         );
-        assert_eq!(plate_state(Some(Ai), Some(true), 0), Some(Plate::Ai));
-        assert_eq!(plate_state(Some(Ai), None, 0), Some(Plate::Ai));
-        // Playing and alive, or not in a match: no plate.
+        // Playing and alive, the AI playing (the spectating deck shows
+        // instead, 1.7.9-dev5), or not in a match: no plate.
         for (phase, alive) in [
+            (Some(Ai), Some(true)),
+            (Some(Ai), Some(false)),
+            (Some(Ai), None),
             (Some(Running), Some(true)),
             (Some(Running), None),
             (Some(Ready), Some(false)),

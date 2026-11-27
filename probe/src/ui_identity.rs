@@ -20,7 +20,9 @@
 //! 1.6.0-perf-dev2 windows with this rig, then shrunk to the nodes that stay
 //! in the tree (CHANGELOG, 1.6.0-perf-dev3). `LT_UI_EXPORT_DIR=<folder>`
 //! also writes each record with every template it spawned, for the pixel
-//! comparison (`tools/compare_draw_review.cjs`).
+//! comparison (`tools/compare_draw_review.cjs`) and the HUD preview
+//! (`tools/hud_preview.cjs`, which also sets `LT_UI_PREVIEW` to skip the
+//! comparison with the saved records).
 use crate::{
     abilities::HudSkills,
     clock::test_clock,
@@ -90,6 +92,11 @@ pub(crate) fn check_draw_record(window: &str, name: &str, lines: &[String]) {
     check_saved("ui_draw", name, lines);
 }
 fn check_saved(folder: &str, name: &str, lines: &[String]) {
+    // The HUD preview (tools/hud_preview.cjs) only exports: it renders what
+    // the code draws now, whether or not the saved record agrees.
+    if std::env::var_os("LT_UI_PREVIEW").is_some() {
+        return;
+    }
     let path = record_path(folder, name);
     let text = lines.join("\n") + "\n";
     if std::env::var_os("LT_UPDATE_UI_RECORDS").is_some() {
@@ -137,7 +144,7 @@ struct HudFrame {
     snapshot: Option<Snapshot>,
     artwork: Option<Artwork>,
     skills: HudSkills,
-    status: String,
+    chip: Option<crate::hud_draw::Chip>,
     cursor: Option<(f32, f32)>,
     pressed: bool,
     recalling: bool,
@@ -199,7 +206,7 @@ fn hud_frames() -> Vec<HudFrame> {
         snapshot: None,
         artwork: None,
         skills: HudSkills::default(),
-        status: String::new(),
+        chip: None,
         cursor: None,
         pressed: false,
         recalling: false,
@@ -292,11 +299,11 @@ fn hud_frames() -> Vec<HudFrame> {
         s.gold = 490 - (t * 2).min(30);
         s.items = vec!["iron_blade".into(), "dagger".into()];
         s.level = if t > 10 { 3 } else { 1 };
-        f.status = if t < 8 {
-            "Not enough gold".into()
-        } else {
-            String::new()
-        };
+        // A refused W (not learned yet): its tile's chip (1.7.9-dev9).
+        f.chip = (t < 8).then_some(crate::hud_draw::Chip {
+            slot: 1,
+            kind: crate::hud_draw::ChipKind::Level(3),
+        });
         frames.push(f);
     }
     // A cast refused (red feedback), a multi-use R with a refill, aiming W.
@@ -409,7 +416,7 @@ impl HudRig {
                 f.snapshot.as_ref(),
                 f.artwork.as_ref(),
                 f.skills,
-                &f.status,
+                f.chip,
                 f.cursor,
                 f.pressed,
                 &self.hud,
@@ -504,6 +511,170 @@ fn rects(bounds: &[crate::camera::Rect]) -> String {
         .collect::<Vec<_>>()
         .join(" ")
 }
+/// A scripted scene of the button row for the Workshop's GIF (1.7.9): every
+/// key clicked once, with its motion (the flash and sparks, Resume, the
+/// camera's lock, the vision brackets flying in, the swap column). Export
+/// only (`cargo test -- --ignored`, `tools/hud_preview.cjs`); the phase and
+/// the camera's lock are set as the game would after each click.
+#[test]
+#[ignore]
+fn button_row_workshop_scene() {
+    use crate::session_row::{rect, Control, RowView, SwapTile};
+    use crate::session_ui::{SessionUi, PATH};
+    fake_ui::reset();
+    test_clock::stop();
+    let timing = std::sync::Arc::new(crate::native_timing::NativeTiming::new(true));
+    let camera = std::sync::Arc::new(crate::camera::CameraControl::default());
+    let settings = crate::settings::Settings::new(None);
+    let log = crate::test_support::logger("ui-identity-row-workshop");
+    let players = lanes();
+    let mut ui = SessionUi::default();
+    let row = RowView {
+        shown: true,
+        at: (8., 1080. - 10. - crate::session_row::H),
+        ..Default::default()
+    };
+    let centre = |row: &RowView, c: Control| {
+        let (x, y, w, h) = rect(row, c).unwrap();
+        (x + w / 2., y + h / 2.)
+    };
+    let mut open = row.clone();
+    open.swap = players
+        .iter()
+        .map(|p| SwapTile {
+            lane: p.lane,
+            chosen: false,
+        })
+        .collect();
+    let lane2 = centre(&open, Control::Lane(2));
+    let at = |c: Control| centre(&row, c);
+    /// What happens after a step, as the game would do it.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Then {
+        Nothing,
+        Pause,
+        Run,
+        Lock(bool),
+    }
+    // (cursor, pressed, frames, then)
+    let away = (700., 500.);
+    let click = |p: (f32, f32), then: Then| -> Vec<((f32, f32), bool, usize, Then)> {
+        vec![
+            (p, false, 24, Then::Nothing),
+            (p, true, 4, Then::Nothing),
+            (p, false, 2, then),
+        ]
+    };
+    let mut script = vec![(away, false, 30, Then::Nothing)];
+    script.extend(click(at(Control::Pause), Then::Pause));
+    script.push((at(Control::Pause), false, 30, Then::Nothing));
+    script.extend(click(at(Control::Pause), Then::Run));
+    script.extend(click(at(Control::Camera), Then::Lock(true)));
+    script.push((at(Control::Camera), false, 24, Then::Nothing));
+    script.extend(click(at(Control::Vision(1)), Then::Nothing));
+    script.push((at(Control::Vision(1)), false, 20, Then::Nothing));
+    script.extend(click(at(Control::Vision(2)), Then::Nothing));
+    script.push((at(Control::Vision(2)), false, 20, Then::Nothing));
+    script.extend(click(at(Control::Vision(0)), Then::Nothing));
+    script.push((at(Control::Vision(0)), false, 20, Then::Nothing));
+    script.extend(click(at(Control::Swap), Then::Nothing));
+    script.push((lane2, false, 30, Then::Nothing));
+    script.push((lane2, true, 4, Then::Nothing));
+    script.push((lane2, false, 2, Then::Nothing));
+    // A press on the battlefield folds the column away.
+    script.push((away, false, 6, Then::Nothing));
+    script.push((away, true, 2, Then::Nothing));
+    script.push((away, false, 10, Then::Nothing));
+    script.extend(click(at(Control::Camera), Then::Lock(false)));
+    script.push((away, false, 30, Then::Nothing));
+    let mut phase = Phase::Running;
+    let (mut out, mut draws) = (Vec::new(), Vec::new());
+    let mut i = 0;
+    for (cursor, pressed, frames, then) in script {
+        for _ in 0..frames {
+            timing.set_test_phase(Some(phase));
+            let mut bounds = Vec::new();
+            fake_ui::frame(|ctx| {
+                crate::ui_theme::refresh(ctx, PATH);
+                ui.apply(
+                    ctx,
+                    &timing,
+                    &players,
+                    Some(6),
+                    &camera,
+                    &settings,
+                    Some(cursor),
+                    pressed,
+                    &log,
+                    &mut bounds,
+                )
+            });
+            out.push(format!("## frame {i}"));
+            out.extend(fake_ui::take_log());
+            draws.push(format!("## {i}"));
+            draws.extend(drawn(&[&ui.list]));
+            test_clock::advance(FRAME);
+            i += 1;
+        }
+        match then {
+            Then::Pause => phase = Phase::Paused,
+            Then::Run => phase = Phase::Running,
+            Then::Lock(on) => camera.set_locked(on),
+            Then::Nothing => {}
+        }
+    }
+    export_only("row_workshop", &out, &draws);
+}
+/// A click on the button row goes through the whole frame (`apply`) and
+/// reaches its handler: dev9's row ignored every click because the frame
+/// marked the row hidden before testing them (1.7.9-dev10).
+#[test]
+fn a_click_on_the_button_row_reaches_its_handler() {
+    use crate::session_row::{rect, Control, RowView};
+    use crate::session_ui::{SessionUi, PATH};
+    fake_ui::reset();
+    test_clock::stop();
+    let timing = std::sync::Arc::new(crate::native_timing::NativeTiming::new(true));
+    let camera = std::sync::Arc::new(crate::camera::CameraControl::default());
+    let settings = crate::settings::Settings::new(None);
+    let log = crate::test_support::logger("ui-identity-row-click");
+    let players = lanes();
+    let mut ui = SessionUi::default();
+    let row = RowView {
+        shown: true,
+        at: (8., 1080. - 10. - crate::session_row::H),
+        ..Default::default()
+    };
+    let (x, y, w, h) = rect(&row, Control::Settings).unwrap();
+    let at = Some((x + w / 2., y + h / 2.));
+    // Long enough for the row to rise into place, then a press and release.
+    for (pressed, frames) in [(false, 30), (true, 2), (false, 2)] {
+        for _ in 0..frames {
+            timing.set_test_phase(Some(Phase::Running));
+            let mut bounds = Vec::new();
+            fake_ui::frame(|ctx| {
+                crate::ui_theme::refresh(ctx, PATH);
+                ui.apply(
+                    ctx,
+                    &timing,
+                    &players,
+                    Some(6),
+                    &camera,
+                    &settings,
+                    at,
+                    pressed,
+                    &log,
+                    &mut bounds,
+                )
+            });
+            test_clock::advance(FRAME);
+        }
+    }
+    assert!(
+        ui.take_settings(),
+        "the Settings key's click did not arrive"
+    );
+}
 /// The session strip (and the pre-match chooser): Loading, Ready, playing
 /// with the cursor over its buttons and a press, the swap column, pause,
 /// AI control, and leaving the battlefield.
@@ -522,25 +693,71 @@ fn session_strip_writes_match_1_5_3() {
     let mut draws = Vec::new();
     // (phase, cursor, pressed, frames)
     type Step = (Option<Phase>, Option<(f32, f32)>, bool, usize);
+    // Places on today's layout (1.7.8): the chooser at the bottom centre,
+    // the row at the bottom left (root x 8, buttons from x 12, row y 1026).
+    // The character select (1.7.9-dev6) at the bottom centre.
+    let select = crate::session_deck::DeckView {
+        mode: crate::session_deck::Mode::Select,
+        at: (960., 1080.),
+        start: crate::session_deck::Key {
+            cap: "F11".into(),
+            ..Default::default()
+        },
+        watch: crate::session_deck::Key {
+            cap: "F12".into(),
+            ..Default::default()
+        },
+        faces: players.len(),
+        ..Default::default()
+    };
+    let centre = |(x, y, w, h): (f32, f32, f32, f32)| (x + w / 2., y + h / 2.);
+    let face0 = centre(crate::session_deck::face_rect(&select, 0));
+    let start_key = centre(crate::session_deck::start_rect(&select));
+    let watch_key = centre(crate::session_deck::watch_rect(&select));
+    // The button row (1.7.9-dev9) where session_ui puts it at 1920 x 1080.
+    use crate::session_row::{rect, Control, RowView, SwapTile};
+    let row = RowView {
+        shown: true,
+        at: (8., 1080. - 10. - crate::session_row::H),
+        swap: (0..5)
+            .map(|lane| SwapTile {
+                lane,
+                chosen: false,
+            })
+            .collect(),
+        ..Default::default()
+    };
+    let at = |c: Control| centre(rect(&row, c).unwrap());
+    let button = |k: f32| {
+        at([
+            Control::Pause,
+            Control::Ai,
+            Control::Camera,
+            Control::Settings,
+        ][k as usize])
+    };
+    let vision = |i: f32| at(Control::Vision(i as usize));
+    let lane2 = at(Control::Lane(2));
     let script: Vec<Step> = vec![
         (None, None, false, 3),
         (Some(Phase::Loading), None, false, 5),
         (Some(Phase::Ready), None, false, 5),
-        // Over lane 0 of the chooser (root 704, 938; tile 0, 4, 72 x 72).
-        (Some(Phase::Ready), Some((740., 978.)), false, 10),
+        (Some(Phase::Ready), Some(face0), false, 3),
+        (Some(Phase::Ready), Some(start_key), false, 3),
+        (Some(Phase::Ready), Some(watch_key), false, 4),
         (Some(Phase::Running), None, false, 10),
-        (Some(Phase::Running), Some((30., 1050.)), false, 15),
-        (Some(Phase::Running), Some((30., 1050.)), true, 3),
-        (Some(Phase::Running), Some((126., 1050.)), false, 10),
-        (Some(Phase::Running), Some((230., 1050.)), false, 10),
-        (Some(Phase::Running), Some((320., 1050.)), false, 10),
-        (Some(Phase::Running), Some((610., 1050.)), false, 10),
-        (Some(Phase::Running), Some((30., 980.)), false, 20),
+        (Some(Phase::Running), Some(button(0.)), false, 15),
+        (Some(Phase::Running), Some(button(0.)), true, 3),
+        (Some(Phase::Running), Some(button(2.)), false, 10),
+        (Some(Phase::Running), Some(vision(0.)), false, 10),
+        (Some(Phase::Running), Some(vision(2.)), false, 10),
+        (Some(Phase::Running), Some(button(3.)), false, 10),
+        (Some(Phase::Running), Some(lane2), false, 20),
         (Some(Phase::Running), Some((900., 500.)), true, 2),
         (Some(Phase::Running), Some((900., 500.)), false, 15),
-        (Some(Phase::Paused), Some((30., 1050.)), false, 10),
+        (Some(Phase::Paused), Some(button(0.)), false, 10),
         (Some(Phase::Ai), None, false, 10),
-        (Some(Phase::Ai), Some((60., 1050.)), false, 10),
+        (Some(Phase::Ai), Some(button(1.)), false, 10),
         (Some(Phase::Running), None, false, 5),
         (Some(Phase::Released), None, false, 3),
         (None, None, false, 3),
@@ -618,6 +835,263 @@ fn team_player(side: usize, lane: usize, t: usize) -> crate::team_status::Player
         ]),
     }
 }
+/// The game's top bar as the mod reads it (1.7.8, for the score panel and
+/// the Tab panel's team names): the header with its team names, scores and
+/// clock, `t` seconds in.
+fn game_header(ctx: &mut mod_api_stable::StableClient<'_>, t: usize) {
+    if !ctx.ui_exists("ingame.header") {
+        ctx.ui_spawn_source(
+            "ingame",
+            "header:color { width: 1920px; height: 50px; color: #161721ff; }",
+        );
+    }
+    let texts = [
+        ("blue_info.team_name", "NS RedForce #3".to_owned()),
+        ("red_info.team_name", "Griffin #1".to_owned()),
+        ("blue_stat.kill", (t / 20).to_string()),
+        ("red_stat.kill", (t / 30).to_string()),
+        (
+            "blue_stat.gold.value",
+            format!("{:.1}K", 1.6 + t as f32 * 0.05),
+        ),
+        (
+            "red_stat.gold.value",
+            format!("{:.1}K", 1.7 + t as f32 * 0.04),
+        ),
+        ("blue_stat.tower.value", (t / 40).to_string()),
+        ("red_stat.tower.value", "0".to_owned()),
+        ("blue_stat.morgard.value", "0".to_owned()),
+        ("red_stat.morgard.value", (t / 50).to_string()),
+        ("blue_stat.serpen.value", "0".to_owned()),
+        ("red_stat.serpen.value", "0".to_owned()),
+        ("game_time.value", format!("{:02}:{:02}", t / 60, t % 60)),
+    ];
+    for (path, text) in texts {
+        let path = format!("ingame.header.{path}");
+        if ctx.ui_text(&path).as_deref() != Some(text.as_str()) {
+            ctx.ui_set_text(&path, &text);
+        }
+    }
+}
+/// Writes a preview-only scene's export (no saved record to compare with):
+/// scenes that set shared state other tests also use, so they run only for
+/// the HUD preview (`cargo test -- --ignored`, tools/hud_preview.cjs).
+fn export_only(window: &str, out: &[String], draws: &[String]) {
+    let Some(dir) = std::env::var_os("LT_UI_EXPORT_DIR") else {
+        return;
+    };
+    let dir = PathBuf::from(dir).join(window);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("record.txt"),
+        out.join(
+            "
+",
+        ) + "
+",
+    )
+    .unwrap();
+    for (hash, source) in fake_ui::with(|u| u.sources.clone()) {
+        std::fs::write(dir.join(format!("{hash}.ui")), source).unwrap();
+    }
+    let draws = compact(draws);
+    std::fs::write(
+        dir.join(format!("draw_{window}.txt")),
+        draws.join(
+            "
+",
+        ) + "
+",
+    )
+    .unwrap();
+}
+/// The settings window on each page (preview only, 1.7.8): 8 frames each
+/// of Combat, Keybinds, Camera, Interface, Emotes, and Advanced's General,
+/// Acquisition, Debug and Cheats.
+#[test]
+#[ignore = "HUD preview scene: tools/hud_preview.cjs"]
+fn preview_settings() {
+    use crate::settings_ui::SettingsUi;
+    fake_ui::reset();
+    test_clock::stop();
+    // A session this thread's client owns, opened while paused (opening
+    // pauses a running match).
+    let timing = crate::native_timing::NativeTiming::running_test_worker((1, 2, 3));
+    timing.set_test_phase(Some(Phase::Paused));
+    let store = crate::settings::Settings::new(None);
+    let log = crate::test_support::logger("preview-settings");
+    let mut ui = SettingsUi::default();
+    ui.open(&timing, &store, Default::default(), &log);
+    let pages = [
+        (0, 0),
+        (1, 0),
+        (2, 0),
+        (3, 0),
+        (4, 0),
+        (5, 0),
+        (5, 1),
+        (5, 2),
+        (5, 3),
+    ];
+    let mut out = Vec::new();
+    let mut draws = Vec::new();
+    let mut i = 0;
+    for page in pages {
+        ui.preview_page(page, &timing, &store, &log);
+        for _ in 0..8 {
+            fake_ui::frame(|ctx| ui.apply(ctx, &timing, &store, Default::default(), &log));
+            out.push(format!("## frame {i}"));
+            out.extend(fake_ui::take_log());
+            draws.push(format!("## {i}"));
+            draws.extend(drawn(&[]));
+            test_clock::advance(FRAME);
+            i += 1;
+        }
+    }
+    test_clock::release();
+    // The window stays open: let the next scene start without it.
+    crate::ui_state::SETTINGS_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
+    export_only("settings", &out, &draws);
+}
+/// The shop window (preview only, 1.7.8): opened with the vanilla
+/// catalogue, 1,250 gold, two items owned and a six-item plan.
+#[test]
+#[ignore = "HUD preview scene: tools/hud_preview.cjs"]
+fn preview_shop() {
+    use crate::shop::{Live, Mode};
+    // No settings window over the shop (another scene may have left one).
+    crate::ui_state::SETTINGS_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
+    fake_ui::reset();
+    test_clock::stop();
+    let timing = crate::native_timing::NativeTiming::running_test_worker((1, 2, 3));
+    timing.set_test_phase(Some(Phase::Running));
+    let mut meta: crate::native_items::Catalogue =
+        serde_json::from_str(include_str!("../../research/hud-item_setting.json")).unwrap();
+    // One level-4 item reachable from two level-3 items, so the recipe
+    // shows Upgrade paths (vanilla items have one path each).
+    let tier = |m: &crate::native_items::Catalogue, t: u64| {
+        let mut k: Vec<String> = m
+            .iter()
+            .filter(|(_, v)| v.get("tier").and_then(|t| t.as_u64()) == Some(t))
+            .map(|(k, _)| k.clone())
+            .collect();
+        k.sort();
+        k
+    };
+    let (threes, fours) = (tier(&meta, 2), tier(&meta, 3));
+    let branch = fours[0].clone();
+    let other = threes
+        .iter()
+        .find(|k| {
+            !meta[k.as_str()]["next_tier"]
+                .as_array()
+                .is_some_and(|n| n.iter().any(|v| v == branch.as_str()))
+        })
+        .unwrap()
+        .clone();
+    meta.get_mut(&other).unwrap()["next_tier"]
+        .as_array_mut()
+        .unwrap()
+        .push(branch.clone().into());
+    let mut keys: Vec<_> = meta
+        .iter()
+        .filter(|(_, value)| value.is_object())
+        .map(|(key, _)| key.clone())
+        .collect();
+    keys.sort();
+    let cat = std::sync::Arc::new(crate::shop::catalogue(&keys, &meta).unwrap());
+    let top: Vec<usize> = (0..cat.len())
+        .filter(|&i| cat[i].next.is_empty())
+        .take(6)
+        .collect();
+    let owned: Vec<usize> = (0..cat.len())
+        .filter(|&i| cat[i].tier == 0)
+        .take(2)
+        .collect();
+    crate::shop::SHOP.publish(
+        Mode::Manual(1),
+        Some(cat),
+        Some(Live {
+            owned,
+            build: top,
+            gold: 1250,
+            capacity: 6,
+        }),
+        |_| {},
+    );
+    let log = crate::test_support::logger("preview-shop");
+    let hud = HudUi::default();
+    let mut ui = crate::shop_ui::ShopUi::default();
+    let mut out = Vec::new();
+    let mut draws = Vec::new();
+    let branched = keys.iter().position(|k| *k == branch);
+    // 0-29 All items; 30-44 the branched item's Upgrade paths; 45-59
+    // Recommended; 60-74 My builds; then the pointer, on All items, over
+    // a filter (75-84), Pause while open (85-94), an item (95-104) and
+    // the band's Save (105-114): their tooltips.
+    let (wx, wy) = (440., 100.);
+    for i in 0..115usize {
+        // Opened after the first frame, which takes the match in.
+        if i == 1 {
+            ui.toggle();
+        }
+        match i {
+            30 => ui.preview_show(1, branched),
+            45 => ui.preview_show(0, None),
+            60 => ui.preview_show(2, None),
+            75 => ui.preview_show(1, None),
+            _ => {}
+        }
+        let pointer = match i {
+            75..85 => Some((wx + 26., wy + 254.)),
+            85..95 => Some((wx + 471., wy + 26.)),
+            95..105 => Some((wx + 96., wy + 176.)),
+            105.. => Some((wx + 1009., wy + 742.)),
+            _ => None,
+        };
+        let keys = crate::platform_input::Keys {
+            focused: pointer.is_some(),
+            cursor: pointer,
+            ..Default::default()
+        };
+        fake_ui::frame(|ctx| ui.apply(ctx, keys, true, &timing, &hud, &log));
+        out.push(format!("## frame {i}"));
+        out.extend(fake_ui::take_log());
+        draws.push(format!("## {i}"));
+        draws.extend(drawn(&[]));
+        test_clock::advance(FRAME);
+    }
+    test_clock::release();
+    crate::shop::SHOP.reset_session();
+    export_only("shop", &out, &draws);
+}
+/// The top score panel (1.7.8): hidden, sliding in, scores changing,
+/// sliding out.
+#[test]
+fn score_panel_writes() {
+    use crate::score_bar::ScoreBar;
+    fake_ui::reset();
+    test_clock::stop();
+    let log = crate::test_support::logger("ui-identity-score");
+    let mut bar = ScoreBar::default();
+    let mut out = Vec::new();
+    let mut draws = Vec::new();
+    for i in 0..90usize {
+        let shown = (5..70).contains(&i);
+        fake_ui::frame(|ctx| {
+            game_header(ctx, 30 + i);
+            bar.apply(ctx, shown, None, &log)
+        });
+        out.push(format!("## frame {i}"));
+        out.extend(fake_ui::take_log());
+        draws.push(format!("## {i}"));
+        draws.extend(drawn(&[&bar.list]));
+        test_clock::advance(FRAME);
+    }
+    test_clock::release();
+    check_record("score", &out);
+    check_draw_record("score", "score", &draws);
+}
 /// Tab: closed, held open while values change, closed, open again.
 #[test]
 fn team_panel_writes_match_1_5_3() {
@@ -639,6 +1113,8 @@ fn team_panel_writes_match_1_5_3() {
             Vec::new()
         };
         fake_ui::frame(|ctx| {
+            // The team names the panel reads from the game's top bar.
+            game_header(ctx, 30);
             crate::ui_theme::refresh(ctx, crate::team_status::PATH);
             ui.apply(ctx, active, &roster, Some(1), &hud, &log)
         });
@@ -720,13 +1196,9 @@ fn screen_effect_writes_match_1_5_3() {
     test_clock::stop();
     let log = crate::test_support::logger("ui-identity-effect");
     let camera = crate::camera::CameraControl::default();
+    // The battlefield fills the screen while you control (1.7.7-dev2).
     let frame = CameraFrame {
-        viewport: Rect {
-            x: 0.,
-            y: 50.,
-            w: 1920.,
-            h: 974.,
-        },
+        viewport: crate::battlefield::viewport(true),
         center: (480., 480.),
         extent: (1024., 1024.),
         zoom: 1.,

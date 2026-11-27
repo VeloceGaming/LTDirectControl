@@ -53,6 +53,40 @@ impl Descriptor {
         }
     }
 }
+/// The aim's world point (world units x 1000) for a cursor at `at` (map
+/// units). Past the map's border (1.7.8-dev5; the cast used to fail with
+/// `aim-unavailable`) it is pulled back along the line from the champion
+/// at `from` to the cursor until it is on the map, so a direction keeps
+/// the cursor's direction and a ground skill lands on the edge in that
+/// direction; without a position, the nearest point on the map.
+fn aim_point(at: (f32, f32), from: Option<(u64, u64)>) -> (u64, u64) {
+    let edge = crate::map_edge::units();
+    let inside = |p: (f32, f32)| (0.0..=edge).contains(&p.0) && (0.0..=edge).contains(&p.1);
+    let point = match from {
+        Some(f) if !inside(at) => {
+            let f = (f.0 as f32 / 1000., f.1 as f32 / 1000.);
+            // The largest share of the way from the champion that stays on
+            // the map, axis by axis.
+            let share = |a: f32, b: f32| {
+                let d = b - a;
+                if b < 0. && d != 0. {
+                    (0. - a) / d
+                } else if b > edge && d != 0. {
+                    (edge - a) / d
+                } else {
+                    1.
+                }
+            };
+            let t = share(f.0, at.0).min(share(f.1, at.1)).clamp(0., 1.);
+            crate::camera::on_map((f.0 + (at.0 - f.0) * t, f.1 + (at.1 - f.1) * t))
+        }
+        _ => crate::camera::on_map(at),
+    };
+    (
+        (point.0 * 1000.).round() as u64,
+        (point.1 * 1000.).round() as u64,
+    )
+}
 #[derive(Clone, Copy)]
 struct Aim {
     frame: CameraFrame,
@@ -212,6 +246,8 @@ struct State {
     champion: Option<String>,
     champion_only: bool,
     message: Option<(String, Instant)>,
+    /// The refused cast's chip on its skill tile (1.7.9-dev9) and when.
+    chip: Option<(crate::hud_draw::Chip, Instant)>,
     /// The champion's native action (combat hook) and when it was sampled.
     native: Option<(usize, Instant)>,
     /// Q/W/R charges from the game's own cooldown read and when.
@@ -422,6 +458,10 @@ fn request_has_target(
 }
 
 impl Abilities {
+    /// The controlled champion's entity id (0: none).
+    pub fn observed_actor(&self) -> usize {
+        self.2.load(Ordering::Acquire)
+    }
     pub fn selected_key(&self, actor: usize) -> Option<MatchKey> {
         // Lock-free rejection first: hooks see every entity of every running
         // simulation; only the observed actor goes on to the full check.
@@ -506,6 +546,7 @@ impl Abilities {
         if let Ok(mut s) = self.0.lock() {
             s.cancel();
             s.message = None;
+            s.chip = None;
             s.denied_at = [None; 3];
         }
     }
@@ -589,13 +630,14 @@ impl Abilities {
         if active && keys.focused && keys.emote_capture {
             return action;
         }
+        let from = s.position;
         s.aim = keys
             .cursor
             .filter(|p| !camera.command_blocked(*p))
             .and_then(|cursor| {
                 let frame = camera.frame()?;
                 Some(Aim {
-                    world: frame.unproject(cursor)?,
+                    world: aim_point(frame.unproject_free(cursor)?, from),
                     frame,
                     cursor,
                 })
@@ -1182,35 +1224,34 @@ impl Abilities {
         // The banner's text for this outcome. A refusal with no reason the
         // player can act on has none since 1.6.0-dev5 (it was a debugging
         // aid); its log lines, sound and red flash stay.
-        let message = if result.is_some() {
-            Some(format!("{} cast sent", NAMES[request.slot]))
-        } else if level.is_some_and(|l| l < [1, 3, 5][request.slot]) {
-            Some(crate::lang::trf(
-                "{key}: Lv {level}",
-                &[
-                    ("key", &NAMES[request.slot]),
-                    ("level", &[1, 3, 5][request.slot]),
-                ],
-            ))
+        // The status text and the refused skill tile's chip (1.7.9-dev9;
+        // none while cooling down: the tile counts down).
+        use crate::hud_draw::{Chip, ChipKind};
+        let (key, need) = (NAMES[request.slot], [1, 3, 5][request.slot]);
+        let (message, chip) = if result.is_some() {
+            (Some(format!("{key} cast sent")), None)
+        } else if level.is_some_and(|l| l < need) {
+            let text = crate::lang::trf("{key}: Lv {level}", &[("key", &key), ("level", &need)]);
+            (Some(text), Some(ChipKind::Level(need as u8)))
         } else if cooldown > 0 {
-            Some(format!(
-                "{}: {:.1}s",
-                NAMES[request.slot],
-                cooldown as f32 / 60.
-            ))
+            (Some(format!("{key}: {:.1}s", cooldown as f32 / 60.)), None)
         } else if desc.is_none() {
-            Some(crate::lang::trf(
+            let text = crate::lang::trf(
                 "{key} unavailable: current ability data not ready",
-                &[("key", &NAMES[request.slot])],
-            ))
+                &[("key", &key)],
+            );
+            (Some(text), Some(ChipKind::NotReady))
         } else if desc.is_some_and(|d| d.casting == 0 && d.target == 2) {
-            Some(crate::lang::trf(
-                "{key} needs an ally under crowd control",
-                &[("key", &NAMES[request.slot])],
-            ))
+            let text =
+                crate::lang::trf("{key} needs an ally under crowd control", &[("key", &key)]);
+            (Some(text), Some(ChipKind::NeedsAlly))
         } else {
-            None
+            (None, None)
         };
+        let chip = chip.map(|kind| Chip {
+            slot: request.slot,
+            kind,
+        });
         if let Ok(mut s) = self.0.lock() {
             // A newer command can arrive while native validation is running.
             // Do not deliver the stale request or dismiss a newer aiming mode.
@@ -1239,6 +1280,7 @@ impl Abilities {
                 s.wait_state = None;
                 // No text clears the last one, as a new text replaced it.
                 s.message = message.map(|m| (m, Instant::now()));
+                s.chip = chip.map(|c| (c, Instant::now()));
                 if result.is_none() {
                     s.denied_at[request.slot] = Some(Instant::now());
                     log.write(&cast_timing(&request, "denied", reason));
@@ -1329,6 +1371,7 @@ impl Abilities {
             // No banner text since 1.6.0-dev5 (a debugging aid); clear the
             // last one, as the refusal's text replaced it before.
             s.message = None;
+            s.chip = None;
             log.write(&cast_timing(
                 &request,
                 "refused",
@@ -1374,15 +1417,16 @@ impl Abilities {
             .filter(|(_, t)| t.elapsed() < Duration::from_secs(2))
             .map(|(msg, _)| msg.clone())
     }
-    pub fn feedback(&self) -> Option<String> {
+    /// The refused cast's chip, for 1.4 s (1.7.9-dev9; it replaced the
+    /// feedback banner's text).
+    pub fn feedback_chip(&self) -> Option<crate::hud_draw::Chip> {
         let s = self.0.lock().ok()?;
         if !s.active || !s.focused {
             return None;
         }
-        s.message
-            .as_ref()
-            .filter(|(m, t)| t.elapsed() < Duration::from_millis(1400) && !m.ends_with("cast sent"))
-            .map(|(m, _)| m.clone())
+        s.chip
+            .filter(|(_, t)| t.elapsed() < Duration::from_millis(1400))
+            .map(|(c, _)| c)
     }
     pub fn set_hud_hover(&self, slot: Option<usize>) {
         if let Ok(mut s) = self.0.lock() {
@@ -1536,24 +1580,28 @@ impl Abilities {
         Some(valid.unwrap_or(SkillCursor::Invalid))
     }
 }
-pub(crate) fn draw_segment(
-    ctx: &mut StableClient<'_>,
-    frame: CameraFrame,
-    a: (f32, f32),
-    b: (f32, f32),
-    color: u32,
-) {
-    if [a, b]
-        .into_iter()
-        .all(|p| frame.viewport.contains(p) && !frame.minimap.contains(p))
-    {
-        ctx.draw_line("UI", a.0, a.1, b.0, b.1, 2., 990, color);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn aim_past_the_map_edge_keeps_the_cursor_direction_on_the_map() {
+        // On the map: the point itself.
+        assert_eq!(
+            aim_point((100., 200.), Some((500_000, 500_000))),
+            (100_000, 200_000)
+        );
+        // Past the right edge from (900, 500) towards (1000, 600): pulled
+        // back along that line to x = 960, y = 560.
+        assert_eq!(
+            aim_point((1000., 600.), Some((900_000, 500_000))),
+            (960_000, 560_000)
+        );
+        // Past a corner: the axis reached first decides.
+        assert_eq!(aim_point((-20., -40.), Some((20_000, 40_000))), (0, 0));
+        assert_eq!(aim_point((-10., 30.), Some((10_000, 10_000))), (0, 20_000));
+        // No champion position: the nearest point on the map.
+        assert_eq!(aim_point((1000., -5.), None), (960_000, 0));
+    }
     #[test]
     fn each_press_outcome_is_one_timing_line_and_only_problems_are_normal() {
         let request = CastRequest {
@@ -2465,14 +2513,23 @@ mod tests {
             &log,
         );
         assert!(take(&a, &[], |_| false, &log).is_none());
-        assert_eq!(a.feedback().as_deref(), Some("W: Lv 3"));
+        use crate::hud_draw::{Chip, ChipKind};
+        // W needs level 3: its tile gets the lock and the level (1.7.9-dev9).
+        assert_eq!(
+            a.feedback_chip(),
+            Some(Chip {
+                slot: 1,
+                kind: ChipKind::Level(3)
+            })
+        );
         a.update(keys(false, false), true, &c, &log);
         a.observe_actor((1, 33, 1), Some(7), Some((200_000, 200_000)), [120, 0, 0]);
         a.update(keys(true, false), true, &c, &log);
         assert!(take(&a, &[], |_| false, &log).is_none());
-        assert_eq!(a.feedback().as_deref(), Some("Q: 2.0s"));
+        // Cooling down: no chip (the tile counts down).
+        assert_eq!(a.feedback_chip(), None);
         a.clear_commands();
-        assert!(a.feedback().is_none());
+        assert!(a.feedback_chip().is_none());
     }
     #[test]
     fn targeted_quick_and_normal_cast_use_the_upper_sprite_body_at_cursor() {

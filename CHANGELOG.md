@@ -3,6 +3,172 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.9 — 2026-11-27
+
+Release of 1.7.9-dev1 to dev10 below (the author: "Prepare for Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev10 and this build apart from the version number, this entry and `docs/backlog.md`. Seen in game by the author: the Summoner's Rift compatibility on 0.7.3 (dev1 to dev4: "All issues solved"); the spectating deck (dev5: "it works"), the character select (dev6, dev7), the sweep (dev8: "It works, and it looks nice"); the HUD batch (dev9, dev10: "All looking good"), the attack ring's cost measured from the author's performance log (about 0.07 ms a frame while shown). Not seen: the HUD batch on 0.7.3.
+
+- **Spectating deck** (dev5 to dev8): while the AI plays your athlete, one small deck in the game's own bottom row instead of the start panel, the Take control row, the swap column and the AI plate; brackets mark your athlete's portrait in the game's row.
+- **Character select** (dev6, dev7) while "Ask every match" waits: Start, your five athletes' faces and a blue Watch key at the bottom centre, with motion.
+- **HUD batch** (dev9, dev10): the button row redrawn as raised keys (Pause, Return control to AI with a robot head, Camera, Swap in the row with its column above, Settings, the vision choice), tooltips with key caps; the Paused and Dead plates redrawn; the grey feedback banner replaced by a small chip in the refused skill's tile; the attack range ring redrawn with a choice of six colours (Interface, Battlefield feedback).
+- **Sharper HUD icons** (dev5).
+- **Summoner's Rift** (dev1 to dev4, game 0.7.3 only): works next to that map mod (steering steps aside, the map's size is read from the game, the minimap's scale follows it, outlines in its scaled art, the camera at its borders). Risk: if that mod ever loads after this one it may refuse to start (it loads first today).
+- **Known issues:** as 1.7.8.
+
+## 1.7.9-dev10 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev9 in game (the author): "Click on any of the button in button rows has no respond", and the Return-control-to-AI icon "read badly, and it's too similar with vision icons". Both fixed ("Go ahead with B").
+
+- **Fix, the row's clicks (read from the code):** each frame marked the row hidden before testing the clicks against it, so every click was ignored (hover worked: it is tested after the row is drawn). The row as it was on screen now stays for the frame's clicks. New test: a click on Settings through whole frames (`apply`) reaches its handler; it fails with dev9's code.
+- **Return control to AI:** a robot head on the blue key (the author's choice B of four), instead of the deck's outline eye; the deck's Watch key keeps its eye.
+- **Checks:** fmt, clippy with warnings denied, 795 tests; UI records made again; the verifier counts 218 UI files.
+
+## 1.7.9-dev9 (development) — 2026-11-27
+
+Development build, never for the Workshop. The HUD batch: three designs locked with the author one by one (mockups, Gemini "Neon" proposals combined with ours, motion checked as GIFs), then built together ("you can go ahead now, without shop and setting icon fix"). Designs: `design/hud/row-locked`, `plates-locked`, `ring-locked` (local).
+
+- **Button row** (`session_row.rs`, replaces the drawn strip of `session_draw.rs`): one panel at the bottom left in the deck's family, 332 x 52. Five raised keys in one dark well (Pause, Return control to AI, Camera, Swap, Settings), a divider, then the vision choice as three keys. Ink keys for everyday tools; the blue key with the deck's eye hands control to the AI; Resume turns yellow while paused; Swap is now in the row (its column of athletes opens above it, the key yellow and down while open); a locked camera stays down with a yellow edge, icon and pip; the chosen vision key is paper with brackets in its team's colour. New crisp pixel icons (Settings is three sliders, the author's choice). Tooltips name the key as a small cap ("Pause [F11]"; the camera's two lines). Motion: hover lifts 2 px, held sinks 2 px, a click flashes the rim (80 ms) and sends four sparks (160 ms), the vision brackets fly in (150 ms), the column appears at once.
+- **State plates** (`plate_draw.rs`, all drawn now): Paused is a raised yellow key with the pause sign and a white key cap with the resume key; Dead is a crimson chamber with an outlined skull, ember rising as respawn nears, and the seconds (yellow from 3 s). The plate slides 4 px down as it appears and disappears at once; each second the number drops in 2 px.
+- **Skill feedback** (`hud_draw::Chip`, replaces the grey banner above the skill bar): a small chip in the refused skill's tile: a lock and a purple level badge when not learned yet; an hourglass when the game's data is not ready; an ally and a shackle when it needs an ally under crowd control; nothing while cooling down (the tile counts down). 1.4 s, no motion; the tile's red flash and the sound stay.
+- **Attack range ring** (`attack_ring.rs`, while A is armed): a two-step border (a near-white core, a coloured step), three bands fading inward and a faint fill, a 1 px dark hairline outside; appears and disappears at once. Its colour is a new setting (Interface, Battlefield feedback, "Attack range colour"): a row of six colour squares (deep cream by default, signal yellow, silver, teal, lavender, warm orange), the chosen colour's name under them. About 6 rings of short lines are drawn each frame while A is armed (more than the old single thin ring).
+- **Changed from the designs:** the colour setting sits on the Interface page next to Unit highlight (with the other battlefield feedback), not under Combat & casting; the Settings window has no tooltips, so the chosen colour's name shows under the squares.
+- **Removed (no longer used):** the drawn strip and the pre-match chooser in `session_draw.rs` (it keeps the key names), the plate's fade, the swap column's stagger and sweep (B8), the old key cap helper, the Tab button's tooltip text (the Tab key still works).
+- **Translations:** the new texts in all 16 languages (written here, not by native speakers).
+- **Checks:** fmt, clippy with warnings denied, 794 tests (new: the row's layout and hit tests, the swap column, the tooltip caps, the plate's sizes and motion, the ring's bands, every new image ships); UI records made again; the verifier counts 217 UI files. Not previewed offline: the attack ring (drawn straight to the game) and the swatch row (below the preview's visible part of the Interface page).
+
+## 1.7.9-dev8 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev7's log answered the sweep question: every 6 s the stripes were drawn (`DECK sweep n: … stripes drawn 3-5`), yet never seen in game. See-through drawing itself works in game (the select's dimmed faces show, seen by the author), so the cause is contrast: 28 % white over the brightest yellow barely changes it (guess, strong). The face fix: "face issue was solved" (seen in game).
+
+- **Sweep, solid near-white** (the author's choice B of two): the stripes are now the yellow key's flash colour (#fffccd), solid, instead of see-through white. Both decks.
+- **Rejected:** "the game blends see-through colours differently" (dev7 report): the dimmed faces disprove it.
+- **Removed:** dev7's sweep log line.
+- **Checks:** fmt, clippy with warnings denied, 793 tests; UI records made again.
+
+## 1.7.9-dev7 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev6 "works" (seen in game by the author), but the light sweep on the Start / Take control key never shows, on either deck (seen in game; the code draws it and the offline preview shows it). A diagnostic and one fix ("go ahead").
+
+- **Sweep diagnostic:** as each sweep pass starts (every 6 s), the log gets one line, the first 10 per deck: `DECK sweep n: <deck> phase …, shown …, hot …, held …, flash …, key at …, stripes drawn …, … commands`. It tells whether the mod draws the stripes (then the game does not show them) or not (and why). Nothing on screen changes.
+- **Fix, the decks' faces (read from the code):** showing and hiding a face went through two separate write memories, so after the first match (or after taking control and handing back) a hide or a show could be skipped: faces stuck at the bottom centre, or missing. Every write to those nodes now goes through one place.
+- **Checks:** fmt, clippy with warnings denied, 793 tests; UI records made again.
+
+## 1.7.9-dev6 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev5 worked, but the wait before Start looked wrong (the author: "While it works, the start is weird": in "Ask every match" the game hides its own interface while it waits, so the deck floated and its brackets pointed at nothing). Mockup 8, a character select with a stronger Watch and motion ("Looking cool, be careful for the visual alignment when implementing, go ahead").
+
+- **Character select** (`session_deck.rs`, `Mode::Select`): while the match waits for you, one deck at the bottom centre: the yellow Start key (gamepad, start key cap), your five athletes' faces in lane order (the chosen one raised 4 px and bracketed, the others dimmed, a click chooses), then a blue Watch key with an eye and the return key's cap. Equal 8 px gaps on both sides of the faces; every edge on the 2 px grid; centred on the game's area.
+- **Motion on both decks:** a key lifts 2 px on hover and sinks 2 px while held; a click flashes it for 80 ms and four pixel sparks fly from its corners; the light sweep crosses Start every 6 s; the brackets fly in from 10 px out when the chosen athlete changes (Ctrl + 1-5 or a click; replaces dev5's hop); a hovered face lifts 2 px and brightens; the eye blinks once (half, shut, half) when Watch is hovered. Only Start lights the deck's edge.
+- **The small deck** (in the game's row while loading and while the AI plays) gets the same keys: 4 px taller than dev5 (48), centred on the game's row but never lower than 4 px above the screen's bottom, so its shadow is not cut off. All three start modes are unchanged.
+- **Guess:** a click on Start or Watch ends the waiting phase at once, so its flash and sparks may only be glimpsed (the mod adds no delay before acting).
+- **Images:** the eye is now paper-coloured for the blue key, with its half and shut frames (`tools/generate_spectate_deck.py`); the yellow hover eye is gone.
+- **Checks:** fmt, clippy with warnings denied, 793 tests (new: every deck rectangle on the 2 px grid, the select symmetric and centred, the small deck inside the screen); the session scene now hovers a face, Start and Watch; UI records made again; the verifier counts 196 UI files.
+
+## 1.7.9-dev5 (development) — 2026-11-27
+
+Development build, never for the Workshop. The spectating deck and sharper HUD icons (the author: the icons were blurry; the mod's HUD while watching was invasive and not seamless with the game's spectator interface; mockup 6, combining Gemini's design with ours: "Wow, this is amazing. Go ahead.").
+
+- **Spectating deck** (`session_deck.rs`): before Start and while the AI plays your athlete, one small deck sits in the game's own bottom row right after its ten portraits, in pixel art on the game's 2 px grid: a raised yellow key with a gamepad and the start key's cap (Start, or Take control), the chosen athlete's face, and before Start a Watch tile (the eye). Yellow corner brackets frame the chosen athlete's tile in the game's row; they hop when Ctrl + 1-5 changes it, and a click on one of your tiles there chooses that athlete. Hover names the action in a small tooltip; the key sinks while pressed; a light sweep crosses it every 6 s; grey with an hourglass while the match loads.
+- **Gone while spectating:** the pre-match start panel, the Take control row, the swap column and the plate at the top centre (its AI state; the paused and dead plates stay while you play). Nothing of the mod covers the chat, the player lists or the game's portraits.
+- **Changed from the mockup:** no gear on the deck while the AI plays: the mod's Settings open only while you control (they pause the match; read from the code).
+- **Guess, logged for a test:** the game's portrait row lists the players in player order (`DECK game portrait row: … tiles; your players …`); if the brackets land on the wrong tile, that line shows why.
+- **Sharper icons:** the HUD's baked icons are drawn straight from their Lucide sources at their size (`tools/generate_endfield_glyphs.cjs --drawn`), at 24 px (the icon set's own grid) inside the 26 px places, instead of shrinking the 32 px images. The shop's and Settings' icons (tree images the game scales) are not changed yet.
+- **Checks:** fmt, clippy with warnings denied, 792 tests (new: the deck fits the row's gap and grows with a long key; every deck image ships); the UI write records made again; the verifier counts 195 UI files.
+
+## 1.7.9-dev4 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev3 with Summoner's Rift on game 0.7.3: "It works" (seen in game by the author), with two issues, both fixed here ("Go ahead with both").
+
+- **Outline thickness in a scaled canvas:** the outline is four copies of the sprite nudged by 1.2 units; inside that mod's downscaled canvas the nudge shrank with it ("much thinner", seen in game). The nudge is now divided by the canvas transform's scale (+0x24/+0x28, read from the 0.7.4 drawing backend; the same command on 0.7.3 is a guess), so the outline is as thick on screen as on other units.
+- **No snap back when the camera is unlocked:** that mod's clamp also writes its clamped centre into the free camera's target, so unlocking near a border snapped the camera to its limit (seen in game). While the mod drives the camera, the free centre it set is now put back after the viewer update, with the target. With nobody controlled (AI spectating, menus) that mod's clamp is left as it is; on the base map both writes change nothing.
+- **Checks:** fmt, clippy with warnings denied, 790 tests.
+- **Seen in game** by the author on 0.7.3 with Summoner's Rift (2026-11-27): "All issues solved."
+
+## 1.7.9-dev3 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev2 with Summoner's Rift on game 0.7.3: "It works very well", walking feels straight (seen in game by the author); two issues, both fixed here ("ahead with both").
+
+- **Outlines on units drawn in a moved or scaled canvas:** that mod draws its own minion and monster art between a canvas transform (tag 18) and a restore (tag 19); the outline refused any unit with a command past 18 (the log: `unsupported=52 … Unknown(0x13)`), so those units had no hover or target outline. Each outline pass now keeps the transforms and restores around its sprites, so the outline is drawn in the same canvas. Read from the code; the outline's thickness scales with that canvas.
+- **The locked camera along the map's border:** that mod clamps the camera centre after the game's camera update so the whole view stays on its map (read from its code: a hook at the update's end); that undid this mod's margin (`camera_margin`), so a locked camera left the champion off centre near all four borders (seen in game). After the viewer update, while the camera follows the controlled champion, an axis on which he stands within half a view of the border is set to his drawn position again (the last frame's drawing, one frame behind); elsewhere the game's own follow is untouched. Past that mod's map edge there is no art (guess: dark).
+- **Checks:** fmt, clippy with warnings denied, 790 tests (new: canvas transforms stay around their sprites in an outline pass; an unknown command is now tag 20).
+
+## 1.7.9-dev2 (development) — 2026-11-27
+
+Development build, never for the Workshop. 1.7.9-dev1 with Summoner's Rift on game 0.7.3 installed nothing (seen in game by the author): "Minimap operands or shared source constants differ". Read from the code: that mod points four of the game's minimap instructions at its own number, world units per minimap pixel for its bigger map (1 937.454 / 320); the minimap family points the same four at its own (960 / 352, for its bigger minimap). The author chose to take them over ("go ahead with A").
+
+- **The minimap's map scale follows the map's size:** the four map-scale operands now point at a small writable block of their own, set to the map's size over the minimap's (960 / 352 on the base map, 1 937.454 / 352 on Summoner's Rift) and rewritten when `MAP EDGE` changes. Another mod may have pointed these four (and only these) elsewhere: the minimap family takes them over, keeps that mod's bytes to put back if the install fails, and logs `MINIMAP took over 4 map-scale operands`. Every other minimap operand must still hold the game's own bytes.
+- **Risk:** if Summoner's Rift ever loads after this mod, it finds this mod's numbers in its four places and may refuse to start. It loads first today (seen in game: both refusals above found its changes already made).
+- **Checks:** fmt, clippy with warnings denied, 788 tests (the minimap plan test now also checks the four scale operands and their block at both map sizes). `tools/verify_native_profile.py` checks the minimap plan call with its new scale block.
+
+## 1.7.9-dev1 (development) — 2026-11-27
+
+Development build, never for the Workshop. A proof of concept: LT Direct Control next to the Workshop map mod Summoner's Rift (game 0.7.3 only), which makes the battlefield about twice as big (the author: "do the reading step, we see if they can work together as a proof of concept", then "I want B"). With it, 1.7.8 installed nothing: "Native entry differs or another mod hooked it (rva 0x1e9d9d0)". Read from the code (its DLL and game 0.7.3): it hooks the game's steering call and steering function, the same two spots as this mod's steering; no other spot of this mod is among its 154 hooks or its ~550 map-size patches.
+
+- **Steering may step aside:** steering (walking straight to the point clicked) is now its own part of the movement family (`family::STEERING`). When another mod holds its spots, only steering is left out, the log says so (`NATIVE STEERING stepped aside`), and the game's pathfinding, or that mod's, walks the champion; everything else installs. Without such a mod nothing changes.
+- **The map's size is read from the game** (`map_edge`): two instructions where the game writes the base map's edge (960 000), read every frame. A map mod that changes that number (Summoner's Rift: 1 937 454) changes it for this mod too: clicks on the ground and the minimap, skill aim at the edge, ping spots and the camera's map clamp. The log says `MAP EDGE world=…` when it changes. The mod's own wall grid (routes around walls, straight-line checks) describes the base map, so on a map of another size it is not used and orders go to the game unrouted.
+- **Not known yet:** whether the minimap family's checks hold with Summoner's Rift (if not, the log says why and nothing installs); whether the game writes the edge numbers that mod changes (if not, `MAP EDGE` never appears and clicks past the base map's edge do nothing); how walking feels without straight lines.
+- **Checks:** fmt, clippy with warnings denied, 788 tests (new: steering stepping aside; the map edge believed only from the base size up to four times it).
+
+## 1.7.8 — 2026-11-27
+
+Release of 1.7.8-dev1 to dev5 below (the author: "Let's prepare for Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev5 and this build apart from the version number, this entry and `docs/backlog.md`. Seen in game by the author on 0.7.4: the key caps and Take control (dev1, dev2), the shop redesign and the Lethality filter (dev3, dev4: "It works well"), the skill aim past the map's edge (dev5: "The fix works"). Not seen: this DLL on 0.7.3.
+
+- **Shop redesign** (dev3, dev4): a compact window in the HUD's look; tabs on top; the stat filters as an icon column in four groups, named on hover; nine items a row; Recommended and My builds without the filter column (it slides away); outlined buttons; text sized for the game's own drawing.
+- **Lethality and other effect stats in the filters** (dev3): an item mod's stat granted in an item's effect text (the Riot pack's Lethality, Omnivamp) counts for its filter.
+- **Skills aimed past the map's edge** (dev5) now cast towards the pointer instead of failing.
+- **Key caps and the bottom-left row** (dev1, dev2): one key cap everywhere a key is shown; Start and Take control redrawn; no colour leaking at the row's corners.
+- **Known issues:** as 1.7.7.
+
+## 1.7.8-dev5 (development) — 2026-11-26
+
+Development build, never for the Workshop. 1.7.8-dev4 (the author: "It works well") plus a skill aim fix (the author: a skillshot failed to cast with the pointer outside the map; "Go ahead for the skillshot fix").
+
+- **Skills aimed past the map's edge:** the aim point was the world point under the pointer, and off the map there was none, so the cast was dropped (`aim-unavailable` in the log). Now the point is pulled back along the line from your champion to the pointer until it is on the map: a direction skill keeps the pointer's direction, a ground skill lands on the edge in that direction, and the aim preview shows the same. Read from the mod's code; not seen in game.
+- **Checks:** fmt, clippy with warnings denied, 787 tests (new: the aim point past the edge).
+
+## 1.7.8-dev4 (development) — 2026-11-26
+
+Development build, never for the Workshop. Fixes to 1.7.8-dev3's shop from the author's test ("The rest seems to work fine"), with option B of the mockups (`design/hud/shop-dev4-mock-B-slide.png`, "Agree", "Go ahead with dev4").
+
+- **Recommended and My builds without the filter column:** on those tabs the column slides out to the left (167 ms, fading) and the list and the build plan band slide with it to the window's edge; on All items it slides back in. Drag and drop in the band follows the slide.
+- **Text that did not fit** (seen in game on dev3): the tab names wrapped ("Recommende / d"); the filter name ran out of its pop-up; the item's stat tags wrapped onto the lines below. Cause: at 16 px and below the game draws text about 1 px a letter wider than the font's widths the mod measured with (measured on the author's screenshot: 1.12-1.24 x). The shop now sizes its labels with `hud_style::label_width`; the tabs' names have the rest of the tab; the tags have room for two lines; the state line ("Away · …") shrinks to fit (it would have wrapped). Only the shop uses the new width; the HUD's drawn text is unchanged.
+- **Pop-ups** (filter names, header buttons, My builds) sit 10 px further right, clear of the pointer (it covered the first letter).
+- **Queue whole build:** a thin grey outline, the height of its heading row (was a heavy light outline).
+- **Checks:** fmt, clippy with warnings denied, 786 tests. The HUD preview's new text checks pass for the shop apart from one flag judged safe (the Buy hint is "close to wrapping"; a longer hint fitted in game).
+- **Tools (not in the mod, the author: "go ahead for the tool"):** the preview wraps text as the game's labels do (with the measured 1 px a letter at 16 px and below) and checks every text: one-line labels that wrap or nearly do, text taller than its box, text out of or tight in its box; the gallery outlines each in red (also `issues.txt`). Shop hover scenes (a filter, Pause while open, an item, Save) and a mid-slide frame; every shop tab and Settings page is in the gallery. The renderer reads the mod's theme colours (`#~…`), so pop-up backgrounds show.
+
+## 1.7.8-dev3 (development) — 2026-11-26
+
+Development build, never for the Workshop. 1.7.8-dev2 plus the shop window's redesign and the Lethality filter (the author approved mockup 6, `design/hud/shop-redesign-6.html`, and "go in the same build, go ahead"). How the shop buys is unchanged.
+
+- **Shop window:** 1040 × 768 instead of 1360 × 872 (about a third less screen; League's is about 1000 × 750), in the HUD's look: cut corners, a light edge and a hard shadow.
+  - **Tabs** across the top of the item list; the open one is a lighter block with a yellow bar under it.
+  - **Filters:** an icon column down the left edge to the window's bottom, in League's four groups (attack, magic, tank, other), with no names in it, so none can wrap in any language (seven of twelve wrapped in English). Hovering one shows its name and item count. A ticked filter has a light square behind its icon.
+  - **Item grid:** nine items a row (was seven); the right panel is narrower (389 px). The selected item keeps its cyan frame around picture and price.
+  - **Header:** Pause while open and Vanilla order are icon buttons (pause; a new up-down arrows glyph, `ef_sort`, from Lucide), yellow when on, named on hover. The nerd stamp is 52 px (was 64).
+  - **Buy** and **Queue whole build** are outlined instead of filled. Text is the game's regular weight instead of bold, except small badges.
+  - **Use this path** (Upgrade paths) is a tick button named on hover, to fit five steps beside it in the narrower panel.
+  - The build plan band shows eight queue tiles before "+N" (was ten).
+- **Lethality filter:** items whose effect text grants a stat now appear under that stat's filter (the Riot pack's "Gain 12 Lethality" items under Armor Pen; its two omnivamp items under Life Steal). Only the effect's first paragraph counts, and not a named passive, which may just mention a stat. Read from the Riot pack's files: 21 Lethality items in all 17 of its languages; its Vietnamese text has four out-of-date lines that would add four items to Attack Damage and Ability Power. No vanilla item has such a line. The log says how many items it found (`SHOP UI effect-text filters`).
+- **Checks:** fmt, clippy with warnings denied, 786 tests (new: the filter groups, the effect-text rule); the verifier counts 191 UI files. Checked in the HUD preview, which now also shows Upgrade paths, Recommended and My builds.
+
+## 1.7.8-dev2 (development) — 2026-11-26
+
+Development build, never for the Workshop. 1.7.8-dev1 (not installed: the game was running) plus Take control's look (the author: its yellow frame made the panel look over-framed; option D of the mockups, "go ahead with D").
+
+- **Take control:** no yellow frame inside the panel's edge; the play glyph is yellow instead (a new baked glyph, `drawn_ef_play_26_fdee00`, from `tools/generate_endfield_glyphs.cjs --drawn`).
+- **Checks:** fmt, clippy with warnings denied, 784 tests; the UI write records made again; checked in the HUD preview before the build.
+
+## 1.7.8-dev1 (development) — 2026-11-26
+
+Development build, never for the Workshop. Key caps and the bottom-left row's corners (the author: the start panel's key tip did not look like the pause plate's key cap, its white merged with the yellow, and colour leaked at the row's left edges; "go ahead for both, include the Take control label too"). Design by the main session from here on (mockup on the author's screenshot).
+
+- **One key cap** (`hud_look::key_cap`): a light cap with a darker bottom edge and the key's name in ink, drawn the same on the state plate, Start and Take control.
+- **Start:** the state plate's grammar: a yellow block with the play glyph, then the start key's cap on the panel's colour (it no longer sits on the yellow). The chooser grows 22 px with F11.
+- **Take control:** the label "Take control", then the start key on its cap (was " · F11" as text).
+- **Bottom-left row:** 4 px of padding inside its panel, so no button covers the panel's cut corners (the pause button's corner did); the panel's bottom stays on the island's line, the swap button 4 px higher.
+- **Checks:** fmt, clippy with warnings denied, 783 tests (new: nothing in the row crosses its panel's corners; Take control's key cap); the UI write records made again.
+- **Tools (not in the mod, the author: "build a small tool to simply preview them"):** `node tools/hud_preview.cjs` draws the in-match screen without the game, with switches for the situation, Tab, the target, the shop and each settings page (`research/hud-preview/index.html`; docs/modding.md). The window tests gained a score panel test and the game's top bar as a fixture (team names in Tab); the screen effect's test uses the full-screen battlefield (it used the old 974 px window); the session test's pointer follows today's layout; the shop and settings scenes are preview-only tests (`--ignored`). The test fake answers the game's portrait, logo and label-text calls.
+
 ## 1.7.7 — 2026-11-26
 
 Release of 1.7.7-dev1 to dev9 below (the author: "test passed" on dev9, and yes to committing it all as a release), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev9 and this build apart from the version number, this entry and `docs/modding.md`. Seen in game by the author on 0.7.4: the full-height battlefield and the island HUD (dev3 to dev6), the top score panel (dev4), the experience strip with the author's level mod's curve (dev5), the Tab panel with logos and series score (dev7), the start panel (dev8, dev9). Not seen: dev1's pointer on a 16:10 screen (the laptop test is still to come), and this DLL on 0.7.3.

@@ -12,13 +12,13 @@ use super::*;
 
 // Build plan band (window coordinates): right of the filter column, from
 // the old Items / Queued row's top to the window's bottom.
-const BAND_X: i32 = 209;
-pub(super) const BAND_Y: i32 = 781;
-const BAND_W: i32 = 1150;
+const BAND_X: i32 = RAIL_W + 1;
+pub(super) const BAND_Y: i32 = WINDOW.3 as i32 - 91;
+const BAND_W: i32 = WINDOW.2 as i32 - BAND_X;
 /// Queue tiles: size, spacing, and how many fit before the Clear button.
 const QTILE: i32 = 52;
 const QSTEP: i32 = 70;
-pub(super) const QTILES: usize = 10;
+pub(super) const QTILES: usize = 8;
 /// Left edge of the first queue tile with six slots (the lane starts after
 /// the champion's own slot count; see `ShopUi::lane`).
 const LANE_X: i32 = BAND_X + 18 + SLOTS as i32 * 52 + 44;
@@ -109,10 +109,18 @@ pub(super) fn template() -> String {
     // Items / Queued row was. Owned slots, a counts line, then every queued
     // order as a tile in buying order (drag to move, drag out, right-click
     // or × to remove), and Clear.
+    // Cut at the window's bottom-right corner.
+    let strip = crate::ui_theme::shade(6, 0xff);
     s.push_str(&rect(
         "bottom",
-        (BAND_X, BAND_Y, BAND_W, 90),
-        &crate::ui_theme::shade(6, 0xff),
+        (BAND_X, BAND_Y, BAND_W - 4, 91),
+        &strip,
+        1521,
+    ));
+    s.push_str(&rect(
+        "bottom_b",
+        (BAND_X, BAND_Y, BAND_W, 87),
+        &strip,
         1521,
     ));
     s.push_str(&rect(
@@ -157,7 +165,7 @@ pub(super) fn template() -> String {
             (x + 20, counts_y, 100, 20),
             14,
             "",
-            true,
+            false,
             color,
             "Left",
             1523,
@@ -248,7 +256,7 @@ pub(super) fn template() -> String {
             (0, BAND_Y + 64, QSTEP, 20),
             14,
             "",
-            true,
+            false,
             "eeececff",
             "Center",
             1524,
@@ -516,7 +524,7 @@ impl ShopUi {
     /// move a tile, one more to add an item): None outside the band.
     fn drop_at(&self, len: usize, cursor: (f32, f32)) -> Option<usize> {
         let (x, y) = (cursor.0 - WINDOW.0, cursor.1 - WINDOW.1);
-        let inside = x >= (BAND_X - 20) as f32
+        let inside = x >= (BAND_X + self.rail - 20) as f32
             && x <= WINDOW.2 + 20.
             && y >= (BAND_Y - 24) as f32
             && y <= WINDOW.3 + 24.;
@@ -587,7 +595,9 @@ impl ShopUi {
                 {
                     self.band_first += 1;
                     drag.scrolled = Some(Instant::now());
-                } else if x < (self.lane() - 10) as f32 && x >= BAND_X as f32 && self.band_first > 0
+                } else if x < (self.lane() - 10) as f32
+                    && x >= (BAND_X + self.rail) as f32
+                    && self.band_first > 0
                 {
                     self.band_first -= 1;
                     drag.scrolled = Some(Instant::now());
@@ -644,7 +654,39 @@ impl ShopUi {
     ) {
         use shop::{Basis, Place};
         let capacity = view.capacity.clamp(view.live.owned.len(), SLOTS).max(1);
-        self.lane_x = slot_x(capacity) + 44;
+        // The band slides with the filter column (`ShopUi::rail`).
+        let dx = self.rail;
+        let (band_x, band_w) = (BAND_X + dx, BAND_W - dx);
+        // Cut at the window's bottom-left corner too once it reaches it.
+        let cut = if band_x < 4 { 4 - band_x } else { 0 };
+        self.props(
+            ctx,
+            "bottom",
+            format!("x: {}px; width: {}px;", band_x + cut, band_w - 4 - cut),
+        );
+        self.props(
+            ctx,
+            "bottom_b",
+            format!("x: {band_x}px; width: {band_w}px;"),
+        );
+        self.props(
+            ctx,
+            "bottom_rule",
+            format!("x: {band_x}px; width: {band_w}px;"),
+        );
+        for (n, (node, x)) in [
+            ("items_count", 0),
+            ("queue_count", 72),
+            ("queue_total", 136),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let x = slot_x(0) + x + dx;
+            self.props(ctx, &format!("count_icon{n}"), format!("x: {x}px;"));
+            self.props(ctx, node, format!("x: {}px;", x + 20));
+        }
+        self.lane_x = slot_x(capacity) + 44 + dx;
         let lane = self.lane_x;
         let vanilla = crate::settings::option("shop_vanilla_order") == 1.;
         let (places, next) = band_numbers(view, vanilla);
@@ -685,7 +727,11 @@ impl ShopUi {
             } else {
                 "~4b4a49ff"
             };
-            self.props(ctx, &node, format!("color: #{color};"));
+            self.props(
+                ctx,
+                &node,
+                format!("x: {}px; color: #{color};", slot_x(i) + dx),
+            );
             self.visible(ctx, &format!("{node}.pending"), pending);
         }
         let total: usize = places
@@ -886,14 +932,14 @@ impl ShopUi {
         self.props(
             ctx,
             "band_chevron",
-            format!("visible: {}; x: {}px;", !before, slot_x(capacity) - 2),
+            format!("visible: {}; x: {}px;", !before, slot_x(capacity) - 2 + dx),
         );
         self.props(
             ctx,
             "qprev",
             format!(
                 "visible: {before}; x: {}px; text: {{ color: #eeececff; }}",
-                slot_x(capacity) - 4
+                slot_x(capacity) - 4 + dx
             ),
         );
         let more_x = qtile_x(lane, shown);

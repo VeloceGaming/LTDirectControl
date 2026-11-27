@@ -40,6 +40,19 @@ pub fn width(text: &str, size: f32) -> f32 {
     }
     width
 }
+/// A text's width in a native label (the tree's `label` nodes), not drawn
+/// text: at 16 px and below the game draws about 1 px a letter wider than
+/// the font's advances (measured on a 1.7.8-dev3 in-game screenshot: 12-15
+/// px text 1.12-1.24 x `width`, 18 and 24 px about 1.0 x;
+/// tools/hud_render.cjs models the same).
+pub fn label_width(text: &str, size: f32) -> f32 {
+    let letters = if size <= 16. {
+        crate::tooltips::plain(text).chars().count() as f32
+    } else {
+        0.
+    };
+    width(text, size) + letters
+}
 /// Break Latin at word boundaries and CJK between glyphs, retaining color tags.
 /// A small margin accommodates native shaping/kerning differences.
 pub fn wrap(text: &str, size: f32, available: f32) -> (String, usize) {

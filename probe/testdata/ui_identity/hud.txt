@@ -967,28 +967,28 @@ P ingame.lt_player_hud.tooltip | visible: false;
 ## frame 227
 P ingame.lt_player_hud.item1.icon | visible: true; source: "asset/base/aseprite_resources/ingame/item_icons_18x18"; rect_tag: "t1_1";
 P ingame.lt_player_hud.item1.icon | color: #ffffff00;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 228
 P ingame.lt_player_hud.item1.icon | color: #ffffff0e;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 229
 P ingame.lt_player_hud.item1.icon | color: #ffffff29;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 230
 P ingame.lt_player_hud.item1.icon | color: #ffffff53;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 231
 P ingame.lt_player_hud.item1.icon | color: #ffffff85;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 232
 P ingame.lt_player_hud.item1.icon | color: #ffffffb4;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 233
 P ingame.lt_player_hud.item1.icon | color: #ffffffd8;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 234
 P ingame.lt_player_hud.item1.icon | color: #fffffff0;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,892.0,476.0,30.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 235
 P ingame.lt_player_hud.item1.icon | color: #fffffffc;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
@@ -1189,36 +1189,27 @@ P ingame.lt_player_hud.item1.icon | visible: false;
 ## frame 316
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 317
+S ingame.lt_state_plate len=117 fnv=0f2a0d7e5b57e7d3
+V ingame.lt_state_plate true
+P ingame.lt_state_plate | x: 904px; width: 112px;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 318
-S ingame.lt_state_plate len=271 fnv=763a90b5e9f3f1db
-V ingame.lt_state_plate true
-P ingame.lt_state_plate | x: 906px; width: 108px;
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec0e;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 319
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec29;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 320
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec53;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 321
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec85;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 322
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececb4;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 323
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececd8;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 324
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececf0;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 325
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececfc;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 326
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececff;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 327
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
@@ -1301,33 +1292,25 @@ P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_s
 ## frame 366
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 367
+V ingame.lt_state_plate false
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 368
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececf1;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 369
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececd6;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 370
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeececac;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 371
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec7a;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 372
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec4b;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 373
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec27;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 374
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec0f;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 375
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_skull"; color: #eeecec03;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 376
-V ingame.lt_state_plate false
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 377
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
@@ -1464,34 +1447,26 @@ X ingame.lt_player_hud
 ## frame 421
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 422
+V ingame.lt_state_plate true
+P ingame.lt_state_plate | x: 904px; width: 110px;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 423
-V ingame.lt_state_plate true
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a090e;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 424
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a0929;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 425
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a0953;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 426
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a0985;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 427
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a09b4;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 428
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a09d8;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 429
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a09f0;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 430
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a09fc;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 431
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_pause"; color: #0b0a09ff;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 432
 # hovered=None chimes=0 shop_click=false bounds=[]
@@ -1514,7 +1489,7 @@ P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_p
 ## frame 441
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 442
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a09ff;
+V ingame.lt_state_plate false
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 443
 # hovered=None chimes=0 shop_click=false bounds=[]
@@ -1607,31 +1582,22 @@ P ingame.lt_player_hud.item3.icon | color: #ffffffff;
 P ingame.lt_player_hud.next.icon | color: #ffffff8c;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 463
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a09f1;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 464
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a09d6;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 465
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a09ac;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 466
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a097a;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 467
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a094b;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 468
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a0927;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 469
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a090f;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 470
-P ingame.lt_state_plate.glyph | x: 7px; source: "asset/lt_direct_control/ui/ef_cpu"; color: #0b0a0903;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 471
-V ingame.lt_state_plate false
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 472
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]

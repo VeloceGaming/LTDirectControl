@@ -3,7 +3,7 @@
 //! and is not in the camera's blocked rectangles. (Moved out of
 //! player_hud.rs in 1.6.0; its writes are typed, see `ui_writes.rs`.)
 use crate::ui_writes::{NodeId, PropCache};
-use crate::{hud_motion_pass as pass, native_timing::Phase, player_hud::Snapshot, Logger};
+use crate::{native_timing::Phase, player_hud::Snapshot, Logger};
 use mod_api_stable::StableClient;
 use std::time::{Duration, Instant};
 
@@ -16,10 +16,9 @@ pub enum Plate {
     /// Your athlete is dead: the skull, then whole seconds to respawn
     /// (simulation ticks, rounded up); None while unknown (the skull alone).
     Dead(Option<usize>),
-    /// The game's AI drives your athlete: the processor glyph, then F11.
-    Ai,
 }
-/// The plate for this frame: paused over dead over AI; nothing outside a
+/// The plate for this frame: paused over dead; nothing while the AI plays
+/// (the spectating deck stands in, 1.7.9-dev5) or outside a
 /// match you play or watch. The count comes from simulation ticks only, as
 /// the strip's `respawn` label does (no wall-clock extrapolation).
 pub fn plate_state(
@@ -29,79 +28,37 @@ pub fn plate_state(
 ) -> Option<Plate> {
     match phase? {
         Phase::Paused => Some(Plate::Paused),
-        Phase::Running | Phase::Ai if alive == Some(false) => Some(Plate::Dead(
+        Phase::Running if alive == Some(false) => Some(Plate::Dead(
             (respawn_ticks > 0).then(|| respawn_ticks.div_ceil(60)),
         )),
-        Phase::Ai => Some(Plate::Ai),
+        // While the AI plays, the spectating deck stands in (1.7.9-dev5).
         _ => None,
     }
 }
 
-const WIDTH: usize = 1920;
 /// The state plate's own root: it shows while the AI drives your athlete,
 /// when the HUD strip is hidden, so it cannot live under the strip's root.
 pub const PLATE_PATH: &str = "ingame.lt_state_plate";
-/// Centred under the game's clock (its tab ends at y 72); its bottom edge
-/// with the panel's edge and shadow (144) stays above the kill callouts,
-/// which start at y 150.
-const PLATE_Y: usize = 96;
-const PLATE_H: usize = 44;
-/// The colour block and a key cap (or count): 108 px. The skull alone:
-/// the block, 44 px.
-const PLATE_WIDE: usize = 108;
-const PLATE_NARROW: usize = 44;
-/// The glyph is 30 px, centred in the 44 px block.
-const PLATE_GLYPH: usize = 30;
-const PLATE_PAD: usize = (PLATE_NARROW - PLATE_GLYPH) / 2;
-/// The wide plate's width and its cap's width for key `text` (shown when
-/// `key`): 116 and 36 at F11; a wider key widens both by the same whole
-/// pixels, so the plate stays centred under the clock and the cap keeps
-/// its padding.
-fn wide_plate(text: &str, key: bool) -> (usize, f32) {
-    let (_, _, base, _) = crate::plate_draw::KEY;
-    let cap = if key {
-        crate::key_cap::width(text, base, crate::plate_draw::KEY_SIZE, "F11")
-    } else {
-        base
-    };
-    (PLATE_WIDE + (cap - base) as usize, cap)
-}
 fn plate_template() -> String {
-    // The plate, key cap and count are drawn (`plate_draw.rs`); the root
-    // keeps the plate's place and visibility for the glyph, whose tint fades.
-    let x = WIDTH / 2 - PLATE_WIDE / 2;
-    let mut s = format!("lt_state_plate:empty {{ x: {x}px; y: {PLATE_Y}px; width: {PLATE_WIDE}px; height: {PLATE_H}px; z: 1120; visible: false; ignore_event: true;\n");
-    s.push_str(&crate::ui_graphics::image(
-        "glyph",
-        "ef_skull",
-        PLATE_PAD,
-        (PLATE_H - PLATE_GLYPH) / 2,
-        PLATE_GLYPH,
-        1124,
-    ));
-    s.push_str("}\n");
-    s
+    // Everything is drawn (`plate_draw.rs`); the root keeps the plate's
+    // place and visibility (the origin check, `ui_root`).
+    let y = crate::plate_draw::PLATE_Y;
+    let h = crate::plate_draw::PLATE_H;
+    format!("lt_state_plate:empty {{ x: 905px; y: {y}px; width: 110px; height: {h}px; z: 1120; visible: false; ignore_event: true; }}\n")
 }
 #[cfg(test)]
 pub(crate) fn plate_template_for_test() -> String {
     plate_template()
 }
-/// The plate's nodes in its write cache.
-struct Nodes {
-    root: NodeId,
-    glyph: NodeId,
-}
-const GLYPHS: [&str; 3] = ["ef_pause", "ef_cpu", "ef_skull"];
 #[derive(Default)]
 pub struct StatePlate {
     cache: PropCache,
-    nodes: Option<Nodes>,
+    root: Option<NodeId>,
     spawn_attempted: Option<Instant>,
-    /// The last plate shown, kept while it fades out.
-    last: Option<Plate>,
-    // motion: pass
-    /// The HUD motion pass (hud_motion_pass.rs).
-    pass: pass::Pass,
+    /// When the plate appeared (its 4 px slide down).
+    shown_at: Option<Instant>,
+    /// The count shown and when it changed (its 2 px drop).
+    count_at: Option<(usize, Instant)>,
     /// This frame's commands (`plate_draw.rs`), sent in `post_render`.
     pub(crate) list: crate::draw_list::DrawList,
     /// `draw_list::check_origin`'s state.
@@ -109,17 +66,26 @@ pub struct StatePlate {
     /// The key the cap names: the start binding as bound now (1.6.0-dev4).
     key: Option<crate::key_cap::KeyText>,
     /// The first respawn count seen for this death: the wait's length, so
-    /// the block can fill as respawn nears (1.7.7-dev3).
+    /// the chamber can fill as respawn nears (1.7.7-dev3).
     death_total: Option<usize>,
 }
-impl StatePlate {
-    fn nodes(&mut self) -> &Nodes {
-        let cache = &mut self.cache;
-        self.nodes.get_or_insert_with(|| Nodes {
-            root: cache.node(PLATE_PATH),
-            glyph: cache.node(&format!("{PLATE_PATH}.glyph")),
-        })
+/// The slide as the plate appears: 4 px, then 2, then in place (~120 ms).
+fn slide(since: Duration) -> f32 {
+    match since.as_millis() {
+        0..40 => 4.,
+        40..80 => 2.,
+        _ => 0.,
     }
+}
+/// The count's drop as it changes: 2 px for 60 ms.
+fn tick(since: Duration) -> f32 {
+    if since.as_millis() < 60 {
+        2.
+    } else {
+        0.
+    }
+}
+impl StatePlate {
     /// Spawn the plate (hidden, as its template is) if it is missing; false
     /// while it does not exist. One try a second.
     pub fn ensure_spawned(&mut self, ctx: &mut StableClient<'_>, log: &Logger) -> bool {
@@ -137,6 +103,7 @@ impl StatePlate {
     }
     fn spawn(&mut self, ctx: &mut StableClient<'_>, log: &Logger) -> bool {
         self.cache.clear();
+        self.root = None;
         let spawned = ctx.ui_spawn_source("ingame", &crate::ui_theme::themed(&plate_template()));
         log.write(&format!(
             "STATE PLATE spawn={spawned} exists={}",
@@ -159,13 +126,6 @@ impl StatePlate {
             snapshot.map(|s| s.alive),
             snapshot.map_or(0, |s| s.respawn),
         );
-        if phase.is_none() {
-            self.last = None;
-            self.pass.reset(); // motion: pass
-        }
-        if state.is_some() {
-            self.last = state;
-        }
         match state {
             Some(Plate::Dead(Some(seconds))) => {
                 let total = self.death_total.get_or_insert(seconds);
@@ -174,12 +134,10 @@ impl StatePlate {
             Some(Plate::Dead(None)) => {}
             _ => self.death_total = None,
         }
-        // motion: pass
-        self.pass.frame();
-        // motion: S1 (restore `let alpha = f32::from(u8::from(state.is_some()));`)
-        let alpha = pass::s1_plate_fade(&mut self.pass, state.is_some());
-        let shown = self.last.filter(|_| alpha > 0.);
-        let Some(plate) = shown.filter(|_| !crate::ui_root::hidden()) else {
+        // Gone at once when the state ends (the author, 2026-11-27).
+        let Some(plate) = state.filter(|_| !crate::ui_root::hidden()) else {
+            self.shown_at = None;
+            self.count_at = None;
             // Write only on a change (this runs every frame).
             crate::ui_root::hide(ctx, PLATE_PATH);
             return;
@@ -188,44 +146,25 @@ impl StatePlate {
             return;
         }
         crate::ui_root::show(ctx, PLATE_PATH);
+        let shown_at = *self.shown_at.get_or_insert_with(crate::clock::now);
         // The cap names the start key as bound now; none while unbound.
         let key_text = self
             .key
             .get_or_insert_with(|| crate::key_cap::KeyText::new("start"));
         key_text.follow(&crate::settings::current_shared(), "start");
-        let bound = !key_text.text().is_empty();
-        let (glyph, ink, key, count) = match plate {
-            Plate::Paused => (0u8, crate::hud_look::INK, bound, None),
-            Plate::Ai => (1, crate::hud_look::INK, bound, None),
-            Plate::Dead(seconds) => (2, crate::hud_look::PAPER, false, seconds),
+        let key = key_text.text().to_owned();
+        use crate::plate_draw::{cap_width, width, Kind};
+        let (kind, count) = match plate {
+            Plate::Paused => (Kind::Paused, None),
+            Plate::Dead(seconds) => (Kind::Dead, seconds),
         };
-        let (wide, cap) = wide_plate(key_text.text(), key);
-        let width = if key || count.is_some() {
-            wide
-        } else {
-            PLATE_NARROW
-        };
-        // The plate's own alpha (it must not need the motion module).
-        let a = |color: u32| (color & !255) | ((color & 255) as f32 * alpha).round() as u32;
-        let n = self.nodes();
-        let (root, glyph_node) = (n.root, n.glyph);
-        let c = &mut self.cache;
-        c.props_keyed(ctx, root, 0, (width,), |(width,)| {
-            format!("x: {}px; width: {width}px;", WIDTH / 2 - width / 2)
-        });
-        c.props_keyed(
-            ctx,
-            glyph_node,
-            0,
-            (width, glyph, a(ink)),
-            |(width, glyph, ink)| {
-                let _ = width;
-                format!(
-                    "x: {PLATE_PAD}px; source: \"asset/lt_direct_control/ui/{}\"; color: #{ink:08x};",
-                    GLYPHS[glyph as usize],
-                )
-            },
-        );
+        let cap = cap_width(&key);
+        let w = width(kind, cap, count.is_some());
+        let x = (960. - w / 2.).round();
+        let x = x - x % 2.;
+        if count != self.count_at.map(|(c, _)| c) {
+            self.count_at = count.map(|c| (c, crate::clock::now()));
+        }
         let fill = match (count, self.death_total) {
             (Some(left), Some(total)) if total > 0 => {
                 Some(1. - left.min(total) as f32 / total as f32)
@@ -233,22 +172,23 @@ impl StatePlate {
             _ => None,
         };
         let view = crate::plate_draw::PlateView {
-            x: (WIDTH / 2 - width / 2) as f32,
-            width: width as f32,
-            kind: match plate {
-                Plate::Paused => crate::plate_draw::Kind::Paused,
-                Plate::Dead(_) => crate::plate_draw::Kind::Dead,
-                Plate::Ai => crate::plate_draw::Kind::Ai,
-            },
-            alpha,
+            x,
+            width: w,
+            kind,
+            slide: slide(crate::clock::since(shown_at)),
             fill,
-            key,
             cap,
             count,
+            tick: self
+                .count_at
+                .map_or(0., |(_, at)| tick(crate::clock::since(at))),
         };
+        let root = *self.root.get_or_insert_with(|| self.cache.node(PLATE_PATH));
+        self.cache.props_keyed(ctx, root, 0, (x, w), |(x, w)| {
+            format!("x: {x}px; width: {w}px;")
+        });
         let origin = ctx.ui_node_rect("ingame").map_or((0., 0.), |r| (r.0, r.1));
-        let key_text = self.key.as_ref().map_or("", |k| k.text());
-        crate::plate_draw::build(&view, key_text, origin, &mut self.list);
+        crate::plate_draw::build(&view, &key, origin, &mut self.list);
         let drawn = (origin.0 + view.x, origin.1 + crate::plate_draw::PLATE_Y);
         let root = ctx.ui_node_rect(PLATE_PATH);
         crate::draw_list::check_origin("state plate", drawn, root, &mut self.origin_checked, log);
@@ -269,51 +209,12 @@ impl crate::prewarm::Prespawn for StatePlate {
 mod tests {
     use super::*;
     #[test]
-    fn the_plate_is_centred_under_the_clock_and_clear_of_the_kill_callouts() {
-        let plate = plate_template();
-        // Lower and bigger (1.3.6): still centred, still clear of the kill callouts.
-        assert!(plate.contains("x: 906px; y: 96px; width: 108px; height: 44px;"));
-        assert_eq!(PLATE_Y as f32, crate::plate_draw::PLATE_Y);
-        assert_eq!(PLATE_H as f32, crate::plate_draw::PLATE_H);
-        assert_eq!(PLATE_NARROW as f32, crate::plate_draw::BLOCK);
-        // With the panel's 2 px edge and 4 px shadow.
-        const { assert!(PLATE_Y + PLATE_H + 4 < 150) };
-    }
-    #[test]
-    fn the_plate_widens_with_a_wider_start_key_and_stays_centred() {
-        assert_eq!(wide_plate("F11", true), (PLATE_WIDE, 36.));
-        assert_eq!(wide_plate("F9", true), (PLATE_WIDE, 36.));
-        let (width, cap) = wide_plate("C+S+F11", true);
-        assert!(cap > 36. && cap.fract() == 0.);
-        assert_eq!(width, PLATE_WIDE + (cap - 36.) as usize);
-        let plate = crate::plate_draw::PlateView {
-            x: (WIDTH / 2 - width / 2) as f32,
-            width: width as f32,
-            kind: crate::plate_draw::Kind::Paused,
-            alpha: 1.,
-            fill: None,
-            key: true,
-            cap,
-            count: None,
-        };
-        let mut list = crate::draw_list::DrawList::default();
-        crate::plate_draw::build(&plate, "C+S+F11", (0., 0.), &mut list);
-        let rects: Vec<_> = list
-            .commands()
-            .iter()
-            .filter_map(|c| match *c {
-                crate::draw_list::Cmd::Rect { rect, .. } => Some(rect),
-                _ => None,
-            })
-            .collect();
-        // The panel's fill (its 6th rectangle, full width) is centred; the
-        // cap is centred in the part right of the colour block.
-        let fill = rects[5];
-        assert!((fill.0 + fill.2 / 2. - 960.).abs() <= 0.5);
-        let cap = rects[8];
-        assert_eq!(cap.2, plate.cap);
-        let left = cap.0 - (fill.0 + crate::plate_draw::BLOCK);
-        let right = fill.0 + fill.2 - (cap.0 + cap.2);
-        assert!((left - right).abs() <= 1. && left >= 10.);
+    fn the_plate_slides_in_four_pixels_and_the_count_drops_two() {
+        assert_eq!(slide(Duration::ZERO), 4.);
+        assert_eq!(slide(Duration::from_millis(50)), 2.);
+        assert_eq!(slide(Duration::from_millis(200)), 0.);
+        assert_eq!(tick(Duration::ZERO), 2.);
+        assert_eq!(tick(Duration::from_millis(100)), 0.);
+        assert!(plate_template().contains("y: 96px"));
     }
 }

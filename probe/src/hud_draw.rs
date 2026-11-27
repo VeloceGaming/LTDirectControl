@@ -41,7 +41,93 @@ const NEXT_COLUMN: f32 = 1130.;
 pub const HEALTH_Y: f32 = 102.;
 const LEVEL_X: f32 = 734.;
 const HEALTH_X: f32 = 762.;
-pub const FEEDBACK: Rect = (722., -42., 476., 30.);
+/// Why a skill did not cast, shown as a small chip in its tile's top
+/// right corner for 1.4 s (1.7.9-dev9; it replaced the grey banner above
+/// the island; design `design/hud/plates-locked/LOCKED.md`, local). None
+/// while cooling down: the tile already counts down.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Chip {
+    pub slot: usize,
+    pub kind: ChipKind,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChipKind {
+    /// Not learned yet: the level it needs (1, 3 or 5).
+    Level(u8),
+    /// The game's data for the skill is not ready (rare).
+    NotReady,
+    /// It needs an ally under crowd control (rare).
+    NeedsAlly,
+}
+/// The chip's width.
+pub fn chip_width(kind: ChipKind) -> f32 {
+    match kind {
+        ChipKind::Level(_) => 6. + 12. + 4. + 14. + 6.,
+        ChipKind::NotReady => 6. + 14. + 6.,
+        ChipKind::NeedsAlly => 6. + 12. + 6. + 12. + 6.,
+    }
+}
+/// The chip on its tile, in the strip's units.
+pub fn chip_rect(c: Chip) -> Rect {
+    let w = chip_width(c.kind);
+    (
+        SKILL_X + SKILL_STEP * c.slot as f32 + 80. - w - 4.,
+        SKILL_Y + 4.,
+        w,
+        22.,
+    )
+}
+const CHIP_Z: i32 = 1010;
+fn chip(list: &mut DrawList, o: (f32, f32), c: Chip) {
+    let (x, y, w, h) = at(o, chip_rect(c));
+    list.rect((x + 2., y + 2., w, h), CHIP_Z, 0., crate::hud_look::INK);
+    list.rect((x, y, w, h), CHIP_Z + 1, 0., 0x1c1a18ff);
+    list.rect((x, y, w, 2.), CHIP_Z + 2, 0., 0xdc3c28ff);
+    let sprite = |list: &mut DrawList, name: &'static str, at: (f32, f32)| {
+        list.sprite(name, at, CHIP_Z + 2, true);
+    };
+    match c.kind {
+        ChipKind::Level(level) => {
+            sprite(
+                list,
+                "asset/lt_direct_control/ui/chip_lock",
+                (x + 6., y + 6.),
+            );
+            // The level badge, the purple of the level block.
+            let (bx, by) = (x + 22., y + 4.);
+            list.rect((bx, by, 14., 14.), CHIP_Z + 2, 0., 0xb66bffff);
+            list.rect((bx, by, 14., 2.), CHIP_Z + 3, 0., 0xd6a6ffff);
+            list.rect((bx, by + 12., 14., 2.), CHIP_Z + 3, 0., 0x7a3eb8ff);
+            list.text_fmt(
+                format_args!("{level}"),
+                (bx, by, 14., 14.),
+                CHIP_Z + 4,
+                TextStyle::numeric(11., Align::Center),
+                crate::hud_look::PAPER,
+            );
+        }
+        ChipKind::NotReady => {
+            sprite(
+                list,
+                "asset/lt_direct_control/ui/chip_hourglass",
+                (x + 6., y + 4.),
+            );
+        }
+        ChipKind::NeedsAlly => {
+            sprite(
+                list,
+                "asset/lt_direct_control/ui/chip_ally",
+                (x + 6., y + 5.),
+            );
+            list.rect((x + 20., y + 10., 2., 2.), CHIP_Z + 2, 0., 0xa8a49eff);
+            sprite(
+                list,
+                "asset/lt_direct_control/ui/chip_shackle",
+                (x + 24., y + 5.),
+            );
+        }
+    }
+}
 /// The top right panel: K/D/A and minions, above the input delay.
 pub const TOP_RIGHT: Rect = (1700., 12., 212., 38.);
 /// How far the panels travel when the HUD slides in or out.
@@ -263,7 +349,8 @@ pub struct HudView {
     pub veils: [(bool, u32); 3],
     /// D1: the stats hairline's width, when shown.
     pub hairline: Option<f32>,
-    pub feedback: Label,
+    /// Why the last skill press did not cast (1.7.9-dev9).
+    pub chip: Option<Chip>,
     /// The keys the caps name, as bound now (1.6.0-dev4).
     pub keys: HudKeys,
 }
@@ -359,10 +446,7 @@ impl Default for HudView {
             recall: (false, [702., 702.]),
             veils: [(false, 0); 3],
             hairline: None,
-            feedback: Label {
-                shown: false,
-                ..Label::new(0xcbc9c7ff)
-            },
+            chip: None,
             keys: HudKeys::default(),
         }
     }
@@ -411,7 +495,7 @@ impl HudView {
     /// The elements hidden while the strip shows without your athlete (the
     /// old `HIDDEN_WHILE_WATCHING` nodes).
     pub fn hidden_while_watching(&mut self) {
-        self.feedback.shown = false;
+        self.chip = None;
         self.respawn.shown = false;
         self.hourglass = false;
         self.hp_current.shown = false;
@@ -804,22 +888,8 @@ pub fn build(v: &HudView, ingame: Option<Rect>, list: &mut DrawList) {
             );
         }
     }
-    if v.feedback.shown {
-        list.rect(at(o, FEEDBACK), 1112, 0., crate::ui_theme::tone(0x1e1e1df0));
-        // The label sets no alignment: the runner's default (left, top; a
-        // guess from the game's own templates, which spell out every other).
-        let (fx, fy, fw, fh) = FEEDBACK;
-        list.text(
-            &v.feedback.text,
-            at(o, (fx + 10., fy, fw - 20., fh)),
-            1113,
-            TextStyle {
-                font: crate::draw_list::Font::Medium,
-                size: 16.,
-                align: (Align::Start, Align::Start),
-            },
-            v.feedback.color,
-        );
+    if let Some(c) = v.chip {
+        chip(list, o, c);
     }
     let away = 1. - v.slide.clamp(0., 1.);
     list.shift_from(0, (0., slide_offset(v.slide)));

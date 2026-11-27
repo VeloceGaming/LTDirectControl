@@ -14,6 +14,9 @@ pub enum Control {
     Slider(f64, f64, f64, &'static str),
     /// A 0xRRGGBB colour typed as "#rrggbb".
     Color,
+    /// One of a few colours shown as a row of swatches (1.7.9-dev9): the
+    /// value is the index; the names show beside the row.
+    Swatches(&'static [(&'static str, u32)]),
 }
 pub struct OptionDef {
     pub key: &'static str,
@@ -314,6 +317,15 @@ pub static OPTIONS: &[OptionDef] = &[
         hint: "Hover and attack target; blue allies, red hostiles. Ground ring is the more compatible option with mods that redraw units; switching to or from it needs a game restart.",
         control: Control::Choice(&["Off", "Outline", "Ground ring"]),
         default: 1.,
+    },
+    OptionDef {
+        key: "attack_ring_colour",
+        page: 3,
+        section: "Battlefield feedback",
+        label: "Attack range colour",
+        hint: "The ring shown while A is armed.",
+        control: Control::Swatches(&crate::attack_ring::COLOURS),
+        default: 0.,
     },
     OptionDef {
         key: "map_path",
@@ -634,6 +646,13 @@ impl Values {
             .or_else(|| self.before_emote_volume(key))
             .unwrap_or(def.default);
         match def.control {
+            Control::Swatches(v) => {
+                if n.fract() == 0. && n >= 0. && n < (v.len() as f64) {
+                    n
+                } else {
+                    def.default
+                }
+            }
             Control::Choice(v) => {
                 if n.fract() == 0. && n >= 0. && n < (v.len() as f64) {
                     n

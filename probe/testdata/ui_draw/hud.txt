@@ -14492,8 +14492,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "100"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -14573,8 +14579,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "181"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -14654,8 +14666,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "246"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -14735,8 +14753,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "296"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -14816,8 +14840,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "335"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -14897,8 +14927,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "366"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -14978,8 +15014,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "390"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff
@@ -15059,8 +15101,14 @@ R 1142,981,32,2 1005 r=0 #fdee00ff
 I 1148,956 1004 smooth asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec
 I 1128,995 1003 smooth asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00
 T 1147,988,50,30 1005 numeric 21 #fdee00ff LC "408"
-R 722,892,476,30 1112 r=0 #1e1e1df0
-T 732,892,456,30 1113 medium 16 #cbc9c7ff LT "Not enough gold"
+R 858,954,42,22 1010 r=0 #0b0a09ff
+R 856,952,42,22 1011 r=0 #1c1a18ff
+R 856,952,42,2 1012 r=0 #dc3c28ff
+I 862,958 1012 nearest asset/lt_direct_control/ui/chip_lock
+R 878,956,14,14 1012 r=0 #b66bffff
+R 878,956,14,2 1013 r=0 #d6a6ffff
+R 878,968,14,2 1013 r=0 #7a3eb8ff
+T 878,956,14,14 1014 numeric 11 #eeececff CC "3"
 R 1708,16,204,38 1000 r=0 #0b0a098c
 R 1704,20,212,30 1000 r=0 #0b0a098c
 R 1703,10,206,42 1001 r=0 #eeececff

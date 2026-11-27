@@ -1047,7 +1047,9 @@ def verify_sources(profile, root=ROOT):
     verify_no_placeholders(profile, folder)
     if 'minimap' in profile:
         assert f'include_str!("../../../../tools/native_profiles/{profile["game_version"]}.json")' in identity
-        assert 'crate::minimap::native::plan(MINIMAP_PROFILE, base, constants_address)' in adapter
+        # The read-only constants and the writable map-scale block (1.7.9-dev2).
+        assert re.search(r'crate::minimap::native::plan\(\s*MINIMAP_PROFILE,\s*base,\s*'
+                         r'constants_address,\s*scales_address,?\s*\)', adapter)
         assert 'minimap_plan.verify()' in adapter
         assert 'crate::minimap::content_rect(wide, left, custom)' in adapter
     if 'camera' in profile:

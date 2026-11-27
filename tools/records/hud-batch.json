@@ -1,0 +1,26 @@
+{
+  "files": {
+    "ui/row_pause_idle.png": "5c54c4fcdbf8511d963ce966f71206ff3cfbf69892bfff1d187947580a53e903",
+    "ui/row_pause_paper.png": "d5b58bf19b7fa437a3d5013ef695c4d06546683c21ff261e52036b1afa567eff",
+    "ui/row_resume_ink.png": "3d53eecb47f9a5c145fefe0fd38cb581d4e31ffcd671ef6df3226d7feed4a392",
+    "ui/row_camera_idle.png": "917210cfe92aad5c20fc50ae6fe5b7e3d620496a86132aad9f558ae2c9cf8cc7",
+    "ui/row_camera_paper.png": "29aa21fbbaeee933448d9a6c2e4604b146f50c82f2ea282d649b9d58c9e2e4f9",
+    "ui/row_camera_yellow.png": "c5c5133563e931fd7f10eb5c2c7c501d2e7519341137fd5e30d76ccd50bf3d4e",
+    "ui/row_swap_idle.png": "ee7137fa1d63e5ed2492869e802fe7840d2ec44a572e25953ea443d010e2bce4",
+    "ui/row_swap_paper.png": "766e8741976dce329a851c488057d10cb8421da395a9cb09ceac065a23da4462",
+    "ui/row_swap_ink.png": "b0051dd6e4934cbb80963ba0903ffd096772ce9ae2a8a8d0453cbb11116da165",
+    "ui/row_settings_idle.png": "a2baf1ba968013b88caead3146a8f6ad96c63fd110e8071d135a6adaf350ff08",
+    "ui/row_settings_paper.png": "5a14b75f12de9bce092e168ef7c8c3a2ccc2cc18563904923ad7f50c9e65f3c5",
+    "ui/row_robot_paper.png": "22c6acda395de8c63999046066004cf8f780220aa68bf2c1b8560cb21c7e8517",
+    "ui/row_eye_off.png": "97aac102a15449002b98c00a9e36d9a97739ee4fccf3883b3a23a1b62f254cd6",
+    "ui/row_eye_paper.png": "1ce765ca73cb0733e50bd2f25f956a8c23681375d97fb36f2c6127565f03d2dc",
+    "ui/row_eye_ink.png": "2e102cc0f12cb0d408c7ac1297ba2c380eccc37b38ac25d88ed4c440384bf4e5",
+    "ui/plate_pause.png": "a684d7f06b5eff93ed83ae4ddc71dbda256aa0979f47bf86a632088db18b780a",
+    "ui/plate_skull_outline.png": "291619cb062496391b29c0616feabe7c84ea9948edf1543ec39ea53a9833cc70",
+    "ui/plate_skull_fill.png": "e1f120c68ca0a8f84b5323e58b677ad822732685ab925c482e240d07da53288c",
+    "ui/chip_lock.png": "beb133a654a29dadc97d38863c1c639f9b298fa4c3878d433717d41dbf5d613b",
+    "ui/chip_ally.png": "67307d222c8920c132bb59b33c56acb33b41e3c7e963a29df1ed8713b3882903",
+    "ui/chip_shackle.png": "44f0bb134a12762bfab56763646e736985149a70c65554152e91715772a9ab4e",
+    "ui/chip_hourglass.png": "f5d831389c606081cd227144d64e018c992b7abf233b23aeac7509e49b5e04bd"
+  }
+}

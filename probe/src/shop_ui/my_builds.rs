@@ -21,23 +21,23 @@ use std::path::PathBuf;
 const CARDS: usize = 1 + MAX;
 /// Items shown on a card (and kept by Save).
 pub(super) const ITEMS: usize = 6;
-const CARD_W: i32 = 592;
+const CARD_W: i32 = GRID_W;
 const CARD_H: i32 = 64;
-const HEAD_Y: i32 = 156;
-const SAVED_Y: i32 = 184;
+const HEAD_Y: i32 = VIEW_TOP as i32 + 72;
+const SAVED_Y: i32 = VIEW_TOP as i32 + 100;
 const LOAD_X: i32 = CARD_W - 12 - 36 - 6 - 80;
 const SIDE_X: i32 = CARD_W - 12 - 36;
 /// How long a saved or loaded card stays marked.
 const FLASH: Duration = Duration::from_millis(1500);
 fn card_y(c: usize) -> i32 {
     if c == 0 {
-        84
+        VIEW_TOP as i32
     } else {
         SAVED_Y + (c as i32 - 1) * 72
     }
 }
 fn item_x(j: usize) -> i32 {
-    GRID_X + 70 + j as i32 * 56
+    GRID_X + 70 + j as i32 * 54
 }
 /// Right edge of a card's stats and record, left of Load.
 const META_R: i32 = LOAD_X - 6;
@@ -168,7 +168,7 @@ pub(super) fn template() -> String {
             (GRID_X + META_R - 48, y + 33, 48, 20),
             13,
             "",
-            true,
+            false,
             "989694ff",
             "Right",
             1506,
@@ -212,7 +212,7 @@ pub(super) fn template() -> String {
         (GRID_X + CARD_W - 200, HEAD_Y, 200, 24),
         14,
         "",
-        true,
+        false,
         "989694ff",
         "Right",
         1505,
@@ -649,7 +649,17 @@ impl ShopUi {
                 .collect();
             let last = c == 0;
             let plate = if last { "2b2817ff" } else { "~292726ff" };
-            self.props(ctx, &node, format!("visible: true; color: #{plate};"));
+            // Without the filter column a card starts at the window's edge;
+            // its right-hand buttons stay where they are.
+            self.props(
+                ctx,
+                &node,
+                format!(
+                    "visible: true; x: {}px; width: {}px; color: #{plate};",
+                    GRID_X + self.rail,
+                    CARD_W - self.rail
+                ),
+            );
             self.visible(ctx, &format!("{node}.bar"), last || flash == Some(c));
             let num = if last { "fdee00ff" } else { "1c1a18ff" };
             self.props(ctx, &format!("{node}.num"), format!("color: #{num};"));
@@ -664,7 +674,11 @@ impl ShopUi {
                 };
                 let hover = Self::hovered(ctx, &tile, cursor);
                 let frame = if hover { "eeececff" } else { "~3e3c3aff" };
-                self.props(ctx, &tile, "visible: true;".into());
+                self.props(
+                    ctx,
+                    &tile,
+                    format!("visible: true; x: {}px;", item_x(j) + self.rail),
+                );
                 self.props(ctx, &format!("{tile}.frame"), format!("color: #{frame};"));
                 let key = item.map(|i| view.cat[i].key.clone());
                 self.icon(ctx, &format!("{tile}.icon"), hud, key.as_deref());
@@ -731,10 +745,26 @@ impl ShopUi {
         }
         self.builds.cards = cards;
         self.builds.stats = stats;
-        self.visible(ctx, "bhead_icon", shown);
+        self.props(
+            ctx,
+            "bhead_icon",
+            format!("visible: {shown}; x: {}px;", GRID_X + self.rail),
+        );
         self.visible(ctx, "bhead_count", shown);
         self.text(ctx, "bhead_count", &format!("{} / {MAX}", data.saved.len()));
-        self.visible(ctx, "bempty", shown && data.saved.is_empty());
+        let empty_w = CARD_W - self.rail;
+        self.props(
+            ctx,
+            "bempty",
+            format!(
+                "visible: {}; x: {}px; width: {empty_w}px;",
+                shown && data.saved.is_empty(),
+                GRID_X + self.rail
+            ),
+        );
+        self.props(ctx, "bempty.fill", format!("width: {}px;", empty_w - 2));
+        self.props(ctx, "bempty.save", format!("x: {}px;", empty_w / 2 - 24));
+        self.props(ctx, "bempty.down", format!("x: {}px;", empty_w / 2 + 4));
         // Save, in the band: dimmed when there is nothing to keep.
         let nothing = self.builds.champion.is_empty()
             || (view.live.owned.is_empty() && view.orders.is_empty());
@@ -782,14 +812,17 @@ impl ShopUi {
         };
         let hint = hint
             .map(str::to_owned)
-            .or_else(|| self.meta_hint(ctx, cursor, &data, current.as_deref()));
+            .or_else(|| self.meta_hint(ctx, cursor, &data, current.as_deref()))
+            .or_else(|| self.window_hint(ctx, cursor));
         match hint.zip(cursor) {
             Some((text, (cx, cy))) => {
-                let w = crate::hud_style::width(&text, 14.) + 30.;
-                let x = if cx + 18. + w > 1910. {
+                // Sized for the game's label width; clear of the pointer's
+                // right edge (1.7.8-dev4: it covered the first letter).
+                let w = crate::hud_style::label_width(&text, 14.).ceil() + 32.;
+                let x = if cx + 28. + w > 1910. {
                     cx - 18. - w
                 } else {
-                    cx + 18.
+                    cx + 28.
                 };
                 let y = if cy + 54. > 1070. { cy - 44. } else { cy + 22. };
                 self.props(

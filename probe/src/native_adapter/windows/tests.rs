@@ -304,8 +304,31 @@ fn fallback_drops_every_known_command_once_without_moving_original() {
         .with(|d| assert_eq!(*d.borrow(), [(3, 10), (4, 11), (7, 12), (8, 13), (3, 14)]));
 }
 #[test]
+fn canvas_transforms_stay_around_their_sprites_in_an_outline_pass() {
+    // A mod drawing a unit inside a moved and scaled canvas (tags 18, 19).
+    let commands = fake_commands([4, 18, 3, 19, 7]);
+    let vector = NativeCommandVec {
+        capacity: commands.len(),
+        pointer: commands.as_ptr() as usize,
+        length: commands.len(),
+    };
+    assert!(unsafe { supported_outline_commands(vector) });
+    let mut out = fake_commands([0, 0, 0, 0, 0]);
+    DROPPED_COMMANDS.with(|d| d.borrow_mut().clear());
+    let moved = unsafe {
+        take_outline_commands(vector, Some(out.as_mut_ptr() as *mut u8), spy_drop_command)
+    };
+    assert_eq!(moved, 3);
+    let tags: Vec<u64> = out[..3]
+        .iter()
+        .map(|c| unsafe { command_tag(c as *const _ as *const u8) })
+        .collect();
+    assert_eq!(tags, [18, 3, 19]);
+    DROPPED_COMMANDS.with(|d| assert_eq!(*d.borrow(), [(4, 10), (7, 14)]));
+}
+#[test]
 fn unknown_commands_are_rejected_and_never_given_to_native_destructor() {
-    let commands = fake_commands([4, 19, 7]);
+    let commands = fake_commands([4, 20, 7]);
     let vector = NativeCommandVec {
         capacity: commands.len(),
         pointer: commands.as_ptr() as usize,

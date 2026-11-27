@@ -24,8 +24,9 @@ P ingame.lt_stats_own | y: 0px;
 ## frame 10
 S ingame.lt_stats_target len=3208 fnv=5f383af0768ffcf8
 P ingame.lt_stats_target | visible: true;
-P ingame.lt_stats_target.panel.face.portrait | visible: false;
-P ingame.lt_stats_target.panel.face.unit | visible: true; source: "asset/lt_direct_control/ui/hud_minion";
+C ingame.lt_stats_target.panel.face.portrait ghost 62x62@2
+P ingame.lt_stats_target.panel.face.portrait | visible: true;
+P ingame.lt_stats_target.panel.face.unit | visible: false; source: "asset/lt_direct_control/ui/hud_minion";
 # bounds=[504.0,978.0,208.0,92.0 10.0,50.0,272.0,126.0]
 ## frame 11
 # bounds=[504.0,978.0,208.0,92.0 10.0,50.0,272.0,126.0]

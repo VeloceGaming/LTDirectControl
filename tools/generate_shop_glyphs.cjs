@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const sharp=require('./node_module.cjs')('sharp');
 const root=path.resolve(__dirname,'..'),source=path.join(root,'design/hud/endfield-assets/icons');
-const names={star:'star',grid:'layout-grid',bag:'shopping-bag',bookmark:'bookmark',bookmark_plus:'bookmark-plus',trophy:'trophy'};
+const names={star:'star',grid:'layout-grid',bag:'shopping-bag',bookmark:'bookmark',bookmark_plus:'bookmark-plus',trophy:'trophy',sort:'arrow-down-up'};
 (async()=>{const files={},sources={};
 for(const [name,sourceName] of Object.entries(names)){
  const raw=fs.readFileSync(path.join(source,sourceName+'.svg'),'utf8');

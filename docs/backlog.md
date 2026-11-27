@@ -345,6 +345,10 @@ addition (not to be copied).
     froze the cast); each needs a test in a match.
 ## Done
 
+- HUD redesign, second part (1.7.9, 2026-11-27; seen in game by the author on 0.7.4): the spectating deck and character select, the button row as raised keys, the Paused and Dead plates, the skill feedback chips, the attack range ring with a colour choice. Locked designs in `design/hud/*-locked/` (local).
+
+- Shop window redesign (1.7.8, 2026-11-26; seen in game by the author on 0.7.4): League-style compact window, icon filter column in four groups with hover names, filters from item effect text (Lethality), Recommended and My builds without the column. Design pages `design/hud/shop-redesign-*.html` and `shop-dev4-mock-*.png` (local).
+
 - Performance overhaul (1.6.0, 2026-10-25; seen in game by the author on 0.6.4, 0.6.5 and 0.7.0 Beta 2): typed UI writes, then the HUD strip, state plate, session strip, stats panels and screen effect drawn directly; about 96 fps against 82 on 1.5.3 on the same match, the mod's own work per frame halved. The former item 19 (the A/B with `perf_hide_mod_ui`, the probe `perf_draw_probe`) is recorded in [investigation-direct-draw-hud.md](investigation-direct-draw-hud.md); both switches ship, default off. Accepted as is: the match-start hitch.
 
 - Game speed buttons in AI control (1.5.1, 2026-10-22): after F12 the game's speed buttons work (seen in game by the author on 0.6.5 and 0.7.0 Beta 2); its pause works and F11 takes control back at 1x (seen in game on 0.6.5, with 1.5.1-dev1); control always runs at 1x. The highlight button stays without effect (the author's decision). Supersedes the 0.78.2 line below: a speed change no longer hands the match to the game. Design note: `design/pacing/spectator-speed-2026-10-22.md` (the author's local design folder, not in git).

@@ -1,7 +1,13 @@
 //! Native shop window (P or the strip's shop button). Layout follows the
 //! approved HTML preview (kept outside git) in 1920x1080 coordinates;
-//! positions below are relative to the 1360x872 window at (180, 78).
+//! positions below are relative to the window (`WINDOW`).
 //! Buying only queues for crate::shop; the simulation performs purchases.
+//!
+//! 1.7.8-dev3 (design/hud/shop-redesign-6.html): a compact window in the
+//! HUD's look (cut corners, light edge, hard shadow). Tabs run across the
+//! top of the item list; the stat filters are an icon column down the
+//! left edge in four groups (attack, magic, tank, other), named on hover;
+//! the right panel is narrower so the grid shows nine items a row.
 use crate::lang::{tr, trf};
 use crate::stat_icons::{self, StatIcon};
 use crate::{camera::Rect, hud_motion, platform_input::Keys, player_hud::HudUi, shop, Logger};
@@ -17,8 +23,10 @@ use std::{
 
 mod band;
 mod my_builds;
+mod template;
 use band::{Drag, Undo, BAND_Y, QTILES, UNDO_FOR};
 use my_builds::Tab;
+use template::*;
 
 type OfferKey = (usize, Option<Vec<usize>>);
 type OfferCache = (
@@ -113,42 +121,81 @@ pub(crate) const PATH: &str = "ingame.lt_shop";
 pub static SCROLL: AtomicI32 = AtomicI32::new(0);
 /// Open shop window rectangle, for wheel routing; None when closed.
 pub static AREA: Mutex<Option<Rect>> = Mutex::new(None);
-const WINDOW: (f32, f32, f32, f32) = (180., 78., 1360., 872.);
+const WINDOW: (f32, f32, f32, f32) = (440., 100., 1040., 768.);
+/// Header height, the tab row below it, and the filter column's width.
+const TOP_H: i32 = 52;
+const TABS_Y: i32 = TOP_H + 1;
+const TABS_H: i32 = 44;
+const TAB_W: i32 = 216;
+const RAIL_W: i32 = 52;
+/// The list's width (filter column included) and the right panel's left edge.
+const LIST_W: i32 = 650;
+/// Right panel content: left edge and width.
+const SIDE_X: i32 = 668;
+const SIDE_W: i32 = 356;
 // Item grid viewport (window coordinates).
-const VIEW_TOP: f32 = 84.;
-const VIEW_BOTTOM: f32 = 770.;
-const GRID_X: i32 = 228;
-const COLS: usize = 7;
-const TILE_W: i32 = 72;
+const VIEW_TOP: f32 = 106.;
+const VIEW_BOTTOM: f32 = band::BAND_Y as f32 - 11.;
+const GRID_X: i32 = 64;
+/// The grid's (and Recommended's) width.
+const GRID_W: i32 = 576;
+const COLS: usize = 9;
+const TILE_W: i32 = 64;
 const TILE_H: f32 = 80.;
-const STEP_X: i32 = 80;
+const STEP_X: i32 = 64;
 const STEP_Y: f32 = 88.;
 const HEAD_H: f32 = 30.;
 const NOTCH: f32 = 88.;
-const TILES: usize = 63;
+const TILES: usize = 72;
 const HEADS: usize = 6;
 const RECS: usize = 8;
+/// Recommended rows: height and spacing.
+const REC_H: i32 = 60;
+const REC_STEP: i32 = 64;
+const REC_Y: i32 = 142;
 const FILTERS: usize = 13;
+/// Filter column: first button's top, spacing, and the gap between groups.
+const FILTER_Y: i32 = 106;
+const FILTER_STEP: i32 = 40;
+const FILTER_GAP: i32 = 10;
+/// The stat filters in the column, in League's four groups (attack, magic,
+/// tank, other), as `STAT_FILTERS` indices.
+const FILTER_GROUPS: [&[usize]; 4] = [&[0, 2, 3, 10], &[1, 11], &[8, 6, 7], &[4, 9, 5]];
 const RECIPE_COLS: usize = 6;
-// Branching recipes reserve the right-hand space for a proper choice button.
+// Branching recipes reserve the right-hand space for the path choice button.
 const RECIPE_CHOICE_COLS: usize = 5;
 const RECIPE_ROWS: usize = 2;
 const RECIPE: usize = RECIPE_COLS * RECIPE_ROWS;
+const RECIPE_STEP: i32 = 58;
 const RECIPE_ROW_H: f32 = 84.;
 const RECIPE_MODE_H: f32 = 48.;
-const INTO: usize = 8;
+const INTO: usize = 7;
+const INTO_STEP: i32 = 50;
 const SLOTS: usize = 6;
 const BODY_SIZE: f32 = 16.;
-const BODY_W: f32 = 476.;
+const BODY_W: f32 = SIDE_W as f32;
 const BODY_TEXT_W: f32 = BODY_W - 12.;
 /// Native label line spacing is in pixels.
 const LINE_H: f32 = 23.;
-const BUY_Y: f32 = 272.;
-const RECIPE_Y: f32 = 204.;
-const DETAIL_Y: f32 = 360.;
-const BODY_Y: f32 = 446.;
-const BODY_BOTTOM: f32 = 770.;
+const BUY_Y: f32 = 256.;
+const BUY_H: i32 = 46;
+const RECIPE_Y: f32 = 188.;
+const DETAIL_Y: f32 = 344.;
+const BODY_Y: f32 = DETAIL_Y + TAGS_DY + 40.;
+const BODY_BOTTOM: f32 = VIEW_BOTTOM;
 const TIP_W: i32 = 420;
+/// The detail's stat tags, below the picture.
+const TAGS_DY: f32 = 72.;
+/// Use this path's button, and the recipe step counter left of its arrows.
+const USE_X: i32 = SIDE_X + SIDE_W - 48;
+const STEPS_W: i32 = 110;
+const STEPS_X: i32 = SIDE_X + SIDE_W - 56 - STEPS_W;
+/// The message plate over the right panel.
+const TOAST_X: i32 = SIDE_X - 10;
+const TOAST_W: i32 = SIDE_W + 16;
+/// The header's state text: its width and largest size.
+const PILL_TEXT_W: f32 = 336.;
+const PILL_SIZE: f32 = 15.;
 /// Selected item frame (RGB 16, 162, 217), in the list and the recipe tree.
 const SELECTED: &str = "10a2d9ff";
 /// Message tones: bought, informational, refused.
@@ -192,6 +239,100 @@ fn has(item: &shop::Item, filter: usize) -> bool {
         .1
         .iter()
         .any(|k| item.stats.iter().any(|s| s == k))
+        || PASSIVE_STATS.with(|p| {
+            p.borrow()
+                .1
+                .get(&item.key)
+                .is_some_and(|f| f.contains(&filter))
+        })
+}
+
+/// The game's stat icons (`champion_stat_icon` tags) and the filter each
+/// belongs to.
+const STAT_ICON_FILTERS: [(&str, usize); 13] = [
+    ("ad_0", 0),
+    ("ap_0", 1),
+    ("attack_speed_0", 2),
+    ("crit_chance_0", 3),
+    ("cdr_0", 4),
+    ("vamp_0", 5),
+    ("armor_0", 6),
+    ("magic resistance_0", 7),
+    ("hp_0", 8),
+    ("hp_regen_0", 8),
+    ("speed_0", 9),
+    ("armor_pen_0", 10),
+    ("magic_pen_0", 11),
+];
+type PassiveStats = (Option<Arc<Vec<shop::Item>>>, HashMap<String, Vec<usize>>);
+thread_local! {
+    /// Filters an item gets from its effect text (`passive_filters`), by
+    /// item key, for the catalogue held.
+    static PASSIVE_STATS: std::cell::RefCell<PassiveStats> = std::cell::RefCell::default();
+}
+/// Filters from an item's effect text (1.7.8-dev3): a stat an item mod
+/// grants in its effect instead of its stats, such as the Riot pack's
+/// "Gain 12 Lethality". Only the effect's first paragraph counts, and only
+/// when it is not a named passive ("<#colour>Name<>: …"), which may just
+/// mention a stat. Each game stat icon in it gives its filter.
+fn passive_filters(option: &str) -> Vec<usize> {
+    let first = option.trim_start().split("\n\n").next().unwrap_or("");
+    if named_passive(first) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for tag in first.split("<i#").skip(1) {
+        let tag = tag.split('>').next().unwrap_or("");
+        let Some(name) = tag
+            .strip_prefix("asset/base/ui/banpick/champion_stat_icon:")
+            .map(str::trim)
+        else {
+            continue;
+        };
+        for (icon, filter) in STAT_ICON_FILTERS {
+            if icon == name && !out.contains(&filter) {
+                out.push(filter);
+            }
+        }
+    }
+    out
+}
+/// Read every item's effect text once per catalogue (`passive_filters`).
+fn refresh_passive_stats(ctx: &StableClient<'_>, hud: &HudUi, view: &shop::View, log: &Logger) {
+    PASSIVE_STATS.with(|p| {
+        let mut p = p.borrow_mut();
+        if p.0.as_ref().is_some_and(|cat| Arc::ptr_eq(cat, &view.cat)) {
+            return;
+        }
+        p.1 = view
+            .cat
+            .iter()
+            .filter(|item| item.enabled)
+            .filter_map(|item| {
+                let filters = passive_filters(&hud.item_option(ctx, &item.key)?);
+                (!filters.is_empty()).then(|| (item.key.clone(), filters))
+            })
+            .collect();
+        p.0 = Some(view.cat.clone());
+        log.write(&format!("SHOP UI effect-text filters: {} items", p.1.len()));
+    });
+}
+/// "<#rrggbbaa>Name<>:" (or a full-width colon) at the start.
+fn named_passive(text: &str) -> bool {
+    let Some(rest) = text.strip_prefix("<#") else {
+        return false;
+    };
+    let Some((colour, rest)) = rest.split_once('>') else {
+        return false;
+    };
+    if colour.len() != 8 || !colour.chars().all(|c| c.is_ascii_hexdigit()) {
+        return false;
+    }
+    let Some((name, rest)) = rest.split_once("<>") else {
+        return false;
+    };
+    !name.contains('<')
+        && (rest.trim_start().starts_with(':') || rest.trim_start().starts_with('：'))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -334,699 +475,9 @@ enum Event {
     QueueBuild,
 }
 
-fn json(text: &str) -> String {
-    serde_json::to_string(text).unwrap()
-}
-#[allow(clippy::too_many_arguments)]
-fn label(
-    name: &str,
-    (x, y, w, h): (i32, i32, i32, i32),
-    size: i32,
-    text: &str,
-    bold: bool,
-    color: &str,
-    align: &str,
-    z: i32,
-) -> String {
-    let style = if bold { "bold_label" } else { "label" };
-    format!("#{name}:label {{ @\"asset/base/style/main#{style}\"; x: {x}px; y: {y}px; width: {w}px; height: {h}px; size: {size}; text: {}; color: #{color}; align_x: {align}; align_y: Center; ignore_event: true; z: {z}; }}\n", json(text))
-}
-fn glyph(name: &str, glyph: &str, (x, y, s): (i32, i32, i32), color: &str, z: i32) -> String {
-    format!("#{name}:image {{ x: {x}px; y: {y}px; width: {s}px; height: {s}px; source: \"asset/lt_direct_control/ui/{glyph}\"; color: #{color}; ignore_event: true; z: {z}; }}\n")
-}
-/// Item art; its source/rect_tag is set per frame from the HUD's item icon.
-fn art(name: &str, (x, y, s): (i32, i32, i32), z: i32) -> String {
-    format!("#{name}:image {{ x: {x}px; y: {y}px; width: {s}px; height: {s}px; color: #ffffffff; ignore_event: true; visible: false; z: {z}; }}\n")
-}
-fn rect(name: &str, (x, y, w, h): (i32, i32, i32, i32), color: &str, z: i32) -> String {
-    format!("#{name}:color {{ x: {x}px; y: {y}px; width: {w}px; height: {h}px; color: #{color}; ignore_event: true; z: {z}; }}\n")
-}
-fn button(
-    name: &str,
-    (x, y, w, h): (i32, i32, i32, i32),
-    text: &str,
-    size: i32,
-    z: i32,
-    children: &str,
-) -> String {
-    format!("#{name}:color_icon_button {{ x: {x}px; y: {y}px; width: {w}px; height: {h}px; z: {z}; btn: {{ color: #00000000; back_color: #00000000; stroke: 0; rounding: Uniform {{ rounding: 2; }} }} text: {{ @\"asset/base/style/main#bold_label\"; align_x: Center; align_y: Center; text: {}; size: {size}; color: #1c1a18ff; }} {children}}}\n", json(text))
-}
-
-/// Same two contact-shadow layers as the settings buttons, with a crisp
-/// stroke supplied by the button itself. Selection uses fill, never a glyph.
-fn recipe_choice_button(name: &str, bounds: (i32, i32, i32, i32), text: &str) -> String {
-    let (_, _, w, h) = bounds;
-    let mut c = rect("shadow_outer", (-2, 2, w + 4, h + 3), "00000024", 1521);
-    c.push_str(&rect(
-        "shadow_contact",
-        (-1, 3, w + 2, h + 1),
-        "00000050",
-        1522,
-    ));
-    button(name, bounds, text, 16, 1523, &c)
-}
-
 #[cfg(test)]
 pub(crate) fn template_for_test() -> String {
     template()
-}
-fn template() -> String {
-    let mut s = format!("lt_shop:color {{ x: {}px; y: {}px; width: {}px; height: {}px; z: 1500; color: #~4b4a49ff; ignore_event: false; visible: false; rounding: Uniform {{ rounding: 2; }}\n", WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
-    s.push_str(&rect(
-        "fill",
-        (1, 1, 1358, 870),
-        &crate::ui_theme::hex(0xf5),
-        1501,
-    ));
-    // Grid layer (z 1505-1509) sits under the masks and panels (z 1520+).
-    for i in 0..HEADS {
-        s.push_str(&format!("#head{i}:color {{ x: {GRID_X}px; y: 0px; width: 592px; height: 30px; color: #00000000; ignore_event: true; visible: false; z: 1505;\n{}{}}}\n",
-            label("text", (0, 0, 300, 24), 14, "", true, "989694ff", "Left", 1506),
-            rect("line", (170, 12, 422, 1), "~4b4a49ff", 1506)));
-    }
-    for i in 0..TILES {
-        let mut c = rect("frame", (11, 3, 50, 50), "~4b4a49ff", 1506);
-        c.push_str(&rect("fill", (12, 4, 48, 48), "161513ff", 1506));
-        c.push_str(&art("icon", (12, 4, 48), 1507));
-        c.push_str(&label(
-            "price",
-            (0, 56, TILE_W, 20),
-            14,
-            "",
-            true,
-            "eeececff",
-            "Center",
-            1507,
-        ));
-        c.push_str(&rect("badge", (50, 0, 18, 18), "eeececff", 1508));
-        c.push_str(&label(
-            "badge_text",
-            (50, 0, 18, 18),
-            12,
-            "",
-            true,
-            "393939ff",
-            "Center",
-            1509,
-        ));
-        c.push_str(&glyph(
-            "badge_check",
-            "ef_check",
-            (52, 2, 14),
-            "393939ff",
-            1509,
-        ));
-        s.push_str(&button(
-            &format!("tile{i}"),
-            (GRID_X, 0, TILE_W, TILE_H as i32),
-            "",
-            12,
-            1505,
-            &c,
-        ));
-    }
-    // Recommended list.
-    for i in 0..RECS {
-        let mut c = rect("plate", (0, 0, 592, 68), "~292726ff", 1505);
-        c.push_str(&art("icon", (12, 10, 48), 1506));
-        c.push_str(&label(
-            "name",
-            (76, 8, 330, 26),
-            18,
-            "",
-            true,
-            "eeececff",
-            "Left",
-            1506,
-        ));
-        c.push_str(&label(
-            "sub",
-            (76, 36, 330, 22),
-            14,
-            "",
-            false,
-            "989694ff",
-            "Left",
-            1506,
-        ));
-        c.push_str(&label(
-            "state",
-            (380, 0, 200, 68),
-            15,
-            "",
-            true,
-            "fdee00ff",
-            "Right",
-            1506,
-        ));
-        s.push_str(&button(
-            &format!("rec{i}"),
-            (GRID_X, 120 + i as i32 * 74, 592, 68),
-            "",
-            12,
-            1505,
-            &c,
-        ));
-    }
-    s.push_str(&label(
-        "rec_head",
-        (GRID_X, 84, 592, 26),
-        14,
-        tr("YOUR CHAMPION'S BUILD (FROM THE GAME)"),
-        true,
-        "989694ff",
-        "Left",
-        1505,
-    ));
-    s.push_str(&button(
-        "queue_build",
-        (GRID_X + 392, 80, 200, 34),
-        tr("Queue whole build"),
-        15,
-        1505,
-        "",
-    ));
-    s.push_str(&label(
-        "rec_note",
-        (GRID_X, 716, 592, 40),
-        14,
-        "",
-        false,
-        "989694ff",
-        "Left",
-        1505,
-    ));
-    // Masks clip partly visible grid rows.
-    s.push_str(&rect(
-        "mask_top",
-        (208, 1, 632, 83),
-        &crate::ui_theme::hex(0xff),
-        1520,
-    ));
-    s.push_str(&rect(
-        "mask_bottom",
-        (208, 770, 632, 10),
-        &crate::ui_theme::hex(0xff),
-        1520,
-    ));
-    s.push_str(&rect("scroll_track", (828, 84, 4, 686), "~3a3837ff", 1521));
-    s.push_str(&rect("scroll_thumb", (828, 84, 4, 120), "989694ff", 1522));
-    s.push_str(&rect("grid_view", (GRID_X, 84, 604, 686), "00000000", 1501));
-    // Header.
-    // Strips are the background + 6 (design: #22201e on #1c1a18).
-    s.push_str(&rect(
-        "top",
-        (1, 1, 1358, 67),
-        &crate::ui_theme::shade(6, 0xff),
-        1521,
-    ));
-    s.push_str(&rect("top_rule", (1, 68, 1358, 1), "~4b4a49ff", 1522));
-    // Full-colour user artwork; the asset wrapper supplies the 7.5° CCW tilt.
-    s.push_str("#title:image { x: 32px; y: 2px; width: 64px; height: 64px; source: \"asset/lt_direct_control/ui/nerdge_stamp\"; color: #ffffffff; ignore_event: true; z: 1523; }");
-    s.push_str(&rect("pill", (128, 18, 420, 32), "~3a3837ff", 1523));
-    s.push_str(&glyph(
-        "pill_icon",
-        "ef_recall",
-        (138, 25, 18),
-        "7fd36bff",
-        1524,
-    ));
-    s.push_str(&label(
-        "pill_text",
-        (164, 18, 380, 32),
-        15,
-        "",
-        true,
-        "7fd36bff",
-        "Left",
-        1524,
-    ));
-    // Pause while open: an Endfield checkbox in the header, saved like a setting.
-    let mut pause = rect("box", (8, 6, 20, 20), "eeececff", 1524);
-    pause.push_str(&rect("rail", (11, 9, 14, 14), "fdee00ff", 1525));
-    pause.push_str(&glyph("check", "ef_check", (10, 8, 16), "ffffffff", 1526));
-    pause.push_str(&label(
-        "label",
-        (38, 0, 200, 32),
-        15,
-        tr("Pause while open"),
-        true,
-        "cbc9c7ff",
-        "Left",
-        1524,
-    ));
-    s.push_str(&button("pause", (566, 18, 230, 32), "", 12, 1523, &pause));
-    // Vanilla order: the game's own rule, finish one item before the next.
-    let mut vanilla = rect("box", (8, 6, 20, 20), "eeececff", 1524);
-    vanilla.push_str(&rect("rail", (11, 9, 14, 14), "fdee00ff", 1525));
-    vanilla.push_str(&glyph("check", "ef_check", (10, 8, 16), "ffffffff", 1526));
-    vanilla.push_str(&label(
-        "label",
-        (38, 0, 200, 32),
-        15,
-        tr("Vanilla order"),
-        true,
-        "cbc9c7ff",
-        "Left",
-        1524,
-    ));
-    s.push_str(&button(
-        "vanilla",
-        (806, 18, 230, 32),
-        "",
-        12,
-        1523,
-        &vanilla,
-    ));
-    s.push_str(&glyph(
-        "gold_icon",
-        "ef_coin",
-        (1080, 22, 24),
-        "fdee00ff",
-        1523,
-    ));
-    s.push_str(&label(
-        "gold",
-        (1110, 14, 170, 40),
-        28,
-        "",
-        true,
-        "fdee00ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&button(
-        "close",
-        (1300, 12, 44, 44),
-        "",
-        12,
-        1523,
-        &glyph("icon", "ef_x", (11, 11, 22), "cbc9c7ff", 1524),
-    ));
-    // Left rail.
-    // Down to the window's bottom: the build plan band starts right of it.
-    s.push_str(&rect("rail_rule", (208, 69, 1, 802), "~4b4a49ff", 1521));
-    s.push_str(&rect("tab_indicator", (12, 84, 184, 52), "eeececff", 1522));
-    for (i, (name, text, icon)) in [
-        ("tab_rec", tr("Recommended"), "ef_star"),
-        ("tab_all", tr("All items"), "ef_grid"),
-        ("tab_builds", tr("My builds"), "ef_bookmark"),
-    ]
-    .iter()
-    .enumerate()
-    {
-        let mut c = glyph("icon", icon, (12, 16, 20), "cbc9c7ff", 1524);
-        c.push_str(&label(
-            "label",
-            (40, 0, 142, 52),
-            18,
-            text,
-            true,
-            "cbc9c7ff",
-            "Left",
-            1524,
-        ));
-        s.push_str(&button(
-            name,
-            (12, 84 + i as i32 * 56, 184, 52),
-            "",
-            12,
-            1523,
-            &c,
-        ));
-    }
-    s.push_str(&label(
-        "filter_head",
-        (18, 268, 170, 20),
-        13,
-        tr("FILTER"),
-        true,
-        "989694ff",
-        "Left",
-        1523,
-    ));
-    for i in 0..FILTERS {
-        let mut c = rect("bar", (0, 0, 3, 38), "fdee00ff", 1525);
-        c.push_str(&label(
-            "label",
-            (15, 0, 120, 38),
-            16,
-            "",
-            false,
-            "cbc9c7ff",
-            "Left",
-            1524,
-        ));
-        c.push_str(&label(
-            "count",
-            (130, 0, 40, 38),
-            14,
-            "",
-            true,
-            "6f6d6bff",
-            "Right",
-            1524,
-        ));
-        s.push_str(&button(
-            &format!("filter{i}"),
-            (12, 292 + i as i32 * 38, 184, 38),
-            "",
-            12,
-            1523,
-            &c,
-        ));
-    }
-    // Filter icons: above each filter row (not inside its button).
-    for i in 0..FILTERS {
-        for (f, icon) in STAT_ICONS.iter().enumerate() {
-            s.push_str(&icon.node(
-                &format!("ficon{i}_{f}"),
-                (12 + 15, 292 + i as i32 * 38 + 10, 18),
-                1526,
-            ));
-        }
-    }
-    // Detail panel.
-    s.push_str(&rect("detail_rule", (840, 69, 1, 711), "~4b4a49ff", 1521));
-    s.push_str(&rect(
-        "detail_fill",
-        (841, 69, 518, 711),
-        &crate::ui_theme::hex(0xff),
-        1521,
-    ));
-    // Right panel, League order: Builds into (focused item) → recipe tree
-    // (root, fixed until an item is picked from the list) → Buy → detail.
-    s.push_str(&label(
-        "into_head",
-        (862, 82, 476, 20),
-        13,
-        tr("BUILDS INTO"),
-        true,
-        "989694ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&label(
-        "into_none",
-        (862, 106, 476, 40),
-        14,
-        tr("Final item"),
-        false,
-        "6f6d6bff",
-        "Left",
-        1523,
-    ));
-    for i in 0..INTO {
-        let mut c = rect("frame", (3, 1, 38, 38), "~4b4a49ff", 1524);
-        c.push_str(&rect("fill", (4, 2, 36, 36), "161513ff", 1524));
-        c.push_str(&art("icon", (4, 2, 36), 1525));
-        c.push_str(&label(
-            "price",
-            (-6, 40, 56, 18),
-            12,
-            "",
-            true,
-            "cbc9c7ff",
-            "Center",
-            1525,
-        ));
-        c.push_str(&glyph("check", "ef_check", (10, 8, 24), "eeececff", 1526));
-        s.push_str(&button(
-            &format!("into{i}"),
-            (862 + i as i32 * 58, 104, 44, 58),
-            "",
-            12,
-            1523,
-            &c,
-        ));
-    }
-    s.push_str(&rect("into_rule", (841, 170, 518, 1), "~4b4a49ff", 1522));
-    s.push_str(&label(
-        "recipe_head",
-        (862, 180, 220, 20),
-        12,
-        tr("RECIPE"),
-        true,
-        "989694ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&recipe_choice_button(
-        "recipe_auto",
-        (862, RECIPE_Y as i32, 224, 40),
-        tr("Automatic (cheapest)"),
-    ));
-    s.push_str(&label(
-        "recipe_pages",
-        (1212, 180, 72, 20),
-        12,
-        "",
-        false,
-        "989694ff",
-        "Center",
-        1523,
-    ));
-    s.push_str(&button(
-        "recipe_prev",
-        (1286, 180, 24, 20),
-        "<",
-        14,
-        1523,
-        "",
-    ));
-    s.push_str(&button(
-        "recipe_next",
-        (1314, 180, 24, 20),
-        ">",
-        14,
-        1523,
-        "",
-    ));
-    for row in 0..RECIPE_ROWS {
-        s.push_str(&label(
-            &format!("recipe_path{row}"),
-            (
-                862,
-                RECIPE_Y as i32 + row as i32 * RECIPE_ROW_H as i32,
-                288,
-                18,
-            ),
-            12,
-            "",
-            true,
-            "989694ff",
-            "Left",
-            1523,
-        ));
-        s.push_str(&recipe_choice_button(
-            &format!("recipe_use{row}"),
-            (
-                1178,
-                (RECIPE_Y + RECIPE_MODE_H + 28.) as i32 + row as i32 * RECIPE_ROW_H as i32,
-                160,
-                40,
-            ),
-            tr("Use this path"),
-        ));
-    }
-    s.push_str(&label(
-        "recipe_steps",
-        (1050, RECIPE_Y as i32, 128, 18),
-        12,
-        "",
-        false,
-        "989694ff",
-        "Right",
-        1523,
-    ));
-    s.push_str(&button(
-        "recipe_left",
-        (1286, RECIPE_Y as i32, 24, 18),
-        "<",
-        14,
-        1523,
-        "",
-    ));
-    s.push_str(&button(
-        "recipe_right",
-        (1314, RECIPE_Y as i32, 24, 18),
-        ">",
-        14,
-        1523,
-        "",
-    ));
-    for i in 0..RECIPE {
-        let col = i % RECIPE_COLS;
-        let y = RECIPE_Y as i32 + 20 + (i / RECIPE_COLS) as i32 * RECIPE_ROW_H as i32;
-        let mut c = rect("frame", (3, 1, 38, 38), "~4b4a49ff", 1524);
-        c.push_str(&rect("fill", (4, 2, 36, 36), "161513ff", 1524));
-        c.push_str(&art("icon", (4, 2, 36), 1525));
-        c.push_str(&label(
-            "price",
-            (-6, 40, 56, 18),
-            12,
-            "",
-            true,
-            "cbc9c7ff",
-            "Center",
-            1525,
-        ));
-        // Owned parts: dimmed icon with a tick over it.
-        c.push_str(&glyph("check", "ef_check", (10, 8, 24), "eeececff", 1526));
-        s.push_str(&button(
-            &format!("recipe{i}"),
-            (862 + col as i32 * 66, y, 44, 58),
-            "",
-            12,
-            1523,
-            &c,
-        ));
-        if col + 1 < RECIPE_COLS {
-            s.push_str(&rect(
-                &format!("recipe_link{i}"),
-                (906 + col as i32 * 66, y + 20, 22, 2),
-                "~4b4a49ff",
-                1523,
-            ));
-        }
-    }
-    s.push_str(&button(
-        "buy",
-        (862, BUY_Y as i32, 476, 52),
-        "",
-        19,
-        1523,
-        "",
-    ));
-    s.push_str(&label(
-        "buy_hint",
-        (862, BUY_Y as i32 + 56, 476, 20),
-        13,
-        "",
-        false,
-        "989694ff",
-        "Center",
-        1523,
-    ));
-    s.push_str(&rect(
-        "d_rule",
-        (841, DETAIL_Y as i32 - 12, 518, 1),
-        "~4b4a49ff",
-        1522,
-    ));
-    s.push_str(&rect(
-        "d_frame",
-        (861, DETAIL_Y as i32, 66, 66),
-        "~4b4a49ff",
-        1522,
-    ));
-    s.push_str(&art("d_icon", (862, DETAIL_Y as i32 + 1, 64), 1523));
-    s.push_str(&label(
-        "d_name",
-        (944, DETAIL_Y as i32 - 2, 396, 32),
-        24,
-        "",
-        true,
-        "eeececff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&label(
-        "d_cost",
-        (944, DETAIL_Y as i32 + 30, 396, 24),
-        15,
-        "",
-        false,
-        "cbc9c7ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&label(
-        "d_tags",
-        (944, DETAIL_Y as i32 + 54, 396, 22),
-        12,
-        "",
-        true,
-        "989694ff",
-        "Left",
-        1523,
-    ));
-    s.push_str(&rect(
-        "d_view",
-        (862, BODY_Y as i32, BODY_W as i32, 300),
-        "00000000",
-        1521,
-    ));
-    s.push_str(&format!("#d_body:label {{ @\"asset/base/style/main#label\"; x: 862px; y: {}px; width: {BODY_TEXT_W}px; height: 300px; size: {}; text: \"\"; color: #d6d6d6ff; align_x: Left; align_y: Top; line_height: {}; ignore_event: true; z: 1523; }}\n", BODY_Y as i32, BODY_SIZE as i32, LINE_H as i32));
-    s.push_str(&rect(
-        "d_scroll_track",
-        (1334, BODY_Y as i32, 4, 300),
-        "~3a3837ff",
-        1523,
-    ));
-    s.push_str(&rect(
-        "d_scroll_thumb",
-        (1334, BODY_Y as i32, 4, 40),
-        "989694ff",
-        1524,
-    ));
-    // Hover tooltip, following the cursor while it stays over the item.
-    let mut tip = rect("art_frame", (15, 15, 50, 50), "~4b4a49ff", 1551);
-    tip.push_str(&art("art", (16, 16, 48), 1552));
-    tip.push_str(&label(
-        "title",
-        (76, 12, 330, 30),
-        22,
-        "",
-        true,
-        "ffffffff",
-        "Left",
-        1552,
-    ));
-    tip.push_str(&label(
-        "price",
-        (76, 42, 330, 22),
-        15,
-        "",
-        true,
-        "fdee00ff",
-        "Left",
-        1552,
-    ));
-    tip.push_str(&rect("rule", (16, 76, 388, 1), "ffffff3b", 1551));
-    tip.push_str(&format!("#body:label {{ @\"asset/base/style/main#label\"; x: 16px; y: 86px; width: 388px; height: 100px; size: {}; text: \"\"; color: #d6d6d6ff; align_x: Left; align_y: Top; line_height: {}; ignore_event: true; z: 1552; }}\n", BODY_SIZE as i32, LINE_H as i32));
-    s.push_str(&format!("#tip:color {{ x: 0px; y: 0px; width: {TIP_W}px; height: 160px; color: #~1e1e1dd9; rounding: Uniform {{ rounding: 8; }} ignore_event: true; visible: false; z: 1550;\n{tip}}}\n"));
-    // Bottom bar.
-    s.push_str(&band::template());
-    s.push_str(&my_builds::template());
-    // Message plate under the Buy button: solid, with a tone marker bar.
-    let mut toast = rect("bar", (0, 0, 4, 34), "fdee00ff", 1531);
-    toast.push_str(&label(
-        "text",
-        (16, 0, 470, 34),
-        15,
-        "",
-        true,
-        "ffffffff",
-        "Left",
-        1531,
-    ));
-    s.push_str(&format!("#toast:color {{ x: 852px; y: {}px; width: 496px; height: 34px; color: #~1e1e1df2; rounding: Uniform {{ rounding: 4; }} ignore_event: true; visible: false; z: 1530;\n{toast}}}\n", BUY_Y as i32 + 54));
-    s.push_str(&button(
-        "toast_undo",
-        (852 + 496 - 96, BUY_Y as i32 + 54, 96, 34),
-        tr("Undo"),
-        15,
-        1532,
-        "",
-    ));
-    // motion: S6 (inside the root, above everything in the window)
-    s.push_str(&crate::hud_motion_pass::s6_shop_nodes(
-        (WINDOW.2 as usize, WINDOW.3 as usize),
-        1590,
-    ));
-    s.push_str("}\n");
-    crate::hud_style::fonts(s)
 }
 
 /// Only the visible paths are materialized. Ownership changes the automatic
@@ -1221,6 +672,13 @@ pub struct ShopUi {
     undo: Option<Undo>,
     /// Filter button slots: None = "All", Some(i) = STAT_FILTERS[i].
     filters: Vec<Option<usize>>,
+    /// The hovered filter's name and count, for the text tooltip.
+    filter_hint: Option<String>,
+    /// The hovered Use this path button's name, for the text tooltip.
+    use_hint: Option<&'static str>,
+    /// How far the list and band sit left of their All items place while
+    /// the filter column slides out (0 on All items, -RAIL_W elsewhere).
+    rail: i32,
     cache: crate::ui_writes::PropCache,
     names: HashMap<String, String>,
     bodies: HashMap<String, String>,
@@ -1247,6 +705,17 @@ impl ShopUi {
     /// The strip's shop button.
     pub fn toggle(&mut self) {
         self.open = !self.open;
+    }
+    /// The preview tool's scenes (ui_identity): a tab (0 Recommended, 1 All
+    /// items, 2 My builds) and an item picked from the list.
+    #[cfg(test)]
+    pub(crate) fn preview_show(&mut self, tab: u8, item: Option<usize>) {
+        self.tab = match tab {
+            0 => Tab::Recommended,
+            1 => Tab::All,
+            _ => Tab::Builds,
+        };
+        self.pick(item);
     }
     fn props(&mut self, ctx: &mut StableClient<'_>, node: &str, text: String) {
         let path = if node.is_empty() {
@@ -1635,6 +1104,7 @@ impl ShopUi {
         crate::ui_root::show(ctx, PATH);
         crate::hud_motion_pass::write(ctx, &mut self.cache, PATH, s6); // motion: S6
         let cursor = keys.cursor.filter(|_| keys.focused);
+        refresh_passive_stats(ctx, hud, &view, log);
         let (entries, height) = layout(&view.cat, &self.active);
         let events = self
             .events
@@ -1827,8 +1297,21 @@ impl ShopUi {
                 .or(view.live.build.first().copied());
             self.pick(first);
         }
-        self.render_top(ctx, &view);
-        self.render_rail(ctx, &view);
+        // The filter column slides out on Recommended and My builds (and
+        // back in on All items) over 167 ms; the list and the build plan
+        // band move with it (1.7.8-dev4).
+        let column = self.motion.value(
+            "rail",
+            if self.tab == Tab::All {
+                RAIL_W as f32
+            } else {
+                0.
+            },
+            0.167,
+        );
+        self.rail = column.round() as i32 - RAIL_W;
+        self.render_top(ctx, &view, cursor);
+        self.render_rail(ctx, &view, cursor);
         if self.tab != Tab::All {
             self.hide_grid(ctx);
         }
@@ -1840,10 +1323,12 @@ impl ShopUi {
         if self.tab == Tab::All {
             self.render_grid(ctx, &view, hud, &entries, height, cursor);
         }
-        self.render_builds(ctx, &view, hud, cursor, log);
+        self.use_hint = None;
         if let (Some(root), Some(focus)) = (self.root, self.focus) {
             self.render_detail(ctx, &view, hud, root, focus, cursor, notches);
         }
+        // After the detail: its text tooltip includes Use this path.
+        self.render_builds(ctx, &view, hud, cursor, log);
         self.render_bottom(ctx, &view, hud, cursor);
         let note = self.tip_note(ctx, &view, cursor);
         self.render_tip(ctx, &view, hud, hovered, cursor, note);
@@ -1872,7 +1357,10 @@ impl ShopUi {
         self.props(
             ctx,
             "toast.text",
-            format!("width: {}px;", if undo { 370 } else { 470 }),
+            format!(
+                "width: {}px;",
+                if undo { TOAST_W - 126 } else { TOAST_W - 26 }
+            ),
         );
         self.props(
             ctx,
@@ -1897,7 +1385,12 @@ impl ShopUi {
         }]
     }
 
-    fn render_top(&mut self, ctx: &mut StableClient<'_>, view: &shop::View) {
+    fn render_top(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        view: &shop::View,
+        cursor: Option<(f32, f32)>,
+    ) {
         let steps = self.pending.len();
         let (text, color, icon) = if !view.manual {
             (
@@ -1941,8 +1434,13 @@ impl ShopUi {
                 "ef_clock",
             )
         };
+        // Shrunk to fit its pill in a long language.
+        let mut size = PILL_SIZE;
+        while size > 11. && crate::hud_style::label_width(&text, size) * 1.06 > PILL_TEXT_W - 4. {
+            size -= 1.;
+        }
         self.text(ctx, "pill_text", &text);
-        self.props(ctx, "pill_text", format!("color: #{color};"));
+        self.props(ctx, "pill_text", format!("color: #{color}; size: {size};"));
         self.props(
             ctx,
             "pill_icon",
@@ -1957,44 +1455,101 @@ impl ShopUi {
         self.props(
             ctx,
             "gold",
-            format!("width: 186px; size: {};", if steps > 0 { 22 } else { 28 }),
+            format!("size: {};", if steps > 0 { 19 } else { 24 }),
         );
         self.text(ctx, "gold", &gold);
-        // Endfield checkbox: off = light box; on = dark box, yellow rail, white check.
-        let on = crate::settings::option("shop_pause") == 1.;
+        // The two options: an outlined icon button, its icon yellow when on;
+        // hover lightens the outline. Close is outlined the same way.
+        for (node, option) in [("pause", "shop_pause"), ("vanilla", "shop_vanilla_order")] {
+            let on = crate::settings::option(option) == 1.;
+            self.outlined(ctx, node, cursor);
+            self.props(
+                ctx,
+                &format!("{node}.icon"),
+                format!("color: #{};", if on { "fdee00ff" } else { "6f6d6bff" }),
+            );
+        }
+        self.outlined(ctx, "close", cursor);
+    }
+    /// Names for the window's icon-only buttons (header options, filters,
+    /// Use this path), shown in the text tooltip.
+    fn window_hint(&self, ctx: &StableClient<'_>, cursor: Option<(f32, f32)>) -> Option<String> {
+        if Self::hovered(ctx, "pause", cursor) {
+            return Some(tr("Pause while open").to_owned());
+        }
+        if Self::hovered(ctx, "vanilla", cursor) {
+            return Some(tr("Vanilla order").to_owned());
+        }
+        self.filter_hint
+            .clone()
+            .or_else(|| self.use_hint.map(str::to_owned))
+    }
+    /// A small outlined button (header): the outline lightens on hover.
+    fn outlined(&mut self, ctx: &mut StableClient<'_>, node: &str, cursor: Option<(f32, f32)>) {
+        let hover = Self::hovered(ctx, node, cursor);
+        let back = self.tone(node, hover);
         self.props(
             ctx,
-            "pause.box",
-            format!("color: #{};", if on { "~3a3837ff" } else { "eeececff" }),
+            node,
+            format!(
+                "btn: {{ back_color: #{back:08x}; color: #{}; stroke: 1; }}",
+                if hover { "989694ff" } else { "~4b4a49ff" }
+            ),
         );
-        self.visible(ctx, "pause.rail", on);
-        self.visible(ctx, "pause.check", on);
-        let on = crate::settings::option("shop_vanilla_order") == 1.;
-        self.props(
-            ctx,
-            "vanilla.box",
-            format!("color: #{};", if on { "~3a3837ff" } else { "eeececff" }),
-        );
-        self.visible(ctx, "vanilla.rail", on);
-        self.visible(ctx, "vanilla.check", on);
     }
 
-    fn render_rail(&mut self, ctx: &mut StableClient<'_>, view: &shop::View) {
-        // The tab indicator slides over 167 ms (ease-move).
+    fn render_rail(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        view: &shop::View,
+        cursor: Option<(f32, f32)>,
+    ) {
+        // The open tab's block and yellow bar slide over 167 ms (ease-move).
         let at = self.motion.value("tab", self.tab as u8 as f32, 0.167);
-        self.props(ctx, "tab_indicator", format!("y: {:.1}px;", 84. + at * 56.));
-        for (node, tab) in [
+        let x = at * TAB_W as f32;
+        let width = tab_x(self.tab as usize + 1) - tab_x(self.tab as usize);
+        for node in ["tab_fill", "tab_indicator"] {
+            self.props(ctx, node, format!("x: {x:.1}px; width: {width}px;"));
+        }
+        for (i, (node, tab)) in [
             ("tab_rec", Tab::Recommended),
             ("tab_all", Tab::All),
             ("tab_builds", Tab::Builds),
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let on = self.tab == tab;
-            let color = if on { "393939ff" } else { "cbc9c7ff" };
-            self.props(ctx, &format!("{node}.label"), format!("color: #{color};"));
-            self.props(ctx, &format!("{node}.icon"), format!("color: #{color};"));
+            let color = if on { "eeececff" } else { "6f6c68ff" };
+            // Icon and name centred in the tab.
+            let text = match tab {
+                Tab::Recommended => tr("Recommended"),
+                Tab::All => tr("All items"),
+                Tab::Builds => tr("My builds"),
+            };
+            let tab_w = tab_x(i + 1) - tab_x(i);
+            // Centred by the label's width as the game draws it; the label
+            // box runs to the tab's end so the name never wraps.
+            let text_w = (crate::hud_style::label_width(text, 16.).ceil() as i32).min(tab_w - 40);
+            let left = ((tab_w - 26 - text_w) / 2).max(4);
+            self.props(
+                ctx,
+                &format!("{node}.label"),
+                format!(
+                    "x: {}px; width: {}px; color: #{color};",
+                    left + 26,
+                    tab_w - left - 28
+                ),
+            );
+            self.props(
+                ctx,
+                &format!("{node}.icon"),
+                format!("x: {left}px; color: #{color};"),
+            );
         }
-        // Stat filters present in this item set. Counts show how many items
-        // would remain if that filter were added to the ticked ones.
+        // Stat filters present in this item set, in their groups. Counts
+        // (in the hover name) show how many items would remain if that
+        // filter were added to the ticked ones.
         let matching = |extra: Option<usize>, active: &[usize]| {
             view.cat
                 .iter()
@@ -2002,23 +1557,61 @@ impl ShopUi {
                 .filter(|item| active.iter().chain(extra.iter()).all(|f| has(item, *f)))
                 .count()
         };
+        let present = |f: usize| view.cat.iter().any(|item| item.enabled && has(item, f));
+        let groups: Vec<Vec<usize>> = FILTER_GROUPS
+            .iter()
+            .map(|g| {
+                g.iter()
+                    .copied()
+                    .filter(|f| present(*f))
+                    .collect::<Vec<_>>()
+            })
+            .filter(|g| !g.is_empty())
+            .collect();
         self.filters = std::iter::once(None)
-            .chain(
-                (0..STAT_FILTERS.len())
-                    .filter(|f| view.cat.iter().any(|item| item.enabled && has(item, *f)))
-                    .map(Some),
-            )
+            .chain(groups.iter().flatten().copied().map(Some))
             .take(FILTERS)
             .collect();
-        let show = self.tab == Tab::All;
-        self.visible(ctx, "filter_head", show);
+        // Shown while it slides out, fading to nothing before the icons
+        // would cross the window's left edge (the window does not clip).
+        let fade = ((self.rail + 12) as f32 / 12.).clamp(0., 1.);
+        let show = fade > 0.;
+        let dx = self.rail;
+        self.props(
+            ctx,
+            "rail_rule",
+            format!("visible: {show}; x: {}px;", RAIL_W + dx),
+        );
+        // Each button's top, and a short line before each group.
+        let mut tops = vec![FILTER_Y];
+        let mut seps = Vec::new();
+        let mut y = FILTER_Y + FILTER_STEP;
+        for g in &groups {
+            seps.push(y + (FILTER_GAP - 2) / 2);
+            y += FILTER_GAP;
+            for _ in g {
+                tops.push(y);
+                y += FILTER_STEP;
+            }
+        }
+        for i in 0..FILTER_GROUPS.len() {
+            match seps.get(i).filter(|_| show) {
+                Some(y) => self.props(
+                    ctx,
+                    &format!("fsep{i}"),
+                    format!("visible: true; x: {}px; y: {y}px;", 14 + dx),
+                ),
+                None => self.visible(ctx, &format!("fsep{i}"), false),
+            }
+        }
         let active = self.active.clone();
+        self.filter_hint = None;
         for i in 0..FILTERS {
             let node = format!("filter{i}");
             match self.filters.get(i).copied().filter(|_| show) {
                 Some(f) => {
-                    self.visible(ctx, &node, true);
-                    let (label, count, on) = match f {
+                    let top = tops.get(i).copied().unwrap_or(FILTER_Y);
+                    let (name, count, on) = match f {
                         None => (tr("All"), matching(None, &[]), active.is_empty()),
                         Some(f) => (
                             tr(STAT_FILTERS[f].0),
@@ -2026,43 +1619,53 @@ impl ShopUi {
                             active.contains(&f),
                         ),
                     };
-                    self.text(ctx, &format!("{node}.label"), label);
-                    self.text(ctx, &format!("{node}.count"), &count.to_string());
+                    // Ticked: a light square behind the icon at full
+                    // brightness. Others dimmed; dimmer when none would remain.
+                    let alpha = if on {
+                        255.
+                    } else if count == 0 {
+                        51.
+                    } else {
+                        140.
+                    };
+                    let alpha = format!("{:02x}", (alpha * fade).round() as u8);
                     for j in 0..STAT_ICONS.len() {
                         let shown = f == Some(j);
-                        let alpha = if count == 0 { "66" } else { "ff" };
                         self.props(
                             ctx,
                             &format!("ficon{i}_{j}"),
-                            format!("visible: {shown}; color: #ffffff{alpha};"),
+                            format!(
+                                "visible: {shown}; x: {}px; y: {}px; color: #ffffff{alpha};",
+                                16 + dx,
+                                top + 8
+                            ),
                         );
                     }
-                    // The yellow bar fades with the 83 ms row wipe; the row tint follows.
-                    let t = self.motion.tonal(&format!("f{i}"), f32::from(on), 0.083);
-                    let back = hud_motion::color(
-                        crate::ui_theme::tone(0x2927_2600),
-                        crate::ui_theme::tone(0x2927_26ff),
-                        t,
-                    );
-                    self.props(ctx, &node, format!("btn: {{ back_color: #{back}; }}"));
-                    let bar = hud_motion::color(0xfdee_0000, 0xfdee_00ff, t);
-                    self.props(ctx, &format!("{node}.bar"), format!("color: #{bar};"));
                     self.props(
                         ctx,
-                        &format!("{node}.label"),
+                        &format!("{node}.all"),
+                        format!("visible: {}; color: #eeecec{alpha};", f.is_none()),
+                    );
+                    let hover = Self::hovered(ctx, &node, cursor);
+                    let t = self.motion.tonal(&format!("f{i}"), f32::from(on), 0.083);
+                    let peak = (61. * fade).round() as u32;
+                    let back = hud_motion::color(0xeeec_ec00, 0xeeec_ec00 | peak, t);
+                    let back = if hover && !on {
+                        "eeecec1f".to_owned()
+                    } else {
+                        back
+                    };
+                    self.props(
+                        ctx,
+                        &node,
                         format!(
-                            "x: {}px; width: {}px; color: #{};",
-                            if f.is_some() { 41 } else { 15 },
-                            if f.is_some() { 89 } else { 120 },
-                            if on {
-                                "ffffffff"
-                            } else if count == 0 {
-                                "6f6d6bff"
-                            } else {
-                                "cbc9c7ff"
-                            }
+                            "visible: true; x: {}px; y: {top}px; btn: {{ back_color: #{back}; }}",
+                            6 + dx
                         ),
                     );
+                    if hover {
+                        self.filter_hint = Some(format!("{name} · {count}"));
+                    }
                 }
                 None => {
                     self.visible(ctx, &node, false);
@@ -2108,7 +1711,11 @@ impl ShopUi {
             match *entry {
                 Entry::Head(tier) if h < HEADS => {
                     let node = format!("head{h}");
-                    self.props(ctx, &node, format!("visible: true; y: {y:.1}px;"));
+                    self.props(
+                        ctx,
+                        &node,
+                        format!("visible: true; x: {}px; y: {y:.1}px;", GRID_X + self.rail),
+                    );
                     let name = match tier {
                         0 => tr("LEVEL 1 · BASE PARTS").to_owned(),
                         t => trf("LEVEL {level}", &[("level", &(t + 1))]),
@@ -2122,6 +1729,7 @@ impl ShopUi {
                     let hover = Self::hovered(ctx, &node, cursor);
                     let back = self.tone(&format!("tile{item}"), hover);
                     let selected = self.root == Some(item);
+                    let x = x + self.rail;
                     self.props(ctx, &node, format!("visible: true; x: {x}px; y: {y:.1}px; btn: {{ back_color: #{back:08x}; color: #{}; stroke: {}; }}", if selected { SELECTED } else if hover { "ffffffff" } else { "00000000" }, if selected { 2 } else { u32::from(hover) }));
                     self.icon(ctx, &format!("{node}.icon"), hud, Some(&key));
                     let badge = Self::badge(view, item);
@@ -2200,19 +1808,30 @@ impl ShopUi {
         hud: &HudUi,
         cursor: Option<(f32, f32)>,
     ) {
-        self.visible(ctx, "rec_head", true);
-        self.visible(ctx, "rec_note", true);
+        // Without the filter column the list starts at the window's edge.
+        let (x, w) = (GRID_X + self.rail, GRID_W - self.rail);
+        self.props(ctx, "rec_head", format!("visible: true; x: {x}px;"));
         self.text(ctx, "rec_note", tr("The game's build list for your champion. Click a row for details; Buy or right-click to buy it, or queue the whole build in order."));
-        // Light Endfield button: hover darkens over 100 ms, as in the lab.
+        // A thin grey outline (1.7.8-dev4: Buy stays the one yellow
+        // action); hover lightens it.
         let hover = Self::hovered(ctx, "queue_build", cursor);
-        let t = self.motion.tonal("queue_build", f32::from(hover), 0.1);
-        let back = hud_motion::color(0xeeec_ecff, 0xb8b6_b5ff, t);
+        let back = self.tone("queue_build", hover);
         self.props(
             ctx,
             "queue_build",
-            format!("visible: true; btn: {{ back_color: #{back}; }} text: {{ color: #393939ff; }}"),
+            format!("visible: true; btn: {{ back_color: #{back:08x}; color: #{}; stroke: 1; }} text: {{ color: #eeececff; }}", if hover { "989694ff" } else { "6f6d6bff" }),
         );
         self.recs = view.live.build.iter().copied().take(RECS).collect();
+        // The note under the last row, when it fits above the band.
+        let note_y = REC_Y + self.recs.len() as i32 * REC_STEP + 6;
+        self.props(
+            ctx,
+            "rec_note",
+            format!(
+                "visible: {}; x: {x}px; y: {note_y}px; width: {w}px;",
+                note_y as f32 + 40. <= VIEW_BOTTOM
+            ),
+        );
         for i in 0..RECS {
             let node = format!("rec{i}");
             let Some(item) = self.recs.get(i).copied() else {
@@ -2221,7 +1840,17 @@ impl ShopUi {
             };
             let key = view.cat[item].key.clone();
             let name = self.name(ctx, hud, &key);
-            self.visible(ctx, &node, true);
+            self.props(
+                ctx,
+                &node,
+                format!("visible: true; x: {x}px; width: {w}px;"),
+            );
+            self.props(ctx, &format!("{node}.plate"), format!("width: {w}px;"));
+            self.props(
+                ctx,
+                &format!("{node}.state"),
+                format!("x: {}px; width: {}px;", w - 276, GRID_W - 312),
+            );
             self.icon(ctx, &format!("{node}.icon"), hud, Some(&key));
             self.text(ctx, &format!("{node}.name"), &format!("{}. {name}", i + 1));
             // The build wants one copy: owned means complete.
@@ -2435,7 +2064,7 @@ impl ShopUi {
         self.props(
             ctx,
             "recipe_steps",
-            format!("x: 1100px; y: {steps_y:.0}px; width: 184px; height: 24px;"),
+            format!("x: {STEPS_X}px; y: {steps_y:.0}px; width: {STEPS_W}px; height: 24px;"),
         );
         for node in ["recipe_left", "recipe_right"] {
             self.props(ctx, node, format!("y: {steps_y:.0}px; height: 24px;"));
@@ -2515,31 +2144,34 @@ impl ShopUi {
                     "y: {:.0}px; width: {}px;",
                     self.recipes.paths_y() + row as f32 * RECIPE_ROW_H,
                     if !branched && max_len > columns {
-                        230
+                        STEPS_X - SIDE_X - 4
+                    } else if branched {
+                        USE_X - SIDE_X - 8
                     } else {
-                        476
+                        SIDE_W
                     }
                 ),
             );
+            // Use this path: a tick button, named on hover.
             let node = format!("recipe_use{row}");
-            self.recipe_choice(
+            self.recipe_choice(ctx, &node, "", show, selected, cursor);
+            self.props(
                 ctx,
-                &node,
-                if selected {
+                &format!("{node}.check"),
+                format!(
+                    "color: #{};",
+                    if selected { "1c1a18ff" } else { "eeececff" }
+                ),
+            );
+            if show && Self::hovered(ctx, &node, cursor) {
+                self.use_hint = Some(if selected {
                     tr("Selected path")
                 } else {
                     tr("Use this path")
-                },
-                show,
-                selected,
-                cursor,
-            );
+                });
+            }
             let y = self.recipes.item_y(row * RECIPE_COLS) + 8.;
-            self.props(
-                ctx,
-                &node,
-                format!("x: 1178px; y: {y:.0}px; width: 160px; height: 40px;"),
-            );
+            self.props(ctx, &node, format!("x: {USE_X}px; y: {y:.0}px;"));
         }
         // Give alternate paths room while retaining the existing detail area.
         let buy_y = self.recipes.buy_y();
@@ -2553,7 +2185,7 @@ impl ShopUi {
             ("d_icon", DETAIL_Y + shift + 1.),
             ("d_name", DETAIL_Y + shift - 2.),
             ("d_cost", DETAIL_Y + shift + 30.),
-            ("d_tags", DETAIL_Y + shift + 54.),
+            ("d_tags", DETAIL_Y + shift + TAGS_DY),
         ] {
             self.props(ctx, node, format!("y: {y:.0}px;"));
         }
@@ -2675,11 +2307,7 @@ impl ShopUi {
                     } else {
                         trf("Queue · {price}", &[("price", &price)])
                     };
-                    let back = if view.in_base && view.live.gold >= first {
-                        "fdee00ff"
-                    } else {
-                        "eeececff"
-                    };
+                    let back = GOOD;
                     let hint = if branched && queued > 0 {
                         tr("Queued purchases keep their path. Remove and requeue to change it.")
                     } else if chosen.is_some() && view.in_base {
@@ -2695,24 +2323,21 @@ impl ShopUi {
                 }
             }
         };
-        let size = if crate::hud_style::width(&label, 19.) <= 440. {
-            19
+        let size = if crate::hud_style::width(&label, 18.) <= (SIDE_W - 24) as f32 {
+            18
         } else {
-            16
+            15
         };
+        // Outlined (1.7.8-dev3): yellow when it acts, grey when it cannot;
+        // hover tints the inside.
         let hover = enabled && Self::hovered(ctx, "buy", cursor);
-        let ink = if enabled { "1c1a18ff" } else { "989694ff" };
-        let color = crate::ui_theme::color(back).unwrap_or(0);
-        let tinted = u32::from_str_radix(
-            &hud_motion::color(
-                color,
-                0xcfc0_00ff,
-                self.motion.tonal("buy", f32::from(hover) * 0.25, 0.1),
-            ),
-            16,
-        )
-        .unwrap_or(color);
-        self.props(ctx, "buy", format!("ignore_event: {}; btn: {{ back_color: #{tinted:08x}; color: #00000000; }} text: {{ text: {}; size: {size}; color: #{ink}; }}", !enabled, json(&label)));
+        let accent = if enabled { back } else { "6f6d6bff" };
+        let tint = hud_motion::color(
+            0xfdee_0000,
+            0xfdee_0026,
+            self.motion.tonal("buy", f32::from(hover), 0.1),
+        );
+        self.props(ctx, "buy", format!("ignore_event: {}; btn: {{ back_color: #{tint}; color: #{accent}; stroke: 2; }} text: {{ text: {}; size: {size}; color: #{accent}; }}", !enabled, json(&label)));
         self.text(ctx, "buy_hint", &hint);
         // Detail: the focused item's price, tags, stats and effect.
         self.icon(ctx, "d_icon", hud, Some(&key));
@@ -3014,6 +2639,48 @@ mod tests {
     #[test]
     fn every_stat_filter_has_an_icon() {
         assert_eq!(STAT_ICONS.len(), STAT_FILTERS.len());
+    }
+
+    #[test]
+    fn every_stat_filter_is_in_one_group() {
+        let mut all: Vec<usize> = FILTER_GROUPS
+            .iter()
+            .flat_map(|g| g.iter().copied())
+            .collect();
+        all.sort_unstable();
+        assert_eq!(all, (0..STAT_FILTERS.len()).collect::<Vec<_>>());
+        assert_eq!(FILTERS, 1 + STAT_FILTERS.len());
+    }
+
+    #[test]
+    fn effect_text_gives_filters_from_its_first_plain_paragraph_only() {
+        let icon = |tag: &str| format!("<i#asset/base/ui/banpick/champion_stat_icon:{tag}>");
+        let pen = icon("armor_pen_0");
+        // The Riot pack's Voltaic Cyclosword, in English and in Japanese
+        // (where the line starts with its number's colour).
+        let en = format!(
+            "\nGain <#ffdd8eff>12 {pen} Lethality<>.\n\n<#ff7a3eff>Energized<>: Moving charges it."
+        );
+        assert_eq!(passive_filters(&en), vec![10]);
+        let ja =
+            format!("\n<#ffdd8eff>12の{pen} 脅威<>を得る。\n\n<#ff7a3eff>エネルギー充填<>: 移動");
+        assert_eq!(passive_filters(&ja), vec![10]);
+        // A named passive that mentions a stat is not a stat the item gives.
+        let named = format!(
+            "<#ff7a3eff>Cleave<>: Deals damage equal to 3% of your {} Health.",
+            icon("hp_0")
+        );
+        assert!(passive_filters(&named).is_empty());
+        let full_width = format!("<#ff7a3eff>冰冷<>：自身{}最大生命值3%", icon("hp_0"));
+        assert!(passive_filters(&full_width).is_empty());
+        // Later paragraphs never count; omnivamp counts as Life Steal.
+        let later = format!(
+            "Gain <#ffdd8eff>8% {} Omnivamp<>.\n\nGain 5 {pen}.",
+            icon("vamp_0")
+        );
+        assert_eq!(passive_filters(&later), vec![5]);
+        assert!(passive_filters("").is_empty());
+        assert!(passive_filters("Basic attacks slow.").is_empty());
     }
 
     #[test]

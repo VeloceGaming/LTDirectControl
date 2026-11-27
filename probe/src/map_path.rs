@@ -14,6 +14,11 @@ impl StableMapCustomizer for MapObserver {
         self.0.set_navigation(grid);
     }
 }
+/// The base game's walls on 30 cells of 32 000 world units each way. On a
+/// map of another size (`map_edge`, a map mod) the grid does not describe
+/// the ground, so it blocks nothing: routes go straight to the goal (the
+/// game, or that mod, finds the way), no line counts as clear for the
+/// straight steering, and every point is open.
 #[derive(Clone)]
 pub struct Grid {
     blocked: Vec<bool>,
@@ -66,6 +71,9 @@ impl Grid {
     /// The point itself when its cell is open, else the nearest open cell's
     /// centre; a point off the map is first clamped onto it (pings.rs).
     pub fn nearest_open(&self, p: (u64, u64)) -> Option<(u64, u64)> {
+        if !crate::map_edge::is_base() {
+            return Some(p);
+        }
         let p = (p.0.min(959_999), p.1.min(959_999));
         if !self.blocked[Self::cell(p)] {
             return Some(p);
@@ -73,6 +81,9 @@ impl Grid {
         Some(Self::point(self.nearest(p)?))
     }
     pub fn clear(&self, a: (u64, u64), b: (u64, u64)) -> bool {
+        if !crate::map_edge::is_base() {
+            return false;
+        }
         let n = (a.0.abs_diff(b.0).max(a.1.abs_diff(b.1)) / 2_000).max(1);
         let mut previous = Self::cell(a);
         (0..=n).all(|i| {
@@ -91,6 +102,9 @@ impl Grid {
         })
     }
     pub fn route(&self, start: (u64, u64), goal: (u64, u64)) -> Option<Vec<(u64, u64)>> {
+        if !crate::map_edge::is_base() {
+            return Some(vec![goal]);
+        }
         if start.0 > 960_000 || start.1 > 960_000 || goal.0 > 960_000 || goal.1 > 960_000 {
             return None;
         }

@@ -13,6 +13,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -122,6 +127,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -244,6 +254,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -353,6 +368,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -475,6 +495,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -584,6 +609,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -706,6 +736,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -815,6 +850,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -937,6 +977,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -1046,6 +1091,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -1168,6 +1218,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -1277,6 +1332,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -1392,6 +1452,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -1501,6 +1566,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -1616,6 +1686,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -1725,6 +1800,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -1840,6 +1920,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -1949,6 +2034,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -2064,6 +2154,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -2173,6 +2268,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -2288,6 +2388,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -2397,6 +2502,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -2512,6 +2622,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -2621,6 +2736,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -2736,6 +2856,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -2845,6 +2970,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -2960,6 +3090,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -3069,6 +3204,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -3184,6 +3324,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -3293,6 +3438,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -3408,6 +3558,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -3517,6 +3672,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -3632,6 +3792,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -3741,6 +3906,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -3856,6 +4026,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -3965,6 +4140,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -4080,6 +4260,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -4189,6 +4374,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -4304,6 +4494,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -4413,6 +4608,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -4528,6 +4728,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -4637,6 +4842,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -4752,6 +4962,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -4861,6 +5076,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -4976,6 +5196,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -5085,6 +5310,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -5200,6 +5430,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -5309,6 +5544,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -5424,6 +5664,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -5533,6 +5778,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -5648,6 +5898,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -5757,6 +6012,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -5872,6 +6132,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -5981,6 +6246,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -6096,6 +6366,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -6205,6 +6480,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -6320,6 +6600,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -6429,6 +6714,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -6544,6 +6834,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -6653,6 +6948,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -6768,6 +7068,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -6877,6 +7182,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -6992,6 +7302,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -7101,6 +7416,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -7216,6 +7536,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -7325,6 +7650,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -7440,6 +7770,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -7549,6 +7884,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -7664,6 +8004,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -7773,6 +8118,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -7908,6 +8258,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -8017,6 +8372,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -8132,6 +8492,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -8241,6 +8606,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -8356,6 +8726,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -8465,6 +8840,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -8580,6 +8960,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -8689,6 +9074,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -8804,6 +9194,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -8913,6 +9308,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -9028,6 +9428,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -9137,6 +9542,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -9252,6 +9662,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -9361,6 +9776,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -9476,6 +9896,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -9585,6 +10010,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -9700,6 +10130,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -9809,6 +10244,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -9924,6 +10364,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -10033,6 +10478,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -10148,6 +10598,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -10257,6 +10712,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -10372,6 +10832,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -10481,6 +10946,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -10596,6 +11066,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -10705,6 +11180,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -10820,6 +11300,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -10929,6 +11414,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff
@@ -11044,6 +11534,11 @@ R 456,276,1008,368 1600 r=0 #1c1a18ff
 R 958,272,4,376 1601 r=0 #0b0a09ff
 R 456,276,502,42 1601 r=0 #5b73ffff
 R 460,272,498,4 1601 r=0 #5b73ffff
+T 513,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 515,272,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,271,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,273,428,46 1604 medium 23 #0b0a09ff LC "NS RedForce #3"
+T 514,272,428,46 1604 medium 23 #ffffffff LC "NS RedForce #3"
 R 456,318,502,2 1601 r=0 #0b0a09ff
 R 470,325,48,52 1603 r=0 #5b73ffff
 R 472,327,44,48 1604 r=0 #211f1dff
@@ -11153,6 +11648,11 @@ R 825,598,34,34 1603 r=0 #0b0a09ff
 R 826,599,32,32 1604 r=0 #2b2825ff
 R 962,276,502,42 1601 r=0 #ef6471ff
 R 962,272,498,4 1601 r=0 #ef6471ff
+T 1019,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1021,272,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,271,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,273,428,46 1604 medium 23 #0b0a09ff LC "Griffin #1"
+T 1020,272,428,46 1604 medium 23 #ffffffff LC "Griffin #1"
 R 962,318,502,2 1601 r=0 #0b0a09ff
 R 976,325,48,52 1603 r=0 #ef6471ff
 R 978,327,44,48 1604 r=0 #211f1dff

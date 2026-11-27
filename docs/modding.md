@@ -156,20 +156,61 @@ Key caps and tooltips that name a key show the binding as it is now
   `" · {key}"` (`"Start · {key}"`), looked up with `lang::tr` at the call
   and passed to `key_cap::tip`, which fills in the short name or drops the
   " · {key}" part when the action is unbound. Every `probe/lang/*.json`
-  needs the same text; `key_cap`'s tests check the six that exist. A
-  text naming several keys, one per line, goes through
-  `key_cap::tip_lines` with a name per key (the camera tooltip,
-  `"Lock camera · {key}\nHold {follow} to follow"`): an unbound key's
-  " · {name}" part goes at a line's end, and a line naming it elsewhere
-  goes altogether.
+  needs the same text; `key_cap`'s tests check the five that exist. The
+  button row's tooltips (1.7.9-dev9) are split by
+  `session_row::tip_parts` into text and key caps, one line per `\n`
+  (the camera's `"Lock camera · {key}\nHold {follow} to follow"`): each
+  `{name}` becomes its key's cap, a " · " before a cap is dropped, an
+  unbound key's cap is left out.
 - Caps today: the HUD's shop and skill caps (`hud_draw::HudKeys`; the
   shop cap sits on the next purchase's corner once it is affordable and
   grows left, a skill cap grows right up to its slot's 3 px inset), the
-  pre-match chooser's start cap (Start and the panel widen with it,
-  `session_draw::chooser_layout`), the "Take control" label
-  (`session_draw::SessionKeys`) and the state plate's start cap (the plate
-  widens and stays centred). The recall and Tab caps were removed in
+  spectating deck's start cap (the deck widens with it,
+  `session_deck::cap_width`), the state plate's start cap (the plate
+  widens and stays centred, `plate_draw::cap_width`) and the button row's
+  tooltip caps. The recall and Tab caps were removed in
   1.7.7 (their keys still work).
+
+### The spectating deck and the character select
+
+While a match loads and while the AI plays your athlete, the session
+window draws only the spectating deck (`session_deck.rs`, 1.7.9-dev5) in
+the game's own bottom row, after its portraits
+(`ingame.champion_detail_slots`, read each frame), and brackets on the
+chosen athlete's tile there. While the match waits for you ("Ask every
+match", the Ready phase, when the game hides its own interface) the same
+file draws the character select at the bottom centre (1.7.9-dev6): the
+Start key, your five athletes' faces (tree image nodes `pick0`..`pick4`,
+placed each frame) and the blue Watch key. Both share the key, bracket and
+motion drawing; `session_ui.rs` times the motion (hover, press, click
+flash and sparks, the sweep, the brackets' fly-in, the eye's blink). Its
+images are pixel art on the game's 2 px grid from
+`tools/generate_spectate_deck.py` (one PNG per colour: `draw_sprite`
+cannot tint); the rest is rectangles and one text. The start panel, the
+Take control row, the swap column and the AI plate are gone from those
+phases.
+
+### The button row, the state plate, the skill chips, the attack ring
+
+The HUD batch of 1.7.9-dev9 (designs `design/hud/*-locked/LOCKED.md`, not
+in git) gives the rest of the in-match HUD the deck's look:
+
+- `session_row.rs`: the button row while you play (Pause, Return control
+  to AI, Camera, Swap, Settings, the vision choice) as raised keys in dark
+  wells, its swap column above the Swap key, its tooltips. A pure
+  `build(&RowView)` with hit tests (`control_at`); `session_ui.rs` fills
+  the view, times the motion and turns clicks into the old click names.
+  Only the swap column's portraits are tree nodes.
+- `plate_draw.rs` / `state_plate.rs`: the Paused and Dead plates under the
+  clock, all drawn (the plate's root stays for its place).
+- `hud_draw::Chip`: why a skill press did not cast, as a chip in the
+  skill's tile (`abilities::feedback_chip`); none while cooling down.
+- `attack_ring.rs`: the attack range while A is armed (a two-step border
+  and stepped bands, drawn as lines each frame), its colour a Settings
+  swatch row (`Control::Swatches`).
+
+Their pixel art comes from `tools/generate_hud_batch.py`
+(`tools/records/hud-batch.json`).
 
 ### Add a setting
 
@@ -177,7 +218,9 @@ Add an `OptionDef` to `OPTIONS` in `settings.rs`:
 
 - `page`: 0 Combat & casting, 2 Camera, 3 Interface, 4 Advanced General, 5 Advanced Debug; 9 hides it from the
   window. Advanced Acquisition uses a dedicated page 6 body.
-- `control`: `Toggle`, `Choice(&[..])` or `Slider(min, max, step, unit)`.
+- `control`: `Toggle`, `Choice(&[..])`, `Slider(min, max, step, unit)`,
+  `Color` (typed hex) or `Swatches(&[(name, rgb)])` (a row of colour
+  squares; its names are translated where the row is drawn).
 - `default`.
 
 Read it anywhere with `crate::settings::option("key")`, or with
@@ -274,6 +317,44 @@ the game's own labels and hides them; the series score comes from each
 game's result screen (`series.rs`); the experience strip from the
 statistics document and the active save's `need_exp` (`hud_exp.rs`).
 
+#### Preview the HUD without the game (1.7.8)
+
+    node tools/hud_preview.cjs [--bg=<screenshot.png>] [--no-test] [window ...]
+
+runs the window tests with their exports on, reads the game's pictures
+they name from the installed game (`tools/hud_preview_assets.py`), and
+draws the in-match screen with switches for the situation, Tab, the
+target, the shop and each settings page into `research/hud-preview/index.html` (each window a see-through
+layer; `gallery.html` shows every state on its own; `tools/hud_render.cjs`, shared with
+`tools/compare_draw_review.cjs`). `--bg` puts an in-match screenshot
+behind it. It models the game's renderer: layout, sizes, colours, glyphs
+and z order come out right; the game's own UI, the battlefield, exact
+text rendering and a save's team logos do not, so the final check stays
+in game. Texts wrap as the game's labels do and are checked: a one-line
+label that wraps or nearly does, text taller than its box, text running
+out of (or tight in) the coloured box around it. The gallery outlines
+each in red and lists it (also `issues.txt` and the console). The width
+model is measured, not exact: at 16 px and below the game draws about
+1 px a letter wider than the font's advances (`hud_render.cjs`, `EXTRA`);
+a flag is a prediction to look at, not a finding seen in game. Scenes that set state other tests share (the shop, settings)
+are `#[ignore]` tests the tool runs one at a time. A new window state is a new frame in its test
+(`probe/src/ui_identity.rs`), a frame in the tool's `LAYERS` and a switch
+in its page (`SCREEN`).
+
+#### The Workshop page's GIFs (1.7.9)
+
+    python tools/workshop_media.py --version <version> [--no-preview]
+
+runs the preview above, renders the frames each piece needs
+(`tools/render_frames.cjs`) and writes `local/release/workshop-<version>-media/`:
+the main panel, the start panel, the button row and the spectating deck as
+GIFs, the stats panels as PNGs. Transparent; half-transparent pixels are
+blended onto Steam's dark page colour (a GIF pixel is see-through or
+solid). The button row comes from `button_row_workshop_scene`, an
+export-only scene that clicks every key. The renderer's champion portraits
+put the figure's head at the top of the box; the game's own face crop may
+differ slightly.
+
 #### A drawn element
 
 Each drawn window has three parts:
@@ -306,7 +387,8 @@ Rules:
 
 - **z sorts with the tree.** A drawn command lands between tree nodes by
   its z (seen in game with the 1.6.0-perf-dev2 probe): the HUD strip is z
-  1000-1113, the session strip 1100-1201, the shop 1500 and up, Tab 1600
+  1000-1113, the session strip 1100-1201, the shop 1497 and up (its
+  shadow, edge and fill under 1500), Tab 1600
   and up, Settings 1999 and up. Commands of equal z keep their order in
   the list (a guess the probe did not measure); add them in back-to-front
   order.
@@ -424,6 +506,19 @@ They have unit tests. The native buyer only asks two questions,
 `upgrade_answer` and `new_item_answer`, and the game itself still validates
 and performs every purchase. With Manual shopping on, missing data fails
 closed and nothing is bought.
+
+### Shop filters
+
+The stat filters (`shop_ui::STAT_FILTERS`) match an item's stat fields,
+so they work for any item mod. The column shows them in League's four
+groups (`FILTER_GROUPS`: attack, magic, tank, other) and names each on
+hover. An item mod may grant a stat in an item's effect instead (the Riot
+pack's "Gain 12 Lethality"): `passive_filters` also reads the first
+paragraph of the item's effect text, unless it is a named passive
+("<#colour>Name<>: …", which may only mention a stat), and each of the
+game's stat icons in it (`STAT_ICON_FILTERS`) adds that filter. To add a
+filter, extend `STAT_FILTERS`, `STAT_ICONS`, a group and, if the game has
+an icon for it, `STAT_ICON_FILTERS`.
 
 ### Colours
 

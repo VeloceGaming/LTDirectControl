@@ -72,6 +72,16 @@ pub(crate) const VIEW_PAN_VELOCITY: usize = 0x3f0;
 /// rewrites it at its end. The camera family sets it while following
 /// (1.7.2-dev8); guarded by `VIEW_LAYOUT_FOLLOW_SNAP_*` in identity.rs.
 pub(crate) const VIEW_FOLLOW_SNAP: usize = 0x2f8;
+/// The map's edge (1.7.9-dev1, read from the code on 2026-11-27): a
+/// constructor (0x1997210) writes the base map's edge, 960 000, into two
+/// fields with `mov qword [rsi + disp32], imm32` (the number at +7). A
+/// map mod that changes the map's size changes these numbers; the viewer
+/// reads them each frame (`map_edge`). (rva, the instruction's bytes
+/// before the number).
+pub(crate) const MAP_EDGE_WRITES: [(usize, [u8; 7]); 2] = [
+    (0x199796e, [0x48, 0xc7, 0x86, 0x88, 0x6d, 0x00, 0x00]),
+    (0x199798f, [0x48, 0xc7, 0x86, 0xa0, 0x6d, 0x00, 0x00]),
+];
 /// The camera update (0x2c6c7e0, called only by the viewer) keeps the camera
 /// centre inside the map plus a margin: `movss xmm3, [rip+disp]` (disp at
 /// +4) loads 90.0 for the normal layout or 360.0 for full width, then the

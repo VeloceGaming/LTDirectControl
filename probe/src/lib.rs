@@ -43,6 +43,7 @@ mod hud_icons;
 mod hud_look;
 mod hud_motion;
 // motion: pass
+mod attack_ring;
 #[cfg(test)]
 mod fake_draw;
 #[cfg(test)]
@@ -63,6 +64,7 @@ mod key_names;
 mod lang;
 mod live_rating;
 mod logging;
+mod map_edge;
 mod map_path;
 mod minimap;
 mod mouse_presses;
@@ -93,7 +95,9 @@ mod runtime_storage;
 mod score_bar;
 mod screen_effect;
 mod series;
+mod session_deck;
 mod session_draw;
+mod session_row;
 mod session_ui;
 mod settings;
 mod settings_ui;

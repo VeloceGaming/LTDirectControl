@@ -276,7 +276,8 @@ pub fn decide(
 pub fn spot(target: Point, index: u8) -> Point {
     let a = (f64::from(index) * 72.).to_radians();
     let r = SPOT_RADIUS as f64;
-    let on_map = |v: f64| v.clamp(0., 960_000.) as u64;
+    let edge = crate::map_edge::world() as f64;
+    let on_map = |v: f64| v.clamp(0., edge) as u64;
     (
         on_map(target.0 as f64 + r * a.cos()),
         on_map(target.1 as f64 + r * a.sin()),

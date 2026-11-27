@@ -5,7 +5,8 @@
     "ui/ef_bag.png": "d6ffcf361544c4f9efc203b020d47b176d92c028fcaca28a2d6cd88a0d914886",
     "ui/ef_bookmark.png": "8a01b96a2a2d0dff4151c10ab8331ee256ccf8a2f345e27d5a703225b3fc60b4",
     "ui/ef_bookmark_plus.png": "3ac6744256700456a4ee30488689f86406a4744412ed52232ab952f1928e5769",
-    "ui/ef_trophy.png": "9a468a57de7015c6c4454aff1d3dab9a4b061a3ba7f015ae54acc480e94449b2"
+    "ui/ef_trophy.png": "9a468a57de7015c6c4454aff1d3dab9a4b061a3ba7f015ae54acc480e94449b2",
+    "ui/ef_sort.png": "fff0350e311b3a84558daafe58544f28ccfe645bfb5a86b5b816a6f1115b814d"
   },
   "sources": {
     "star": "ef2013e4988b66bbf59d1dcfeddb89c18e1f9c23dc0806e34173c52fb27d825e",
@@ -13,7 +14,8 @@
     "shopping-bag": "8f0e93d13c7fcda6f1e5228829902aee3cefd84e4d984a466f69bc90b72783e1",
     "bookmark": "61d9acdc06e2c52d08ec98ba8673628186515d0d52549be75acffbfcae88fcff",
     "bookmark-plus": "3c5fc78b103adc6b2b6679ddf1abc9402dbd3d7f0df9474af64197d13d8483c2",
-    "trophy": "95ffe6ab2c93f6da680026aedf9bde6ec5e7a0b5f7635811a3eb878ff7e604ef"
+    "trophy": "95ffe6ab2c93f6da680026aedf9bde6ec5e7a0b5f7635811a3eb878ff7e604ef",
+    "arrow-down-up": "65b681cac789e00060bbaef386d22ea1bc3bace0edfcc9edc45dbced4d1e3443"
   },
   "palette": "white-only masks verified at generation"
 }

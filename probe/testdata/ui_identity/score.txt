@@ -1,0 +1,360 @@
+## frame 0
+S ingame.header len=63 fnv=4eea30435cbd1f88
+T ingame.header.blue_info.team_name = NS RedForce #3
+T ingame.header.red_info.team_name = Griffin #1
+T ingame.header.blue_stat.kill = 1
+T ingame.header.red_stat.kill = 1
+T ingame.header.blue_stat.gold.value = 3.1K
+T ingame.header.red_stat.gold.value = 2.9K
+T ingame.header.blue_stat.tower.value = 0
+T ingame.header.red_stat.tower.value = 0
+T ingame.header.blue_stat.morgard.value = 0
+T ingame.header.red_stat.morgard.value = 0
+T ingame.header.blue_stat.serpen.value = 0
+T ingame.header.red_stat.serpen.value = 0
+T ingame.header.game_time.value = 00:30
+## frame 1
+T ingame.header.blue_stat.gold.value = 3.2K
+T ingame.header.game_time.value = 00:31
+## frame 2
+T ingame.header.red_stat.gold.value = 3.0K
+T ingame.header.game_time.value = 00:32
+## frame 3
+T ingame.header.game_time.value = 00:33
+## frame 4
+T ingame.header.blue_stat.gold.value = 3.3K
+T ingame.header.red_stat.gold.value = 3.1K
+T ingame.header.game_time.value = 00:34
+## frame 5
+T ingame.header.game_time.value = 00:35
+P ingame.header | color: #161721c9;
+V ingame.header.blue_info false
+V ingame.header.red_info false
+V ingame.header.blue_bar false
+V ingame.header.red_bar false
+V ingame.header.blue_stat false
+V ingame.header.red_stat false
+V ingame.header.battle false
+V ingame.header.game_time false
+S ingame.lt_score len=1519 fnv=d44f36fccadc492f
+V ingame.lt_score true
+P ingame.lt_score | y: -63px;
+P ingame.lt_score.blue_tower | color: #5b73ff73;
+P ingame.lt_score.blue_morgard | color: #5b73ff73;
+P ingame.lt_score.blue_serpen | color: #5b73ff73;
+P ingame.lt_score.blue_gold | color: #5b73ffff;
+P ingame.lt_score.red_tower | color: #ef647173;
+P ingame.lt_score.red_morgard | color: #ef647173;
+P ingame.lt_score.red_serpen | color: #ef647173;
+P ingame.lt_score.red_gold | color: #ef6471ff;
+## frame 6
+T ingame.header.blue_stat.gold.value = 3.4K
+T ingame.header.game_time.value = 00:36
+P ingame.header | color: #1617219c;
+P ingame.lt_score | y: -49px;
+## frame 7
+T ingame.header.blue_stat.gold.value = 3.5K
+T ingame.header.red_stat.gold.value = 3.2K
+T ingame.header.game_time.value = 00:37
+P ingame.header | color: #16172176;
+P ingame.lt_score | y: -37px;
+## frame 8
+T ingame.header.game_time.value = 00:38
+P ingame.header | color: #16172156;
+P ingame.lt_score | y: -27px;
+## frame 9
+T ingame.header.blue_stat.gold.value = 3.6K
+T ingame.header.red_stat.gold.value = 3.3K
+T ingame.header.game_time.value = 00:39
+P ingame.header | color: #1617213d;
+P ingame.lt_score | y: -19px;
+## frame 10
+T ingame.header.blue_stat.kill = 2
+T ingame.header.blue_stat.tower.value = 1
+T ingame.header.game_time.value = 00:40
+P ingame.header | color: #16172129;
+P ingame.lt_score | y: -13px;
+P ingame.lt_score.blue_tower | color: #5b73ffff;
+## frame 11
+T ingame.header.blue_stat.gold.value = 3.7K
+T ingame.header.game_time.value = 00:41
+P ingame.header | color: #1617211a;
+P ingame.lt_score | y: -8px;
+## frame 12
+T ingame.header.red_stat.gold.value = 3.4K
+T ingame.header.game_time.value = 00:42
+P ingame.header | color: #16172110;
+P ingame.lt_score | y: -5px;
+## frame 13
+T ingame.header.blue_stat.gold.value = 3.8K
+T ingame.header.game_time.value = 00:43
+P ingame.header | color: #16172108;
+P ingame.lt_score | y: -3px;
+## frame 14
+T ingame.header.red_stat.gold.value = 3.5K
+T ingame.header.game_time.value = 00:44
+P ingame.header | color: #16172104;
+P ingame.lt_score | y: -1px;
+## frame 15
+T ingame.header.game_time.value = 00:45
+P ingame.header | color: #16172101;
+P ingame.lt_score | y: -0px;
+## frame 16
+T ingame.header.blue_stat.gold.value = 3.9K
+T ingame.header.game_time.value = 00:46
+P ingame.header | color: #16172100;
+## frame 17
+T ingame.header.blue_stat.gold.value = 4.0K
+T ingame.header.red_stat.gold.value = 3.6K
+T ingame.header.game_time.value = 00:47
+## frame 18
+T ingame.header.game_time.value = 00:48
+## frame 19
+T ingame.header.blue_stat.gold.value = 4.1K
+T ingame.header.red_stat.gold.value = 3.7K
+T ingame.header.game_time.value = 00:49
+## frame 20
+T ingame.header.red_stat.morgard.value = 1
+T ingame.header.game_time.value = 00:50
+P ingame.lt_score.red_morgard | color: #ef6471ff;
+## frame 21
+T ingame.header.blue_stat.gold.value = 4.2K
+T ingame.header.game_time.value = 00:51
+## frame 22
+T ingame.header.red_stat.gold.value = 3.8K
+T ingame.header.game_time.value = 00:52
+## frame 23
+T ingame.header.game_time.value = 00:53
+## frame 24
+T ingame.header.blue_stat.gold.value = 4.3K
+T ingame.header.red_stat.gold.value = 3.9K
+T ingame.header.game_time.value = 00:54
+## frame 25
+T ingame.header.game_time.value = 00:55
+## frame 26
+T ingame.header.blue_stat.gold.value = 4.4K
+T ingame.header.game_time.value = 00:56
+## frame 27
+T ingame.header.blue_stat.gold.value = 4.5K
+T ingame.header.red_stat.gold.value = 4.0K
+T ingame.header.game_time.value = 00:57
+## frame 28
+T ingame.header.game_time.value = 00:58
+## frame 29
+T ingame.header.blue_stat.gold.value = 4.6K
+T ingame.header.red_stat.gold.value = 4.1K
+T ingame.header.game_time.value = 00:59
+## frame 30
+T ingame.header.blue_stat.kill = 3
+T ingame.header.red_stat.kill = 2
+T ingame.header.game_time.value = 01:00
+## frame 31
+T ingame.header.blue_stat.gold.value = 4.7K
+T ingame.header.game_time.value = 01:01
+## frame 32
+T ingame.header.red_stat.gold.value = 4.2K
+T ingame.header.game_time.value = 01:02
+## frame 33
+T ingame.header.blue_stat.gold.value = 4.8K
+T ingame.header.game_time.value = 01:03
+## frame 34
+T ingame.header.red_stat.gold.value = 4.3K
+T ingame.header.game_time.value = 01:04
+## frame 35
+T ingame.header.game_time.value = 01:05
+## frame 36
+T ingame.header.blue_stat.gold.value = 4.9K
+T ingame.header.game_time.value = 01:06
+## frame 37
+T ingame.header.blue_stat.gold.value = 5.0K
+T ingame.header.red_stat.gold.value = 4.4K
+T ingame.header.game_time.value = 01:07
+## frame 38
+T ingame.header.game_time.value = 01:08
+## frame 39
+T ingame.header.blue_stat.gold.value = 5.1K
+T ingame.header.red_stat.gold.value = 4.5K
+T ingame.header.game_time.value = 01:09
+## frame 40
+T ingame.header.game_time.value = 01:10
+## frame 41
+T ingame.header.blue_stat.gold.value = 5.2K
+T ingame.header.game_time.value = 01:11
+## frame 42
+T ingame.header.red_stat.gold.value = 4.6K
+T ingame.header.game_time.value = 01:12
+## frame 43
+T ingame.header.game_time.value = 01:13
+## frame 44
+T ingame.header.blue_stat.gold.value = 5.3K
+T ingame.header.red_stat.gold.value = 4.7K
+T ingame.header.game_time.value = 01:14
+## frame 45
+T ingame.header.game_time.value = 01:15
+## frame 46
+T ingame.header.blue_stat.gold.value = 5.4K
+T ingame.header.game_time.value = 01:16
+## frame 47
+T ingame.header.blue_stat.gold.value = 5.5K
+T ingame.header.red_stat.gold.value = 4.8K
+T ingame.header.game_time.value = 01:17
+## frame 48
+T ingame.header.game_time.value = 01:18
+## frame 49
+T ingame.header.blue_stat.gold.value = 5.6K
+T ingame.header.red_stat.gold.value = 4.9K
+T ingame.header.game_time.value = 01:19
+## frame 50
+T ingame.header.blue_stat.kill = 4
+T ingame.header.blue_stat.tower.value = 2
+T ingame.header.game_time.value = 01:20
+## frame 51
+T ingame.header.blue_stat.gold.value = 5.7K
+T ingame.header.game_time.value = 01:21
+## frame 52
+T ingame.header.red_stat.gold.value = 5.0K
+T ingame.header.game_time.value = 01:22
+## frame 53
+T ingame.header.blue_stat.gold.value = 5.8K
+T ingame.header.game_time.value = 01:23
+## frame 54
+T ingame.header.red_stat.gold.value = 5.1K
+T ingame.header.game_time.value = 01:24
+## frame 55
+T ingame.header.game_time.value = 01:25
+## frame 56
+T ingame.header.blue_stat.gold.value = 5.9K
+T ingame.header.game_time.value = 01:26
+## frame 57
+T ingame.header.red_stat.gold.value = 5.2K
+T ingame.header.game_time.value = 01:27
+## frame 58
+T ingame.header.blue_stat.gold.value = 6.0K
+T ingame.header.game_time.value = 01:28
+## frame 59
+T ingame.header.blue_stat.gold.value = 6.1K
+T ingame.header.red_stat.gold.value = 5.3K
+T ingame.header.game_time.value = 01:29
+## frame 60
+T ingame.header.red_stat.kill = 3
+T ingame.header.game_time.value = 01:30
+## frame 61
+T ingame.header.blue_stat.gold.value = 6.2K
+T ingame.header.game_time.value = 01:31
+## frame 62
+T ingame.header.red_stat.gold.value = 5.4K
+T ingame.header.game_time.value = 01:32
+## frame 63
+T ingame.header.game_time.value = 01:33
+## frame 64
+T ingame.header.blue_stat.gold.value = 6.3K
+T ingame.header.red_stat.gold.value = 5.5K
+T ingame.header.game_time.value = 01:34
+## frame 65
+T ingame.header.game_time.value = 01:35
+## frame 66
+T ingame.header.blue_stat.gold.value = 6.4K
+T ingame.header.game_time.value = 01:36
+## frame 67
+T ingame.header.red_stat.gold.value = 5.6K
+T ingame.header.game_time.value = 01:37
+## frame 68
+T ingame.header.blue_stat.gold.value = 6.5K
+T ingame.header.game_time.value = 01:38
+## frame 69
+T ingame.header.blue_stat.gold.value = 6.6K
+T ingame.header.red_stat.gold.value = 5.7K
+T ingame.header.game_time.value = 01:39
+## frame 70
+T ingame.header.blue_stat.kill = 5
+T ingame.header.red_stat.morgard.value = 2
+T ingame.header.game_time.value = 01:40
+## frame 71
+T ingame.header.blue_stat.gold.value = 6.7K
+T ingame.header.game_time.value = 01:41
+P ingame.header | color: #16172101;
+## frame 72
+T ingame.header.red_stat.gold.value = 5.8K
+T ingame.header.game_time.value = 01:42
+P ingame.header | color: #16172103;
+P ingame.lt_score | y: -1px;
+## frame 73
+T ingame.header.blue_stat.gold.value = 6.8K
+T ingame.header.game_time.value = 01:43
+P ingame.header | color: #16172107;
+P ingame.lt_score | y: -2px;
+## frame 74
+T ingame.header.red_stat.gold.value = 5.9K
+T ingame.header.game_time.value = 01:44
+P ingame.header | color: #1617210e;
+P ingame.lt_score | y: -4px;
+## frame 75
+T ingame.header.game_time.value = 01:45
+P ingame.header | color: #16172118;
+P ingame.lt_score | y: -8px;
+## frame 76
+T ingame.header.blue_stat.gold.value = 6.9K
+T ingame.header.game_time.value = 01:46
+P ingame.header | color: #16172126;
+P ingame.lt_score | y: -12px;
+## frame 77
+T ingame.header.red_stat.gold.value = 6.0K
+T ingame.header.game_time.value = 01:47
+P ingame.header | color: #16172139;
+P ingame.lt_score | y: -18px;
+## frame 78
+T ingame.header.blue_stat.gold.value = 7.0K
+T ingame.header.game_time.value = 01:48
+P ingame.header | color: #16172151;
+P ingame.lt_score | y: -25px;
+## frame 79
+T ingame.header.blue_stat.gold.value = 7.1K
+T ingame.header.red_stat.gold.value = 6.1K
+T ingame.header.game_time.value = 01:49
+P ingame.header | color: #1617216f;
+P ingame.lt_score | y: -35px;
+## frame 80
+T ingame.header.game_time.value = 01:50
+P ingame.header | color: #16172194;
+P ingame.lt_score | y: -46px;
+## frame 81
+T ingame.header.blue_stat.gold.value = 7.2K
+T ingame.header.game_time.value = 01:51
+P ingame.header | color: #161721c0;
+P ingame.lt_score | y: -60px;
+## frame 82
+T ingame.header.red_stat.gold.value = 6.2K
+T ingame.header.game_time.value = 01:52
+P ingame.header | color: #161721f4;
+P ingame.lt_score | y: -76px;
+## frame 83
+T ingame.header.game_time.value = 01:53
+P ingame.header | color: #161721ff;
+V ingame.header.blue_info true
+V ingame.header.red_info true
+V ingame.header.blue_bar true
+V ingame.header.red_bar true
+V ingame.header.blue_stat true
+V ingame.header.red_stat true
+V ingame.header.battle true
+V ingame.header.game_time true
+V ingame.lt_score false
+## frame 84
+T ingame.header.blue_stat.gold.value = 7.3K
+T ingame.header.red_stat.gold.value = 6.3K
+T ingame.header.game_time.value = 01:54
+## frame 85
+T ingame.header.game_time.value = 01:55
+## frame 86
+T ingame.header.blue_stat.gold.value = 7.4K
+T ingame.header.game_time.value = 01:56
+## frame 87
+T ingame.header.red_stat.gold.value = 6.4K
+T ingame.header.game_time.value = 01:57
+## frame 88
+T ingame.header.blue_stat.gold.value = 7.5K
+T ingame.header.game_time.value = 01:58
+## frame 89
+T ingame.header.blue_stat.gold.value = 7.6K
+T ingame.header.red_stat.gold.value = 6.5K
+T ingame.header.game_time.value = 01:59

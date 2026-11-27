@@ -30,8 +30,8 @@ pub fn minimap_point(frame: CameraFrame, p: (f32, f32)) -> Option<(u64, u64)> {
     clamp(x as f32, y as f32)
 }
 fn clamp(x: f32, y: f32) -> Option<(u64, u64)> {
-    (x.is_finite() && y.is_finite())
-        .then(|| (x.clamp(0., 959_999.) as u64, y.clamp(0., 959_999.) as u64))
+    let last = (crate::map_edge::world() - 1) as f32;
+    (x.is_finite() && y.is_finite()).then(|| (x.clamp(0., last) as u64, y.clamp(0., last) as u64))
 }
 
 #[cfg(test)]
