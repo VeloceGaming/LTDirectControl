@@ -828,6 +828,28 @@ impl Simulation {
                     );
                     crate::stats_panel::sample(sim, champion.as_ref(), player.team(), &self.logger);
                     crate::worker_watch::enter(crate::worker_watch::Step::Hud, call.player_id);
+                    // Gold and purchase sounds (1.7.10): only while the
+                    // player controls this athlete in a running match. A
+                    // pause keeps the last sample (a purchase made while
+                    // the shop pauses the match still sounds).
+                    let phase = self.timing.worker_phase(key);
+                    if phase != Some(native_timing::Phase::Paused) {
+                        crate::gold_watch::observe(
+                            crate::gold_watch::Sample {
+                                key,
+                                player: hud_player,
+                                tick,
+                                gold: player.gold(),
+                                kills: player.kills(),
+                                assists: player.assists(),
+                                cs: player.cs(),
+                                items: player.item_keys(),
+                            },
+                            phase == Some(native_timing::Phase::Running)
+                                && self.timing.allows_input(key),
+                            &self.logger,
+                        );
+                    }
                     self.hud.observe_tick(
                         player_hud::Snapshot {
                             key,

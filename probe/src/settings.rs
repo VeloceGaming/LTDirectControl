@@ -17,6 +17,11 @@ pub enum Control {
     /// One of a few colours shown as a row of swatches (1.7.9-dev9): the
     /// value is the index; the names show beside the row.
     Swatches(&'static [(&'static str, u32)]),
+    /// A volume from 0 to 100% in steps of 5, drawn with a mute button
+    /// beside it (1.7.10). The mute is its own option, named here.
+    Volume(&'static str),
+    /// A volume row's mute (0 or 1). Drawn by its volume row, not as a row.
+    Mute,
 }
 pub struct OptionDef {
     pub key: &'static str,
@@ -27,6 +32,13 @@ pub struct OptionDef {
     pub control: Control,
     pub default: f64,
 }
+/// The Sound page's schema number (the window shows it fifth; 9 holds the
+/// shop window's own checkboxes and is never laid out).
+pub const PAGE_SOUND: usize = 10;
+/// Where the Sound page's sliders start (1.7.10-dev5, the author's choice):
+/// Mod sounds at its loudest, each kind at 75%, so one kind alone can go up.
+pub const MAIN_VOLUME: f64 = 100.;
+pub const KIND_VOLUME: f64 = 75.;
 pub static OPTIONS: &[OptionDef] = &[
     OptionDef {
         key: "champion_mode",
@@ -174,6 +186,17 @@ pub static OPTIONS: &[OptionDef] = &[
         hint: "",
         control: Control::Toggle,
         default: 1.,
+    },
+    // The camera zoom last set with the mouse wheel (1.7.10-dev9), put back
+    // at every match's start; 0 until the player first zooms. Never a row.
+    OptionDef {
+        key: "camera_zoom",
+        page: 9,
+        section: "",
+        label: "",
+        hint: "",
+        control: Control::Slider(0., 3., 0.25, ""),
+        default: 0.,
     },
     // Shown as a checkbox inside the shop window only (page 9 is never laid out).
     OptionDef {
@@ -336,43 +359,72 @@ pub static OPTIONS: &[OptionDef] = &[
         control: Control::Toggle,
         default: 1.,
     },
+    // The Sound page (1.7.10). Each volume multiplies the main one, and
+    // every mod sound plays under the game's own sound effects volume.
     OptionDef {
-        key: "skill_ready_sound",
-        page: 3,
-        section: "Sounds",
-        label: "Skill ready sound",
+        // A new save name in 1.7.10: every player starts afresh (the old
+        // "emote_volume" is read only for silence, below).
+        key: "mod_volume", page: PAGE_SOUND, section: "Volume", label: "Mod sounds",
+        hint: "Loudness of every sound the mod plays.",
+        control: Control::Volume("mod_sounds_mute"), default: MAIN_VOLUME,
+    },
+    OptionDef {
+        key: "effects_level", page: PAGE_SOUND, section: "Volume", label: "Sound effects",
+        hint: "Gold, purchases and combat cues.",
+        control: Control::Volume("effects_mute"), default: KIND_VOLUME,
+    },
+    OptionDef {
+        key: "interface_level", page: PAGE_SOUND, section: "Volume", label: "Interface",
+        hint: "Clicks and switches in the mod's windows.",
+        control: Control::Volume("interface_mute"), default: KIND_VOLUME,
+    },
+    OptionDef {
+        key: "communication_level", page: PAGE_SOUND, section: "Volume", label: "Communication",
+        hint: "Emotes.",
+        control: Control::Volume("communication_mute"), default: KIND_VOLUME,
+    },
+    OptionDef {
+        // Mod sounds silenced before 1.7.10 start muted.
+        key: "mod_sounds_mute", page: PAGE_SOUND, section: "Volume", label: "", hint: "",
+        control: Control::Mute, default: 0.,
+    },
+    OptionDef {
+        key: "effects_mute", page: PAGE_SOUND, section: "Volume", label: "", hint: "",
+        control: Control::Mute, default: 0.,
+    },
+    OptionDef {
+        // Saved "Interface sounds" off before 1.7.10 starts muted.
+        key: "interface_mute", page: PAGE_SOUND, section: "Volume", label: "", hint: "",
+        control: Control::Mute, default: 0.,
+    },
+    OptionDef {
+        key: "communication_mute", page: PAGE_SOUND, section: "Volume", label: "", hint: "",
+        control: Control::Mute, default: 0.,
+    },
+    OptionDef {
+        key: "gold_sound", page: PAGE_SOUND, section: "Sounds", label: "Gold sound",
+        hint: "When you earn gold. Passive income stays silent.",
+        control: Control::Choice(&["Off", "On"]), default: 1.,
+    },
+    OptionDef {
+        key: "purchase_sound", page: PAGE_SOUND, section: "Sounds", label: "Purchase sound",
+        hint: "When you buy or upgrade an item.",
+        control: Control::Choice(&["Off", "On"]), default: 1.,
+    },
+    OptionDef {
+        key: "skill_ready_sound", page: PAGE_SOUND, section: "Sounds", label: "Skill ready sound",
         hint: "A short chime when one of your skills comes off cooldown.",
-        control: Control::Toggle,
-        default: 0.,
+        control: Control::Choice(&["Off", "On"]), default: 0.,
     },
     OptionDef {
-        key: "denied_cast_sound",
-        page: 3,
-        section: "Sounds",
-        label: "Denied cast sound",
+        key: "denied_cast_sound", page: PAGE_SOUND, section: "Sounds", label: "Denied cast sound",
         hint: "A short click when a skill press cannot cast.",
-        control: Control::Toggle,
-        default: 1.,
-    },
-    OptionDef {
-        key: "interface_sounds",
-        page: 3,
-        section: "Sounds",
-        label: "Interface sounds",
-        hint: "The game's hover and click sounds in the mod's windows.",
-        control: Control::Toggle,
-        default: 1.,
+        control: Control::Choice(&["Off", "On"]), default: 1.,
     },
     OptionDef {
         key: "emotes", page: 7, section: "Emotes", label: "Emote wheel",
         hint: "Hold the bound key, choose a direction, then release. Centre selects GG. Local display only.",
         control: Control::Toggle, default: 1.,
-    },
-    OptionDef {
-        // Saved as "emote_volume" since before it governed every mod sound.
-        key: "emote_volume", page: 7, section: "Emotes", label: "Mod sound volume",
-        hint: "Loudness of the mod's sounds, relative to the game's sound effects. 0% is silent.",
-        control: Control::Slider(0., 100., 5., "%"), default: 70.,
     },
     OptionDef {
         key: "emote_height", page: 7, section: "Display", label: "Height",
@@ -643,7 +695,7 @@ impl Values {
                     .or_else(|| v.as_bool().map(|b| f64::from(b as u8)))
             })
             .filter(|n| n.is_finite())
-            .or_else(|| self.before_emote_volume(key))
+            .or_else(|| self.saved_before(key))
             .unwrap_or(def.default);
         match def.control {
             Control::Swatches(v) => {
@@ -660,7 +712,7 @@ impl Values {
                     def.default
                 }
             }
-            Control::Toggle => {
+            Control::Toggle | Control::Mute => {
                 if n == 0. || n == 1. {
                     n
                 } else {
@@ -670,6 +722,7 @@ impl Values {
             Control::Slider(lo, hi, step, _) => {
                 ((n.clamp(lo, hi) / step).round() * step).clamp(lo, hi)
             }
+            Control::Volume(_) => ((n.clamp(0., 100.) / 5.).round() * 5.).clamp(0., 100.),
             Control::Color => {
                 if n.fract() == 0. && (0. ..=f64::from(0xff_ffff)).contains(&n) {
                     n
@@ -679,11 +732,41 @@ impl Values {
             }
         }
     }
-    /// Settings saved before the volume slider had an "emote_sound" switch,
-    /// off unless the player turned it on. Off stays silent.
-    fn before_emote_volume(&self, key: &str) -> Option<f64> {
+    /// A value carried over from a setting an older version saved instead.
+    /// Before 1.7.10 the mod's sounds had one slider ("emote_volume", once
+    /// an "emote_sound" switch): set to 0% or off, Mod sounds starts muted;
+    /// any other level is not carried over (every player starts afresh).
+    /// An "Interface sounds" switch left off starts the Interface volume
+    /// muted.
+    fn saved_before(&self, key: &str) -> Option<f64> {
         let off = |v: &Value| v.as_f64() == Some(0.) || v.as_bool() == Some(false);
-        (key == "emote_volume" && self.0.get("emote_sound").is_some_and(off)).then_some(0.)
+        let was_off = |old: &str| self.0.get(old).is_some_and(off);
+        match key {
+            "mod_sounds_mute" => (was_off("emote_volume") || was_off("emote_sound")).then_some(1.),
+            "interface_mute" => was_off("interface_sounds").then_some(1.),
+            _ => None,
+        }
+    }
+    /// A volume option's level from 0 to 1: 0 while its mute is on.
+    pub fn volume(&self, key: &str) -> f32 {
+        let def = OPTIONS
+            .iter()
+            .find(|d| d.key == key)
+            .expect("declared option");
+        let Control::Volume(mute) = def.control else {
+            panic!("{key} is not a volume");
+        };
+        if self.number(mute) == 1. {
+            0.
+        } else {
+            self.number(key) as f32 / 100.
+        }
+    }
+    /// How loud one kind of sound plays, 0 to 1: Mod sounds times the
+    /// kind's own slider (100% of both is the file's own level; the game
+    /// cannot play a file louder than it is).
+    pub fn loudness(&self, kind: &str) -> f32 {
+        self.volume("mod_volume") * self.volume(kind)
     }
     pub fn set(&mut self, key: &str, n: f64) {
         self.0[key] = json!(n);
@@ -1205,17 +1288,84 @@ mod tests {
         assert_eq!(v.0["other_mod"]["keep"], 3);
     }
     #[test]
-    fn emote_volume_defaults_to_70_and_an_old_sound_switch_left_off_stays_silent() {
-        assert_eq!(Values::default().number("emote_volume"), 70.);
-        // Saved before the slider existed.
-        let off = Values(json!({"version": 1, "emote_sound": 0.0}));
-        assert_eq!(off.number("emote_volume"), 0.);
-        let on = Values(json!({"version": 1, "emote_sound": 1.0}));
-        assert_eq!(on.number("emote_volume"), 70.);
-        // A value set with the slider wins over the old switch.
-        let mut set = off.clone();
-        set.set("emote_volume", 43.);
-        assert_eq!(set.number("emote_volume"), 45.);
+    fn older_mod_sound_levels_are_not_carried_over_and_chosen_silence_stays_muted() {
+        // Any level saved before 1.7.10 is not carried over: the start is 100%.
+        let loud = Values(json!({"version": 1, "emote_volume": 40.0, "emote_sound": 1.0}));
+        assert_eq!(loud.volume("mod_volume"), 1.);
+        // Silence chosen before (0%, or the even older switch off): muted.
+        for old in [
+            json!({"emote_volume": 0.0}),
+            json!({"emote_sound": 0.0}),
+            json!({"emote_sound": false}),
+        ] {
+            let v = Values(old);
+            assert_eq!(v.number("mod_sounds_mute"), 1.);
+            assert_eq!(v.volume("mod_volume"), 0.);
+        }
+        // Unmuting gives the start; a level set with the new slider is kept.
+        let mut set = Values(json!({"emote_volume": 0.0}));
+        set.set("mod_sounds_mute", 0.);
+        assert_eq!(set.volume("mod_volume"), 1.);
+        set.set("mod_volume", 43.);
+        assert_eq!(set.number("mod_volume"), 45.);
+    }
+    #[test]
+    fn older_sound_settings_carry_over_to_the_sound_page() {
+        // "Interface sounds" off before 1.7.10: the Interface volume starts muted.
+        let off = Values(json!({"version": 1, "interface_sounds": false}));
+        assert_eq!(off.number("interface_mute"), 1.);
+        assert_eq!(off.loudness("interface_level"), 0.);
+        let on = Values(json!({"version": 1, "interface_sounds": 1.0}));
+        assert_eq!(on.volume("interface_level"), 0.75);
+        // Saved switches keep their values as Off/On choices.
+        let old =
+            Values(json!({"version": 1, "skill_ready_sound": true, "denied_cast_sound": false}));
+        assert_eq!(old.number("skill_ready_sound"), 1.);
+        assert_eq!(old.number("denied_cast_sound"), 0.);
+        // A mute keeps the level for unmuting.
+        let mut v = Values::default();
+        v.set("effects_level", 60.);
+        v.set("effects_mute", 1.);
+        assert_eq!(v.loudness("effects_level"), 0.);
+        v.set("effects_mute", 0.);
+        assert_eq!(v.volume("effects_level"), 0.6);
+        // Restore this page resets the mutes with the levels.
+        v.set("effects_mute", 1.);
+        v.reset_page(PAGE_SOUND);
+        assert_eq!(v.volume("effects_level"), 0.75);
+    }
+    #[test]
+    fn mod_sounds_start_at_100_each_kind_at_75_and_they_multiply() {
+        let mut v = Values::default();
+        for key in [
+            "mod_volume",
+            "effects_level",
+            "interface_level",
+            "communication_level",
+        ] {
+            let start = if key == "mod_volume" { 100. } else { 75. };
+            assert_eq!(v.number(key), start);
+        }
+        let near = |a: f32, b: f32| (a - b).abs() < 1e-6;
+        assert!(near(v.loudness("effects_level"), 0.75));
+        // One kind alone up or down.
+        v.set("interface_level", 100.);
+        assert!(near(v.loudness("interface_level"), 1.));
+        v.set("communication_level", 40.);
+        assert!(near(v.loudness("communication_level"), 0.4));
+        // Mod sounds turns every kind down together.
+        v.set("mod_volume", 50.);
+        assert!(near(v.loudness("interface_level"), 0.5));
+        assert!(near(v.loudness("effects_level"), 0.375));
+    }
+    #[test]
+    fn the_remembered_zoom_is_unset_until_saved_and_stays_in_the_wheels_range() {
+        let mut v = Values::default();
+        assert_eq!(v.number("camera_zoom"), 0.);
+        v.set("camera_zoom", 1.75);
+        assert_eq!(v.number("camera_zoom"), 1.75);
+        v.set("camera_zoom", 9.);
+        assert_eq!(v.number("camera_zoom"), 3.);
     }
     #[test]
     fn rebind_restore_and_validate() {

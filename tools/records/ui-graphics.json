@@ -218,7 +218,19 @@
     "ui/chip_ally.png": "67307d222c8920c132bb59b33c56acb33b41e3c7e963a29df1ed8713b3882903",
     "ui/chip_shackle.png": "44f0bb134a12762bfab56763646e736985149a70c65554152e91715772a9ab4e",
     "ui/chip_hourglass.png": "f5d831389c606081cd227144d64e018c992b7abf233b23aeac7509e49b5e04bd",
-    "ui/row_robot_paper.png": "22c6acda395de8c63999046066004cf8f780220aa68bf2c1b8560cb21c7e8517"
+    "ui/row_robot_paper.png": "22c6acda395de8c63999046066004cf8f780220aa68bf2c1b8560cb21c7e8517",
+    "sound/sfx/click.wav": "65622c2d16697a001d2418f51eb17d8ec97b34f03b540f4a6062cd0e2b63ed1b",
+    "sound/sfx/gold_0.wav": "91acf6fb8c13db223f8b7099e1a4c4f8e594f3da698123deaf4a910c0302fef7",
+    "sound/sfx/gold_1.wav": "3dba0eddce3dd6e0fb86059f1545c28e270f7c159e608483743edb162f92f32e",
+    "sound/sfx/gold_2.wav": "50e0cb1e1e4b04acc547ae68c2c58ad3e17b1c48ea4b978db0b8643312316d8c",
+    "sound/sfx/gold_3.wav": "8feeaa193d665bef45e3615d9bff228da18ceb7a5e71a116f0c694ec1b0d9931",
+    "sound/sfx/gold_4.wav": "695744aba0f13f0e3745a0f4daa1d44235923f43cb9ecbb7858a220331ebd05a",
+    "sound/sfx/purchase.wav": "7e59757608cc5a431b0ad07f792f7000326bc845aaadbcdbcdbebfdd64484693",
+    "sound/sfx/switch_off.wav": "303c348bc16c70561db767e4e26b4908f79782a9336e559c782571adf92241f4",
+    "sound/sfx/switch_on.wav": "7ba7029cbb496f36a8f9c2911e20e63e3ee919e01fb76f433103881c973253d1",
+    "ui/ef_volume.png": "2da49cabf051fdd2426e40f4331b03ab32474fd06bcadf269a0cf75be44ebd4e",
+    "ui/ef_volume_x.png": "029d8ddc864a692ec118d9b1407fa7f26a40084bb4866bdbf10d87b99549c01b",
+    "sound/sfx/window_click.wav": "3b0429fd70cc7049223e74a0ac5ee1d49293a7068841f51d2be023489865502f"
   },
   "palette": "Endfield masks tinted by native UI; full-colour user shop stamp; previous cursor/glyph art retained",
   "rendering": "source paths, palette and typography assets verified; native rendering pending user test"

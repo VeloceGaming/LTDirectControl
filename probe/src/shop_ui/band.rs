@@ -398,7 +398,7 @@ impl ShopUi {
         let Some((_, first)) = taken.first() else {
             return;
         };
-        crate::ui_sound::click();
+        crate::ui_sound::window_click();
         let keys: Vec<&str> = taken
             .iter()
             .map(|(_, o)| view.cat[o.item].key.as_str())
@@ -445,7 +445,7 @@ impl ShopUi {
                 self.restore_builds(&champion, saved, log);
             }
         }
-        crate::ui_sound::click();
+        crate::ui_sound::window_click();
         self.toast = None;
     }
     /// An item that can be dragged into the band: a My builds card's, a grid
@@ -626,7 +626,7 @@ impl ShopUi {
                 let mut order = shop::new_order(&view.live, drag.item);
                 order.path = self.chosen_path(drag.item);
                 shop::SHOP.restore(vec![(to, order)]);
-                crate::ui_sound::click();
+                crate::ui_sound::window_click();
                 log.write(&format!(
                     "SHOP UI queued {key} at {to} (dragged from a list)"
                 ));
@@ -637,7 +637,7 @@ impl ShopUi {
             None => self.remove_orders(ctx, hud, view, &[from], log),
             Some(to) if to != from => {
                 if shop::SHOP.move_order(from, to, drag.item) {
-                    crate::ui_sound::click();
+                    crate::ui_sound::window_click();
                     log.write(&format!("SHOP UI moved order {from} {key} to {to}"));
                 }
             }

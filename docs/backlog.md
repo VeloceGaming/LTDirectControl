@@ -343,6 +343,13 @@ addition (not to be copied).
     `undying`, `cc_immune` and `ignore_wall` switches, so no new hook is
     needed. Guess: how each behaves in game (a cooldown value of -100
     froze the cast); each needs a test in a match.
+22. **Camera at the nexus explosion** (seen by the author on 1.7.10-dev9,
+    2026-11-29). When the nexus explodes while you control your athlete,
+    the camera does not fly to it. Guess: the mod keeps the camera until you
+    leave the battlefield, so the game's ending shot cannot move it. Not
+    known whether earlier versions did the same. To do: find how the match
+    end can be recognised (the official interface or the game's code), then
+    hand the camera back at that moment.
 ## Done
 
 - HUD redesign, second part (1.7.9, 2026-11-27; seen in game by the author on 0.7.4): the spectating deck and character select, the button row as raised keys, the Paused and Dead plates, the skill feedback chips, the attack range ring with a colour choice. Locked designs in `design/hud/*-locked/` (local).

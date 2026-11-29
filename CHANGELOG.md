@@ -3,6 +3,93 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.10 — 2026-11-29
+
+Release of 1.7.10-dev1 to dev9 below (the author: "Let's prepare for 1.7.10 Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev9 and this build apart from the version number, this entry and `docs/backlog.md`. Seen in game by the author on 0.7.4: the sounds and their loudness (dev5 to dev8: "Sfx works good now", "Good"), the Sound page, the purchase at the click, the shop's key press and the unpause click (dev8), the remembered zoom (dev9: "Zoom works"). Not seen: these on 0.7.3; the gold rule's passive learning was not checked in a log.
+
+- **Sound effects** (dev1 to dev8): a coin when you earn gold (kills, assists, CS and team rewards; passive income stays silent, learned each match), a coin sack when you buy (at the shop click when bought at once), the mod's own key press for keys and the shop opening and closing, a light tick for the shop and settings windows' buttons, on/off sounds for switches; no hover sounds. Hits play as three copies to reach the game's loudness.
+- **Sound page** in Settings: Mod sounds (100%) and Sound effects, Interface and Communication (75% each), each with a mute button; Gold, Purchase, Skill ready and Denied cast sounds on or off. Every mod sound also follows the game's own volume.
+- **The spectating deck's keys** sound when clicked (dev7).
+- **Camera zoom remembered** across matches and restarts (dev9).
+- **Known issues:** as 1.7.9; and the camera may not fly to the nexus when it explodes while you control your athlete (seen by the author on dev9; whether earlier versions did the same is not known; `docs/backlog.md` 22).
+
+## 1.7.10-dev9 (development) — 2026-11-28
+
+Development build, never for the Workshop. dev8 in game (the author): "Good. Now I'll call the sfx part done." Asked: remember the camera zoom ("Just remember zoom ... there's no need for a switch").
+
+- **The camera zoom is remembered:** a zoom set with the mouse wheel is saved (hidden option `camera_zoom`, 0 until the first zoom) and set again when the mod binds to the camera at each match's start (`CAMERA ZOOM remembered=` in the log). Not known: whether the game resets the zoom when control passes between the player and the AI mid-match (to see in game).
+- **Checks:** fmt, clippy with warnings denied, tests.
+
+## 1.7.10-dev8 (development) — 2026-11-28
+
+Development build, never for the Workshop. dev7 in game (the author): the shop open and close sounds "work, but doesn't sit well. Let's just use click sound"; and "unpause now has no click sfx".
+
+- **The shop opens and closes with the key press** (`key_new`, the author's choice); `shop_open.wav` and `shop_close.wav` removed. Closing with the shop's own close button keeps the window tick (its click comes first; the two fall in one 100 ms gap).
+- **Unpause click back:** dev7's "quiet resume" mark (`ui_state::QUIET_RESUME`) is removed. Read from the code: it was set before the shop asked to resume and taken only when that resume went through the client, so a resume request that never arrived left it set and silenced the player's next unpause. Not needed any more: the shop's close click and its resume click fall within the 100 ms click gap and sound once.
+- **Checks:** fmt, clippy with warnings denied, tests; 230 packaged files.
+
+## 1.7.10-dev7 (development) — 2026-11-28
+
+Development build, never for the Workshop. dev6 in game (the author): "Sfx works good now", but the deck's Take control key and the shop opening and closing had no sound, and with "Pause while the shop is open" closing the shop by a ground click played the resume click. Chosen by the author: a shop open/close pair made by hand (a wooden door and a shopkeeper's bell, ElevenLabs takes mixed in Audacity; the open cut to 1.892 s), and the gold pitch range +-2.
+
+- **Shop open and close sounds** (`shop_open.wav`, `shop_close.wav`, Interface volume, three copies): whenever the player opens or closes the shop (P, the button row, Esc, a click outside, the close button, the build plan's first opening); the change is sounded the frame it is seen, replacing that frame's click. A match ending, control returning to the AI or a failed spawn close it silently.
+- **No resume click after the shop:** the shop's own resume (Pause while the shop is open) is marked quiet (`ui_state::QUIET_RESUME`); other resumes keep their click.
+- **The spectating deck's clicks sound:** Take control, Watch and the athlete faces play the key press (the deck works out its own clicks, outside `ui_click`).
+- **Gold pitch:** five files at -2, -1, 0, +1 and +2 semitones (the author's range).
+- **Checks:** fmt, clippy with warnings denied, tests; 232 packaged files.
+
+## 1.7.10-dev6 (development) — 2026-11-28
+
+Development build, never for the Workshop. dev5 in game (the author): the two copies work ("the volume sounds normal now") but only at 100%; the purchase sound came when the game tick bought the item, not at the shop click ("even bigger with 'pause when shopping'"). Chosen ("shop-2, go ahead with dev6"):
+
+- **Window click:** the shop and settings windows' flat buttons tick with the author's UIClick-shop-2 (40 ms, low-mid, trimmed; `window_click.wav`); keys (the button row) keep the key press. `ui_click::once` picks by the clicked path.
+- **Purchase at the click:** a buy the shop takes at base with the gold sounds the purchase at once, in place of the click; `gold_watch` then leaves that purchase silent when the tick buys it (the note expires after 3 live samples if it never does). Queued orders (away from base, gold short) and the build plan's buys sound when bought, as before. Risk (read from the code): a buy taken but refused at the tick would sound with no item.
+- **Three copies** for the hits (key click, window click, gold, purchase), aiming at the 75% start (guess: about 3.5 dB over dev5).
+- **Checks:** fmt, clippy with warnings denied, tests; 230 packaged files.
+
+## 1.7.10-dev5 (development) — 2026-11-28
+
+Development build, never for the Workshop. dev4 in game (the author, recording In-match-comparison2): the mod's sounds still "noticeably" quieter than the game's. Measured: at 70% our click 9.5 dB, switches 16 dB and the gold coin 15 dB under a game sound. Cause (measured): the game's effects are very dense (peak to loudness 3 to 8 dB), our sounds are hits (click 11, purchase 13, gold 17, switches 18 dB); the skill ready chime, a held tone (5 dB), plays as loud as the game. Squeezing our hits to the game's density broke them (sheet 19, heard: "Gold, purchase and switch all sounds broken"). The author chose ("go ahead with dev5"):
+
+- **Mod sounds starts at 100%, each kind at 75%**, plainly multiplied (`Values::loudness`): every kind can go up on its own, Mod sounds turns all down together (the author's proposal; replaces dev4's "70% means normal"). The keys are unchanged (never released); a tester's saved levels from dev4 stay until "Restore this page".
+- **Hits play as two copies at once** (click, gold, purchase): about 6 dB louder with the sound unchanged (guess: the game's mixer adds them). Untested: the game may add them cleanly, crackle, or drop the second copy. Switches, the chime and the denied sound play once.
+- **Checks:** fmt, clippy with warnings denied, 801 tests.
+
+## 1.7.10-dev4 (development) — 2026-11-28
+
+Development build, never for the Workshop. The author on dev3's Sound page: every slider should start at 70% ("if a user want to make one slider louder, are we seriously asking them to crank up master volume, lower every other sliders"), with League's settings as the example; option 2 of two ("go ahead with option 2").
+
+- **Every Sound page slider starts at 70%** (`NORMAL_VOLUME`). On Sound effects, Interface and Communication, 70% means "as loud as Mod sounds says": below turns that kind down, above turns it up, as far as the file's own level (`Values::loudness`: Mod sounds x slider / 70%, at most 1; the game cannot play a file louder than it is). Default loudness is unchanged from dev2 and dev3. Limit: with Mod sounds already high, raising a kind past 70% adds little.
+- The three kind sliders are saved under new names (`effects_level`, `interface_level`, `communication_level`), so every player starts at 70% (their meaning changed). The mutes keep theirs.
+- **Checks:** fmt, clippy with warnings denied, 800 tests (new: every slider starts at 70%, a kind's 70% follows Mod sounds, never past the file's level).
+
+## 1.7.10-dev3 (development) — 2026-11-28
+
+Development build, never for the Workshop. 1.7.10-dev2 in game (the author): the gold sound triggers work, but it "feels very out of place"; a simple tune "almost always sound like phone ringing". The author made their own gold sound instead, an ElevenLabs coin take edited by hand (EQ, smoothed tail) toward League's style, and chose it by ear on listening sheet 17 ("B, go ahead").
+
+- **New gold sound:** the author's attempt 1, mono, at five pitches -1.5, -1, -0.5, 0 and +0.5 semitones (the author's range), never the same twice; the dev1 ducking unchanged. Measured: mostly a bright shimmer above 6 kHz with a low thump and a quiet middle, where the script's coin (S3) was one clean 2 kHz tone. Saved at full level untouched (the author's choice B): about 7 dB quieter to the ear than dev2's S3 (momentary loudness, measured); the Sound effects slider sets it. The purchase sound keeps S3 on top (not changed here).
+- **Checks:** fmt, clippy with warnings denied, 799 tests.
+
+## 1.7.10-dev2 (development) — 2026-11-28
+
+Development build, never for the Workshop. 1.7.10-dev1 in game (the author, with a recording): the click "is extremely quiet compares to game's audio", and every slider showed 100%. Measured from the recording at 100%: our click's loudest 50 ms at -41 dB against the game's hover at -34 dB and its skills at -21 to -34 dB. Both changes as the author chose ("go ahead with both").
+
+- **Louder files:** every mod sound file now peaks at -1 dB, like the game's own (dev1's were 6 to 10 dB lower to keep the listening sheets' balance, and `play_sound` can only turn down): click about +9 dB, gold +8, purchase +5.5. Expected (guess): the click about as loud as the game's hover at 100%.
+- **Everyone starts at 70%:** the main slider is saved under a new name (`mod_volume`), so no level saved before is carried over (the author: players who had 100% should not be startled by the louder sounds). Silence chosen before (the old slider at 0%, or the older sound switch off) starts Mod sounds muted at 70%. "Slider showed 100%" in dev1 was the author's own saved 100% from an earlier version, carried over as designed then.
+- **Checks:** fmt, clippy with warnings denied, 799 tests (the carry-over test rewritten for the reset).
+
+## 1.7.10-dev1 (development) — 2026-11-28
+
+Development build, never for the Workshop. Sound effects for gold, purchases and the mod's interface, with a new Sound page in the settings window ("approved, go ahead with stage 2"). The sounds were chosen by ear over listening sheets 1 to 16 (`docs/investigation-sound-effects.md`); the page follows the approved mock-up `design/hud/sound-settings.html` (local). Nothing here has been seen in game.
+
+- **Gold sound** (`gold_watch.rs`, `ui_sound.rs`): a soft coin strike (S3, made by a script) when the athlete you control earns gold. Read from the HUD's samples every 6 ticks: gold rising with kills, assists or CS plays one hit per CS and one for a kill or assist (a kill and an assist together are one hit; at most 6); gold rising with no counter change plays only when it is more than twice the passive tick, which is learned in each match (until learned, those rises stay silent); gold rising while an item leaves (selling) is silent. Only while the match runs under your control; a new match, another athlete or AI control starts over without a sound, and a pause keeps the last sample. A tower or objective taken before the passive tick is learned makes no sound (by design). Each hit takes one of five notes (-5, -3, -1, +2, +4 semitones, five files) never twice in a row; hits from one moment play 40 ms apart, each 2.5 dB quieter per hit in the 150 ms before it (at most 6 dB).
+- **Purchase sound:** a heavy coin sack with the coin on top, once when your gold falls and an item arrives in the same sample (buying or upgrading, by hand or from the build plan).
+- **Clicks and switches:** the mod's own click (the author's ElevenLabs pick) replaces the game's in the mod's windows; flipping an Off/On setting, a checkbox or a mute plays switch on or off instead. **Hover sounds removed** (the author: League has none either); the hover plumbing is gone from the settings, shop and session windows.
+- **Sound page** (fifth in the menu; the menu's entries are 66 px every 74 px to fit seven): Mod sounds (the old "Mod sound volume", saved value kept), Sound effects, Interface and Communication, each a 0 to 100% slider with a mute button that keeps the level (speaker glyph, crossed and yellow while muted, Lucide volume-2 / volume-x); Gold, Purchase, Skill ready and Denied cast sounds as Off/On choices; the line "Every mod sound also follows the game's own volume settings." The Skill ready and Denied cast switches moved here from Interface; "Interface sounds" off before this build starts the Interface volume muted. Emotes play under Mod sounds x Communication; the volume row left the Emotes panel. New texts translated in all 16 languages; five retired.
+- **Files:** mono 44.1 kHz 16-bit, saved 3.1 dB above the listening sheets so the default 70% plays them as heard (clicks 3 dB louder, as the author asked). Loudness against the game's own sounds is to be judged in game.
+- **Log:** `GOLD rise` for every gold rise except the plain passive tick (why it sounded or not), `GOLD passive learned`, `GOLD purchase`.
+- **Checks:** fmt, clippy with warnings denied, 799 tests (new: gold detection, note choice and ducking, carried-over settings, the Sound page's layout); the session record lost its hover count; HUD preview of the Sound page compared with the mock-up.
+
 ## 1.7.9 — 2026-11-27
 
 Release of 1.7.9-dev1 to dev10 below (the author: "Prepare for Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev10 and this build apart from the version number, this entry and `docs/backlog.md`. Seen in game by the author: the Summoner's Rift compatibility on 0.7.3 (dev1 to dev4: "All issues solved"); the spectating deck (dev5: "it works"), the character select (dev6, dev7), the sweep (dev8: "It works, and it looks nice"); the HUD batch (dev9, dev10: "All looking good"), the attack ring's cost measured from the author's performance log (about 0.07 ms a frame while shown). Not seen: the HUD batch on 0.7.3.

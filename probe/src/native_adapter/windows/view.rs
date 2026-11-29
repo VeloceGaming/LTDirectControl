@@ -380,6 +380,14 @@ pub(crate) unsafe fn prepare_camera(
                 saved.original_full_width, saved.original_ui_full_width
             ));
             *lease = Some(saved);
+            // The zoom the player last chose, at every match's start.
+            let zoom = crate::settings::option("camera_zoom") as f32;
+            if (0.5..=3.).contains(&zoom) {
+                std::ptr::write_unaligned((view + 0x110) as *mut f32, zoom);
+                shared
+                    .logger
+                    .write(&format!("CAMERA ZOOM remembered={zoom}"));
+            }
         }
         let Some(saved) = lease.as_mut() else {
             return;
@@ -420,6 +428,7 @@ pub(crate) unsafe fn prepare_camera(
         let current = std::ptr::read_unaligned((view + 0x110) as *const f32);
         if let Some(zoom) = crate::wheel::zoom(current, notches) {
             std::ptr::write_unaligned((view + 0x110) as *mut f32, zoom);
+            crate::settings::set_option("camera_zoom", f64::from(zoom));
             shared.logger.write(&format!(
                 "CAMERA WHEEL notches={notches} zoom={current}->{zoom}"
             ));

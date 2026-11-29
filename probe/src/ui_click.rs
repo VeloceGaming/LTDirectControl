@@ -4,7 +4,8 @@
 //! callbacks for one click, so a toggle (a select menu, a checkbox, camera
 //! lock) opens and closes in the same instant. Callbacks pass through
 //! `once`, which lets a node's click through only once per 50 ms. Every
-//! click it lets through asks for the interface click sound.
+//! click it lets through asks for the interface click sound: the window
+//! tick in the shop and settings windows, the key press elsewhere.
 use std::{
     collections::HashMap,
     sync::Mutex,
@@ -27,7 +28,11 @@ pub fn once(path: &str) -> bool {
         return false;
     }
     map.insert(path.to_owned(), now);
-    crate::ui_sound::click();
+    if path.starts_with(crate::shop_ui::PATH) || path.starts_with(crate::settings_ui::PATH) {
+        crate::ui_sound::window_click();
+    } else {
+        crate::ui_sound::click();
+    }
     true
 }
 

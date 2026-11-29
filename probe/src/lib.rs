@@ -37,6 +37,7 @@ mod drawn_glyphs;
 mod effect_draw;
 mod emote_library;
 mod emotes;
+mod gold_watch;
 mod hud_draw;
 mod hud_exp;
 mod hud_icons;

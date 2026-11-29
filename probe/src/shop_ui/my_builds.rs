@@ -400,7 +400,7 @@ impl ShopUi {
         };
         match result {
             Ok(Saved::Added(n) | Saved::Already(n)) => {
-                crate::ui_sound::click();
+                crate::ui_sound::window_click();
                 let added = matches!(result, Ok(Saved::Added(_)));
                 log.write(&format!(
                     "SHOP UI build {n} of {champion} {} {items:?}",
@@ -439,7 +439,7 @@ impl ShopUi {
         });
         match result {
             Ok(Some(before)) => {
-                crate::ui_sound::click();
+                crate::ui_sound::window_click();
                 log.write(&format!("SHOP UI build {c} of {champion} deleted"));
                 self.say(trf("Build {n} deleted", &[("n", &c)]));
                 self.undo = Some(Undo {
@@ -486,7 +486,7 @@ impl ShopUi {
         else {
             return;
         };
-        crate::ui_sound::click();
+        crate::ui_sound::window_click();
         let keys: Vec<&str> = items.iter().map(|i| view.cat[*i].key.as_str()).collect();
         log.write(&format!(
             "SHOP UI loaded {} {keys:?} skipped={skipped}",

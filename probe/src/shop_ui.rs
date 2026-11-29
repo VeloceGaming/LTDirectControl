@@ -635,6 +635,12 @@ pub struct ShopUi {
     paused_by_me: Option<(crate::native_timing::MatchKey, u64)>,
     /// In-base state at the last running frame, held while paused.
     last_in_base: bool,
+    /// Whether the window was open when its click last played (1.7.10-dev7):
+    /// opening or closing it sounds the key press however the player did it
+    /// (dev8: the author's own open/close sounds "doesn't sit well"); a
+    /// match ending, control returning to the AI or a failed spawn close it
+    /// silently.
+    sounded_open: bool,
     /// Recipe-tree root: the item last picked from the list (grid,
     /// Recommended, slots). Clicks inside the tree never change it.
     root: Option<usize>,
@@ -693,8 +699,6 @@ pub struct ShopUi {
     motion: hud_motion::Motion,
     match_key: Option<crate::native_timing::MatchKey>,
     /// Every clickable node's full path, for the hover sound.
-    hover_paths: Vec<String>,
-    hover: crate::ui_sound::Hover,
     // motion: pass
     /// The HUD motion pass (hud_motion_pass.rs); S6 keeps the window's
     /// shown flag and hide time in it (the window had no show moment).
@@ -847,10 +851,6 @@ impl ShopUi {
             ("clear".into(), Event::Clear),
             ("toast_undo".into(), Event::Undo),
         ]);
-        self.hover_paths = items
-            .iter()
-            .map(|(node, _)| format!("{PATH}.{node}"))
-            .collect();
         for (node, event) in items {
             let queue = self.events.clone();
             let click_path = format!("{PATH}.{node}");
@@ -898,8 +898,14 @@ impl ShopUi {
                 .collect::<Vec<_>>()
         });
         shop::SHOP.buy(order);
-        // Bought or queued (also when gold is short): the order was taken.
-        crate::ui_sound::click();
+        // Taken. At base with the gold the next tick buys it: the purchase
+        // sounds now (later still while the shop pauses the match).
+        // Queued orders (away from base, gold short) sound when bought.
+        if view.in_base && affordable {
+            crate::ui_sound::bought_at_click();
+        } else {
+            crate::ui_sound::window_click();
+        }
         log.write(&format!(
             "SHOP UI buy {name} in_base={} paused={} path={path_keys:?}",
             view.in_base, self.paused
@@ -997,6 +1003,7 @@ impl ShopUi {
         if match_key != self.match_key {
             self.match_key = match_key;
             self.open = false;
+            self.sounded_open = false;
             self.root = None;
             self.focus = None;
             self.recipes = RecipeBrowser::default();
@@ -1015,6 +1022,7 @@ impl ShopUi {
         let click_outside = crate::ui_state::SHOP_CLOSE.swap(false, Ordering::Relaxed);
         if !active {
             self.open = false;
+            self.sounded_open = false;
         } else if shop_edge && !modal {
             self.open = !self.open;
         } else if escape_edge && self.open {
@@ -1036,6 +1044,13 @@ impl ShopUi {
             log.write("SHOP UI opened by itself: build plan complete");
         }
         let shown = self.open && !modal && view.is_some();
+        // Opened or closed by the player (P, the button row, Esc, a click
+        // outside, the close button or the build plan's first opening),
+        // this frame or by a window event last frame.
+        if self.open != self.sounded_open {
+            self.sounded_open = self.open;
+            crate::ui_sound::click();
+        }
         // motion: pass
         self.pass.frame();
         // motion: S6
@@ -1065,7 +1080,6 @@ impl ShopUi {
             });
         }
         let Some(mut view) = view.filter(|_| shown) else {
-            self.hover.update(false, None, None, false);
             // Write only on a change (this runs every frame).
             crate::ui_root::hide(ctx, PATH);
             SCROLL.store(0, Ordering::Relaxed);
@@ -1375,8 +1389,6 @@ impl ShopUi {
             self.props(ctx, "toast.bar", format!("color: #{tone};"));
             self.text(ctx, "toast.text", &t);
         }
-        let under = crate::ui_sound::under_cursor(ctx, self.hover_paths.iter(), cursor);
-        self.hover.update(true, under, cursor, keys.raw.0[1]);
         vec![Rect {
             x: WINDOW.0,
             y: WINDOW.1,

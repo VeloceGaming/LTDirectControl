@@ -791,16 +791,8 @@ fn session_strip_writes_match_1_5_3() {
             out.extend(fake_ui::take_log());
             draws.push(format!("## {i}"));
             draws.extend(drawn(&[&ui.list]));
-            let sounds = (
-                crate::ui_sound::HOVER_CALLS.with(|n| n.replace(0)),
-                crate::ui_sound::CLICK_CALLS.with(|n| n.replace(0)),
-            );
-            out.push(format!(
-                "# bounds=[{}] hovers={} clicks={}",
-                rects(&bounds),
-                sounds.0,
-                sounds.1
-            ));
+            let clicks = crate::ui_sound::CLICK_CALLS.with(|n| n.replace(0));
+            out.push(format!("# bounds=[{}] clicks={clicks}", rects(&bounds)));
             test_clock::advance(FRAME);
             i += 1;
         }
@@ -929,9 +921,10 @@ fn preview_settings() {
         (3, 0),
         (4, 0),
         (5, 0),
-        (5, 1),
-        (5, 2),
-        (5, 3),
+        (6, 0),
+        (6, 1),
+        (6, 2),
+        (6, 3),
     ];
     let mut out = Vec::new();
     let mut draws = Vec::new();

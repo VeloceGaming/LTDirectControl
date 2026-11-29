@@ -327,6 +327,7 @@ mod tests {
             [
                 crate::settings_ui::HINT_IDLE,
                 crate::settings_ui::HINT_LISTEN,
+                crate::settings_ui::SOUND_NOTICE,
             ]
             .map(str::to_owned),
         );

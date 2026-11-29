@@ -7,7 +7,7 @@ use crate::{
     lang::{tr, trf},
     native_timing::{MatchKey, NativeTiming, Phase},
     platform_input::Keys,
-    settings::{self, Chord, Control, Values, BINDINGS, OPTIONS},
+    settings::{self, Chord, Control, Values, BINDINGS, OPTIONS, PAGE_SOUND},
     Logger,
 };
 use mod_api_stable::{StableClient, UiEventKindV1};
@@ -22,13 +22,15 @@ pub(crate) const PATH: &str = "ingame.lt_settings";
 mod acquisition_panel;
 mod cooldown_panel;
 mod emote_panel;
+mod volume_row;
 pub static SCROLL: AtomicI32 = AtomicI32::new(0);
-const NAV_EMOTES: usize = 4;
-const NAV_ADVANCED: usize = 5;
+const NAV_SOUND: usize = 4;
+const NAV_EMOTES: usize = 5;
+const NAV_ADVANCED: usize = 6;
 const PAGE_EMOTES: usize = 7;
 /// Choices a select menu can show (the mod language has 18).
 const POPUP_MAX: usize = 18;
-pub(crate) const PAGES: [(&str, &str, &str); 6] = [
+pub(crate) const PAGES: [(&str, &str, &str); 7] = [
     (
         "Combat & casting",
         "Choose how movement, targeting and ability inputs behave.",
@@ -48,6 +50,11 @@ pub(crate) const PAGES: [(&str, &str, &str); 6] = [
         "Interface",
         "Cursor and battlefield feedback, alongside your existing HUD.",
         "ef_panels",
+    ),
+    (
+        "Sound",
+        "Loudness of the mod's own sounds, and which ones play.",
+        "ef_volume",
     ),
     (
         "Emotes",
@@ -71,6 +78,8 @@ fn active_page(page: usize, advanced: usize) -> usize {
         [4, 6, 5, PAGE_CHEATS][advanced]
     } else if page == NAV_EMOTES {
         PAGE_EMOTES
+    } else if page == NAV_SOUND {
+        PAGE_SOUND
     } else {
         page
     }
@@ -93,6 +102,11 @@ const HEADS: usize = 3;
 const NOTCH: f32 = 90.;
 pub(crate) const HINT_IDLE: &str =
     "Click a binding to change it. Esc cancels capture; Backspace clears it.";
+/// The Sound page's last line (1.7.10).
+pub(crate) const SOUND_NOTICE: &str =
+    "* Every mod sound also follows the game's own volume settings.";
+/// A volume row's slider is narrower, to leave room for its mute button.
+const VOLUME_W: f64 = 214.;
 pub(crate) const HINT_LISTEN: &str =
     "Listening for a key or mouse combination. Esc cancels; Backspace clears.";
 
@@ -107,6 +121,8 @@ enum Entry {
     Acquisition,
     Cooldowns,
     Emotes,
+    /// The Sound page's note under its rows.
+    Notice,
 }
 impl Entry {
     fn height(self) -> f32 {
@@ -120,6 +136,7 @@ impl Entry {
             },
             Entry::Bind(_) => 70.,
             Entry::Cursor => 64.,
+            Entry::Notice => 40.,
             Entry::Acquisition => acquisition_panel::HEIGHT as f32,
             Entry::Cooldowns => cooldown_panel::HEIGHT as f32,
             Entry::Emotes => emote_panel::HEIGHT as f32,
@@ -129,7 +146,7 @@ impl Entry {
     fn after(self) -> f32 {
         match self {
             Entry::Hint | Entry::Section(_) => 12.,
-            Entry::Head | Entry::Cursor => 0.,
+            Entry::Head | Entry::Cursor | Entry::Notice => 0.,
             Entry::Opt(_)
             | Entry::Bind(_)
             | Entry::Acquisition
@@ -166,7 +183,12 @@ fn layout(page: usize) -> (Vec<(Entry, f32)>, f32) {
         }
     } else {
         let mut section = "";
-        for (i, d) in OPTIONS.iter().enumerate().filter(|(_, d)| d.page == page) {
+        // A mute is drawn by its volume row.
+        let rows = OPTIONS
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| d.page == page && !matches!(d.control, Control::Mute));
+        for (i, d) in rows {
             if d.section != section {
                 section = d.section;
                 entries.push(Entry::Section(section));
@@ -175,6 +197,9 @@ fn layout(page: usize) -> (Vec<(Entry, f32)>, f32) {
             if d.key == "cursor_size" {
                 entries.push(Entry::Cursor);
             }
+        }
+        if page == PAGE_SOUND {
+            entries.push(Entry::Notice);
         }
     }
     let mut out = Vec::new();
@@ -213,6 +238,8 @@ enum Event {
     /// A colour swatch (row slot, colour) (1.7.9-dev9).
     Swatch(usize, usize),
     Toggle(usize),
+    /// A volume row's mute button (row slot).
+    Mute(usize),
     Field(usize),
     Popup(usize),
     Key(usize, usize),
@@ -394,6 +421,16 @@ fn row_template(i: usize) -> String {
     ));
     // Slider: native input node with drawn track, fill and capsule thumb.
     c.push_str(&format!("#slider:slider {{ x: {CONTROL_X}px; y: 13px; width: 270px; height: 50px; z: 2006; background: Color {{ prop: {{ color: #00000000; }} }} foreground: Color {{ prop: {{ color: #00000000; }} }} view_min_ratio: 0.0; ratio: 0.0; #track:color {{ y: 22px; width: 100%; height: 6px; color: #~6d6c6aff; rounding: Uniform {{ rounding: 3; }} ignore_event: true; z: 2007; }} #fill:color {{ y: 22px; width: 50%; height: 6px; color: #eeececff; rounding: Uniform {{ rounding: 3; }} ignore_event: true; z: 2008; }} #thumb:color {{ x: 0px; y: 16px; width: 50px; height: 18px; pivot_x: 0.5; rounding: Uniform {{ rounding: 9; }} color: #eeececff; ignore_event: true; z: 2009; }} }}\n"));
+    // A volume row's mute button (1.7.10), at the control column's end.
+    c.push_str(&raised_button(
+        "mute",
+        (CONTROL_X + 342, 16, 44, 44),
+        2,
+        "",
+        18,
+        2006,
+        &image("icon", "ef_volume", (11, 11, 22), "cbc9c7ff", 2007),
+    ));
     c.push_str(&label(
         "number",
         (CONTROL_X + 276, 13, 110, 50),
@@ -508,10 +545,11 @@ fn template() -> String {
     s.push_str(&rect("nav_rule", (238, 113, 1, 647), "~4b4a49ff", 2015));
     // Navigation.
     for (i, (_, _, glyph)) in PAGES.iter().enumerate() {
-        let mut children = image("icon", glyph, (18, 24, 25), "cbc9c7ff", 2017);
+        // Seven entries: 66 px tall every 74 px (72 every 80 for six).
+        let mut children = image("icon", glyph, (18, 21, 25), "cbc9c7ff", 2017);
         children.push_str(&label(
             "label",
-            (59, 9, 140, 54),
+            (59, 6, 140, 54),
             20,
             "",
             true,
@@ -521,7 +559,7 @@ fn template() -> String {
         ));
         s.push_str(&button(
             &format!("nav{i}"),
-            (21, 141 + i as i32 * 80, 203, 72),
+            (21, 141 + i as i32 * 74, 203, 66),
             2,
             "",
             20,
@@ -564,6 +602,8 @@ fn template() -> String {
     s.push_str(&format!("#cursor_ex:color {{ x: {CONTENT_X}px; y: 0px; width: {CONTENT_W}px; height: 64px; color: #00000000; ignore_event: true; visible: false; z: 2003;\n{}{}}}\n",
         "#img:image { x: 24px; y: 16px; width: 32px; height: 32px; source: \"asset/lt_direct_control/ui/cursor_preview\"; ignore_event: true; z: 2004; }\n",
         label("text",(72,21,300,22),14,tr("Cursor size preview"),false,"989694ff","Left",2004)));
+    s.push_str(&format!("#notice:color {{ x: {CONTENT_X}px; y: 0px; width: {CONTENT_W}px; height: 40px; color: #00000000; ignore_event: true; visible: false; z: 2003;\n{}}}\n",
+        label("text",(4,10,1030,22),14,tr(SOUND_NOTICE),false,"989694ff","Left",2004)));
     s.push_str(&"#mask_top:color { x: 239px; y: 113px; width: 1120px; height: 112px; color: #1c1a18ff; ignore_event: false; z: 2012; }\n#mask_bottom:color { x: 1px; y: 760px; width: 1358px; height: 89px; color: #1c1a18ff; ignore_event: false; z: 2012; }\n".replace("#1c1a18ff", &format!("#{}", crate::ui_theme::hex(0xff))));
     // The enclosing input layer must clear the clipping masks as well as
     // the buttons' draw layers. Declare this subtree after the blockers and
@@ -796,9 +836,6 @@ pub struct SettingsUi {
     /// elsewhere and so grabs no slider.
     slide: Option<&'static str>,
     slide_missed: bool,
-    /// Every clickable node's full path, for the hover sound.
-    hover_paths: Vec<String>,
-    hover: crate::ui_sound::Hover,
     // motion: pass
     /// The HUD motion pass (hud_motion_pass.rs); S6 keeps the window's
     /// shown flag and hide time in it (the window had no show moment).
@@ -808,20 +845,13 @@ pub struct SettingsUi {
 /// half a thumb from each end of the track.
 const SLIDER_W: f64 = 270.;
 const THUMB_HALF: f64 = 25.;
-fn thumb_x(ratio: f64) -> f64 {
-    thumb_x_in(ratio, SLIDER_W)
-}
-/// [`thumb_x`] for a slider `width` design pixels wide.
+/// The thumb's centre for `ratio` on a slider `width` design pixels wide.
 fn thumb_x_in(ratio: f64, width: f64) -> f64 {
     THUMB_HALF + ratio.clamp(0., 1.) * (width - 2. * THUMB_HALF)
 }
 /// The value (0 to 1) that puts the thumb's centre under a cursor at screen
-/// `cursor_x`, for a slider drawn from screen `x` over `width`. Past either
-/// end is exactly 0 or 1.
-fn slide_ratio(cursor_x: f32, x: f32, width: f32) -> f64 {
-    slide_ratio_in(cursor_x, x, width, SLIDER_W)
-}
-/// [`slide_ratio`] for a slider `design` pixels wide.
+/// `cursor_x`, for a slider `design` pixels wide drawn from screen `x` over
+/// `width`. Past either end is exactly 0 or 1.
 fn slide_ratio_in(cursor_x: f32, x: f32, width: f32, design: f64) -> f64 {
     if width <= 0. {
         return 0.;
@@ -1185,8 +1215,13 @@ impl SettingsUi {
             }
             Event::Seg(slot, choice) => {
                 if let Some(Entry::Opt(i)) = self.slots[slot] {
-                    if matches!(OPTIONS[i].control, Control::Choice(values) if values.len() == 2) {
-                        self.draft.set(OPTIONS[i].key, choice as f64);
+                    if let Control::Choice(values @ [_, _]) = OPTIONS[i].control {
+                        let key = OPTIONS[i].key;
+                        // An Off/On choice sounds as a switch when it changes.
+                        if values == ["Off", "On"] && self.draft.number(key) != choice as f64 {
+                            crate::ui_sound::switch(choice == 1);
+                        }
+                        self.draft.set(key, choice as f64);
                     }
                 }
                 self.drop = None;
@@ -1203,7 +1238,19 @@ impl SettingsUi {
                 if let Some(Entry::Opt(i)) = self.slots[slot] {
                     if matches!(OPTIONS[i].control, Control::Toggle) {
                         let key = OPTIONS[i].key;
-                        self.draft.set(key, 1. - self.draft.number(key));
+                        let on = self.draft.number(key) == 0.;
+                        self.draft.set(key, f64::from(u8::from(on)));
+                        crate::ui_sound::switch(on);
+                    }
+                }
+                self.drop = None;
+            }
+            Event::Mute(slot) => {
+                if let Some(Entry::Opt(i)) = self.slots[slot] {
+                    if let Control::Volume(mute) = OPTIONS[i].control {
+                        let muted = self.draft.number(mute) == 0.;
+                        self.draft.set(mute, f64::from(u8::from(muted)));
+                        crate::ui_sound::switch(!muted);
                     }
                 }
                 self.drop = None;
@@ -1272,6 +1319,7 @@ impl SettingsUi {
                 items.push((format!("row{i}.key{j}"), Event::Key(i, j)));
             }
             items.push((format!("row{i}.check_hit"), Event::Toggle(i)));
+            items.push((format!("row{i}.mute"), Event::Mute(i)));
             for j in 0..SWATCHES {
                 items.push((format!("row{i}.sw{j}"), Event::Swatch(i, j)));
             }
@@ -1286,10 +1334,6 @@ impl SettingsUi {
         items.extend(acquisition_panel::events());
         items.extend(cooldown_panel::events());
         items.extend(emote_panel::events());
-        self.hover_paths = items
-            .iter()
-            .map(|(node, _)| format!("{PATH}.window.{node}"))
-            .collect();
         for (node, event) in items {
             let queue = self.events.clone();
             let click_path = format!("{PATH}.window.{node}");
@@ -1331,7 +1375,6 @@ impl SettingsUi {
         // motion: S6
         let s6 = crate::hud_motion_pass::s6_window_entrance(&mut self.pass, self.open, 1360.);
         if !self.open {
-            self.hover.update(false, None, None, false);
             // Write only on a change (this runs every frame).
             crate::ui_root::hide(ctx, PATH);
             return Vec::new();
@@ -1412,20 +1455,6 @@ impl SettingsUi {
         self.render_content(ctx, cursor, keys);
         self.render_popup(ctx, cursor, log);
         self.render_conflict(ctx, cursor);
-        // Rows scrolled under the header or footer masks keep their
-        // rectangles. A held button (dragging a slider) makes no hover sound.
-        let masked = ["mask_top", "mask_bottom"]
-            .iter()
-            .any(|mask| self.hovered(ctx, mask, cursor));
-        let rows = format!("{PATH}.window.row");
-        let under = crate::ui_sound::under_cursor(
-            ctx,
-            self.hover_paths
-                .iter()
-                .filter(|path| !(masked && path.starts_with(&rows))),
-            cursor,
-        );
-        self.hover.update(true, under, cursor, self.pointer_down);
         full
     }
     fn render_frame(&mut self, ctx: &mut StableClient<'_>, cursor: Option<(f32, f32)>) {
@@ -1658,6 +1687,7 @@ impl SettingsUi {
         let mut acquisition = false;
         let mut cooldowns = false;
         let mut emotes = false;
+        let mut notice = false;
         let mut slots = [None; ROWS];
         for (entry, top) in entries {
             let y = view_top(page) + top - scroll;
@@ -1734,6 +1764,10 @@ impl SettingsUi {
                     panel.render(self, ctx, y, cursor, keys);
                     self.cooldowns = panel;
                 }
+                Entry::Notice => {
+                    notice = true;
+                    self.props(ctx, "notice", format!("visible: true; y: {y}px;"));
+                }
                 Entry::Emotes => {
                     emotes = true;
                     let mut panel = std::mem::take(&mut self.emotes);
@@ -1747,6 +1781,7 @@ impl SettingsUi {
         self.slots = slots;
         self.visible(ctx, "hintbox", hint);
         self.visible(ctx, "cursor_ex", cursor_ex);
+        self.visible(ctx, "notice", notice);
         self.visible(ctx, "acquisition", acquisition);
         self.visible(ctx, "emote_panel", emotes);
         if !emotes {
@@ -1775,6 +1810,7 @@ impl SettingsUi {
                 "key1",
                 "slider",
                 "check_hit",
+                "mute",
             ] {
                 self.props(
                     ctx,
@@ -1821,7 +1857,7 @@ impl SettingsUi {
         );
         self.props(ctx, &format!("{row}.shade"), format!("y: {}px;", h - 1));
         let hidden = "visible: false; ignore_event: true;";
-        let mut show = [false; 7]; // segmented, field, slider, checkbox, colour, keys, swatches
+        let mut show = [false; 8]; // segmented, field, slider, checkbox, colour, keys, swatches, mute
         match entry {
             Entry::Bind(index) => {
                 let def = &BINDINGS[index];
@@ -2038,14 +2074,42 @@ impl SettingsUi {
                         self.text(ctx, &format!("{row}.sw_name"), name);
                         self.visible(ctx, &format!("{row}.sw_name"), true);
                     }
-                    Control::Slider(lo, hi, step, unit) => {
+                    Control::Slider(..) | Control::Volume(_) => {
                         show[2] = true;
+                        let volume = matches!(def.control, Control::Volume(_));
+                        let (lo, hi, step, unit) = match def.control {
+                            Control::Slider(lo, hi, step, unit) => (lo, hi, step, unit),
+                            _ => (0., 100., 5., "%"),
+                        };
+                        let width = if volume { VOLUME_W } else { SLIDER_W };
+                        // A muted volume keeps its level, shown dimmed.
+                        let muted = match def.control {
+                            Control::Volume(mute) => self.draft.number(mute) == 1.,
+                            _ => false,
+                        };
                         self.props(
                             ctx,
                             &format!("{row}.slider"),
-                            "visible: true; ignore_event: false;".into(),
+                            format!("visible: true; ignore_event: false; width: {width}px;"),
                         );
-                        self.props(ctx, &format!("{row}.number"), "visible: true;".into());
+                        self.props(
+                            ctx,
+                            &format!("{row}.number"),
+                            format!(
+                                "visible: true; x: {}px; width: {}px; color: #{};",
+                                if volume {
+                                    CONTROL_X + 222
+                                } else {
+                                    CONTROL_X + 276
+                                },
+                                if volume { 100 } else { 110 },
+                                if muted { "6d6c6aff" } else { "eeececff" }
+                            ),
+                        );
+                        if let Control::Volume(mute) = def.control {
+                            show[7] = true;
+                            self.render_mute(ctx, &row, mute, cursor);
+                        }
                         let node = format!("{PATH}.window.{row}.slider");
                         let hover = self.hovered(ctx, &format!("{row}.slider"), cursor);
                         if keys.focused
@@ -2065,7 +2129,7 @@ impl SettingsUi {
                             if let (Some((cx, _)), Some((x, _, w, _))) =
                                 (cursor, ctx.ui_node_rect(&node))
                             {
-                                let r = slide_ratio(cx, x, w);
+                                let r = slide_ratio_in(cx, x, w, width);
                                 number = if def.key == "cursor_size" {
                                     crate::cursor::size_from_ratio(r) as f64
                                 } else {
@@ -2084,17 +2148,25 @@ impl SettingsUi {
                         let thumb = self.tone(
                             &format!("thumb_{}", def.key),
                             hover || dragging,
-                            (0xeeececff, 0x8e8e8eff, 0x8e8e8eff),
+                            if muted {
+                                (0x6d6c6aff, 0x8e8e8eff, 0x8e8e8eff)
+                            } else {
+                                (0xeeececff, 0x8e8e8eff, 0x8e8e8eff)
+                            },
                         );
                         self.props(
                             ctx,
                             &format!("{row}.slider.fill"),
-                            format!("width: {:.2}px;", thumb_x(ratio)),
+                            format!(
+                                "width: {:.2}px; color: #{};",
+                                thumb_x_in(ratio, width),
+                                if muted { "6d6c6aff" } else { "eeececff" }
+                            ),
                         );
                         self.props(
                             ctx,
                             &format!("{row}.slider.thumb"),
-                            format!("x: {:.2}px; color: #{thumb:08x};", thumb_x(ratio)),
+                            format!("x: {:.2}px; color: #{thumb:08x};", thumb_x_in(ratio, width)),
                         );
                         self.text(
                             ctx,
@@ -2106,9 +2178,13 @@ impl SettingsUi {
                             },
                         );
                     }
+                    Control::Mute => {}
                 }
             }
             _ => {}
+        }
+        if !show[7] {
+            self.props(ctx, &format!("{row}.mute"), hidden.into());
         }
         if !show[0] {
             self.props(ctx, &format!("{row}.track"), "visible: false;".into());
@@ -2495,7 +2571,7 @@ mod tests {
     #[test]
     fn a_slider_reaches_both_ends_and_keeps_the_thumb_under_the_cursor() {
         // Drawn at twice the design size from x = 100.
-        let at = |cursor| slide_ratio(cursor, 100., 540.);
+        let at = |cursor| slide_ratio_in(cursor, 100., 540., SLIDER_W);
         assert_eq!(at(-500.), 0.);
         assert_eq!(at(100.), 0.);
         assert_eq!(at(150.), 0.);
@@ -2503,9 +2579,12 @@ mod tests {
         assert_eq!(at(5000.), 1.);
         assert!((at(370.) - 0.5).abs() < 1e-6);
         // The thumb's centre is where the cursor is (design pixels).
+        let thumb_x = |r| thumb_x_in(r, SLIDER_W);
         assert!((thumb_x(at(370.)) - 135.).abs() < 1e-6);
         assert_eq!((thumb_x(0.), thumb_x(1.)), (25., 245.));
-        assert_eq!(slide_ratio(10., 0., 0.), 0.);
+        assert_eq!(slide_ratio_in(10., 0., 0., SLIDER_W), 0.);
+        // A volume row's narrower slider.
+        assert_eq!(thumb_x_in(1., VOLUME_W), 189.);
     }
     #[test]
     fn the_colour_text_follows_its_option_to_another_row_slot() {
@@ -2632,16 +2711,37 @@ mod tests {
         assert!(max_scroll(0) > 0.);
         assert_eq!(max_scroll(2), 0.);
         // Emotes have a fixed body; Interface retains its scrolling viewport.
-        // + 90 for the HUD tooltips row; + 238 for the Sounds section (a
-        // heading and three switches); + 62 for the HUD motion switch (motion: switch);
+        // + 90 for the HUD tooltips row; + 62 for the HUD motion switch (motion: switch);
         // + 28 for Unit highlight, a three-way choice instead of a switch;
         // + 62 for the Live rating switch (1.6.2-dev1); + 90 for the attack
-        // range colour's swatches (1.7.9-dev9).
-        assert_eq!(
-            max_scroll(3),
-            57. + 142. + 90. + 238. + 62. + 28. + 62. + 90.
-        );
+        // range colour's swatches (1.7.9-dev9). The Sounds section moved to
+        // the Sound page (1.7.10).
+        assert_eq!(max_scroll(3), 57. + 142. + 90. + 62. + 28. + 62. + 90.);
         assert_eq!(max_scroll(PAGE_EMOTES), 0.);
+        // Sound: four volume rows (their mutes drawn inside them), four
+        // Off/On rows, then the notice.
+        let (sound, _) = layout(PAGE_SOUND);
+        let opts = |e: &&(Entry, f32)| match e.0 {
+            Entry::Opt(i) => Some(OPTIONS[i].control),
+            _ => None,
+        };
+        assert_eq!(sound[0], (Entry::Section("Volume"), 0.));
+        assert_eq!(
+            sound
+                .iter()
+                .filter_map(|e| opts(&e))
+                .filter(|c| matches!(c, Control::Volume(_)))
+                .count(),
+            4
+        );
+        assert!(!sound
+            .iter()
+            .filter_map(|e| opts(&e))
+            .any(|c| matches!(c, Control::Mute)));
+        assert_eq!(sound[5].0, Entry::Section("Sounds"));
+        assert_eq!(sound.last().unwrap().0, Entry::Notice);
+        assert_eq!(active_page(NAV_SOUND, 0), PAGE_SOUND);
+        assert!(max_scroll(PAGE_SOUND) > 0.);
         let (camera, _) = layout(2);
         assert_eq!(camera[1].1, 34.);
         assert_eq!(camera[1].0.height(), 56.);

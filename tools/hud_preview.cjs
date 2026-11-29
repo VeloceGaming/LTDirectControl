@@ -90,11 +90,12 @@ const STATES = [
   ['settings', 15, 'Settings: Keybinds'],
   ['settings', 23, 'Settings: Camera'],
   ['settings', 31, 'Settings: Interface'],
-  ['settings', 39, 'Settings: Emotes'],
-  ['settings', 47, 'Settings: Advanced, General'],
-  ['settings', 55, 'Settings: Acquisition'],
-  ['settings', 63, 'Settings: Debug'],
-  ['settings', 71, 'Settings: Cheats'],
+  ['settings', 39, 'Settings: Sound'],
+  ['settings', 47, 'Settings: Emotes'],
+  ['settings', 55, 'Settings: Advanced, General'],
+  ['settings', 63, 'Settings: Acquisition'],
+  ['settings', 71, 'Settings: Debug'],
+  ['settings', 79, 'Settings: Cheats'],
 ].filter(([w]) => !only.length || only.includes(w));
 
 
@@ -120,7 +121,7 @@ a{color:#fdee00}</style>
 const PHASES=[['loading','Loading'],['ready','Ready'],['playing','Playing'],['paused','Paused'],['ai','AI control']];
 const DETAILS=[['ready',14,'Skills ready'],['cooling',60,'Cooling'],['tooltip',160,'Q tooltip'],['next',195,'Next item hovered'],['shop',220,'Shop hovered'],['bought',230,'Bought'],['levelup',250,'Level up'],['aiming',290,'Aiming'],['low',315,'Low health'],['dead',340,'Dead'],['recall',380,'Recalling']];
 const EXTRAS=[['tab','Tab held'],['target','Target selected'],['swap','Swap column open'],['shop','Shop open']];
-const SETTINGS=[['off',null,'Closed'],['combat',7,'Combat'],['keys',15,'Keybinds'],['camera',23,'Camera'],['interface',31,'Interface'],['emotes',39,'Emotes'],['general',47,'Advanced: General'],['acquisition',55,'Acquisition'],['debug',63,'Debug'],['cheats',71,'Cheats']];
+const SETTINGS=[['off',null,'Closed'],['combat',7,'Combat'],['keys',15,'Keybinds'],['camera',23,'Camera'],['interface',31,'Interface'],['sound',39,'Sound'],['emotes',47,'Emotes'],['general',55,'Advanced: General'],['acquisition',63,'Acquisition'],['debug',71,'Debug'],['cheats',79,'Cheats']];
 const st={phase:'playing',detail:'ready',tab:false,target:true,swap:false,shop:false,settings:'off'};
 function frames(){const f={},p=st.phase,d=DETAILS.find(x=>x[0]===st.detail);
  const control=p==='playing'||p==='paused';
@@ -180,7 +181,7 @@ function run(cmd, cmdArgs, opts) {
     shots.push([win, frame, label, file, png.issues]);
   }
   // The one-screen view: each window's states as see-through layers.
-  const LAYERS = { hud: [5, 14, 60, 160, 195, 220, 230, 250, 290, 315, 340, 380, 430, 450], session: [5, 10, 30, 110, 135, 145], stats: [20, 70], effect: [58, 80], team: [7, 20], score: [60], settings: [7, 15, 23, 31, 39, 47, 55, 63, 71], shop: [29, 44, 59, 74] };
+  const LAYERS = { hud: [5, 14, 60, 160, 195, 220, 230, 250, 290, 315, 340, 380, 430, 450], session: [5, 10, 30, 110, 135, 145], stats: [20, 70], effect: [58, 80], team: [7, 20], score: [60], settings: [7, 15, 23, 31, 39, 47, 55, 63, 71, 79], shop: [29, 44, 59, 74] };
   fs.mkdirSync(path.join(OUT, 'layers'), { recursive: true });
   for (const [win, frames] of Object.entries(LAYERS)) {
     const dir = path.join(EXPORT, win);

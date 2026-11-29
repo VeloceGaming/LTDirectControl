@@ -93,7 +93,6 @@ pub struct SessionUi {
     portraits: HashMap<String, String>,
     attempted: HashMap<String, (String, Instant)>,
     motion: crate::hud_motion::Motion,
-    hover: crate::ui_sound::Hover,
     // motion: pass
     /// The HUD motion pass (hud_motion_pass.rs).
     pass: crate::hud_motion_pass::Pass,
@@ -319,7 +318,6 @@ impl SessionUi {
             phase @ (Phase::Loading | Phase::Ready | Phase::Running | Phase::Paused | Phase::Ai),
         ) = timing.ui_phase()
         else {
-            self.hover.update(false, None, None, false);
             self.row.shown = false;
             self.list.clear();
             (self.was_pressed, self.row_press) = (false, None);
@@ -568,6 +566,11 @@ impl SessionUi {
             self.deck_press = None;
         }
         self.was_pressed = pressed;
+        // The deck's keys and faces are its own clicks (not `ui_click`):
+        // they sound here (1.7.10-dev7).
+        if click.is_some() {
+            crate::ui_sound::click();
+        }
         match click {
             Some(DeckControl::Key) => timing.request_action(true),
             Some(DeckControl::Watch) => timing.request_action(false),
@@ -692,12 +695,6 @@ impl SessionUi {
             let at = shown.then_some((fx + 2. - ingame.0, fy + 2. - ingame.1));
             self.face(ctx, n.deck_face, at);
         }
-        self.hover.update(
-            v.shown,
-            under.map(|c| format!("{PATH}.deck_{c:?}")),
-            cursor,
-            pressed || covered,
-        );
         self.list.clear();
         session_deck::build(&v, &mut self.list);
         if v.shown {
@@ -909,12 +906,6 @@ impl SessionUi {
             let root = b.root;
             self.face(ctx, root, place);
         }
-        self.hover.update(
-            v.shown,
-            under.map(|c| format!("{PATH}.{}", control_name(c))),
-            cursor,
-            pressed || covered,
-        );
         let root = ctx.ui_node_rect(PATH);
         self.root = root;
         self.list.clear();

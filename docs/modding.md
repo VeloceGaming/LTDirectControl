@@ -216,11 +216,16 @@ Their pixel art comes from `tools/generate_hud_batch.py`
 
 Add an `OptionDef` to `OPTIONS` in `settings.rs`:
 
-- `page`: 0 Combat & casting, 2 Camera, 3 Interface, 4 Advanced General, 5 Advanced Debug; 9 hides it from the
-  window. Advanced Acquisition uses a dedicated page 6 body.
+- `page`: 0 Combat & casting, 2 Camera, 3 Interface, 4 Advanced General, 5 Advanced Debug,
+  `PAGE_SOUND` (10) Sound; 9 hides it from the window. Advanced Acquisition uses a dedicated
+  page 6 body.
 - `control`: `Toggle`, `Choice(&[..])`, `Slider(min, max, step, unit)`,
-  `Color` (typed hex) or `Swatches(&[(name, rgb)])` (a row of colour
-  squares; its names are translated where the row is drawn).
+  `Color` (typed hex), `Swatches(&[(name, rgb)])` (a row of colour
+  squares; its names are translated where the row is drawn), or
+  `Volume("its_mute_key")` (0 to 100% with a mute button; declare the
+  mute as its own option with `Control::Mute`, which is never a row).
+  `Values::volume(key)` gives a volume from 0 to 1, 0 while muted; for a
+  Sound page kind, `Values::loudness(key)` (Mod sounds x the kind).
 - `default`.
 
 Read it anywhere with `crate::settings::option("key")`, or with
@@ -250,6 +255,17 @@ champion metadata or draft settings. Native text edits retain
 input and IME handling; high-layer labels mirror committed text because the
 native editor's own text/selection/caret draw at fixed z=100. The focus underline
 is visible; native selection/caret and uncommitted IME text are not mirrored.
+
+### Add a sound
+
+Put a mono 16-bit wav in `probe/sound/sfx/` (it is packaged with the
+folder) at the loudest it should ever play: the game takes 0 to 1, so a
+setting can only turn it down. Play it from `ui_sound.rs`: add a `Play`
+case with its path and its category (Sound effects or Interface; emotes
+play from `emotes.rs` under Communication), and a request function. A
+worker thread only bumps an atomic counter (as `cast_denied()`, `gold()`);
+the client frame plays it in `Sounds::flush`. Credit its source in
+`THIRD_PARTY_NOTICES.md`.
 
 ### Text and languages
 
@@ -362,7 +378,7 @@ Each drawn window has three parts:
 1. **State** (the window's module, e.g. `player_hud.rs`): unchanged in
    kind from before. Everything with a side effect happens here, every
    frame: tweens (`hud_motion::Motion`), the motion pass, the ready chime,
-   press and release, hover sounds, tooltip timers.
+   press and release, click sounds, tooltip timers.
 2. **View** (e.g. `hud_draw::HudView`): a plain struct with one field per
    drawn element, set by the state step where it used to write the node.
    A field not set this frame keeps its value, as a node kept its last
@@ -456,7 +472,7 @@ per-frame work is split in three:
    plain values: numbers, flags, colours as `u32`. Everything with a side
    effect happens here, every frame, whatever is drawn: tweens
    (`hud_motion::Motion`), the motion pass, the ready chime, press and
-   release, hover sounds, tooltip timers.
+   release, click sounds, tooltip timers.
 2. **Comparison**: pass those values to the node's write site. The cache
    keeps, per node and site, the values it last had accepted. Unchanged
    values (and an unchanged background colour and language) mean nothing

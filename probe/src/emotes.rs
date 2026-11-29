@@ -58,7 +58,8 @@ impl Config {
             scale: values.number("emote_scale") as f32 / 100.,
             follow_zoom: values.number("emote_zoom") == 1.,
             cooldown_ticks: (values.number("emote_cooldown") * 60.).round() as usize,
-            volume: values.number("emote_volume") as f32 / 100.,
+            // The Sound page: Mod sounds x Communication (1.7.10).
+            volume: values.loudness("communication_level"),
         }
     }
     pub fn geometry(self, anchor: (f32, f32), age: f32, zoom: f32) -> (Rect, u8) {

@@ -347,6 +347,8 @@ impl Client {
                 ) {
                     self.camera.suspend(keys);
                 }
+                // The shop's own resume follows its close click within the
+                // click gap, so the two sound once.
                 if matches!(
                     action,
                     native_timing::SessionAction::Pause | native_timing::SessionAction::Resume
