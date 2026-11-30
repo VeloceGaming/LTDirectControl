@@ -245,29 +245,29 @@ impl ScoreBar {
         hud_look::slab(list, PANEL, PANEL_Z);
         list.rect(BLUE_KILLS, PANEL_Z + 3, 0., hud_look::BLUE);
         list.rect(RED_KILLS, PANEL_Z + 3, 0., hud_look::RED);
-        let kills = TextStyle::numeric(28., Align::Center);
+        let kills = TextStyle::pixel(crate::pixel_font::Set::L, Align::Center);
         list.text(&score.kills[0], BLUE_KILLS, PANEL_Z + 5, kills, 0xffffffff);
         list.text(&score.kills[1], RED_KILLS, PANEL_Z + 5, kills, 0xffffffff);
         list.text(
             &score.clock,
             (X - 44., Y + 38., 88., 26.),
             PANEL_Z + 5,
-            TextStyle::numeric(19., Align::Center),
+            TextStyle::pixel(crate::pixel_font::Set::ThinM, Align::Center),
             hud_look::PAPER,
         );
-        let gold = 19.;
+        let gold = crate::pixel_font::Set::ThinM;
         list.text(
             &score.gold[0],
             (coin_x(-1.) - 13. - 64., Y, 64., 38.),
             PANEL_Z + 5,
-            TextStyle::numeric(gold, Align::End),
+            TextStyle::pixel(gold, Align::End),
             hud_look::PAPER,
         );
         list.text(
             &score.gold[1],
             (coin_x(1.) + 13., Y, 64., 38.),
             PANEL_Z + 5,
-            TextStyle::numeric(gold, Align::Start),
+            TextStyle::pixel(gold, Align::Start),
             hud_look::PAPER,
         );
         for (k, dir) in [(0, -1.), (1, 1.)] {
@@ -281,7 +281,7 @@ impl ScoreBar {
                     count,
                     (cx + 4., Y + 20., 20., 18.),
                     PANEL_Z + 5,
-                    TextStyle::numeric(15., Align::Start),
+                    TextStyle::pixel(crate::pixel_font::Set::S, Align::Start),
                     hud_look::PAPER,
                 );
             }

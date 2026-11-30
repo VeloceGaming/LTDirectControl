@@ -1096,7 +1096,9 @@ Read from the code unless marked; the answer codes are the direct hunt's
   or more, not released or masked; before the first Serpen the top laner
   counts only with `early_serpen_top`, which the ping sets);
 - 7: the monster's unit could not be found;
-- 13: Serpen: no direct hunt committed (after the others).
+- 13: Serpen: no direct hunt committed (after the others). *Superseded
+  2026-11-29 for 0.7.4 (section 19): the publisher's hesitation roll said
+  "not now"; 0.7.1 not rechecked.*
 
 **Answered for the ping, so they no longer refuse:** 9 (more than 2
 enemies coming), 10 (the threat check when outnumbered), 11 (the final
@@ -1132,3 +1134,121 @@ Serpen").
 - **Still refusing:** 1 (not up), 4 ("too late": decided from a per-monster
   state byte in the team plan, `+0xed2 + k` on 0.7.2, not a call; not
   answered), 5, 6, 7, 13, and the "not asked" case (the publisher busy).
+
+## 19. Before a spawn, and the rows (1.7.11-dev2, game 0.7.4)
+
+Read from the code on 2026-11-29 (game 0.7.4) unless marked. The author's
+request: a Take ping up to 15 s before a spawn means "prepare for the
+objective", and the rows should not read "no" for a refusal that clears by
+itself.
+
+**The game never commits before a spawn.**
+- Body 2's second commit call (site b, `0xebffd4`) runs only while the
+  monster is not up and spawns in 7 to 12 s, with the same arguments as
+  site a: the commit cannot tell them apart.
+- The commit loop `0xeacdc0` skips a monster that is not up without a code
+  (Morgard `0xeacfd7`, `0xead006`; Serpen `0xead02f`, `0xead14f`). The
+  direct hunt `0xea8ba0` stores code 1 at `0xea8e7c` for the same tests.
+  Neither reads a spawn tick.
+- So a ping 15 s before a spawn met code 1 (or 13) until the spawn, then
+  had about 5 s of its 20 s window left.
+
+**Code 13 on 0.7.4** is written for both monsters at `0xead898..0xead8c6`
+when the hesitation roll `0x1be7010` says "not now" (`js` at `0xeace8b`),
+the commit's only code-13 store.
+
+**The game's own "set up and wait".**
+- The play record of monster k (Serpen 0, Morgard 1) is at team plan +
+  `0xb50` + k * 0x20; its phase byte (+ 0x18) is 1 Setup, 2 Assemble, 3
+  Hunt; + 0x1b = 2 means no record. Body 1's record player `0xeb2160`
+  turns a live record into the objective {k xor 1, phase, battle}.
+- The record writer `0xec0b80` (0.7.3 `0xec5270`, the same bytes) takes
+  (team plan, k, phase): it clears the lock, calls `0xea7390` only when a
+  play was flagged, flags the play and writes the record.
+- The early Serpen setup (body 1 `0xeb7cd0`, state byte + `0xee9`) calls it
+  with phase 1 when Serpen spawns within 12 s, before the first Serpen
+  only, and ends at a commit, a deadline (+ `0xe48`, spawn + 44 s) or a
+  spawn moving further away.
+- The Morgard handler `0xeafac0` and the Serpen handler `0xeaf300` keep a
+  phase-1 objective while the monster is not up and spawns within 15 s
+  (dropped beyond, reasons 0x24 and 0x21); with the monster up, the Morgard
+  handler moves on to the hunt (`0xeb0008..0xeb00ca`).
+- Not read: whether phase 1 makes the athletes walk to the rally point
+  (guess: the plan builder, `0xfd9540` reads Morgard's rally point), what
+  `0xea7390`, `0xeb1830` and `0xfd9540` decide, what ends a planted Setup
+  the window never commits (the Morgard-buff Setup `0xea2f20` sets no
+  deadline either).
+
+**Built in 1.7.11-dev2.**
+- Prepare: during a Take window, inside the pinged side's publisher's
+  commit call, once per window, when the pinged monster is not up, spawns
+  within 15 s and the team has no record for it, the mod calls the record
+  writer with phase 1 (`PING call ... setup pit=...` in probe.log). The
+  window then lasts until 20 s after the spawn, and so does the early
+  Serpen rule the ping lifts.
+- The rows: declined at once only on 2, 5 or 7; any other refusal keeps
+  them waiting until a commit or the window's end; while waiting they stay
+  up for the window.
+- Needs a test in game: whether the athletes go to the pit and wait, and
+  whether the team commits at the spawn.
+
+## 20. Prepare removed; "already on it" (1.7.11-dev3)
+
+**Seen in game (the author, 1.7.11-dev2, game 0.7.4):** a Take Serpen
+pinged 9 s before its spawn: "they waited for 20s and refused". The log:
+`setup pit=serpen`, one commit call refused with 1 before the spawn, then
+no commit call for the rest of the window (`calls=2`). A Take pinged while
+the team already took the monster stayed waiting.
+
+**Read from the code (0.7.4), why:**
+- The cascade `0xec2020` runs body 1 `0xeb7cd0`, whose record player
+  `0xeb2160` returns true whenever a record was live, and body 2 (the only
+  caller of the commit, `0xebffd4`, `0xec049c`) is then skipped. A planted
+  Setup, like any running play, silences the commit the window answers.
+- At the spawn the monster's handler (Serpen `0xeaf300` at `0xeaf894`,
+  Morgard `0xeafac0` at `0xeb0008`) asks two checks of its own (`0xeb1830`
+  with `0xed3d90` or `0xfd9540`) before the hunt; refused, the team stays
+  in Setup. What they check was not read. Answering them would need two
+  hooks per monster.
+- The early Serpen machine's gate (`0xebb14f..0xebb43e`): its state byte
+  + `0xee9` is set to 2 every decision outside the first Serpen window, so
+  it cannot drive a planted Setup.
+- The objective (brain + `SIGNAL_OBJECTIVE`, the team plan's + `0xee6`): tag
+  0 Morgard, 1 Serpen; phase 1 Setup, 2 Assemble, 3 Hunt.
+
+**Decided by the author (2026-11-29):** no more hooks; prepare removed
+("remove"). **Superseded:** section 19's "Built in 1.7.11-dev2" prepare.
+
+**Built in 1.7.11-dev3.** A Take before a spawn only waits: its window lasts
+until 20 s after the spawn, where the commit is answered as for a monster
+up. When a brain on the pinged side already holds the pinged monster as
+its objective (phase 1 to 3), the rows read accepted at once
+(`PING call ... already pit=... phase=...`).
+
+## 21. "Already on it" not seen; a 10 s call (1.7.11-dev4)
+
+**Seen in game (the author, 1.7.11-dev3, game 0.7.4):** "already on it"
+still failed. The log: the team committed to Serpen at t=16198 (window
+3); a new Take Serpen at t=16630 (window 4) met no commit call until
+t=17198 (a play ran, as section 20 says), then 81 calls refused with 1;
+no `already` line, so no brain on the pinged side showed objective tag 1
+with phase 1 to 3 at the steps the hook saw. Why is not known (guesses:
+the play is held elsewhere than the objective, the tag or phase values
+differ on 0.7.4, or the objective is unset at the hook's moment).
+
+**Built in 1.7.11-dev4.** "On it" also when the team's play record for
+the monster is live (the record's None byte not 2, team plan + 0xb6b +
+k * 0x20, `CALL_RECORD_NONE`); each brain's view (objective, record None
+byte, big plan raw tag) is logged once per window (`PING call n=... view
+...`). The big plan is logged only: its tags' numbering on 0.7.4 was not
+read. The author: "20s are too long for an answer": the call is 10 s (after
+the spawn for a monster not up); the ping row's countdown runs over the
+call and stops at the team's first answer.
+
+**Seen in game (the author, 1.7.11-dev4, 2026-11-30, game 0.7.4):** "already
+on it", the 10 s countdown and a ping before a spawn passed. In the log the
+match came from the play record in all three cases (`record_none=1`), while
+the objective was empty (`0xff/0`): during the team's own Serpen play the
+brains hold no objective, which is why dev3's check never matched. The big
+plan read 12 in two of them and 0 in one (guess: 12 is SerpenHuntAndPoke,
+as section 11's table numbers it).

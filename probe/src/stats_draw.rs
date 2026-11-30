@@ -58,7 +58,7 @@ fn values(
             format_args!("{}", Shown(*value, format)),
             at(panel, (x + 23., y, grid.1 .0 - 25., 18.)),
             1004,
-            TextStyle::numeric(15., Align::Start),
+            TextStyle::pixel(crate::pixel_font::Set::ThinM, Align::Start),
             0xeeececff,
         );
     }
@@ -101,7 +101,7 @@ pub fn target(unit: &Unit, ingame: Option<Rect>, list: &mut DrawList) {
         format_args!("{}", unit.level),
         level,
         1007,
-        TextStyle::numeric(16., Align::Center),
+        TextStyle::pixel(crate::pixel_font::Set::Badge, Align::Center),
         0xffffffff,
     );
     let back = at(corner, HP_BACK);
@@ -145,7 +145,7 @@ pub fn target(unit: &Unit, ingame: Option<Rect>, list: &mut DrawList) {
             value += step;
         }
     }
-    let style = TextStyle::numeric(13., Align::Center);
+    let style = TextStyle::pixel(crate::pixel_font::Set::S, Align::Center);
     // "hp / max", then " (+shield)" while a shield holds.
     let shield = unit.shield;
     if shield > 0 {

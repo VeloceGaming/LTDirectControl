@@ -12,7 +12,7 @@
 //! | Slot | Order |
 //! | --- | --- |
 //! | Assist me (main, down) | the fight call on the enemy champion nearest the **player** within `NEAR_ENEMY`, to everyone; none: a mark at the player |
-//! | On my way (main, right) | hold the wave: a driven window on the laner of the point's lane nearest the point (`ping_orders::Drive::Hold`) |
+//! | On my way (main, right) | hold the wave: a driven window on every laner of the point's lane (`ping_orders::Drive::Hold`; bottom's two since 1.7.11-dev5, before only the one nearest the point) |
 //! | Enemy missing (main, left) | the fog ping's vision write to everyone, and a regroup window on every other lane's laners ([`Team::others`]) |
 //! | Retreat (main, up) | a retreat window on the allies within [`RETREAT_NEAR`] of the point |
 //! | Take here (sub, up-right) | pit: the team strategy's take (1.7.2-dev10, `plan_call`) and the walk; lane: Nexus(lane); base: push its nearest lane; ground: the fight call on a near enemy, else a mark |
@@ -337,16 +337,6 @@ impl Team {
             self.hears(i) && crate::native_adapter::ping_orders::own_lane(i as u8) == Some(lane)
         })
     }
-    /// The laner of `lane` nearest `at` (On my way).
-    fn nearest_laner(&self, lane: u8, at: Point) -> Mask {
-        let laners = self.laners(lane);
-        let best = (0..5)
-            .filter(|i| laners[*i])
-            .filter_map(|i| Some((i, gap(self.pos[i]?, at))))
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(i, _)| i);
-        std::array::from_fn(|i| Some(i) == best)
-    }
     /// Every laner but `lane`'s (1.7.1-dev18, spec section 11.4): roster
     /// slots 0, 2, 3, 4 off that lane, never the jungler or the player.
     /// Superseded 2026-11-04: dev17's neighbouring lanes only (mid's were
@@ -573,7 +563,12 @@ pub fn wheel(here: Here, slot: Slot, team: &Team) -> Choice {
                 team,
                 Glyph::Coming,
                 hold,
-                team.nearest_laner(lane, place.at()),
+                // Every laner of the lane (1.7.11-dev5, the author: on
+                // bottom "support doesn't respond to the ping even when
+                // around"); each answers for himself, the support through the
+                // game's own support rule. Superseded 2026-11-30: only the
+                // laner nearest the point (1.7.1-dev17).
+                team.laners(lane),
             )
         }
         Slot::EnemyMissing => {
@@ -856,9 +851,9 @@ mod tests {
     }
 
     #[test]
-    fn on_my_way_holds_the_nearest_laner_of_the_points_lane() {
+    fn on_my_way_holds_every_laner_of_the_points_lane() {
         let t = team(2);
-        // Bottom: laners 3 (x 300) and 4 (x 400); the point at x 390.
+        // Bottom: both laners, 3 (x 300) and 4 (x 400), whatever the point.
         let point = Place::Lane {
             lane: 2,
             at: (390_000, 500_000),
@@ -868,7 +863,7 @@ mod tests {
             wheel(here(point), Slot::OnMyWay, &t),
             Choice {
                 glyph: Glyph::Coming,
-                order: Order::Drive(Drive::Hold { lane: 2 }, mask(&[4]))
+                order: Order::Drive(Drive::Hold { lane: 2 }, mask(&[3, 4]))
             }
         );
         // Never the jungler, never the player: his own lane has no other

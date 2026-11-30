@@ -198,6 +198,17 @@ pub static OPTIONS: &[OptionDef] = &[
         control: Control::Slider(0., 3., 0.25, ""),
         default: 0.,
     },
+    // The purchase column's side panel held out by its pin (1.7.11-dev9),
+    // kept across matches and restarts. Never a row.
+    OptionDef {
+        key: "purchase_panel_pinned",
+        page: 9,
+        section: "",
+        label: "",
+        hint: "",
+        control: Control::Toggle,
+        default: 0.,
+    },
     // Shown as a checkbox inside the shop window only (page 9 is never laid out).
     OptionDef {
         key: "shop_vanilla_order",

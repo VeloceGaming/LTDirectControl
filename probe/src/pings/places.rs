@@ -176,6 +176,14 @@ pub fn clock(tag: u8) -> Option<(Clock, u64)> {
     }
     Some(((*clocks.get(usize::from(tag))?)?, tps))
 }
+/// Pit `tag` (Morgard 0, Serpen 1) is not up and spawns within the gate:
+/// the ticks until it spawns and the ticks per second (prepare,
+/// 1.7.11-dev2).
+pub fn prepare_in(tag: u8) -> Option<(u64, u64)> {
+    let (c, tps) = clock(tag)?;
+    (!c.up && c.spawn_in > 0 && c.spawn_in <= PIT_GATE_SECS * tps.max(1))
+        .then_some((c.spawn_in, tps))
+}
 /// The clock makes the pit a place: up, or spawning within the gate.
 pub fn placeable(c: Clock, tps: u64) -> bool {
     c.up || c.spawn_in <= PIT_GATE_SECS * tps.max(1)

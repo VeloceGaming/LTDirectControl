@@ -103,10 +103,17 @@ function dataUrl(file,type){return 'data:'+type+';base64,'+fs.readFileSync(file)
 const PAGE=`<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:numeric;src:url(${dataUrl(path.join(root,'probe/font/manrope_numeric.ttf'),'font/ttf')})}
 @font-face{font-family:medium;src:url(${dataUrl(path.join(root,'probe/font/manrope_medium.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_s;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_s.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_m;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_m.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_b;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_b.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_l;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_l.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_m_thin;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_m_thin.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_b_thin;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_b_thin.ttf'),'font/ttf')})}
+@font-face{font-family:pixel_badge;src:url(${dataUrl(path.join(root,'probe/font/lt_pixel_badge.ttf'),'font/ttf')})}
 body{margin:0;background:#000}</style><canvas id=c width=1920 height=1080></canvas>`;
 async function renderInPage(prims,images,assets,background,mark){
  const ctx=document.getElementById('c').getContext('2d');
- await document.fonts.load('20px numeric');await document.fonts.load('20px medium');
+ await document.fonts.load('20px numeric');await document.fonts.load('20px medium');for(const k of ['s','m','b','l','m_thin','b_thin','badge'])await document.fonts.load('16px pixel_'+k);
  const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src;});
  const imgs={};for(const [k,v] of Object.entries(images))imgs[k]=await load(v);
  const pics={};for(const [k,v] of Object.entries(assets||{}))pics[k]=await load(v);
@@ -136,7 +143,7 @@ async function renderInPage(prims,images,assets,background,mark){
  // text 0.9-1.0 x; one extra px a letter fits all within about 10%).
  const SMALL=16,EXTRA=1;
  const text=(p,dx,dy,c)=>{
-  ctx.font=p.size+'px '+p.font;ctx.textBaseline={T:'top',C:'middle',B:'bottom'}[p.ay];
+  ctx.font=p.size+'px '+(p.font.startsWith('pixel_')?p.font+', numeric':p.font);ctx.textBaseline={T:'top',C:'middle',B:'bottom'}[p.ay];
   const hard=[[]];let col=c;
   for(const part of p.text.split(/(<[^>]*>)/)){
    if(!part)continue;
@@ -202,7 +209,7 @@ async function renderInPage(prims,images,assets,background,mark){
    if(p.edge&&opaque){ctx.fillStyle=rgba(p.edge);box(p.x,p.y,p.w,p.h,p.r);ctx.fill();}
    else if(p.edge&&s>0){ctx.fillStyle=rgba(p.edge);for(const [x,y,w,h] of [[p.x,p.y,p.w,s],[p.x,p.y+p.h-s,p.w,s],[p.x,p.y+s,s,p.h-2*s],[p.x+p.w-s,p.y+s,s,p.h-2*s]])ctx.fillRect(x,y,w,h);}
    if(p.fill){ctx.fillStyle=rgba(p.fill);box(p.x+s,p.y+s,p.w-2*s,p.h-2*s,Math.max(0,p.r-s));ctx.fill();}}
-  else if(p.kind==='text'){if(p.outline){ctx.save();ctx.font=p.size+'px '+p.font;ctx.lineWidth=2;ctx.strokeStyle=rgba(p.outline);ctx.textAlign={L:'left',C:'center',R:'right'}[p.ax];ctx.textBaseline={T:'top',C:'middle',B:'bottom'}[p.ay];const x=p.ax==='L'?p.x:p.ax==='C'?p.x+p.w/2:p.x+p.w;const y=p.ay==='T'?p.y:p.ay==='C'?p.y+p.h/2:p.y+p.h;ctx.strokeText(p.text,x,y);ctx.restore();}const found=text(p,0,0,p.c);if(found.length)flagged.push([p,found]);}
+  else if(p.kind==='text'){if(p.outline){ctx.save();ctx.font=p.size+'px '+(p.font.startsWith('pixel_')?p.font+', numeric':p.font);ctx.lineWidth=2;ctx.strokeStyle=rgba(p.outline);ctx.textAlign={L:'left',C:'center',R:'right'}[p.ax];ctx.textBaseline={T:'top',C:'middle',B:'bottom'}[p.ay];const x=p.ax==='L'?p.x:p.ax==='C'?p.x+p.w/2:p.x+p.w;const y=p.ay==='T'?p.y:p.ay==='C'?p.y+p.h/2:p.y+p.h;ctx.strokeText(p.text,x,y);ctx.restore();}const found=text(p,0,0,p.c);if(found.length)flagged.push([p,found]);}
   else if(p.kind==='image'&&!p.file&&pics[p.key]){const pic=pics[p.key];if(p.champion){// The game's face fit (its own face math, not known here): the idle
     // frame at sprite scale 2, the head at the box's top, centred on the
     // figure (an approximation; the whole frame centred showed the feet).

@@ -9,6 +9,7 @@ use super::{
 use mod_api_stable::{InputV1, RecordKindV1, StableClient};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
+mod lineup;
 const LANES: [&str; 5] = ["top", "jungle", "mid", "bottom", "support"];
 pub(crate) const ATTACK_CLICK_DURATION: Duration = Duration::from_millis(120);
 /// While right-click is held after a move (or Shift + right-click
@@ -250,13 +251,15 @@ impl Movement {
         }
     }
     pub fn load_own_team(&self, ctx: &StableClient<'_>, logger: &Logger) {
-        if !self.enabled
-            || ctx.scene_kind() != Some(mod_api_stable::SceneKindV1::InGame)
-            || self
-                .state
-                .lock()
-                .is_ok_and(|state| state.selection.own_team.is_some())
+        if !self.enabled || ctx.scene_kind() != Some(mod_api_stable::SceneKindV1::InGame) {
+            return;
+        }
+        if self
+            .state
+            .lock()
+            .is_ok_and(|state| state.selection.own_team.is_some())
         {
+            self.learn_lineup(ctx, logger);
             return;
         }
         let Some(team) = ctx.player_team_id() else {

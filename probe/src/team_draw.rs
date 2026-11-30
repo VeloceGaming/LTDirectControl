@@ -16,9 +16,8 @@
 //! containers, the logos, the champion portraits and the item icons.
 //!
 //! The K/D/A is five single-colour texts (kills, a slash, deaths, a slash,
-//! assists) side by side ([`KdaView::set`]), measured by
-//! `hud_style::width`: the medium weight's advances, so the numeric K/D/A
-//! is up to ~3 px narrower (CHANGELOG 1.6.1-dev1).
+//! assists) side by side ([`KdaView::set`]), in the pixel digits' thin B
+//! set, measured by their own advances (`pixel_font::width`, 1.7.11-dev9).
 use crate::draw_list::{anchored, at, Align, DrawList, Rect, TextStyle};
 use crate::hud_look;
 use crate::team_status::{tile_at, BAND_H, CS, GOLD_W, KDA};
@@ -26,9 +25,9 @@ use std::fmt::Write;
 
 /// The panel's root: centred in `ingame`, 80 px above its centre.
 pub const ROOT_OFFSET: (f32, f32) = (0., -80.);
-/// The K/D/A's size and its runs' colours: kills, slash, deaths, slash,
+/// The K/D/A's digits and its runs' colours: kills, slash, deaths, slash,
 /// assists.
-pub const KDA_SIZE: f32 = 22.;
+pub const KDA_SET: crate::pixel_font::Set = crate::pixel_font::Set::ThinB;
 pub const KDA_COLORS: [u32; 5] = [
     hud_look::PAPER,
     hud_look::MUTE,
@@ -110,7 +109,7 @@ impl KdaView {
             };
             *range = (start, self.text.len());
         }
-        let widths = ranges.map(|(s, e)| crate::hud_style::width(&self.text[s..e], KDA_SIZE));
+        let widths = ranges.map(|(s, e)| crate::pixel_font::width(&self.text[s..e], KDA_SET));
         let total: f32 = widths.iter().sum();
         let mut x = KDA.1 as f32 - total;
         for ((run, range), width) in self.runs.iter_mut().zip(ranges).zip(widths) {
@@ -339,7 +338,7 @@ fn row(
         &row.timer.text,
         p,
         1607,
-        TextStyle::numeric(25., Align::Center),
+        TextStyle::pixel(crate::pixel_font::Set::B, Align::Center),
         (0xffffffff, 0x000000ff),
     );
     // The level badge on the portrait's bottom right corner.
@@ -352,7 +351,7 @@ fn row(
             &row.level.text,
             (inner.0 - 2., inner.1, inner.2 + 4., inner.3),
             1607,
-            TextStyle::numeric(14., Align::Center),
+            TextStyle::pixel(crate::pixel_font::Set::Badge, Align::Center),
             0xffffffff,
         );
     }
@@ -363,7 +362,7 @@ fn row(
             row.kda.run_text(run),
             at(r, (KDA.0 as f32 + run.x, 0., KDA.1 as f32, rh)),
             1604,
-            TextStyle::numeric(KDA_SIZE, Align::Start),
+            TextStyle::pixel(KDA_SET, Align::Start),
             color,
         );
     }
@@ -376,14 +375,14 @@ fn row(
         &row.cs.text,
         at(r, (CS.0 as f32, 0., CS.1 as f32, rh)),
         1604,
-        TextStyle::numeric(21., Align::Center),
+        TextStyle::pixel(crate::pixel_font::Set::ThinB, Align::Center),
         cs,
     );
     list.text(
         &row.gold.text,
         at(r, (view.gold_x, 0., GOLD_W as f32, rh)),
         1604,
-        TextStyle::numeric(21., Align::End),
+        TextStyle::pixel(crate::pixel_font::Set::ThinB, Align::End),
         hud_look::YELLOW,
     );
     for (i, tile) in row.tiles.iter().enumerate() {
@@ -399,7 +398,7 @@ fn row(
                 "?",
                 b,
                 1606,
-                TextStyle::numeric(18., Align::Center),
+                TextStyle::pixel(crate::pixel_font::Set::B, Align::Center),
                 0xeeececff,
             );
         }

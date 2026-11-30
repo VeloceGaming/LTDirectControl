@@ -1,0 +1,27 @@
+{
+  "sizes": {
+    "s": 12,
+    "m": 14,
+    "b": 16,
+    "l": 22,
+    "m_thin": 14,
+    "b_thin": 16,
+    "badge": 12
+  },
+  "files": {
+    "font/lt_pixel_s.ttf": "9b65cc27d7a3d96ecc44fe7f89a2ade7e3df4acd1c8d8d45f8afd3704daa5e23",
+    "font/pixel_s.font_set": "036cb1fb60c4667d0e24833422c174a52d3d80f923a40d36cd100a29a8f7b426",
+    "font/lt_pixel_m.ttf": "5cbab7c5d8986d0273e2fb095272c066eece4d10b497ebb446d06490f5844818",
+    "font/pixel_m.font_set": "95919eb4490f76e4fe4b2b3e6bc0b8605c916ea5bf6b571df5498a3d8c1b577f",
+    "font/lt_pixel_b.ttf": "1a1802f404110cfa9b9d265475a36fbe0974723c6f047a9490d6066a664002ea",
+    "font/pixel_b.font_set": "e999f1adbe620616738c7de03cc28f0b7037585ff7bb03eab480ed670261d8a5",
+    "font/lt_pixel_l.ttf": "7d667b8d5d941a4721418fa9d44e9918047136c8f289dd432cd4f78669dd495c",
+    "font/pixel_l.font_set": "3dc882f43d3e5c8348a0117380a6344828555acee35032b4c63436d29bdd2ab6",
+    "font/lt_pixel_m_thin.ttf": "52ac30dbe6cc634da8c9b792591d7b07ad761a6f5be2ef1ee67c2154fd4901ff",
+    "font/pixel_m_thin.font_set": "5ab4a26b4f85549116283e2e5b6050f52f31dd3366fa4bc8c048f7293d2973ac",
+    "font/lt_pixel_b_thin.ttf": "14506b6853e5e4b1a21e4cbea3046d0f8178e0bab587e5f8e54ff2afce647407",
+    "font/pixel_b_thin.font_set": "dcd98c92d85f1202cefb54a15bf0f5924982761a38afc397458de4129f01d375",
+    "font/lt_pixel_badge.ttf": "ea56a8298659914504cbdf75f2241366f4a8d535ebf84da5f9fb8786f14bd310",
+    "font/pixel_badge.font_set": "f4e5fa0513c74fe562013c3ea2580ff961fc7aa203bfbaf3722eefd7bdadbd34"
+  }
+}

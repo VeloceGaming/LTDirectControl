@@ -210,7 +210,21 @@ in git) gives the rest of the in-match HUD the deck's look:
   swatch row (`Control::Swatches`).
 
 Their pixel art comes from `tools/generate_hud_batch.py`
-(`tools/records/hud-batch.json`).
+(`tools/records/hud-batch.json`). The HUD's other pixel icons (K/D/A and
+farm, the live rating's dial, the cheat tab's asterisk, the skill tooltip's
+recharge and reach, a locked skill's lock) come from
+`tools/generate_hud_icons.py` (`tools/records/hud-icons.json`, their names
+in `drawn_glyphs::pixel`); the respawn count reuses the state plate's skull.
+The cheat tab is `hud_draw::cheat_tab`, a small panel joined to the island.
+The HUD's numbers are pixel digits (1.7.11-dev9): seven small fonts written by
+`tools/generate_pixel_fonts.py` from masks in that file, one per size and
+weight (`pixel_font::Set` says where each is used); letters fall back to the
+numeric font.
+The purchase column (1.7.11-dev7) is `item_progress.rs` (what it shows,
+from the shop's queue or the game's build list; tested on its own),
+`hud_draw::column` and `turret` (drawn), and `HudUi::column_view` and
+`purchase_motion` (`player_hud.rs`: the view, the icon nodes, motion items
+A5 to A8). `ui_identity::preview_column` is its HUD preview scene.
 
 ### Add a setting
 
@@ -333,6 +347,22 @@ the game's own labels and hides them; the series score comes from each
 game's result screen (`series.rs`); the experience strip from the
 statistics document and the active save's `need_exp` (`hud_exp.rs`).
 
+#### The design idea: arcade (1.7.9)
+
+The mod's own visual metaphor is an **arcade machine**, on top of the
+islands' sports-broadcast "scorebug" look. It was set with the spectating
+deck (1.7.9): the deck and the pre-match wait are an arcade "character
+select, press start" (a yellow button to press, the chosen athlete's face,
+a raised pixel key cap, a yellow select cursor of corner brackets that flies
+in and snaps onto the chosen face). New UI starts from the question "what
+would this be on an arcade machine?" and then uses the family's details:
+pixel art on the game's 2 px grid where it fits, raised keys with a lit top
+and a deep bottom edge, yellow for the one thing to press now, blue for the
+second action, brackets for the chosen thing, short playful motion and
+nothing that moves on its own for long. The details serve the idea; copying
+them alone does not make a design belong (design pages in `design/hud/`,
+the locked button row in `design/hud/row-locked/LOCKED.md`).
+
 #### Preview the HUD without the game (1.7.8)
 
     node tools/hud_preview.cjs [--bg=<screenshot.png>] [--no-test] [window ...]
@@ -423,6 +453,8 @@ Rules:
   `tools/records/drawn-glyphs.json` and `drawn_glyphs::BAKED`; then add the
   files to `tools/records/ui-graphics.json` and the count in
   `tools/verify_build.py`). A glyph whose tint animates stays a tree node.
+  Pixel art (one art pixel = 2 x 2 px) is drawn from masks instead, colours
+  baked in, with nearest sampling (`tools/generate_hud_icons.py`).
 - **Clicks**: a draw takes no events. Hit-test the cursor yourself, as
   the strip's tiles, its shop button and the session strip's buttons do
   (`SessionUi::clicks`: the press starts on a shown control and the release

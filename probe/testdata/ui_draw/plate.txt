@@ -327,7 +327,7 @@ R 910,96,2,36 1122 r=0 #2b0a05ff
 I 917,102 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,102 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,96,2,36 1121 r=0 #11100eff
-T 952,94,58,36 1123 numeric 22 #eeececff CC "5"
+T 952,94,58,36 1123 pixel_b 16 #eeececff CC "5"
 ## 318
 = as before
 ## 319
@@ -344,7 +344,7 @@ R 910,98,2,36 1122 r=0 #2b0a05ff
 I 917,104 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,104 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,98,2,36 1121 r=0 #11100eff
-T 952,96,58,36 1123 numeric 22 #eeececff CC "5"
+T 952,96,58,36 1123 pixel_b 16 #eeececff CC "5"
 ## 321
 R 908,98,108,44 1118 r=0 #0b0a09ff
 R 906,100,112,40 1118 r=0 #0b0a09ff
@@ -357,7 +357,7 @@ R 910,98,2,36 1122 r=0 #2b0a05ff
 I 917,104 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,104 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,98,2,36 1121 r=0 #11100eff
-T 952,98,58,36 1123 numeric 22 #eeececff CC "5"
+T 952,98,58,36 1123 pixel_b 16 #eeececff CC "5"
 ## 322
 R 908,100,108,44 1118 r=0 #0b0a09ff
 R 906,102,112,40 1118 r=0 #0b0a09ff
@@ -370,7 +370,7 @@ R 910,100,2,36 1122 r=0 #2b0a05ff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,100,58,36 1123 numeric 22 #eeececff CC "5"
+T 952,100,58,36 1123 pixel_b 16 #eeececff CC "5"
 ## 323
 = as before
 ## 324
@@ -393,7 +393,7 @@ R 910,128,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,98,58,36 1123 numeric 22 #eeececff CC "4"
+T 952,98,58,36 1123 pixel_b 16 #eeececff CC "4"
 ## 328
 = as before
 ## 329
@@ -414,7 +414,7 @@ R 910,128,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,100,58,36 1123 numeric 22 #eeececff CC "4"
+T 952,100,58,36 1123 pixel_b 16 #eeececff CC "4"
 ## 332
 = as before
 ## 333
@@ -439,7 +439,7 @@ R 910,122,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,98,58,36 1123 numeric 22 #fdee00ff CC "3"
+T 952,98,58,36 1123 pixel_b 16 #fdee00ff CC "3"
 ## 338
 = as before
 ## 339
@@ -460,7 +460,7 @@ R 910,122,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,100,58,36 1123 numeric 22 #fdee00ff CC "3"
+T 952,100,58,36 1123 pixel_b 16 #fdee00ff CC "3"
 ## 342
 = as before
 ## 343
@@ -485,7 +485,7 @@ R 910,114,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,98,58,36 1123 numeric 22 #fdee00ff CC "2"
+T 952,98,58,36 1123 pixel_b 16 #fdee00ff CC "2"
 ## 348
 = as before
 ## 349
@@ -506,7 +506,7 @@ R 910,114,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,100,58,36 1123 numeric 22 #fdee00ff CC "2"
+T 952,100,58,36 1123 pixel_b 16 #fdee00ff CC "2"
 ## 352
 = as before
 ## 353
@@ -531,7 +531,7 @@ R 910,108,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,98,58,36 1123 numeric 22 #fdee00ff CC "1"
+T 952,98,58,36 1123 pixel_b 16 #fdee00ff CC "1"
 ## 358
 = as before
 ## 359
@@ -552,7 +552,7 @@ R 910,108,40,2 1124 r=0 #ffa86eff
 I 917,106 1125 nearest asset/lt_direct_control/ui/plate_skull_outline
 I 917,106 1126 nearest asset/lt_direct_control/ui/plate_skull_fill
 R 950,100,2,36 1121 r=0 #11100eff
-T 952,100,58,36 1123 numeric 22 #fdee00ff CC "1"
+T 952,100,58,36 1123 pixel_b 16 #fdee00ff CC "1"
 ## 362
 = as before
 ## 363
@@ -738,3 +738,13 @@ T 954,104,54,26 1123 numeric 13 #1c1a18ff CC "F11"
 ## 480
 ## 481
 ## 482
+## 483
+## 484
+## 485
+## 486
+## 487
+## 488
+## 489
+## 490
+## 491
+## 492

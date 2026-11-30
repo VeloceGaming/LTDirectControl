@@ -90,5 +90,19 @@ pub fn warm_fonts(ctx: &mut StableClient<'_>, log: &Logger) {
             );
         }
     }
-    log.write("PERF fonts warmed off screen (numeric, medium, regular)");
+    // The pixel digit sets, each at its own size (1.7.11-dev9).
+    for (k, set) in crate::pixel_font::Set::ALL.into_iter().enumerate() {
+        ctx.draw_text(
+            "UI",
+            SAMPLE,
+            set.asset(),
+            (-4000., 200. + 40. * k as f32, 1600., 40.),
+            0,
+            set.size(),
+            0xffffffff,
+            mod_api_stable::TextAlignXV1::Left,
+            mod_api_stable::TextAlignYV1::Center,
+        );
+    }
+    log.write("PERF fonts warmed off screen (numeric, medium, regular, pixel)");
 }

@@ -130,7 +130,7 @@ pub fn build(v: &PlateView, key: &str, origin: (f32, f32), list: &mut DrawList) 
                     format_args!("{count}"),
                     (cx + 42., cy - v.tick, 58., 36.),
                     Z + 5,
-                    TextStyle::numeric(22., Align::Center),
+                    TextStyle::pixel(crate::pixel_font::Set::B, Align::Center),
                     if count <= 3 { YELLOW } else { PAPER },
                 );
             }

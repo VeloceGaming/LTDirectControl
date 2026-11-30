@@ -14,14 +14,15 @@ use std::sync::Mutex;
 const RIGHT: f32 = 1902.;
 const TOP: f32 = 94.;
 const HEIGHT: f32 = 24.;
-/// The number: the mod's numeric font, smaller than the input delay's 28 px.
-const SIZE: f32 = 20.;
+/// The number: the pixel digits' M set (1.7.11-dev9).
+const SET: crate::pixel_font::Set = crate::pixel_font::Set::M;
 /// The mod's muted text colour.
 const GREY: u32 = 0xcbc9c7ff;
 /// The input delay's shadow: 2 px down and right.
 const SHADOW: (f32, u32) = (2., 0x000000c0);
-const STAR: f32 = 18.;
-/// Space between the star and the number.
+/// The dial (1.7.11-dev6, `drawn_glyphs::pixel::RATING`): 18 x 12.
+const DIAL: (f32, f32) = (18., 12.);
+/// Space between the dial and the number.
 const GAP: f32 = 6.;
 const Z: i32 = 1000;
 
@@ -106,7 +107,7 @@ fn current(identity: Option<(MatchKey, usize)>) -> Option<String> {
         .map(|(_, _, r)| text(r))
 }
 
-/// Client render step, while the setting is on and you play: the star and
+/// Client render step, while the setting is on and you play: the dial and
 /// the number, right-aligned, each with the input delay's shadow.
 pub fn draw(ctx: &mut StableClient<'_>, identity: Option<(MatchKey, usize)>) {
     if !shown() {
@@ -115,31 +116,34 @@ pub fn draw(ctx: &mut StableClient<'_>, identity: Option<(MatchKey, usize)>) {
     let Some(number) = current(identity) else {
         return;
     };
-    // The packaged advances are the medium weight; the numeric one is about
-    // 2 % wider.
-    let width = crate::hud_style::width(&number, SIZE) * 1.02;
-    let star = (RIGHT - width - GAP - STAR, TOP + (HEIGHT - STAR) / 2.);
-    for (offset, color, z) in [(SHADOW.0, SHADOW.1, Z), (0., GREY, Z + 1)] {
-        if let Some(asset) = crate::drawn_glyphs::asset("ef_star", STAR as u32, color) {
-            ctx.draw_sprite(
-                "UI",
-                asset,
-                &StableSpriteParams {
-                    x: star.0 + offset,
-                    y: star.1 + offset,
-                    z,
-                    sample_nearest: false,
-                    ..StableSpriteParams::default()
-                },
-            );
+    let width = crate::pixel_font::width(&number, SET);
+    let dial = (RIGHT - width - GAP - DIAL.0, TOP + (HEIGHT - DIAL.1) / 2.);
+    let pixel = |shadow| {
+        if shadow {
+            crate::drawn_glyphs::pixel::RATING_SHADOW
+        } else {
+            crate::drawn_glyphs::pixel::RATING
         }
+    };
+    for (offset, color, z) in [(SHADOW.0, SHADOW.1, Z), (0., GREY, Z + 1)] {
+        ctx.draw_sprite(
+            "UI",
+            pixel(offset > 0.),
+            &StableSpriteParams {
+                x: dial.0 + offset,
+                y: dial.1 + offset,
+                z,
+                sample_nearest: true,
+                ..StableSpriteParams::default()
+            },
+        );
         ctx.draw_text(
             "UI",
             &number,
-            "asset/lt_direct_control/font/numeric",
+            SET.asset(),
             (RIGHT - 200. + offset, TOP + offset, 200., HEIGHT),
             z,
-            SIZE,
+            SET.size(),
             color,
             TextAlignXV1::Right,
             TextAlignYV1::Center,
@@ -168,15 +172,8 @@ mod tests {
     }
 
     #[test]
-    fn both_star_colours_are_baked() {
-        for color in [GREY, SHADOW.1] {
-            assert!(crate::drawn_glyphs::asset("ef_star", STAR as u32, color).is_some());
-        }
-    }
-
-    #[test]
-    fn the_widest_number_leaves_room_for_the_star_on_screen() {
-        let width = crate::hud_style::width("10.00", SIZE) * 1.02;
-        assert!(RIGHT - width - GAP - STAR > 1702.);
+    fn the_widest_number_leaves_room_for_the_dial_on_screen() {
+        let width = crate::pixel_font::width("10.00", SET);
+        assert!(RIGHT - width - GAP - DIAL.0 > 1702.);
     }
 }

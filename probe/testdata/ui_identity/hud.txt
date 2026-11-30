@@ -5,7 +5,7 @@
 ## frame 2
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 3
-S ingame.lt_player_hud len=5976 fnv=2e706d0a593b3208
+S ingame.lt_player_hud len=6600 fnv=c4d555da42af1344
 P ingame.lt_player_hud | y: 126px;
 P ingame.lt_player_hud.next | visible: false;
 P ingame.lt_player_hud.skill0 | visible: false;
@@ -20,6 +20,11 @@ P ingame.lt_player_hud.item5 | visible: false;
 P ingame.lt_player_hud.tooltip | visible: false;
 P ingame.lt_player_hud.purchase_coin | visible: false;
 P ingame.lt_player_hud.purchase_check | visible: false;
+P ingame.lt_player_hud.second | visible: false;
+P ingame.lt_player_hud.turret0 | visible: false;
+P ingame.lt_player_hud.turret1 | visible: false;
+P ingame.lt_player_hud.turret2 | visible: false;
+P ingame.lt_player_hud.turret_step | visible: false;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 4
 P ingame.lt_player_hud | y: 97px;
@@ -44,8 +49,6 @@ P ingame.lt_player_hud.skill1.png | visible: false;
 P ingame.lt_player_hud.skill2.icon | visible: true; source: "asset/base/aseprite_resources/UI_aseprite/skill_icon"; rect_tag: "hammerer_2";
 P ingame.lt_player_hud.skill2.png | visible: false;
 P ingame.lt_player_hud.item0 | visible: true; x: 1002px; y: 14px;
-P ingame.lt_player_hud.next | x: 1140px; y: 14px;
-P ingame.lt_player_hud.ready_tag | x: 1130px;
 P ingame.lt_player_hud.item0.icon | visible: false;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,973.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 8
@@ -59,9 +62,14 @@ P ingame.lt_player_hud | y: 9px;
 P ingame.lt_player_hud.item1 | visible: true; x: 1042px; y: 14px;
 P ingame.lt_player_hud.item2 | visible: true; x: 1082px; y: 14px;
 P ingame.lt_player_hud.item3 | visible: true; x: 1002px; y: 56px;
+P ingame.lt_player_hud.next | x: 1135px; y: 14px;
+P ingame.lt_player_hud.second | visible: false; x: 1210px; y: 12px;
+P ingame.lt_player_hud.turret0 | visible: false; x: 1017px; y: -27px;
+P ingame.lt_player_hud.turret1 | visible: false; x: 1045px; y: -27px;
+P ingame.lt_player_hud.turret2 | visible: false; x: 1073px; y: -27px;
+P ingame.lt_player_hud.turret_step | visible: false; x: 1115px; y: -27px;
 P ingame.lt_player_hud.purchase_coin | color: #fdee00ff;
 P ingame.lt_player_hud.purchase_check | color: #fdee00ff;
-P ingame.lt_player_hud.ready_tag | visible: false;
 P ingame.lt_player_hud.skill0.icon | width: 74px; height: 74px; color: #ffffffff;
 P ingame.lt_player_hud.skill0.png | width: 74px; height: 74px; color: #ffffffff;
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #ffffffff;
@@ -76,7 +84,7 @@ P ingame.lt_player_hud.item0.icon | color: #ffffffff;
 P ingame.lt_player_hud.item1.icon | color: #ffffffff;
 P ingame.lt_player_hud.item2.icon | color: #ffffffff;
 P ingame.lt_player_hud.item3.icon | color: #ffffffff;
-P ingame.lt_player_hud.next.icon | color: #ffffff8c;
+P ingame.lt_player_hud.next.icon | color: #ffffffff;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,945.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 11
 P ingame.lt_player_hud | y: 5px;
@@ -394,9 +402,9 @@ T ingame.lt_player_hud.tooltip.key = W
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d600;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d600;
 T ingame.lt_player_hud.tooltip.meta = 4.0s
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d600;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d600;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d600;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d600;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d600;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d600;
 T ingame.lt_player_hud.tooltip.range = 
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 146
@@ -417,9 +425,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff04;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d614;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d608;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d609;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d609;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d609;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d609;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d609;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d609;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d609;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 147
 P ingame.lt_player_hud.tooltip.art.icon | color: #ffffff40;
@@ -437,9 +445,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff0e;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d640;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d61a;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d61d;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d61d;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d61d;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d61d;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d61d;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d61d;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d61d;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 148
 P ingame.lt_player_hud.tooltip.art.icon | color: #ffffff7d;
@@ -457,9 +465,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff1c;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d67d;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d634;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d639;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d639;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d639;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d639;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d639;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d639;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d639;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 149
 P ingame.lt_player_hud.tooltip.art.icon | color: #ffffffb9;
@@ -477,9 +485,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff2a;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d6b9;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d64d;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d655;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d655;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d655;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d655;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d655;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d655;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d655;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 150
 P ingame.lt_player_hud.tooltip.art.icon | color: #ffffffe4;
@@ -497,9 +505,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff34;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d6e4;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d65f;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d668;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d668;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d668;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d668;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d668;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d668;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d668;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 151
 P ingame.lt_player_hud.tooltip.art.icon | color: #fffffffa;
@@ -517,9 +525,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff39;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d6fa;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d668;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d672;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d672;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d672;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d672;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d672;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d672;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d672;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 152
 P ingame.lt_player_hud.tooltip.art.icon | color: #ffffffff;
@@ -537,9 +545,9 @@ P ingame.lt_player_hud.tooltip.rule | y: 98px; color: #ffffff3b;
 P ingame.lt_player_hud.tooltip.text | y: 106px; width: 493px; height: 45px; color: #d6d6d6ff;
 P ingame.lt_player_hud.tooltip.key | color: #d6d6d66b;
 P ingame.lt_player_hud.tooltip.meta | visible: true; x: 100px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_clock | visible: true; x: 76px; y: 61px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 153
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -548,8 +556,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 154
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -558,8 +566,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 155
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -568,8 +576,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 156
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #fafafaff;
@@ -580,8 +588,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 157
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #eeeeeeff;
@@ -592,8 +600,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 158
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #e1e1e1ff;
@@ -604,8 +612,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 159
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #dadadaff;
@@ -616,8 +624,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 160
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #dfdfdfff;
@@ -628,8 +636,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 161
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #ebebebff;
@@ -640,8 +648,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 162
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #f7f7f7ff;
@@ -652,8 +660,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 163
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #fdfdfdff;
@@ -664,8 +672,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 164
 P ingame.lt_player_hud.skill1.icon | width: 74px; height: 74px; color: #ffffffff;
@@ -676,8 +684,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 165
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -686,8 +694,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 166
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -696,8 +704,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 167
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -706,8 +714,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 168
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -716,8 +724,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 169
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -726,8 +734,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 170
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -736,8 +744,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 171
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -746,8 +754,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 172
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -756,8 +764,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 173
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -766,8 +774,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 174
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -776,8 +784,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 175
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -786,8 +794,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 176
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -796,8 +804,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 177
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -806,8 +814,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 178
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -816,8 +824,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 179
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -826,8 +834,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 180
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -836,8 +844,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 181
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -846,8 +854,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 182
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -856,8 +864,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 183
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -866,8 +874,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 184
 P ingame.lt_player_hud.tooltip.meta_range | visible: true;
@@ -876,8 +884,8 @@ P ingame.lt_player_hud.tooltip.scroll_track | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: true;
 P ingame.lt_player_hud.tooltip.scroll_track | visible: false;
 P ingame.lt_player_hud.tooltip.scroll_thumb | visible: false;
-P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 61px; color: #d6d6d675;
-P ingame.lt_player_hud.tooltip.range | visible: false; x: 184.44px; y: 61px; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.meta_range | visible: false; x: 160.44px; y: 64px; source: "asset/lt_direct_control/ui/px_reach"; color: #d6d6d675;
+P ingame.lt_player_hud.tooltip.range | visible: false; x: 188.44px; y: 61px; color: #d6d6d675;
 # hovered=Some(1) chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0 722.0,759.0,529.0,167.0]
 ## frame 185
 P ingame.lt_player_hud.tooltip | visible: false;
@@ -1354,7 +1362,7 @@ V ingame.lt_state_plate false
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 397
 X ingame.lt_player_hud
-S ingame.lt_player_hud len=5976 fnv=c90abdf2a7dbe386
+S ingame.lt_player_hud len=6600 fnv=5bafb6e12e92ba95
 P ingame.lt_player_hud | y: 0px;
 P ingame.lt_player_hud.next | visible: true;
 P ingame.lt_player_hud.skill0 | visible: true;
@@ -1366,14 +1374,17 @@ P ingame.lt_player_hud.item2 | visible: true; x: 1082px; y: 14px;
 P ingame.lt_player_hud.item3 | visible: true; x: 1002px; y: 56px;
 P ingame.lt_player_hud.item4 | visible: false;
 P ingame.lt_player_hud.item5 | visible: false;
-P ingame.lt_player_hud.next | x: 1140px; y: 14px;
-P ingame.lt_player_hud.ready_tag | x: 1130px;
-P ingame.lt_player_hud.next.icon | visible: false;
 P ingame.lt_player_hud.purchase_coin | visible: false;
 P ingame.lt_player_hud.purchase_check | visible: false;
+P ingame.lt_player_hud.next.icon | visible: false;
+P ingame.lt_player_hud.next | x: 1135px; y: 14px;
+P ingame.lt_player_hud.second | visible: false; x: 1210px; y: 12px;
+P ingame.lt_player_hud.turret0 | visible: false; x: 1017px; y: -27px;
+P ingame.lt_player_hud.turret1 | visible: false; x: 1045px; y: -27px;
+P ingame.lt_player_hud.turret2 | visible: false; x: 1073px; y: -27px;
+P ingame.lt_player_hud.turret_step | visible: false; x: 1115px; y: -27px;
 P ingame.lt_player_hud.purchase_coin | color: #fdee00ff;
 P ingame.lt_player_hud.purchase_check | color: #fdee00ff;
-P ingame.lt_player_hud.ready_tag | visible: false;
 P ingame.lt_player_hud.skill0.icon | visible: true; source: "asset/base/aseprite_resources/UI_aseprite/skill_icon"; rect_tag: "hammerer_0";
 P ingame.lt_player_hud.skill0.png | visible: false;
 P ingame.lt_player_hud.skill0.icon | width: 74px; height: 74px; color: #ffffffff;
@@ -1394,7 +1405,7 @@ P ingame.lt_player_hud.item0.icon | color: #ffffffff;
 P ingame.lt_player_hud.item1.icon | color: #ffffffff;
 P ingame.lt_player_hud.item2.icon | color: #ffffffff;
 P ingame.lt_player_hud.item3.icon | color: #ffffffff;
-P ingame.lt_player_hud.next.icon | color: #ffffff8c;
+P ingame.lt_player_hud.next.icon | color: #ffffffff;
 P ingame.lt_player_hud.tooltip | visible: false;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 398
@@ -1518,7 +1529,7 @@ V ingame.lt_state_plate false
 ## frame 455
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 456
-S ingame.lt_player_hud len=5976 fnv=2e706d0a593b3208
+S ingame.lt_player_hud len=6600 fnv=c4d555da42af1344
 P ingame.lt_player_hud | y: 0px;
 P ingame.lt_player_hud.next | visible: false;
 P ingame.lt_player_hud.skill0 | visible: false;
@@ -1533,6 +1544,11 @@ P ingame.lt_player_hud.item5 | visible: false;
 P ingame.lt_player_hud.tooltip | visible: false;
 P ingame.lt_player_hud.purchase_coin | visible: false;
 P ingame.lt_player_hud.purchase_check | visible: false;
+P ingame.lt_player_hud.second | visible: false;
+P ingame.lt_player_hud.turret0 | visible: false;
+P ingame.lt_player_hud.turret1 | visible: false;
+P ingame.lt_player_hud.turret2 | visible: false;
+P ingame.lt_player_hud.turret_step | visible: false;
 # hovered=None chimes=0 shop_click=false bounds=[]
 ## frame 457
 # hovered=None chimes=0 shop_click=false bounds=[]
@@ -1553,12 +1569,15 @@ P ingame.lt_player_hud.item0 | visible: true; x: 1002px; y: 14px;
 P ingame.lt_player_hud.item1 | visible: true; x: 1042px; y: 14px;
 P ingame.lt_player_hud.item2 | visible: true; x: 1082px; y: 14px;
 P ingame.lt_player_hud.item3 | visible: true; x: 1002px; y: 56px;
-P ingame.lt_player_hud.next | x: 1140px; y: 14px;
-P ingame.lt_player_hud.ready_tag | x: 1130px;
 P ingame.lt_player_hud.next.icon | visible: false;
+P ingame.lt_player_hud.next | x: 1135px; y: 14px;
+P ingame.lt_player_hud.second | visible: false; x: 1210px; y: 12px;
+P ingame.lt_player_hud.turret0 | visible: false; x: 1017px; y: -27px;
+P ingame.lt_player_hud.turret1 | visible: false; x: 1045px; y: -27px;
+P ingame.lt_player_hud.turret2 | visible: false; x: 1073px; y: -27px;
+P ingame.lt_player_hud.turret_step | visible: false; x: 1115px; y: -27px;
 P ingame.lt_player_hud.purchase_coin | color: #fdee00ff;
 P ingame.lt_player_hud.purchase_check | color: #fdee00ff;
-P ingame.lt_player_hud.ready_tag | visible: false;
 P ingame.lt_player_hud.skill0.icon | visible: true; source: "asset/base/aseprite_resources/UI_aseprite/skill_icon"; rect_tag: "hammerer_0";
 P ingame.lt_player_hud.skill0.png | visible: false;
 P ingame.lt_player_hud.skill0.icon | width: 74px; height: 74px; color: #ffffffff;
@@ -1579,7 +1598,7 @@ P ingame.lt_player_hud.item0.icon | color: #ffffffff;
 P ingame.lt_player_hud.item1.icon | color: #ffffffff;
 P ingame.lt_player_hud.item2.icon | color: #ffffffff;
 P ingame.lt_player_hud.item3.icon | color: #ffffffff;
-P ingame.lt_player_hud.next.icon | color: #ffffff8c;
+P ingame.lt_player_hud.next.icon | color: #ffffffff;
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 463
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
@@ -1600,19 +1619,39 @@ P ingame.lt_player_hud.next.icon | color: #ffffff8c;
 ## frame 471
 # hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## frame 472
-# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1698.0,10.0,220.0,46.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
 ## frame 473
-P ingame.lt_player_hud | y: 1px;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,937.0,484.0,140.0 1698.0,10.0,220.0,46.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
 ## frame 474
-P ingame.lt_player_hud | y: 2px;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,938.0,484.0,140.0 1698.0,10.0,220.0,46.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
 ## frame 475
-P ingame.lt_player_hud | y: 5px;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,941.0,484.0,140.0 1698.0,10.0,220.0,46.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
 ## frame 476
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 477
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 478
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 479
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 480
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 481
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 482
+# hovered=None chimes=0 shop_click=false bounds=[720.0,936.0,484.0,140.0 1196.0,1044.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 483
+P ingame.lt_player_hud | y: 1px;
+# hovered=None chimes=0 shop_click=false bounds=[720.0,937.0,484.0,140.0 1196.0,1045.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 484
+P ingame.lt_player_hud | y: 2px;
+# hovered=None chimes=0 shop_click=false bounds=[720.0,938.0,484.0,140.0 1196.0,1046.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 485
+P ingame.lt_player_hud | y: 5px;
+# hovered=None chimes=0 shop_click=false bounds=[720.0,941.0,484.0,140.0 1196.0,1049.0,34.0,32.0 1698.0,10.0,220.0,46.0]
+## frame 486
 P ingame.lt_player_hud | y: 9px;
-# hovered=None chimes=0 shop_click=false bounds=[720.0,945.0,484.0,140.0 1698.0,10.0,220.0,46.0]
+# hovered=None chimes=0 shop_click=false bounds=[720.0,945.0,484.0,140.0 1196.0,1053.0,34.0,32.0 1698.0,10.0,220.0,46.0]
 ## refused 0
 # hovered=None chimes=0 shop_click=false bounds=[720.0,941.0,484.0,140.0 1698.0,10.0,220.0,46.0]
 ## refused 1

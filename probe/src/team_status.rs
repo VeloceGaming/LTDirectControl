@@ -588,9 +588,8 @@ impl TeamUi {
             let (need, team) = match (&self.teams, id) {
                 (Some((tid, need, teams)), Some(id)) if *tid == id => (
                     *need,
-                    teams
-                        .iter()
-                        .find(|(_, t)| crate::series::same_team(&name, t))
+                    crate::series::team_of(&name, teams.iter().map(|(_, t)| t.as_str()))
+                        .and_then(|t| teams.iter().find(|(_, n)| n == t))
                         .map(|(team, _)| *team),
                 ),
                 _ => (0, None),
@@ -730,12 +729,12 @@ mod tests {
             let g = geometry(count);
             assert_eq!(gold_x(g.side_width) + GOLD_W + GOLD_RIGHT, g.side_width);
         }
-        let fits = |text: &str, size: f32, width: usize| {
-            crate::hud_style::width(text, size) <= width as f32
+        let fits = |text: &str, width: usize| {
+            crate::pixel_font::width(text, crate::pixel_font::Set::ThinB) <= width as f32
         };
-        assert!(fits("12/12/12", 22., KDA.1));
-        assert!(fits("999", 21., CS.1));
-        assert!(fits("99999", 21., GOLD_W));
+        assert!(fits("12/12/12", KDA.1));
+        assert!(fits("999", CS.1));
+        assert!(fits("99999", GOLD_W));
         // Option 1 (the author): narrower than the round-6 design's 584.
         assert!(geometry(6).side_width < 584);
     }

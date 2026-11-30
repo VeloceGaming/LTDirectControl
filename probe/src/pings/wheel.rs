@@ -490,6 +490,9 @@ pub struct Pings {
     /// A driven window or a team strategy window was sent: ended when
     /// control is released.
     driving: bool,
+    /// The latest Take call's window from its ping (1.7.11-dev2: until 20 s
+    /// after a spawn within the gate): its rows stay up while they wait.
+    call_wait: Duration,
     /// The place at the open wheel's press point (its tooltip).
     place: Option<Place>,
     /// The armed preview's glyph this frame.
@@ -951,19 +954,36 @@ impl Client {
                 // below for a Defend and where the call is not built.
                 let take = rule.and_then(intent::PlanCall::take_pit);
                 if take.is_some_and(|k| crate::native_adapter::team_call::ping(n, k)) {
+                    // Prepare (1.7.11-dev2): a monster not up but due within
+                    // the gate; the call lasts until 20 s after its spawn
+                    // (places' tag: Morgard 0, Serpen 1; the call's k: Serpen
+                    // 0, Morgard 1).
+                    let early = take
+                        .and_then(|k| super::places::prepare_in(1 - k.min(1)))
+                        .map_or(0, |(ticks, tps)| {
+                            ticks as usize * super::SECOND / tps.max(1) as usize
+                        });
+                    let window = crate::native_adapter::team_call::WINDOW_TICKS as usize + early;
+                    o.pings.call_wait =
+                        Duration::from_millis((window * 1000 / super::SECOND) as u64);
                     self.logger.write(&format!(
-                        "PING n={n} call={} for {} s (the team's own call)",
+                        "PING n={n} call={} for {} s{} (the team's own call)",
                         rule.map_or("", intent::PlanCall::text),
-                        plan_call::WINDOW / super::SECOND
+                        window / super::SECOND,
+                        if early > 0 {
+                            format!(", prepare: spawns in {} s", early / super::SECOND)
+                        } else {
+                            String::new()
+                        }
                     ));
                     // Serpen before its first spawn: the team strategy's
                     // early rule may forbid it (refusal 2), so the ping
                     // allows it for the window (1.7.3-dev7), nothing more.
                     if take == Some(0) {
-                        let plan = plan_call::request(intent::PlanCall::SerpenEarly);
+                        let plan = plan_call::request_for(intent::PlanCall::SerpenEarly, window);
                         self.logger.write(&format!(
                             "PING n={n} plan=serpen_early for {} s request={plan}",
-                            plan_call::WINDOW / super::SECOND
+                            window / super::SECOND
                         ));
                     }
                     o.pings.driving = true;
@@ -1093,7 +1113,14 @@ impl Client {
                 .is_some_and(|l| l.reference.is_some() && l.reference == reference);
         match (reference, o.pings.stack.as_mut()) {
             (Some(_), Some(s)) if same_stack => s.since = now,
-            (Some(_), _) => o.pings.stack = Some(Stack::new(choice.glyph, now)),
+            (Some(r), _) => {
+                let mut stack = Stack::new(choice.glyph, now);
+                // A Take call's rows wait for the team for its whole window.
+                if matches!(r, Ref::Call(..)) {
+                    stack.wait = o.pings.call_wait;
+                }
+                o.pings.stack = Some(stack);
+            }
             // A ping nobody hears: the ping row only.
             (None, _) => o.pings.stack = Some(Stack::new(choice.glyph, now)),
         }

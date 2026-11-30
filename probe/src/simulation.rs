@@ -787,6 +787,9 @@ impl Simulation {
                     None => shop::Mode::Native("controlled champion object unknown"),
                 }
             };
+            // The game asks about a champion only in its base: watching the
+            // controlled one tells the HUD it is home in both modes.
+            shop::SHOP.watch(controlled.and_then(|id| native_adapter::native_player(sim, id)));
             shop::SHOP.set_vanilla_order(settings::option("shop_vanilla_order") == 1.);
             shop::SHOP.publish(mode, cat, live, |line| self.logger.write(line));
         }

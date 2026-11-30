@@ -8,18 +8,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "0"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "10"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "20.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "30"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "40"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "50"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "60%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "70"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "80"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "90%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "100%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "110%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "0"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "10"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "20.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "30"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "40"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "50"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "60%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "70"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "80"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "90%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "100%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "110%"
 ## 4
 = as before
 ## 5
@@ -33,18 +33,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "20.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 8
 = as before
 ## 9
@@ -56,18 +56,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "20.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -78,7 +78,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,202,10 1004 r=0 #ef6471ff
@@ -92,23 +92,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "870 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "870 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "870 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "870 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "870 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "20.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "870 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "870 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "870 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "870 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "870 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 11
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -116,18 +116,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "20.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -138,7 +138,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,201,10 1004 r=0 #ef6471ff
@@ -152,23 +152,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "867 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "867 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "867 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "867 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "867 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "20.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "867 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "867 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "867 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "867 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "867 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 12
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -176,18 +176,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "20.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -198,7 +198,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,200,10 1004 r=0 #ef6471ff
@@ -212,23 +212,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "864 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "864 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "864 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "864 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "864 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "20.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "864 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "864 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "864 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "864 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "864 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 13
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -236,18 +236,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "20.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -258,7 +258,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,200,10 1004 r=0 #ef6471ff
@@ -272,23 +272,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "861 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "861 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "861 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "861 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "861 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "20.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "861 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "861 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "861 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "861 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "861 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "20.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 14
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -296,18 +296,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -318,7 +318,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,199,10 1004 r=0 #ef6471ff
@@ -332,23 +332,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "858 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "858 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "858 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "858 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "858 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "858 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "858 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "858 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "858 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "858 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 15
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -356,18 +356,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -378,7 +378,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,198,10 1004 r=0 #ef6471ff
@@ -392,23 +392,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "855 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "855 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "855 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "855 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "855 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "855 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "855 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "855 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "855 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "855 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 16
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -416,18 +416,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -438,7 +438,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,198,10 1004 r=0 #ef6471ff
@@ -452,23 +452,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "852 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "852 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "852 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "852 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "852 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "852 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "852 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "852 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "852 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "852 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 17
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -476,18 +476,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -498,7 +498,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,197,10 1004 r=0 #ef6471ff
@@ -512,23 +512,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "849 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "849 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "849 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "849 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "849 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "849 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "849 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "849 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "849 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "849 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 18
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -536,18 +536,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -558,7 +558,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,196,10 1004 r=0 #ef6471ff
@@ -572,23 +572,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "846 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "846 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "846 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "846 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "846 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "846 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "846 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "846 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "846 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "846 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 19
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -596,18 +596,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -618,7 +618,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "1"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "1"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,196,10 1004 r=0 #ef6471ff
@@ -632,23 +632,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "843 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "843 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "843 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "843 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "843 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "843 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "843 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "843 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "843 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "843 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 20
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -656,18 +656,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "1"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "11"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "31"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "41"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "51"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "61%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "71"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "81"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "91%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "101%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "111%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -678,7 +678,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,195,10 1004 r=0 #ef6471ff
@@ -692,23 +692,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "840 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "840 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "840 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "840 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "840 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "1"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "11"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "31"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "41"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "51"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "61%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "71"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "81"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "91%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "101%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "111%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "840 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "840 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "840 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "840 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "840 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "1"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "11"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "31"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "41"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "51"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "61%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "71"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "81"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "91%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "101%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "111%"
 ## 21
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -716,18 +716,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -738,7 +738,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,194,10 1004 r=0 #ef6471ff
@@ -752,23 +752,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "837 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "837 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "837 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "837 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "837 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "837 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "837 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "837 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "837 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "837 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 22
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -776,18 +776,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -798,7 +798,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,193,10 1004 r=0 #ef6471ff
@@ -812,23 +812,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "834 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "834 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "834 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "834 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "834 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "834 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "834 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "834 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "834 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "834 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 23
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -836,18 +836,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -858,7 +858,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,193,10 1004 r=0 #ef6471ff
@@ -872,23 +872,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "831 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "831 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "831 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "831 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "831 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "831 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "831 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "831 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "831 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "831 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 24
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -896,18 +896,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -918,7 +918,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,192,10 1004 r=0 #ef6471ff
@@ -932,23 +932,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "828 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "828 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "828 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "828 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "828 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "828 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "828 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "828 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "828 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "828 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 25
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -956,18 +956,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -978,7 +978,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,191,10 1004 r=0 #ef6471ff
@@ -992,23 +992,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "825 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "825 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "825 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "825 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "825 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "825 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "825 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "825 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "825 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "825 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 26
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -1016,18 +1016,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -1038,7 +1038,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,191,10 1004 r=0 #ef6471ff
@@ -1052,23 +1052,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "822 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "822 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "822 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "822 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "822 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "822 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "822 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "822 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "822 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "822 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 27
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -1076,18 +1076,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "21.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -1098,7 +1098,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,190,10 1004 r=0 #ef6471ff
@@ -1112,23 +1112,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "819 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "819 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "819 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "819 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "819 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "21.50"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "819 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "819 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "819 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "819 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "819 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "21.50"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 28
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -1136,18 +1136,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "22.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "22.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -1158,7 +1158,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,189,10 1004 r=0 #ef6471ff
@@ -1172,23 +1172,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "816 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "816 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "816 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "816 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "816 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "22.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "816 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "816 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "816 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "816 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "816 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "22.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 29
 R 512,982,200,92 999 r=0 #0b0a098c
 R 508,986,208,84 999 r=0 #0b0a098c
@@ -1196,18 +1196,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "2"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "12"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "22.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "32"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "42"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "52"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "62%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "72"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "82"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "92%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "102%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "112%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "22.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 R 18,54,264,126 999 r=0 #0b0a098c
 R 14,58,272,118 999 r=0 #0b0a098c
 R 13,48,266,130 1000 r=0 #eeececff
@@ -1218,7 +1218,7 @@ R 18,93,66,66 1003 r=0 #ef6471ff
 R 20,95,62,62 1004 r=0 #0b0a09ff
 R 16,56,24,24 1003 r=0 #0b0a09ff
 R 18,58,20,20 1004 r=0 #b565ffff
-T 18,58,20,20 1007 numeric 16 #ffffffff CC "2"
+T 18,58,20,20 1007 pixel_badge 12 #ffffffff CC "2"
 R 40,56,236,24 1003 r=0 #0b0a09ff
 R 42,58,232,20 1003 r=0 #5a1410ff
 R 42,58,189,10 1004 r=0 #ef6471ff
@@ -1232,23 +1232,23 @@ R 180,58,2,13 1004 r=0 #0b0a09bf
 R 203,58,2,13 1004 r=0 #0b0a09bf
 R 227,58,2,13 1004 r=0 #0b0a09bf
 R 250,58,2,13 1004 r=0 #0b0a09bf
-T 41,58,232,20 1005 numeric 13 #000000ff CC "813 / 1000"
-T 43,58,232,20 1005 numeric 13 #000000ff CC "813 / 1000"
-T 42,57,232,20 1005 numeric 13 #000000ff CC "813 / 1000"
-T 42,59,232,20 1005 numeric 13 #000000ff CC "813 / 1000"
-T 42,58,232,20 1005 numeric 13 #ffffffff CC "813 / 1000"
-T 115,84,37,18 1004 numeric 15 #eeececff LC "2"
-T 177,84,37,18 1004 numeric 15 #eeececff LC "12"
-T 239,84,37,18 1004 numeric 15 #eeececff LC "22.00"
-T 115,105,37,18 1004 numeric 15 #eeececff LC "32"
-T 177,105,37,18 1004 numeric 15 #eeececff LC "42"
-T 239,105,37,18 1004 numeric 15 #eeececff LC "52"
-T 115,126,37,18 1004 numeric 15 #eeececff LC "62%"
-T 177,126,37,18 1004 numeric 15 #eeececff LC "72"
-T 239,126,37,18 1004 numeric 15 #eeececff LC "82"
-T 115,147,37,18 1004 numeric 15 #eeececff LC "92%"
-T 177,147,37,18 1004 numeric 15 #eeececff LC "102%"
-T 239,147,37,18 1004 numeric 15 #eeececff LC "112%"
+T 41,58,232,20 1005 pixel_s 12 #000000ff CC "813 / 1000"
+T 43,58,232,20 1005 pixel_s 12 #000000ff CC "813 / 1000"
+T 42,57,232,20 1005 pixel_s 12 #000000ff CC "813 / 1000"
+T 42,59,232,20 1005 pixel_s 12 #000000ff CC "813 / 1000"
+T 42,58,232,20 1005 pixel_s 12 #ffffffff CC "813 / 1000"
+T 115,84,37,18 1004 pixel_m_thin 14 #eeececff LC "2"
+T 177,84,37,18 1004 pixel_m_thin 14 #eeececff LC "12"
+T 239,84,37,18 1004 pixel_m_thin 14 #eeececff LC "22.00"
+T 115,105,37,18 1004 pixel_m_thin 14 #eeececff LC "32"
+T 177,105,37,18 1004 pixel_m_thin 14 #eeececff LC "42"
+T 239,105,37,18 1004 pixel_m_thin 14 #eeececff LC "52"
+T 115,126,37,18 1004 pixel_m_thin 14 #eeececff LC "62%"
+T 177,126,37,18 1004 pixel_m_thin 14 #eeececff LC "72"
+T 239,126,37,18 1004 pixel_m_thin 14 #eeececff LC "82"
+T 115,147,37,18 1004 pixel_m_thin 14 #eeececff LC "92%"
+T 177,147,37,18 1004 pixel_m_thin 14 #eeececff LC "102%"
+T 239,147,37,18 1004 pixel_m_thin 14 #eeececff LC "112%"
 ## 30
 ## 31
 ## 32
@@ -1289,18 +1289,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "5"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "15"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "24.50"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "35"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "45"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "55"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "65%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "75"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "85"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "95%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "105%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "115%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "5"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "15"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "24.50"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "35"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "45"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "55"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "65%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "75"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "85"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "95%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "105%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "115%"
 ## 64
 = as before
 ## 65
@@ -1320,18 +1320,18 @@ R 507,976,202,96 1000 r=0 #eeececff
 R 502,981,212,86 1000 r=0 #eeececff
 R 508,978,200,92 1001 r=0 #1c1a18ff
 R 504,982,208,84 1001 r=0 #1c1a18ff
-T 534,983,42,18 1004 numeric 15 #eeececff LC "5"
-T 601,983,42,18 1004 numeric 15 #eeececff LC "15"
-T 668,983,42,18 1004 numeric 15 #eeececff LC "25.00"
-T 534,1004,42,18 1004 numeric 15 #eeececff LC "35"
-T 601,1004,42,18 1004 numeric 15 #eeececff LC "45"
-T 668,1004,42,18 1004 numeric 15 #eeececff LC "55"
-T 534,1025,42,18 1004 numeric 15 #eeececff LC "65%"
-T 601,1025,42,18 1004 numeric 15 #eeececff LC "75"
-T 668,1025,42,18 1004 numeric 15 #eeececff LC "85"
-T 534,1046,42,18 1004 numeric 15 #eeececff LC "95%"
-T 601,1046,42,18 1004 numeric 15 #eeececff LC "105%"
-T 668,1046,42,18 1004 numeric 15 #eeececff LC "115%"
+T 534,983,42,18 1004 pixel_m_thin 14 #eeececff LC "5"
+T 601,983,42,18 1004 pixel_m_thin 14 #eeececff LC "15"
+T 668,983,42,18 1004 pixel_m_thin 14 #eeececff LC "25.00"
+T 534,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "35"
+T 601,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "45"
+T 668,1004,42,18 1004 pixel_m_thin 14 #eeececff LC "55"
+T 534,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "65%"
+T 601,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "75"
+T 668,1025,42,18 1004 pixel_m_thin 14 #eeececff LC "85"
+T 534,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "95%"
+T 601,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "105%"
+T 668,1046,42,18 1004 pixel_m_thin 14 #eeececff LC "115%"
 ## 71
 = as before
 ## 72

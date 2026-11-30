@@ -19,6 +19,8 @@ pub struct OwnSelection {
     pub athletes: BTreeSet<usize>,
     pub match_key: Option<MatchKey>,
     players: BTreeMap<usize, PlayerIdentity>,
+    /// Athletes of this match outside `athletes` whose contract was read.
+    checked: BTreeSet<usize>,
 }
 
 impl OwnSelection {
@@ -39,6 +41,7 @@ impl OwnSelection {
         }
         self.match_key = Some(key);
         self.players.clear();
+        self.checked.clear();
         true
     }
     pub fn register(&mut self, key: MatchKey, player: PlayerIdentity) {
@@ -74,6 +77,28 @@ impl OwnSelection {
             return false;
         }
         true
+    }
+    /// This match's athletes that are neither known as yours nor checked yet:
+    /// someone signed after your team was found (a kept team is only checked
+    /// for departures).
+    pub fn unchecked_athletes(&self) -> Vec<usize> {
+        if self.own_team.is_none() {
+            return Vec::new();
+        }
+        let found: BTreeSet<usize> = self
+            .players
+            .values()
+            .map(|p| p.athlete)
+            .filter(|a| !self.athletes.contains(a) && !self.checked.contains(a))
+            .collect();
+        found.into_iter().collect()
+    }
+    /// The contract read for an athlete from `unchecked_athletes`.
+    pub fn learn(&mut self, athlete: usize, yours: bool) {
+        self.checked.insert(athlete);
+        if yours {
+            self.athletes.insert(athlete);
+        }
     }
     pub fn own_players(&self) -> Vec<PlayerIdentity> {
         (0..5)
@@ -374,6 +399,37 @@ mod tests {
             },
         );
         assert!(selection.selected().is_none());
+    }
+    #[test]
+    fn a_match_athlete_signed_after_the_team_was_found_is_checked_once_and_added() {
+        let mut s = OwnSelection::default();
+        let key = (1, 33, 1);
+        let player = |player, athlete, lane, side| PlayerIdentity {
+            player,
+            athlete,
+            lane,
+            side,
+            champion: String::new(),
+        };
+        // Nothing to check before your team is known.
+        s.begin(key);
+        s.register(key, player(1, 9, 1, 0));
+        assert!(s.unchecked_athletes().is_empty());
+        assert!(s.resolve_owner(4, "team".into(), [1].into()));
+        s.register(key, player(0, 1, 0, 0));
+        s.register(key, player(6, 50, 1, 1));
+        s.choose_prepared(key, 1);
+        assert_eq!(s.unchecked_athletes(), vec![9, 50]);
+        s.learn(9, true);
+        s.learn(50, false);
+        assert!(s.unchecked_athletes().is_empty());
+        assert!(s.choose_prepared(key, 1));
+        assert_eq!(s.selected().map(|p| p.athlete), Some(9));
+        // A new match checks its own athletes again.
+        s.match_key = None;
+        s.begin((1, 33, 2));
+        s.register((1, 33, 2), player(6, 50, 1, 1));
+        assert_eq!(s.unchecked_athletes(), vec![50]);
     }
     #[test]
     fn contract_ownership_uses_team_id_and_rejects_free_agents() {

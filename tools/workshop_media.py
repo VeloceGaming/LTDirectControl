@@ -10,7 +10,8 @@
    research/workshop-frames/.
 3. Writes local/release/workshop-<version>-media/ (neither is in git):
    1-main-panel.gif, 2-start-panel.gif, 3-my-stats.png, 3-target-stats.png,
-   3-stats-side-by-side.png, 4-button-row.gif, 5-spectating-deck.gif.
+   3-stats-side-by-side.png, 4-button-row.gif, 5-spectating-deck.gif,
+   6-purchase-progress.gif (1.7.11).
 
 The background is transparent. A GIF pixel is either see-through or solid,
 so half-transparent pixels (shadows, text edges) are blended onto Steam's
@@ -95,7 +96,7 @@ def main():
     args = ap.parse_args()
     if not args.no_preview:
         subprocess.run(['node', str(ROOT / 'tools/hud_preview.cjs')], check=True, cwd=ROOT)
-    counts = {w: frame_count(w) for w in ['hud', 'session', 'stats', 'row_workshop']}
+    counts = {w: frame_count(w) for w in ['hud', 'session', 'stats', 'row_workshop', 'column']}
     for window, n in counts.items():
         render(window, n - 1)
     out = ROOT / 'local/release' / f'workshop-{args.version}-media'
@@ -119,6 +120,18 @@ def main():
     # 5. The spectating deck in the game's row while the AI plays.
     gif(out, '5-spectating-deck.gif', seq('session', (424, 1016, 584, 1080),
                                           [(138, 157, 1, 33), (147, 157, 1, 33), (157, 157, 1, 1500)]))
+    # 6. The purchase column (`preview_column`): saving, then the gold covers
+    # two steps and the side panel unfolds, then dead with the turret up. The
+    # shop button's tooltip (above the island's top, y 937) is left out.
+    col = (712, 880, 1320, 1080)
+    frames = []
+    for first, last, hold, top in [(0, 14, 1400, 0), (15, 29, 2400, 930 - col[1]), (90, 104, 2400, 0)]:
+        for i in range(first, last + 1):
+            im = frame('column', i, col)
+            im.paste((0, 0, 0, 0), (0, 0, im.width, top))
+            frames.append((im, hold if i == last else 30))
+    t = tight([im for im, _ in frames])
+    gif(out, '6-purchase-progress.gif', [(im.crop(t), ms) for im, ms in frames])
     # 3. The stats panels: stills (PNG keeps true transparency), and both
     # side by side, bottoms aligned.
     im = Image.open(FRAMES / 'stats-0020.png').convert('RGBA')

@@ -17,7 +17,8 @@
 //! Nothing is written into game memory and no game function is called that
 //! the game would not call itself. A call not run is one the game would
 //! have made; only its refusal record stays unwritten. Everything a commit
-//! writes is the game's own code. Built only where this version's table is
+//! writes is the game's own code. (1.7.11-dev2's call of the play record
+//! writer, "prepare", was removed in dev3.) Built only where this version's table is
 //! `Some` (0.7.1, 0.7.2); elsewhere nothing is patched.
 //!
 //! Threads. AGENTS.md has a hook turn away anything that is not the
@@ -225,13 +226,31 @@ pub(super) fn step(s: &Step, out: &mut Vec<String>) {
             let Some((side, _)) = call::controlled_brain() else {
                 return;
             };
-            let memo = Memo::new(w, side, s.tick);
+            // Before a spawn: the window lasts until 20 s after a spawn
+            // within the gate (`pings::places`, by its tag: Morgard 0, Serpen 1).
+            let spawn_in = prepare_in(w.k).unwrap_or(0);
+            let memo = Memo::new(w, side, s.tick, spawn_in);
             out.push(memo.start_line());
             *state = Some(memo);
         }
-        if let Some(memo) = state.as_ref() {
+        if let Some(memo) = state.as_mut() {
             if w.side.is_none() {
                 tc::set_side(raw, w, memo.side);
+            }
+            // The team already plays the pinged monster (1.7.11-dev3): a
+            // brain on the pinged side holds it as its objective, or the
+            // team's play record for it is live (1.7.11-dev4). Body 2, and
+            // so the commit, is not run while a play runs. Each brain's view
+            // is logged once per window.
+            if !w.committed && s.brain != 0 {
+                let v = unsafe { view(s, w.k) };
+                if let Some(line) = memo.view_line(v, s.tick) {
+                    out.push(line);
+                }
+                if s.side == memo.side && v.plays(w.k) {
+                    tc::mark_committed(w.serial);
+                    out.push(memo.already(s.index, v.objective.1, s.tick));
+                }
             }
         }
     });
@@ -304,9 +323,10 @@ unsafe fn report(plan: usize, index: u8, w: tc::Window, committed: bool, own: Ow
                 return Some(memo.committed(index, own, tick));
             }
             // A refusal the direct hunt gave in this window (not an older
-            // record): the ping's rows read declined at once (1.7.3-dev7);
-            // a later commit still turns them to accepted.
-            if answered >= memo.start {
+            // record) that does not clear by itself: the ping's rows read
+            // declined at once; a later commit still turns them to accepted
+            // (1.7.11-dev2; 1.7.3-dev7 declined on any refusal).
+            if answered >= memo.start && tc::final_refusal(why.0) {
                 tc::set_answer(w.serial, tc::Answer::Refused);
             }
             memo.refused(index, why, own, tick)
@@ -316,6 +336,25 @@ unsafe fn report(plan: usize, index: u8, w: tc::Window, committed: bool, own: Ow
     if let (Some(line), Some(shared)) = (line, SHARED.get()) {
         shared.logger.write(&line);
     }
+}
+/// One brain's view of the team's play for monster `k` (1.7.11-dev4).
+unsafe fn view(s: &Step, k: u8) -> tc::View {
+    let byte = |offset: usize| std::ptr::read_unaligned((s.brain + offset) as *const u8);
+    let record_none = TEAM_CALL.map_or(2, |t| {
+        byte(SIGNAL_TEAM_PLAN + t.record_none + usize::from(k.min(1)) * t.record_stride)
+    });
+    tc::View {
+        side: s.side,
+        index: s.index,
+        objective: (byte(SIGNAL_OBJECTIVE), byte(SIGNAL_OBJECTIVE + 1)),
+        record_none,
+        plan: word(s.brain, SIGNAL_BIG_PLAN),
+    }
+}
+/// The ticks until monster `k` (Serpen 0, Morgard 1) spawns, when it is not
+/// up and spawns within the gate; None when up or further away.
+fn prepare_in(k: u8) -> Option<u64> {
+    crate::pings::places::prepare_in(1 - k.min(1)).map(|(ticks, _)| ticks)
 }
 fn note(change: impl FnOnce(&mut Own)) {
     let _ = INNER.try_with(|c| {

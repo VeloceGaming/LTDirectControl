@@ -115,6 +115,9 @@ pub const NODES: [&str; 12] = [
 ];
 
 pub struct Stack {
+    /// While any row waits, the stack lasts at least this long from
+    /// [`Stack::since`] (1.7.11-dev2: a Take's window, so its answer shows).
+    pub wait: Duration,
     pub glyph: Glyph,
     /// The ping's clock (a repeat starts it again).
     pub since: Instant,
@@ -125,6 +128,7 @@ impl Stack {
         Self {
             glyph,
             since,
+            wait: Duration::ZERO,
             rows: [Row::default(); 5],
         }
     }
@@ -149,6 +153,30 @@ impl Stack {
             .iter()
             .filter_map(Row::end)
             .fold(self.since + LIFE, Instant::max)
+            .max(
+                if self.rows.iter().any(|r| r.status == Some(Status::Pending)) {
+                    self.since + self.wait
+                } else {
+                    self.since
+                },
+            )
+    }
+    /// The ping row's countdown left, 1 to 0: over the pin's life, or over
+    /// the call's wait when longer (1.7.11-dev4: a Take call's window), and
+    /// then stopped at the team's first answer.
+    fn countdown(&self, now: Instant) -> f32 {
+        let span = LIFE.max(self.wait);
+        let answered = (!self.wait.is_zero())
+            .then(|| {
+                self.rows
+                    .iter()
+                    .filter(|r| r.status.is_some_and(|s| s != Status::Pending))
+                    .filter_map(|r| r.changed)
+                    .min()
+            })
+            .flatten();
+        let at = answered.map_or(now, |t| t.min(now));
+        1. - ratio(at.saturating_duration_since(self.since), span)
     }
     /// The stack has ended (nothing more to draw).
     pub fn ended(&self, now: Instant) -> bool {
@@ -209,8 +237,7 @@ impl Stack {
             out[1] = portrait(list, (blocks_at, mid - FACE_FRAME.1 / 2.), faces.0, a);
             blocks_at += FACE_FRAME.0 + 4.;
         }
-        let left = 1. - ratio(now.saturating_duration_since(self.since), LIFE);
-        let lit = (left * BLOCKS as f32).ceil() as usize;
+        let lit = (self.countdown(now) * BLOCKS as f32).ceil() as usize;
         for b in 0..BLOCKS {
             let color = if b < lit { self.glyph.color() } else { SPENT };
             list.rect(
@@ -400,6 +427,40 @@ mod tests {
         assert_eq!(
             s.heads(t + Duration::from_secs(2) + ANSWER_SHOWN + FADE)[2],
             None
+        );
+    }
+    #[test]
+    fn a_take_calls_waiting_rows_stay_for_its_window_and_its_answer_shows() {
+        let t = Instant::now();
+        let mut s = Stack::new(Glyph::Take, t);
+        s.wait = Duration::from_secs(30);
+        s.update([Some(Status::Pending), None, None, None, None], t);
+        assert!(!s.ended(t + Duration::from_secs(29)), "waiting holds");
+        assert!(s.ended(t + Duration::from_secs(30) + FADE));
+        // Answered at 25 s: the answer holds from then, not the wait.
+        let at = t + Duration::from_secs(25);
+        s.update([Some(Status::Accepted), None, None, None, None], at);
+        assert!(!s.ended(at + HOLD));
+        assert!(s.ended(at + HOLD + FADE));
+    }
+    #[test]
+    fn a_take_calls_countdown_runs_over_its_window_and_stops_at_the_answer() {
+        let t = Instant::now();
+        let mut s = Stack::new(Glyph::Take, t);
+        assert!(
+            (s.countdown(t + LIFE / 2) - 0.5).abs() < 0.01,
+            "a pin's life"
+        );
+        s.wait = Duration::from_secs(10);
+        s.update([None, Some(Status::Pending), None, None, None], t);
+        assert!((s.countdown(t + Duration::from_secs(5)) - 0.5).abs() < 0.01);
+        s.update(
+            [None, Some(Status::Accepted), None, None, None],
+            t + Duration::from_secs(2),
+        );
+        assert!(
+            (s.countdown(t + Duration::from_secs(9)) - 0.8).abs() < 0.01,
+            "stopped"
         );
     }
     #[test]

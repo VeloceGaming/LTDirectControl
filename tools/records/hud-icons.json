@@ -1,0 +1,20 @@
+{
+  "files": {
+    "ui/px_fights.png": "27baaacfb613ea232683c200deef7ff033b439180321d92f29bb2fb2f6ec3d3f",
+    "ui/px_farm.png": "50b7dc8caab5b41d6c91d4675505496666a8536f65658d71dbe548baf6640061",
+    "ui/px_rating.png": "082f04193bdb8a5a8b478720c0ea95da3078101d2958bea5af7b2a6af4c4aa30",
+    "ui/px_rating_shadow.png": "a9316b17e7365a767bb6d9084aa48c7d0a5d9ebfba815545a1f1a1542f953412",
+    "ui/px_cheat.png": "42afb532eff648d928d0fdcf9776dc061a14d09bbf7800947490125308a6a26f",
+    "ui/px_recharge.png": "16f07590ae4f9ff668239f32d3fd9fc54f019ca909056623b635e852b0de7916",
+    "ui/px_reach.png": "af9745c88f34378c8776f14ffad4722bbe94b300e846849c472083760ffe2fc4",
+    "ui/px_lock.png": "9c100f9186c57b2962df19447a0d16f513c6d2d78080b6a45818bb476251d1e9",
+    "ui/px_coin_token.png": "c530c7a87e1e9d2c3c7a21e24934699cf28ffe40730e8fc90529531cece97167",
+    "ui/px_coin_need.png": "1e61928734c79a33727fcb169eda34d929ade59ffe4d89918c588c2c3438ddab",
+    "ui/px_next_order.png": "3c3a500cf03b6bc996d035b328f60b25d32578d06f0db8449c140e2b7b454afc",
+    "ui/px_wait.png": "90235b9951ba568432399b550c002f06eae856a8e836cb3f41a300088f4d39ab",
+    "ui/px_bypass.png": "2800ac3cb6c36531de249dad4d0687c6b114b065162138dfd7482204db154eea",
+    "ui/px_progress_lock.png": "41d796a608ae759ff86d2f74f1bbbfb8fa7a2cf9a88f526c846311518cf244c6",
+    "ui/px_pin_loose.png": "8235fdfe0b9f1bffba5cb4263a68451031d3734509b332de3665a584d6c2083c",
+    "ui/px_pin_set.png": "859d5b9cf5eeae2bc177fe069ac9fc2e17ada3a72be30a4c096a14ad64d02216"
+  }
+}

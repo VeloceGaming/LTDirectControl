@@ -9,7 +9,7 @@
 use crate::native_timing::MatchKey;
 use std::{
     sync::{
-        atomic::{AtomicBool, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
         Arc, Mutex,
     },
     time::{Duration, Instant},
@@ -700,12 +700,25 @@ fn push_missing(
 /// Fields 2-3 mirror `State::player` and "holding anyone", so the buyer
 /// hooks (called for every player of every running simulation) turn others
 /// away without the lock. Lock-free answers are counted in `perf`.
+/// Fields 4-5 (1.7.11-dev7): the controlled champion's native object while
+/// the game shops for it (Manual shopping off), and when the game last asked
+/// about it (ms of `asked_ms`): it asks only in base, so the HUD knows the
+/// champion is home in both modes.
 pub struct Shop(
     Mutex<State>,
     Mutex<Option<(MatchKey, Arc<Vec<Item>>)>>,
     AtomicUsize,
     AtomicBool,
+    AtomicUsize,
+    AtomicU64,
 );
+/// Milliseconds since the first call: a lock-free timestamp.
+fn asked_ms() -> u64 {
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_millis() as u64 + 1
+}
+/// How long after the game's last question the champion counts as home.
+const HOME_MS: u64 = 400;
 pub static SHOP: Shop = Shop::new();
 
 impl Default for Shop {
@@ -755,7 +768,23 @@ impl Shop {
             Mutex::new(None),
             AtomicUsize::new(0),
             AtomicBool::new(false),
+            AtomicUsize::new(0),
+            AtomicU64::new(0),
         )
+    }
+    /// The controlled champion's native object (0 or None: nobody), so the
+    /// game's questions about it mark it home with Manual shopping off too.
+    pub fn watch(&self, player: Option<usize>) {
+        let player = player.unwrap_or(0);
+        if self.4.load(Ordering::Relaxed) != player {
+            self.4.store(player, Ordering::Relaxed);
+            self.5.store(0, Ordering::Relaxed);
+        }
+    }
+    /// The game asked about the watched champion lately (it is home).
+    fn watched_home(&self) -> bool {
+        let at = self.5.load(Ordering::Relaxed);
+        at != 0 && asked_ms().saturating_sub(at) < HOME_MS
     }
     /// Written only on change: hooks on other threads read these constantly.
     fn mirror(&self, s: &State) {
@@ -904,10 +933,11 @@ impl Shop {
     }
     /// The controlled champion stands in its base (the buyer asked lately).
     pub fn in_base(&self) -> bool {
-        self.0.lock().is_ok_and(|s| {
-            s.asked
-                .is_some_and(|t| t.elapsed() < Duration::from_millis(400))
-        })
+        self.watched_home()
+            || self.0.lock().is_ok_and(|s| {
+                s.asked
+                    .is_some_and(|t| t.elapsed() < Duration::from_millis(HOME_MS))
+            })
     }
     /// Shop window data; None until the catalogue is known this match.
     /// Whether the manual shop queue (what `view().filter(|v| v.manual)`
@@ -933,9 +963,9 @@ impl Shop {
             orders: s.queue.clone(),
             manual: s.player != 0,
             planned: s.plan_ready,
-            in_base: s
-                .asked
-                .is_some_and(|t| t.elapsed() < Duration::from_millis(400)),
+            in_base: self.watched_home()
+                || s.asked
+                    .is_some_and(|t| t.elapsed() < Duration::from_millis(HOME_MS)),
             cat,
         })
     }
@@ -1081,6 +1111,9 @@ impl Shop {
         if !self.3.load(Ordering::Acquire)
             && (player == 0 || self.2.load(Ordering::Acquire) != player)
         {
+            if player != 0 && self.4.load(Ordering::Relaxed) == player {
+                self.5.store(asked_ms(), Ordering::Relaxed);
+            }
             crate::perf::hook(crate::perf::Hook::ShopFast);
             return Answer::Native;
         }

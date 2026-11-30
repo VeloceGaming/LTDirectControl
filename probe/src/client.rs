@@ -310,7 +310,6 @@ impl Client {
         acquisition::refresh(ctx, self.timing.generation());
         self.ensure_available_role(keys);
         self.choose_prepared_athlete(keys);
-        cheats::note_cursor(keys.cursor);
         let pull = (keys.home_insert && battlefield)
             .then(|| {
                 let frame = self.camera.frame().filter(|f| f.valid())?;
@@ -526,10 +525,10 @@ impl Client {
                 ctx.draw_text(
                     "UI",
                     &text,
-                    "asset/lt_direct_control/font/numeric",
+                    crate::pixel_font::Set::L.asset(),
                     (1702. + offset, 56. + offset, 200., 36.),
                     z,
-                    28.,
+                    crate::pixel_font::Set::L.size(),
                     color,
                     mod_api_stable::TextAlignXV1::Right,
                     mod_api_stable::TextAlignYV1::Center,
@@ -545,16 +544,6 @@ impl Client {
             )
         {
             crate::live_rating::draw(ctx, self.movement.hud_identity());
-        }
-        // The cooldown cheat changes the real match: its glyph is always
-        // shown while it is on, the value in a tooltip on hover.
-        if let Some(cheat) = cheats::shown().filter(|_| {
-            matches!(
-                self.timing.ui_phase(),
-                Some(native_timing::Phase::Running | native_timing::Phase::Paused)
-            )
-        }) {
-            cheats::draw(ctx, cheat);
         }
         // The practice tool changes the real match too: its tag, and the
         // readout of your last shots (English only, like the test tag).
@@ -733,7 +722,12 @@ impl Client {
     }
     /// Recover only after the initial roster is complete; never silently auto-play a different role.
     fn ensure_available_role(&self, keys: platform_input::Keys) {
-        if self.movement.selected().is_some() || !self.timing.roster_ready() {
+        // Also wait for the contracts of newly seen athletes (`learn_lineup`):
+        // your chosen role may be a new signing.
+        if self.movement.selected().is_some()
+            || !self.timing.roster_ready()
+            || self.movement.lineup_pending()
+        {
             return;
         }
         if !matches!(
@@ -885,6 +879,8 @@ impl Client {
             );
             drop(t);
             let t = perf::time(perf::Section::Hud);
+            // The turret and the side panel hold still while paused.
+            observations.hud_ui.paused = self.timing.phase() == Some(native_timing::Phase::Paused);
             observations.hud_ui.apply(
                 ctx,
                 controls,
@@ -1431,6 +1427,7 @@ pub(crate) fn write_recall_progress(
     recalling: bool,
     shown: bool,
 ) {
+    hud_ui.recalling = recalling && shown;
     let a2 = hud_motion_pass::a2_recall_progress(&mut hud_ui.pass, recalling, shown);
     hud_ui.write_recall(ctx, a2);
 }

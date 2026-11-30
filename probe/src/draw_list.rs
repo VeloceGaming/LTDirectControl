@@ -29,12 +29,15 @@ pub type Rect = (f32, f32, f32, f32);
 pub enum Font {
     Numeric,
     Medium,
+    /// The HUD's pixel digits (1.7.11-dev9, `pixel_font`).
+    Pixel(crate::pixel_font::Set),
 }
 impl Font {
     pub fn asset(self) -> &'static str {
         match self {
             Font::Numeric => "asset/lt_direct_control/font/numeric",
             Font::Medium => "asset/lt_direct_control/font/medium",
+            Font::Pixel(set) => set.asset(),
         }
     }
 }
@@ -75,6 +78,14 @@ impl TextStyle {
         Self {
             font: Font::Numeric,
             size,
+            align: (align_x, Align::Center),
+        }
+    }
+    /// Pixel digits at their set's own size, vertically centred.
+    pub const fn pixel(set: crate::pixel_font::Set, align_x: Align) -> Self {
+        Self {
+            font: Font::Pixel(set),
+            size: set.size(),
             align: (align_x, Align::Center),
         }
     }

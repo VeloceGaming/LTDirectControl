@@ -148,6 +148,8 @@ struct HudFrame {
     cursor: Option<(f32, f32)>,
     pressed: bool,
     recalling: bool,
+    /// The cooldown cheat is on (the island's cheat tab).
+    cheat: bool,
     /// Settings › Background colour (None: the default).
     background: Option<u32>,
     /// The mod's language (None: English).
@@ -210,6 +212,7 @@ fn hud_frames() -> Vec<HudFrame> {
         cursor: None,
         pressed: false,
         recalling: false,
+        cheat: false,
         background: None,
         language: None,
         step_ms: 17,
@@ -375,6 +378,13 @@ fn hud_frames() -> Vec<HudFrame> {
     for _ in 0..10 {
         frames.push(playing.clone());
     }
+    // The cooldown cheat is on: the cheat tab (1.7.11-dev6).
+    for _ in 0..10 {
+        frames.push(HudFrame {
+            cheat: true,
+            ..playing.clone()
+        });
+    }
     // Control returns to the AI for good; the HUD closes.
     for _ in 0..5 {
         frames.push(rest.clone());
@@ -407,6 +417,8 @@ impl HudRig {
         let chimes = crate::ui_sound::READY_CALLS.with(|n| n.get());
         crate::ui_theme::TEST_BACKGROUND.with(|b| b.set(f.background));
         crate::lang::set_for_test(f.language);
+        crate::cheats::set_for_test(f.cheat.then_some((50., true)));
+        self.ui.paused = f.phase == Some(Phase::Paused);
         let (hovered, bounds, shop_click) = fake_ui::frame(|ctx| {
             crate::ui_theme::refresh(ctx, player_hud::PATH);
             self.ui.apply(
@@ -460,6 +472,10 @@ impl HudRig {
 /// state plate, the strip's blocked rectangles and the hovered skill.
 #[test]
 fn hud_strip_and_state_plate_writes_match_1_5_3() {
+    // With the shop empty: the purchase column shows its plain tile (the
+    // column's situations are the "column" preview scene).
+    let _shop = shop_scene();
+    crate::shop::SHOP.reset_session();
     fake_ui::reset();
     test_clock::stop();
     let mut rig = HudRig::new();
@@ -952,6 +968,7 @@ fn preview_settings() {
 #[ignore = "HUD preview scene: tools/hud_preview.cjs"]
 fn preview_shop() {
     use crate::shop::{Live, Mode};
+    let _shop = shop_scene();
     // No settings window over the shop (another scene may have left one).
     crate::ui_state::SETTINGS_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
     fake_ui::reset();
@@ -1057,6 +1074,149 @@ fn preview_shop() {
     test_clock::release();
     crate::shop::SHOP.reset_session();
     export_only("shop", &out, &draws);
+}
+/// The scenes that publish to the one global shop (`shop::SHOP`) run one at
+/// a time, and the HUD test runs with it empty.
+static SHOP_SCENE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+fn shop_scene() -> std::sync::MutexGuard<'static, ()> {
+    SHOP_SCENE.lock().unwrap_or_else(|e| e.into_inner())
+}
+/// The purchase column (preview only, 1.7.11-dev7): the vanilla catalogue,
+/// automatic shopping (the game's build list), 15 frames per situation:
+/// saving (0-14), ready (15-29), the last step (30-44), recalling with the
+/// turret (45-59), blocked (60-74), a one-step order (75-89), dead
+/// with the turret (90-104). From ready to recalling the cursor is on the shop button: the side panel is out.
+#[test]
+#[ignore = "HUD preview scene: tools/hud_preview.cjs"]
+fn preview_column() {
+    use crate::shop::{Live, Mode};
+    let _shop = shop_scene();
+    fake_ui::reset();
+    test_clock::stop();
+    let meta: crate::native_items::Catalogue =
+        serde_json::from_str(include_str!("../../research/hud-item_setting.json")).unwrap();
+    let mut keys: Vec<_> = meta
+        .iter()
+        .filter(|(_, value)| value.is_object())
+        .map(|(key, _)| key.clone())
+        .collect();
+    keys.sort();
+    let cat = std::sync::Arc::new(crate::shop::catalogue(&keys, &meta).unwrap());
+    let usable = |i: usize| cat[i].enabled;
+    // A five-step chain: a top item and, walking down, one part each.
+    let top = (0..cat.len())
+        .find(|&i| usable(i) && cat[i].tier == 4)
+        .unwrap();
+    let mut chain = vec![top];
+    while cat[chain[0]].tier > 0 {
+        let part = (0..cat.len())
+            .find(|&p| usable(p) && cat[p].next.contains(&chain[0]))
+            .unwrap();
+        chain.insert(0, part);
+    }
+    let later: Vec<usize> = (0..cat.len())
+        .filter(|&i| usable(i) && cat[i].tier == 3 && !chain.contains(&i))
+        .take(4)
+        .collect();
+    // Every item any route to the top passes through: blocked needs six
+    // owned items none of which leads there (from the other chains).
+    let mut parts = vec![top];
+    let mut n = 0;
+    while n < parts.len() {
+        let item = parts[n];
+        for p in (0..cat.len()).filter(|&p| cat[p].next.contains(&item)) {
+            if !parts.contains(&p) {
+                parts.push(p);
+            }
+        }
+        n += 1;
+    }
+    let finished: Vec<usize> = (0..cat.len())
+        .filter(|&i| usable(i) && !parts.contains(&i))
+        .take(6)
+        .collect();
+    assert_eq!(finished.len(), 6);
+    let price = |n: usize| cat[chain[n]].price;
+    let mut build = vec![top];
+    build.extend(&later);
+    // (owned, gold, build, recalling; the last one dead), the cursor on the shop button for
+    // scenes 1 to 3.
+    let scenes: [(Vec<usize>, usize, Vec<usize>, bool); 7] = [
+        (vec![chain[0]], price(1) * 2 / 5, build.clone(), false),
+        (
+            vec![chain[0]],
+            price(1) + price(2) + price(3) * 3 / 10,
+            build.clone(),
+            false,
+        ),
+        (vec![chain[3]], price(4) * 3 / 4, build.clone(), false),
+        (
+            vec![chain[0]],
+            price(1) + price(2) + price(3) * 3 / 10,
+            build.clone(),
+            true,
+        ),
+        (finished.clone(), 850, build.clone(), false),
+        (
+            Vec::new(),
+            cat[chain[0]].price * 11 / 20,
+            vec![chain[0]],
+            false,
+        ),
+        (vec![chain[0]], price(1) * 2 / 5, build.clone(), false),
+    ];
+    let mut rig = HudRig::new();
+    rig.hud.set_items_for_test((1, 2, 3), meta.clone());
+    let mut out = Vec::new();
+    let mut i = 0;
+    let shop_button = (1159., HUD_TOP + 50.);
+    for (k, (owned, gold, build, recalling)) in scenes.into_iter().enumerate() {
+        crate::shop::SHOP.reset_session();
+        crate::shop::SHOP.publish(
+            Mode::Native("preview"),
+            Some(cat.clone()),
+            Some(Live {
+                owned: owned.clone(),
+                build: build.clone(),
+                gold,
+                capacity: 6,
+            }),
+            |_| {},
+        );
+        let snapshot = Snapshot {
+            gold,
+            items: owned.iter().map(|o| cat[*o].key.clone()).collect(),
+            build: Some(build.iter().map(|b| cat[*b].key.clone()).collect()),
+            alive: k != 6,
+            respawn: if k == 6 { 600 } else { athlete().respawn },
+            ..athlete()
+        };
+        for _ in 0..15 {
+            let f = HudFrame {
+                active: true,
+                playing: true,
+                phase: Some(Phase::Running),
+                snapshot: Some(snapshot.clone()),
+                artwork: None,
+                skills: skills([0, 0, 0], 120),
+                chip: None,
+                cursor: (1..=3).contains(&k).then_some(shop_button),
+                pressed: false,
+                recalling,
+                cheat: false,
+                background: None,
+                language: None,
+                step_ms: 17,
+            };
+            out.push(format!("## frame {i}"));
+            out.extend(rig.frame(&f));
+            test_clock::advance(Duration::from_millis(f.step_ms));
+            i += 1;
+        }
+    }
+    test_clock::release();
+    crate::shop::SHOP.reset_session();
+    export_only("column", &out, &rig.draws[0]);
 }
 /// The top score panel (1.7.8): hidden, sliding in, scores changing,
 /// sliding out.

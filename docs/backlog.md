@@ -352,6 +352,8 @@ addition (not to be copied).
     hand the camera back at that moment.
 ## Done
 
+- Item purchase progress, pixel HUD icons and pixel digits (1.7.11, 2026-11-30; seen in game by the author on 0.7.4): the target's route as its tile's border, the side panel with a pin, the turret while recalling, in base or dead. Locked designs in `design/hud/` (`hud-icons-locked`, `item-progress-locked`, `item-progress-v2`, `font-numbers`; local).
+
 - HUD redesign, second part (1.7.9, 2026-11-27; seen in game by the author on 0.7.4): the spectating deck and character select, the button row as raised keys, the Paused and Dead plates, the skill feedback chips, the attack range ring with a colour choice. Locked designs in `design/hud/*-locked/` (local).
 
 - Shop window redesign (1.7.8, 2026-11-26; seen in game by the author on 0.7.4): League-style compact window, icon filter column in four groups with hover names, filters from item effect text (Lethality), Recommended and My builds without the column. Design pages `design/hud/shop-redesign-*.html` and `shop-dev4-mock-*.png` (local).

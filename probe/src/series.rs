@@ -57,38 +57,55 @@ pub fn observe(
         }
     }
 }
-/// Games won so far by the team the game's header names `label` (its name
-/// with a rank suffix, e.g. "Griffin #1"), in match `id`.
+/// Games won so far by the team the game's header names `label`, in match
+/// `id`.
 pub fn wins(id: u64, label: &str) -> usize {
     let Ok(guard) = SERIES.lock() else { return 0 };
     let Some(series) = guard.as_ref().filter(|s| s.match_id == Some(id)) else {
         return 0;
     };
-    series
-        .wins
-        .iter()
-        .filter(|(name, _)| same_team(label, name))
-        .map(|(_, w)| *w)
-        .max()
+    team_of(label, series.wins.keys().map(String::as_str))
+        .and_then(|name| series.wins.get(name).copied())
         .unwrap_or(0)
 }
-/// The header's "Name #3" names team "Name".
-pub fn same_team(label: &str, name: &str) -> bool {
-    label == name
-        || label
-            .strip_prefix(name)
-            .is_some_and(|rest| rest.starts_with(" #"))
+/// Which of `names` (a match's teams) the game's header `label` names. The
+/// header writes the name, a space and the rank ("Griffin #1"); in an
+/// international tournament the team's home league comes before the rank
+/// ("Griffin 韓國甲級 #1", seen in game 2026-11-29 on 1.7.11-dev2). The
+/// longest name that starts the label at a word's end, so "Griffin Academy
+/// #4" is Griffin Academy, not Griffin. Superseded 2026-11-29: only "Name"
+/// or "Name #n" matched, so an international tournament's league left the
+/// series squares (and the logo) empty.
+pub fn team_of<'a>(label: &str, names: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
+    names
+        .into_iter()
+        .filter(|name| {
+            !name.is_empty()
+                && (label == *name
+                    || label
+                        .strip_prefix(*name)
+                        .is_some_and(|rest| rest.starts_with(' ')))
+        })
+        .max_by_key(|name| name.len())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn a_header_label_names_its_team_with_or_without_the_rank() {
-        assert!(same_team("Griffin #1", "Griffin"));
-        assert!(same_team("NS RedForce #3", "NS RedForce"));
-        assert!(same_team("Griffin", "Griffin"));
-        assert!(!same_team("Griffin Academy #4", "Griffin"));
-        assert!(!same_team("Griff #1", "Griffin"));
+    fn a_header_label_names_its_team_with_or_without_the_rank_and_league() {
+        let one = |label, name| team_of(label, [name]) == Some(name);
+        assert!(one("Griffin #1", "Griffin"));
+        assert!(one("NS RedForce #3", "NS RedForce"));
+        assert!(one("Griffin", "Griffin"));
+        assert!(one("Griffin 韓國甲級 #1", "Griffin"));
+        assert!(one("Team Vitality 歐洲甲級 #2", "Team Vitality"));
+        assert!(!one("Griff #1", "Griffin"));
+        assert!(!one("GriffinX #1", "Griffin"));
+        // Both in one match: the longer name wins.
+        let both = ["Griffin", "Griffin Academy"];
+        assert_eq!(team_of("Griffin Academy #4", both), Some("Griffin Academy"));
+        assert_eq!(team_of("Griffin 韓國甲級 #1", both), Some("Griffin"));
+        assert_eq!(team_of("T1 #1", both), None);
     }
 }

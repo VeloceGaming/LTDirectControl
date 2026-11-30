@@ -21,6 +21,8 @@ use std::{
 
 pub const PATH: &str = "ingame.lt_player_hud";
 const UNLOCK_LEVELS: [usize; 3] = [1, 3, 5];
+/// The skill tooltip's glyph for an item's price: the 32 px coin, scaled.
+const COIN: &str = "asset/lt_direct_control/ui/ef_coin";
 // Native UI coordinates are 1920 x 1080, independent of window scaling.
 const WIDTH: usize = 1920;
 const HEIGHT: usize = 146;
@@ -28,8 +30,6 @@ const SKILL_X: usize = crate::hud_draw::SKILL_X as usize;
 const SKILL_Y: usize = crate::hud_draw::SKILL_Y as usize;
 const SKILL_STEP: usize = crate::hud_draw::SKILL_STEP as usize;
 const SKILL_SIZE: usize = 80;
-/// The next purchase's ready tag rests above the island (1.7.7-dev3).
-const READY_TAG_Y: f32 = -36.;
 /// Item and next purchase tooltips end at the island's right edge.
 fn tooltip_right(columns: usize) -> f32 {
     let (x, _, w, _) = crate::hud_draw::island(columns);
@@ -157,6 +157,17 @@ impl PlayerHud {
             read_at: crate::clock::now(),
             items: items.map(Arc::new),
         });
+    }
+    /// Tests and previews: the registered item table for match `key`.
+    #[cfg(test)]
+    pub fn set_items_for_test(&self, key: MatchKey, items: crate::native_items::Catalogue) {
+        if let Ok(mut current) = self.4.lock() {
+            *current = Some(RegisteredItems {
+                key,
+                read_at: crate::clock::now(),
+                items: Some(Arc::new(items)),
+            });
+        }
     }
     pub fn item_metadata(&self, key: MatchKey) -> Option<Arc<crate::native_items::Catalogue>> {
         self.4
@@ -387,8 +398,10 @@ fn skill_unavailable(s: &Snapshot, skills: HudSkills, slot: usize) -> bool {
     s.level < UNLOCK_LEVELS[slot] || skills.available[slot] == Some(false)
 }
 
+mod column;
 use crate::hud_nodes::{Nodes, Tile, CHARGE_MARKS, DENIED_BANDS};
 use crate::ui_writes::{Key, NodeId};
+use column::{ColumnIcons, COLUMN_NODES};
 /// Write sites in the strip's cache (`ui_writes.rs`): one per distinct
 /// source shape on a node. `VIS` is always `visible: {on};`.
 const VIS: u8 = 0;
@@ -487,7 +500,7 @@ fn tile_hover_in(
         Tile::Next => {
             let columns = crate::hud_draw::item_columns(inventory_count.unwrap_or(0));
             let (x, y) = crate::hud_draw::next_tile(columns);
-            (x, y, 36.)
+            (x, y, crate::hud_draw::RING)
         }
         Tile::Item(i) => {
             let count = inventory_count.unwrap_or(0);
@@ -535,11 +548,14 @@ fn template() -> String {
         s.push_str(&inventory_tile(i));
     }
     let (nx, ny) = crate::hud_draw::next_tile(3);
-    s.push_str(&format!("#next:empty {{ x: {nx}px; y: {ny}px; width: 36px; height: 36px; z: 1001; ignore_event: true; #icon:image {{ x: 3px; y: 3px; width: 30px; height: 30px; z: 1003; sample_linear: false; ignore_event: true; visible: false; }} }}\n"));
-    // The shop's ready hint B (1.7.5-dev5): a tag with the next purchase and
-    // a house rises above its tile when the gold first covers it
-    // (`hud_motion_pass::a4_ready_tag`, `HudUi::ready_tag`).
-    s.push_str("#ready_tag:color { x: 1130px; y: -36px; width: 56px; height: 30px; z: 1004; color: #fdee00ff; visible: false; ignore_event: true; rounding: Uniform { rounding: 3; } #plate:color { x: 1px; y: 1px; width: 54px; height: 28px; z: 1005; color: #~1e1e1df0; ignore_event: true; rounding: Uniform { rounding: 2; } } #icon:image { x: 5px; y: 4px; width: 22px; height: 22px; z: 1006; sample_linear: false; ignore_event: true; visible: false; } #house:image { x: 32px; y: 7px; width: 16px; height: 16px; source: \"asset/lt_direct_control/ui/ef_recall\"; color: #fdee00ff; z: 1006; ignore_event: true; } }\n");
+    // The purchase column's item icons (1.7.11-dev7, v2 in dev8): the
+    // target (40 px in its 48 px tile), the side panel's second tile (28 px)
+    // and the turret's (20 px).
+    s.push_str(&format!("#next:empty {{ x: {nx}px; y: {ny}px; width: 48px; height: 48px; z: 1001; ignore_event: true; #icon:image {{ x: 4px; y: 4px; width: 40px; height: 40px; z: 1003; sample_linear: false; ignore_event: true; visible: false; }} }}\n"));
+    for (node, size) in COLUMN_NODES {
+        let inner = size - 4;
+        s.push_str(&format!("#{node}:empty {{ x: 0px; y: 0px; width: {size}px; height: {size}px; z: 1001; visible: false; ignore_event: true; #icon:image {{ x: 2px; y: 2px; width: {inner}px; height: {inner}px; z: 1003; sample_linear: false; ignore_event: true; visible: false; }} }}\n"));
+    }
     for id in ["purchase_coin", "purchase_check"] {
         let glyph = if id == "purchase_coin" {
             "ef_coin"
@@ -556,8 +572,8 @@ fn template() -> String {
         #meta:label { @"asset/base/style/main#label"; x: 100px; y: 61px; width: 150px; height: 26px; z: 1112; size: 20; color: #d6d6d675; ignore_event: true; }
         #range:label { @"asset/base/style/main#label"; x: 208px; y: 61px; width: 100px; height: 26px; z: 1112; size: 20; color: #d6d6d675; ignore_event: true; }
         #key:label { @"asset/base/style/main#label"; x: 487px; y: 8px; width: 26px; height: 26px; z: 1112; size: 21; color: #d6d6d66b; ignore_event: true; }
-        #meta_clock:image { x: 76px; y: 61px; width: 18px; height: 18px; source: "asset/lt_direct_control/ui/ef_clock"; color: #d6d6d675; z: 1112; ignore_event: true; }
-        #meta_range:image { x: 180px; y: 61px; width: 18px; height: 18px; source: "asset/lt_direct_control/ui/ef_range"; color: #d6d6d675; z: 1112; ignore_event: true; }
+        #meta_clock:image { x: 76px; y: 61px; width: 18px; height: 18px; source: "asset/lt_direct_control/ui/px_recharge"; sample_linear: false; color: #d6d6d675; z: 1112; ignore_event: true; }
+        #meta_range:image { x: 180px; y: 64px; width: 22px; height: 12px; source: "asset/lt_direct_control/ui/px_reach"; sample_linear: false; color: #d6d6d675; z: 1112; ignore_event: true; }
         #status:image { x: 16px; y: 16px; width: 24px; height: 24px; source: "asset/lt_direct_control/ui/ef_unavailable"; z: 1112; visible: false; ignore_event: true; }
         #rule:color { x: 16px; y: 98px; width: 501px; height: 1px; z: 1111; color: #ffffff3b; ignore_event: true; }
         #text:label { @"asset/base/style/main#label"; x: 16px; y: 106px; width: 501px; height: 100px; z: 1111; size: 20; line_height: 28; align_y: Top; color: #d6d6d6ff; ignore_event: true; }
@@ -597,9 +613,18 @@ pub struct HudUi {
     inventory_report: Option<((MatchKey, usize), usize)>,
     purchase_tooltip: String,
     purchase_icon: Option<Icon>,
-    /// The next purchase's icon while the gold covers it (the ready hint).
-    purchase_covered: Option<String>,
     purchase_ready: bool,
+    /// The purchase column's icons and what its motion follows (1.7.11-dev7).
+    column: ColumnIcons,
+    /// You are recalling (client.rs, for the turret).
+    pub(crate) recalling: bool,
+    /// The match is paused (client.rs): the turret and the side panel keep
+    /// what they showed (the game asks nothing about the base meanwhile).
+    pub(crate) paused: bool,
+    /// Home (in base or recalling) as last seen while running.
+    home: bool,
+    /// A press began on the side panel's pin.
+    pin_pressed: bool,
     purchase_price: Option<u64>,
     purchase_inputs: Option<PurchaseInputs>,
     item_read: Option<Instant>,
@@ -983,19 +1008,8 @@ impl HudUi {
             );
         }
         self.inventory_count = Some(count);
-        // The next tile and its ready tag follow the item columns.
-        let columns = crate::hud_draw::item_columns(count);
-        self.view.columns = columns;
-        let (nx, ny) = crate::hud_draw::next_tile(columns);
-        self.pk(
-            ctx,
-            nodes.next.root,
-            S1,
-            (nx as isize, ny as isize),
-            |(x, y)| format!("x: {x}px; y: {y}px;"),
-            log,
-        );
-        self.props(ctx, "ready_tag", format!("x: {}px;", nx as i32 - 10), log);
+        // The purchase column follows the item columns (`purchase_motion`).
+        self.view.columns = crate::hud_draw::item_columns(count);
         if let Some(identity) = identity {
             if self.inventory_report != Some((identity, count)) {
                 log.write(&format!("INVENTORY HUD identity={identity:?} slots={count}; native target vector/owned lower bound"));
@@ -1013,39 +1027,6 @@ impl HudUi {
     ) -> bool {
         let id = self.cache.node(&format!("{PATH}.{node}"));
         self.pid(ctx, id, &source, log)
-    }
-    /// The ready hint's tag at its offset and opacity; hidden for None.
-    fn ready_tag(&mut self, ctx: &mut StableClient<'_>, tag: Option<(f32, f32)>, log: &Logger) {
-        let Some((dy, alpha)) = tag else {
-            self.props(ctx, "ready_tag", "visible: false;".into(), log);
-            return;
-        };
-        let a = (alpha.clamp(0., 1.) * 255.).round() as u32;
-        let plate = (crate::ui_theme::tone(0x1e1e_1dff) & 0xffff_ff00) | (a * 240 / 255);
-        self.props(
-            ctx,
-            "ready_tag",
-            format!(
-                "visible: true; y: {:.0}px; color: #fdee00{a:02x};",
-                READY_TAG_Y + dy
-            ),
-            log,
-        );
-        self.props(ctx, "ready_tag.plate", format!("color: #{plate:08x};"), log);
-        self.props(
-            ctx,
-            "ready_tag.house",
-            format!("color: #fdee00{a:02x};"),
-            log,
-        );
-        let node = self.cache.node(&format!("{PATH}.ready_tag.icon"));
-        self.icon(ctx, (node, None), self.purchase_icon.clone(), log);
-        self.props(
-            ctx,
-            "ready_tag.icon",
-            format!("color: #ffffff{a:02x};"),
-            log,
-        );
     }
     fn text(&mut self, ctx: &mut StableClient<'_>, node: &str, text: String, log: &Logger) {
         let id = self.cache.node(&format!("{PATH}.{node}"));
@@ -1185,11 +1166,10 @@ impl HudUi {
             Some((v.cat[target].key.clone(), next, price, s.gold))
         });
         self.purchase_blank = matches!(manual, Some(None));
-        let (icon, text, progress, tooltip) = match (snapshot, forecast) {
+        let (icon, text, tooltip) = match (snapshot, forecast) {
             _ if self.purchase_blank => (
                 None,
                 String::new(),
-                0.,
                 crate::lang::tr("Manual shopping: nothing queued. Open the shop (P) to buy.")
                     .into(),
             ),
@@ -1209,17 +1189,12 @@ impl HudUi {
                         crate::lang::trf("{gold} more gold", &[("gold", &short)])
                     }
                 );
-                let progress = if price == 0 {
-                    100.
-                } else {
-                    (gold as f64 / price as f64 * 100.).min(100.) as f32
-                };
                 let text = if short == 0 {
                     "0".into()
                 } else {
                     format!("−{short}")
                 };
-                (self.item_icon(&next), text, progress, tooltip)
+                (self.item_icon(&next), text, tooltip)
             }
             (Some(s), Some(f)) if !f.completed => {
                 let key = f
@@ -1227,13 +1202,6 @@ impl HudUi {
                     .as_ref()
                     .map_or(f.target.as_str(), |n| n.key.as_str());
                 let text = purchase_requirement(&f, s.gold);
-                let progress = f.next.as_ref().map_or(0., |n| {
-                    if n.price == 0 {
-                        100.
-                    } else {
-                        (s.gold as f64 / n.price as f64 * 100.).min(100.) as f32
-                    }
-                });
                 let mut tooltip = format!("{}\n", name(&f.target));
                 if let Some(next) = &f.next {
                     tooltip.push_str(&format!(
@@ -1279,46 +1247,38 @@ impl HudUi {
                     }
                     tooltip.push_str(crate::lang::tr("Further purchases are not yet fixed."));
                 }
-                (self.item_icon(key), text, progress, tooltip)
+                (self.item_icon(key), text, tooltip)
             }
             (Some(_), Some(_)) => (
                 None,
                 "✓".into(),
-                100.,
                 crate::lang::tr("Automatic build complete").into(),
             ),
             _ => (
                 None,
                 "—".into(),
-                0.,
                 crate::lang::tr("Automatic purchase information is not available yet.").into(),
             ),
         };
-        self.purchase_icon = icon.clone();
         let unavailable = unavailable && manual.is_none();
         self.view.next_unavailable = unavailable;
-        let next_icon = self.cache.node(&format!("{PATH}.next.icon"));
-        self.icon(ctx, (next_icon, None), icon, log);
         let ready = text == "0" || text == "✓";
         self.purchase_ready = ready;
-        self.purchase_covered = (text == "0")
-            .then(|| self.purchase_icon.as_ref().map(Icon::properties))
-            .flatten();
-        self.view.next.gaps = false;
-        self.view.next.border = if ready {
-            0xfdee00ff
-        } else {
-            crate::hud_look::INK
-        };
-        let blank = self.purchase_blank;
-        let _ = blank;
         for node in ["purchase_coin", "purchase_check"] {
             self.props(ctx, node, "visible: false;".into(), log);
         }
         self.view.purchase.color = if ready { 0xfdee00ff } else { 0xcbc9c7ff };
         self.view.purchase.set(&text);
-        self.view.next.progress = hundredths(progress);
         self.purchase_tooltip = tooltip;
+        // The purchase column (1.7.11-dev7): the target and its route, the
+        // second tile, the gold still needed and the turret's orders. Its
+        // target tile shows the target; without one (no data yet), the
+        // next purchase as before.
+        let target = self.column_view();
+        let icon = target.or(icon);
+        self.purchase_icon = icon.clone();
+        let next_icon = self.cache.node(&format!("{PATH}.next.icon"));
+        self.icon(ctx, (next_icon, None), icon, log);
     }
     fn tooltip(
         &mut self,
@@ -1662,7 +1622,7 @@ impl HudUi {
             (
                 cd.map_or(String::new(), |n| format!("{:.1}s", n as f32 / 60.)),
                 range.map(|n| format!("{}", n / 1000)),
-                "ef_clock",
+                crate::drawn_glyphs::pixel::RECHARGE,
             )
         } else {
             let price = if i < 6 {
@@ -1672,11 +1632,7 @@ impl HudUi {
             } else {
                 self.purchase_price
             };
-            (
-                price.map_or(String::new(), |n| n.to_string()),
-                None,
-                "ef_coin",
-            )
+            (price.map_or(String::new(), |n| n.to_string()), None, COIN)
         };
         let show_meta = !meta.is_empty();
         let show_range = range.is_some();
@@ -1692,14 +1648,18 @@ impl HudUi {
             log,
         );
         self.text(ctx, "tooltip.meta", meta.clone(), log);
-        self.props(ctx,"tooltip.meta_clock",format!("visible: {show_meta}; x: {left}px; y: {}px; source: \"asset/lt_direct_control/ui/{meta_glyph}\"; color: #d6d6d6{:02x};",61.+extra,(117.*fade)as u8),log);
+        // The pixel recharge icon at its own size, crisp; the item coin is a
+        // 32 px glyph scaled down, smooth.
+        let smooth = meta_glyph == COIN;
+        self.props(ctx,"tooltip.meta_clock",format!("visible: {show_meta}; x: {left}px; y: {}px; source: \"{meta_glyph}\"; sample_linear: {smooth}; color: #d6d6d6{:02x};",61.+extra,(117.*fade)as u8),log);
         let range_x = left + 24. + crate::hud_style::width(&meta, 20.) + 20.;
         self.props(
             ctx,
             "tooltip.meta_range",
             format!(
-                "visible: {show_range}; x: {range_x}px; y: {}px; color: #d6d6d6{:02x};",
-                61. + extra,
+                "visible: {show_range}; x: {range_x}px; y: {}px; source: \"{}\"; color: #d6d6d6{:02x};",
+                64. + extra,
+                crate::drawn_glyphs::pixel::REACH,
                 (117. * fade) as u8
             ),
             log,
@@ -1709,7 +1669,7 @@ impl HudUi {
             "tooltip.range",
             format!(
                 "visible: {show_range}; x: {}px; y: {}px; color: #d6d6d6{:02x};",
-                range_x + 24.,
+                range_x + 28.,
                 61. + extra,
                 (117. * fade) as u8
             ),
@@ -1733,6 +1693,21 @@ impl HudUi {
         };
         if self.view.combat {
             out.push(drawn(crate::hud_draw::island(self.view.columns)));
+            if self.view.cheat {
+                out.push(drawn(crate::hud_draw::cheat_tab_rect(self.view.columns)));
+            }
+            // The side panel and its pin while out (a click on it is not an
+            // order).
+            if self.view.column.panel.open > 0. {
+                let (x, y, w, h) = crate::hud_draw::panel_bounds(self.view.columns);
+                let (sx, sy, _, _) = crate::hud_draw::screen(ingame, (x, y, 0., 0.));
+                out.push(Rect {
+                    x: sx,
+                    y: sy + dy,
+                    w,
+                    h,
+                });
+            }
         }
         if self.view.kda_icon {
             let (x, y, w, h) = crate::hud_look::slab_bounds(crate::hud_draw::TOP_RIGHT);
@@ -1877,6 +1852,9 @@ impl HudUi {
             self.vis(ctx, *id, playing && !(blank && node == "next"), log);
         }
         self.view.shown_while_playing(playing, blank);
+        // The cooldown cheat changes the real match: its tab shows on the
+        // island while it is on (`hud_draw::cheat_tab`).
+        self.view.cheat = playing && crate::cheats::shown().is_some();
         // Shop button: hover tint over 100 ms; a press-and-release opens the shop.
         let shop_hover = playing
             && cursor.is_some_and(|p| {
@@ -1919,6 +1897,7 @@ impl HudUi {
                 self.vis(ctx, id, false, log);
             }
             self.view.hidden_while_watching();
+            self.hide_column(ctx, log);
             return;
         }
         self.view.chip = chip;
@@ -1969,19 +1948,12 @@ impl HudUi {
             .zip(crate::hud_exp::total(Some((s.key, s.player))))
             .and_then(|(t, total)| crate::hud_exp::share(total, s.level, t));
         self.purchase(ctx, Some(s), log);
-        self.view.coin.1 = 0xfdee00ff;
+        self.purchase_motion(ctx, n, (s.alive, cursor, pressed), log);
         for id in [n.purchase_coin, n.purchase_check] {
             // motion: A1 (restore one `color: #fdee00ff` for both and the coin)
             let color = pass::a1_purchase_breathe(&mut self.pass, self.purchase_ready, 0xfdee00ff);
             self.pk(ctx, id, S1, (color,), color_source, log);
         }
-        // The shop's ready hint: never in base, where the purchase happens
-        // anyway, nor while dead or watching. motion: A4
-        let armed = (s.alive && self.playing && !crate::shop::SHOP.in_base())
-            .then_some(self.purchase_covered.as_deref())
-            .flatten();
-        let tag = pass::a4_ready_tag(&mut self.pass, armed);
-        self.ready_tag(ctx, tag, log);
         let v = &mut self.view;
         v.hourglass = !s.alive;
         v.respawn.shown = !s.alive;
@@ -2339,7 +2311,7 @@ impl HudUi {
             (h - press * 0.25).clamp(0., 1.),
         );
         if purchase {
-            self.view.next.background = back;
+            self.view.column.background = back;
         } else {
             self.view.items[i].background = back;
         }
@@ -2360,16 +2332,8 @@ impl HudUi {
                 log,
             );
         } else {
-            self.view.next.border = if self.purchase_ready {
-                0xfdee00ff
-            } else {
-                crate::hud_motion::color_rgba(crate::hud_look::INK, 0xffffffff, h)
-            };
-            let opacity = if self.purchase_ready {
-                255.
-            } else {
-                140. + 115. * h
-            };
+            // The target's icon: full, 38 % while blocked (1.7.11-dev7).
+            let opacity = if self.view.column.blocked { 97. } else { 255. };
             // motion: B5 (restore `opacity` as before)
             let b5 = pass::b5_next_item(
                 &mut self.pass,
@@ -2938,9 +2902,11 @@ mod tests {
         if let Ok(dir) = std::env::var("LT_HUD_EXPORT_DIR") {
             std::fs::write(std::path::Path::new(&dir).join("player.ui"), &source).unwrap();
         }
-        assert_eq!(source.matches("#png:image").count(), 4); // Three skills + tooltip artwork.
-                                                             // Six items, the next purchase, three skills, the tooltip and the ready tag.
-        assert_eq!(source.matches("#icon:image").count(), 12);
+        // Three skills + tooltip artwork.
+        assert_eq!(source.matches("#png:image").count(), 4);
+        // Six items, the purchase column's target, second tile and four
+        // turret tiles (1.7.11-dev7), three skills and the tooltip.
+        assert_eq!(source.matches("#icon:image").count(), 16);
     }
     #[test]
     fn health_death_extremes_and_cooldowns_do_not_claim_false_readiness() {

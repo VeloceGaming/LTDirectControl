@@ -106,7 +106,8 @@ const KEPT: usize = 8;
 /// What the client asks the match hook.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Ask {
-    Call(u64, PlanCall),
+    /// A call, its serial and its window in ticks.
+    Call(u64, PlanCall, usize),
     End,
 }
 /// The requests not yet performed, oldest first.
@@ -126,8 +127,13 @@ fn push<T>(list: &Mutex<Vec<T>>, item: T) {
 }
 /// Client: a call; its serial.
 pub fn request(call: PlanCall) -> u64 {
+    request_for(call, WINDOW)
+}
+/// Client: a call for `window` ticks (prepare, 1.7.11-dev2: until 20 s
+/// after a spawn); its serial.
+pub fn request_for(call: PlanCall, window: usize) -> u64 {
     let serial = SERIAL.fetch_add(1, Ordering::Relaxed) + 1;
-    push(&ASK, Ask::Call(serial, call));
+    push(&ASK, Ask::Call(serial, call, window));
     push(&TAKEN, (serial, None));
     serial
 }
@@ -168,7 +174,9 @@ fn overlaps(a: PlanCall, b: PlanCall) -> bool {
 /// so not put back), and the calls to set. Pure.
 /// The windows a tick ends, each with the fields not to put back.
 type Ended = Vec<(Running, Vec<&'static str>)>;
-fn plan(running: &[Running], asks: &[Ask], tick: usize) -> (Ended, Vec<(u64, PlanCall)>) {
+/// The calls a tick sets: serial, call, window in ticks.
+type Calls = Vec<(u64, PlanCall, usize)>;
+fn plan(running: &[Running], asks: &[Ask], tick: usize) -> (Ended, Calls) {
     let mut live: Vec<Running> = running.to_vec();
     let mut ended = Vec::new();
     let mut calls = Vec::new();
@@ -177,9 +185,9 @@ fn plan(running: &[Running], asks: &[Ask], tick: usize) -> (Ended, Vec<(u64, Pla
     }
     live.retain(|r| tick < r.until);
     // A window replaced before it was set (same tick) is only dropped.
-    let mut end = |r: Running, keep: Vec<&'static str>, calls: &mut Vec<(u64, PlanCall)>| {
-        if calls.iter().any(|(n, _)| *n == r.serial) {
-            calls.retain(|(n, _)| *n != r.serial);
+    let mut end = |r: Running, keep: Vec<&'static str>, calls: &mut Calls| {
+        if calls.iter().any(|(n, _, _)| *n == r.serial) {
+            calls.retain(|(n, _, _)| *n != r.serial);
         } else {
             ended.push((r, keep));
         }
@@ -191,7 +199,7 @@ fn plan(running: &[Running], asks: &[Ask], tick: usize) -> (Ended, Vec<(u64, Pla
                     end(r, Vec::new(), &mut calls);
                 }
             }
-            Ask::Call(serial, call) => {
+            Ask::Call(serial, call, window) => {
                 let keep: Vec<&'static str> = fields(call).iter().map(|(f, _)| *f).collect();
                 let (gone, kept): (Vec<_>, Vec<_>) =
                     live.into_iter().partition(|r| overlaps(r.call, call));
@@ -199,11 +207,11 @@ fn plan(running: &[Running], asks: &[Ask], tick: usize) -> (Ended, Vec<(u64, Pla
                 for r in gone {
                     end(r, keep.clone(), &mut calls);
                 }
-                calls.push((serial, call));
+                calls.push((serial, call, window));
                 live.push(Running {
                     serial,
                     call,
-                    until: tick + WINDOW,
+                    until: tick + window,
                 });
             }
         }
@@ -268,7 +276,7 @@ pub fn observe(sim: &mut StableSim<'_>, movement: &Movement, log: &Logger) {
     }
     m.running
         .retain(|r| !ended.iter().any(|(e, _)| e.serial == r.serial));
-    for (serial, call) in calls {
+    for (serial, call, window) in calls {
         let mut ok = true;
         for (field, value) in fields(call) {
             let taken = sim.strategy_set_json(m.team, field, &format!("\"{value}\""));
@@ -286,7 +294,7 @@ pub fn observe(sim: &mut StableSim<'_>, movement: &Movement, log: &Logger) {
         let r = Running {
             serial,
             call,
-            until: tick + WINDOW,
+            until: tick + window,
         };
         if ok {
             m.running.push(r);
@@ -369,7 +377,7 @@ mod tests {
         // object_buildup): All-in ends, object_battle put back, the take's
         // fields not.
         let running = [run(1, PlanCall::AllIn, 1300)];
-        let (ended, calls) = plan(&running, &[Ask::Call(2, PlanCall::TakeSerpen)], 200);
+        let (ended, calls) = plan(&running, &[Ask::Call(2, PlanCall::TakeSerpen, WINDOW)], 200);
         assert_eq!(
             ended,
             [(
@@ -382,18 +390,24 @@ mod tests {
                 ]
             )]
         );
-        assert_eq!(calls, [(2, PlanCall::TakeSerpen)]);
+        assert_eq!(calls, [(2, PlanCall::TakeSerpen, WINDOW)]);
         // Poke over All-in: All-in ends, object_battle not put back (Poke
         // sets it next), object_buildup put back.
-        let (ended, calls) = plan(&running, &[Ask::Call(3, PlanCall::Poke)], 200);
+        let (ended, calls) = plan(&running, &[Ask::Call(3, PlanCall::Poke, WINDOW)], 200);
         assert_eq!(ended, [(running[0], vec!["object_battle", "tower_press"])]);
-        assert_eq!(calls, [(3, PlanCall::Poke)]);
+        assert_eq!(calls, [(3, PlanCall::Poke, WINDOW)]);
         // Defend over Take at the same tick: only Defend is set.
         let asks = [
-            Ask::Call(4, PlanCall::TakeSerpen),
-            Ask::Call(5, PlanCall::DefendSerpen),
+            Ask::Call(4, PlanCall::TakeSerpen, WINDOW),
+            Ask::Call(5, PlanCall::DefendSerpen, WINDOW),
         ];
-        assert_eq!(plan(&[], &asks, 10).1, [(5, PlanCall::DefendSerpen)]);
+        assert_eq!(
+            plan(&[], &asks, 10).1,
+            [(5, PlanCall::DefendSerpen, WINDOW)]
+        );
+        // Prepare: a longer window (until 20 s after a spawn).
+        let (_, calls) = plan(&[], &[Ask::Call(6, PlanCall::SerpenEarly, 1800)], 10);
+        assert_eq!(calls, [(6, PlanCall::SerpenEarly, 1800)]);
         // The end of a window, and a released control.
         let both = [
             run(1, PlanCall::AllIn, 1300),

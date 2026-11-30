@@ -126,7 +126,7 @@ bundled_emotes = load('bundled-emotes.json')
 assert digest(root / bundled_emotes['source']) == bundled_emotes['source_sha256']
 assert digest(root / bundled_emotes['catalogue']) == bundled_emotes['catalogue_sha256']
 assert len(bundled_emotes['entries']) == len(bundled_emotes['files']) == 4
-assert len(ui_art["files"]) == 230  # the window click (1.7.10-dev6) + the Sound page's two speaker glyphs and nine sounds (1.7.10-dev1: gold at five notes, purchase, click, switch on and off) + the HUD batch's 22 images (1.7.9-dev9, dev10: the robot head; tools/generate_hud_batch.py) + the spectating deck's five images (1.7.9-dev5, dev6: the eye's blink; tools/generate_spectate_deck.py) + Vanilla order's sort glyph (1.7.8-dev3) + Take control's yellow play glyph (1.7.8-dev2) + the cooldown cheat's clock glyph (1.7.6-dev1) + 88 existing + five faces + optional sound + four bundled faces + the swap icon + the ready chime and denied cast clip + the drawing probe SVG (1.6.0-perf-dev2) + 20 drawn glyphs (1.6.0-perf-dev3) + the live rating's star and its shadow (1.6.2-dev1) + 61 ping pictures (1.7.2-dev7, tools/generate_ping_assets.py: 14 pixel glyphs at three sizes, the eight wheel slots with their hovered pictures, the hub, the pins; 1.7.1-dev17's two markers at 39 px, two halves and fan slot removed; dev16's four sectors and disc removed) + My builds' bookmark and bookmark-plus glyphs (1.7.5-dev3) + the trophy (1.7.5-dev4)
+assert len(ui_art["files"]) == 253  # the thin and level badge pixel fonts and their font sets (1.7.11-dev10) + the four pixel digit fonts and their font sets (1.7.11-dev9, tools/generate_pixel_fonts.py) + the side panel's two pins (1.7.11-dev8) + the item progress column's six pixel images (1.7.11-dev7) + the HUD icons (1.7.11-dev6: eight pixel icons, tools/generate_hud_icons.py; seven drawn glyphs they replaced removed) + the window click (1.7.10-dev6) + the Sound page's two speaker glyphs and nine sounds (1.7.10-dev1: gold at five notes, purchase, click, switch on and off) + the HUD batch's 22 images (1.7.9-dev9, dev10: the robot head; tools/generate_hud_batch.py) + the spectating deck's five images (1.7.9-dev5, dev6: the eye's blink; tools/generate_spectate_deck.py) + Vanilla order's sort glyph (1.7.8-dev3) + Take control's yellow play glyph (1.7.8-dev2) + the cooldown cheat's clock glyph (1.7.6-dev1) + 88 existing + five faces + optional sound + four bundled faces + the swap icon + the ready chime and denied cast clip + the drawing probe SVG (1.6.0-perf-dev2) + 20 drawn glyphs (1.6.0-perf-dev3) + the live rating's star and its shadow (1.6.2-dev1) + 61 ping pictures (1.7.2-dev7, tools/generate_ping_assets.py: 14 pixel glyphs at three sizes, the eight wheel slots with their hovered pictures, the hub, the pins; 1.7.1-dev17's two markers at 39 px, two halves and fan slot removed; dev16's four sectors and disc removed) + My builds' bookmark and bookmark-plus glyphs (1.7.5-dev3) + the trophy (1.7.5-dev4)
 ping_art = load('ping-assets.json')
 assert set(ping_art['files']) <= set(ui_art['files']) and len(ping_art['files']) == 61
 # The author's design files are not in git: checked where they are.
@@ -134,13 +134,17 @@ for name, value in ping_art['sources'].items():
     if (root / 'design/pings' / name).is_file():
         assert digest(root / 'design/pings' / name) == value, name
 drawn_glyphs = load('drawn-glyphs.json')
-assert len(drawn_glyphs['variants']) == len(drawn_glyphs['files']) == 24  # + the cooldown cheat's clock (1.7.6-dev1), Take control's yellow play glyph (1.7.8-dev2)
+assert len(drawn_glyphs['variants']) == len(drawn_glyphs['files']) == 17  # Take control's yellow play glyph (1.7.8-dev2); 1.7.11-dev6 removed the swords, minion, skull, lock, the rating star and its shadow, and the cheat's clock (now pixel icons)
+hud_icons = load('hud-icons.json')
+assert len(hud_icons['files']) == 16 and set(hud_icons['files']) <= set(ui_art['files'])
+pixel_fonts = load('pixel-fonts.json')
+assert len(pixel_fonts['files']) == 14 and set(pixel_fonts['files']) <= set(ui_art['files'])
 assert set(drawn_glyphs['files']) <= set(ui_art['files'])
 stamp = load('shop-stamp.json')
 assert digest(root / stamp['source']) == stamp['source_sha256']
 assert stamp['rotation_degrees_clockwise'] == -7.5
 assert stamp['display_size'] == [52, 52]  # the compact shop header (1.7.8-dev3)
-for record in [hud_art, ui_art, stamp, emotes, bundled_emotes, drawn_glyphs, load('settings-glyphs.json'), load('shop-glyphs.json'), load('endfield-glyphs.json'), load('spectate-deck.json'), load('hud-batch.json')]:
+for record in [hud_art, ui_art, stamp, emotes, bundled_emotes, drawn_glyphs, hud_icons, pixel_fonts, load('settings-glyphs.json'), load('shop-glyphs.json'), load('endfield-glyphs.json'), load('spectate-deck.json'), load('hud-batch.json')]:
     for name, value in record['files'].items():
         assert digest(package / name) == value, name
     for name, value in record.get('sources', {}).items():

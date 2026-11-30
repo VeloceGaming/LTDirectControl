@@ -15,7 +15,7 @@
 //! | A1 | purchase coin colours (player_hud) |
 //! | A2 | `Movement::recalling`, one call in client.rs (which needs `HudUi::pass` crate-visible); drawn in hud_draw.rs |
 //! | A3 | one call in the skill loop; drawn in hud_draw.rs |
-//! | A4 | the shop's ready hint: one call in `HudUi::apply` next to A1, its node `ready_tag` in the HUD template (the tag is a feature: without the pass it shows still) |
+//! | A5-A9 | the purchase column (1.7.11-dev7, A9 the side panel in dev8): one call each in `HudUi::purchase_motion` (`player_hud/column.rs`); drawn in hud_draw.rs (the column and the turret are features: without the pass they show still) |
 //! | B1 | health trail write |
 //! | B2 | gold text value |
 //! | B4 | level colour, learned drain, shade write, icon brightness |
@@ -93,8 +93,10 @@ pub struct Pass {
     seen: HashMap<String, f64>,
     seen_text: HashMap<String, String>,
     marks: HashMap<String, Instant>,
-    /// A4: the next purchase the tag rose for, and when.
-    ready: Option<(String, Instant)>,
+    /// A8: the turret's (height, contents' opacity).
+    turret: (f32, f32),
+    /// A9: the side panel's (how far out, contents' opacity).
+    panel: (f32, f32),
 }
 impl Pass {
     /// Once per frame, before the items: read the switch.
@@ -110,7 +112,8 @@ impl Pass {
     }
     /// Another athlete or an inactive HUD: forget values and running items.
     pub fn reset(&mut self) {
-        self.ready = None;
+        self.turret = (0., 0.);
+        self.panel = (0., 0.);
         self.seen.clear();
         self.seen_text.clear();
         self.marks.clear();
@@ -271,41 +274,114 @@ fn corners((x, y, w, h): (f32, f32, f32, f32)) -> [((f32, f32), (f32, f32)); 4] 
 
 // ---- A. Ambient ------------------------------------------------------------
 
-/// A4 Ready tag (1.7.5-dev5, the shop's ready hint B; dev4's corners were
-/// dropped by the author): when `armed` (the next purchase's identity, while
-/// the gold covers it away from base) starts, a tag with the item and a
-/// house rises 26 px out of the purchase tile and fades in (232 ms), holds,
-/// then fades while drifting 4 px up (348 ms), 2.9 s in all: once per next
-/// purchase, and again when the gold first covers it after falling short.
-/// Returns (y offset, opacity) while shown. Off: shown still for 2.9 s.
-pub fn a4_ready_tag(p: &mut Pass, armed: Option<&str>) -> Option<(f32, f32)> {
-    const RISE: f32 = 0.232;
-    const FADE: f32 = 2.552;
-    const END: f32 = 2.9;
-    let Some(key) = armed else {
-        p.ready = None;
-        return None;
+/// A5 Route ding (1.7.11-dev7, the purchase column): when the gold covers
+/// one more step of the same target, that piece (`piece`, its index) shows
+/// white for 40 ms before it settles yellow, and the coin hops 2 px for
+/// 100 ms. Returns (the white piece, the coin's hop). Off: neither.
+pub fn a5_route_ding(
+    p: &mut Pass,
+    target: Option<usize>,
+    covered: usize,
+    piece: usize,
+) -> (Option<usize>, f32) {
+    const FLASH: f32 = 0.04;
+    const HOP: f32 = 0.1;
+    let key = target.map_or(-1., |t| t as f64 * 1000. + covered as f64);
+    if let Some(old) = p.change("a5", key) {
+        let same = old >= 0. && target.is_some_and(|t| (old / 1000.).floor() as usize == t);
+        if same && (old % 1000.) < covered as f64 {
+            p.forget("a5_at");
+            p.mark("a5_at");
+        }
+    }
+    let Some(age) = p.age("a5_at") else {
+        return (None, 0.);
     };
-    // Timed apart from the marks (cleared while Off): the tag is the feature.
-    if p.ready.as_ref().is_none_or(|(k, _)| k != key) {
-        p.ready = Some((key.into(), crate::clock::now()));
+    if age >= HOP {
+        p.forget("a5_at");
     }
-    let age = crate::clock::since(p.ready.as_ref()?.1).as_secs_f32();
-    if age >= END {
+    (
+        (age < FLASH).then_some(piece),
+        if age < HOP { 2. } else { 0. },
+    )
+}
+
+/// A6 Ready sweep: while the second tile shows what the gold covers, a light
+/// band crosses it every 3.2 s, in about half a second, in 2 px steps.
+/// Returns the band's offset while it crosses. Off: never.
+pub fn a6_ready_sweep(p: &mut Pass, ready: bool) -> Option<f32> {
+    const CYCLE: f32 = 3.2;
+    const START: f32 = 1.984;
+    const CROSS: f32 = 0.512;
+    if !ready || !p.on {
+        p.forget("a6");
         return None;
     }
-    if !p.on {
-        return Some((0., 1.));
+    let t = p.since("a6").rem_euclid(CYCLE) - START;
+    (0. ..CROSS)
+        .contains(&t)
+        .then(|| -40. + 2. * (t / CROSS * 30.).floor())
+}
+
+/// A7 Coin glint: while the gold covers a step, a 2 px spark runs along the
+/// coin's rim every 4.6 s (three 2 px steps in about 0.2 s). Returns the
+/// spark's step. Off: never.
+pub fn a7_coin_glint(p: &mut Pass, ready: bool) -> Option<u8> {
+    const CYCLE: f32 = 4.6;
+    const START: f32 = 4.002;
+    const STEP: f32 = 0.092;
+    if !ready || !p.on {
+        p.forget("a7");
+        return None;
     }
-    Some(if age < RISE {
-        let t = ease(age / RISE);
-        (26. * (1. - t), t)
-    } else if age < FADE {
-        (0., 1.)
+    let t = p.since("a7").rem_euclid(CYCLE) - START;
+    (0. ..2.5 * STEP).contains(&t).then(|| (t / STEP) as u8)
+}
+
+/// A8 Turret: while recalling or in base, the turret rises out of the island
+/// in 100 ms (its contents fade in over the next 100 ms) and sinks back in
+/// 60 ms. Returns (how far up, the contents' opacity). Off: it switches.
+pub fn a8_turret(p: &mut Pass, shown: bool) -> (f32, f32) {
+    let state = p.turret;
+    p.turret = unfold(p, "a8", state, shown);
+    p.turret
+}
+
+/// A9 Side panel (1.7.11-dev8): while the cursor is on the shop button or
+/// the pin holds it, the panel grows out of the island in 100 ms (contents
+/// fade in over the next 100 ms) and folds back in 60 ms. Returns (how far
+/// out, the contents' opacity). Off: it switches.
+pub fn a9_panel(p: &mut Pass, shown: bool) -> (f32, f32) {
+    let state = p.panel;
+    p.panel = unfold(p, "a9", state, shown);
+    p.panel
+}
+
+/// A panel growing out of the island (A8, A9): `state` (how far out, the
+/// contents' opacity) one frame on.
+fn unfold(p: &mut Pass, key: &str, (open, alpha): (f32, f32), shown: bool) -> (f32, f32) {
+    const OPEN: f32 = 0.1;
+    const FILL: f32 = 0.1;
+    const CLOSE: f32 = 0.06;
+    if !p.on {
+        p.forget(key);
+        let v = f32::from(u8::from(shown));
+        return (v, v);
+    }
+    let dt = p.since(key);
+    p.forget(key);
+    p.mark(key);
+    if shown {
+        let open = (open + dt / OPEN).min(1.);
+        let alpha = if open < 1. {
+            0.
+        } else {
+            (alpha + dt / FILL).min(1.)
+        };
+        (open, alpha)
     } else {
-        let t = ease((age - FADE) / (END - FADE));
-        (-4. * t, 1. - t)
-    })
+        ((open - dt / CLOSE).max(0.), 0.)
+    }
 }
 
 /// A1 Purchase slot breathe: while the next item is affordable, the
@@ -885,27 +961,68 @@ mod tests {
         assert_eq!(icon_tint(1., 1.), "color: #ffffffff;");
     }
     #[test]
-    fn a4_the_ready_tag_rises_holds_and_fades_once_per_next_purchase() {
+    fn a5_a_newly_covered_piece_flashes_and_the_coin_hops_once() {
+        use crate::clock::test_clock;
+        use std::time::Duration;
+        test_clock::stop();
+        let mut p = on();
+        // First sight: nothing.
+        assert_eq!(a5_route_ding(&mut p, Some(4), 1, 2), (None, 0.));
+        // One more step covered: the piece flashes, the coin hops.
+        assert_eq!(a5_route_ding(&mut p, Some(4), 2, 3), (Some(3), 2.));
+        test_clock::advance(Duration::from_millis(50));
+        assert_eq!(a5_route_ding(&mut p, Some(4), 2, 3), (None, 2.));
+        test_clock::advance(Duration::from_millis(60));
+        assert_eq!(a5_route_ding(&mut p, Some(4), 2, 3), (None, 0.));
+        // Fewer covered, or a new target: no ding.
+        assert_eq!(a5_route_ding(&mut p, Some(4), 1, 2), (None, 0.));
+        assert_eq!(a5_route_ding(&mut p, Some(7), 3, 4), (None, 0.));
+        let mut p = off();
+        a5_route_ding(&mut p, Some(4), 1, 2);
+        assert_eq!(a5_route_ding(&mut p, Some(4), 2, 3), (None, 0.));
+    }
+    #[test]
+    fn a6_a7_the_sweep_and_glint_play_only_while_ready() {
+        use crate::clock::test_clock;
+        use std::time::Duration;
+        test_clock::stop();
+        let mut p = on();
+        assert_eq!(a6_ready_sweep(&mut p, true), None);
+        test_clock::advance(Duration::from_millis(2000));
+        assert_eq!(a6_ready_sweep(&mut p, true), Some(-40.));
+        test_clock::advance(Duration::from_millis(256));
+        assert_eq!(a6_ready_sweep(&mut p, true), Some(-10.));
+        test_clock::advance(Duration::from_millis(300));
+        assert_eq!(a6_ready_sweep(&mut p, true), None);
+        assert_eq!(a7_coin_glint(&mut p, true), None);
+        test_clock::advance(Duration::from_millis(4050));
+        assert_eq!(a7_coin_glint(&mut p, true), Some(0));
+        assert_eq!(a6_ready_sweep(&mut p, false), None);
+        assert_eq!(a7_coin_glint(&mut p, false), None);
+        let mut p = off();
+        assert_eq!(a6_ready_sweep(&mut p, true), None);
+    }
+    #[test]
+    fn a8_the_turret_rises_then_fills_and_sinks_faster() {
         use crate::clock::test_clock;
         use std::time::Duration;
         test_clock::stop();
         let ms = |n| test_clock::advance(Duration::from_millis(n));
-        for (mut p, motion) in [(on(), true), (off(), false)] {
-            assert_eq!(a4_ready_tag(&mut p, None), None);
-            let start = a4_ready_tag(&mut p, Some("sword")).unwrap();
-            // Rises from inside the tile with the motion on; still without.
-            assert_eq!(start, if motion { (26., 0.) } else { (0., 1.) });
-            ms(1000);
-            assert_eq!(a4_ready_tag(&mut p, Some("sword")), Some((0., 1.)));
-            ms(2000);
-            // Gone after 2.9 s, and not again for the same purchase...
-            assert_eq!(a4_ready_tag(&mut p, Some("sword")), None);
-            // ...but for a new next purchase, or once the gold covers it again.
-            assert!(a4_ready_tag(&mut p, Some("bow")).is_some());
-            ms(3000);
-            assert_eq!(a4_ready_tag(&mut p, None), None);
-            assert!(a4_ready_tag(&mut p, Some("bow")).is_some());
-        }
+        let mut p = on();
+        assert_eq!(a8_turret(&mut p, true), (0., 0.));
+        ms(50);
+        assert_eq!(a8_turret(&mut p, true), (0.5, 0.));
+        ms(50);
+        assert_eq!(a8_turret(&mut p, true).0, 1.);
+        ms(100);
+        assert_eq!(a8_turret(&mut p, true), (1., 1.));
+        ms(30);
+        assert_eq!(a8_turret(&mut p, false), (0.5, 0.));
+        ms(30);
+        assert_eq!(a8_turret(&mut p, false), (0., 0.));
+        let mut p = off();
+        assert_eq!(a8_turret(&mut p, true), (1., 1.));
+        assert_eq!(a8_turret(&mut p, false), (0., 0.));
     }
     #[test]
     fn b6_dims_on_death_and_lifts_the_skills_60_ms_apart() {

@@ -2,26 +2,6 @@
   "note": "Glyph PNGs for draw_sprite (1.6.0-perf-dev3): the 32 px source scaled to the node's size (linear) times the node's tint. Made by `node tools/generate_endfield_glyphs.cjs --drawn`; probe/src/drawn_glyphs.rs lists the same variants.",
   "variants": [
     {
-      "glyph": "ef_swords",
-      "size": 26,
-      "tint": "eeececff"
-    },
-    {
-      "glyph": "hud_minion",
-      "size": 26,
-      "tint": "ffffffff"
-    },
-    {
-      "glyph": "ef_skull",
-      "size": 22,
-      "tint": "eeececff"
-    },
-    {
-      "glyph": "lock",
-      "size": 24,
-      "tint": "ffffffff"
-    },
-    {
       "glyph": "ef_unavailable",
       "size": 20,
       "tint": "eeececff"
@@ -102,31 +82,12 @@
       "tint": "eeececff"
     },
     {
-      "glyph": "ef_star",
-      "size": 18,
-      "tint": "cbc9c7ff"
-    },
-    {
-      "glyph": "ef_star",
-      "size": 18,
-      "tint": "000000c0"
-    },
-    {
-      "glyph": "ef_clock",
-      "size": 16,
-      "tint": "fdee00ff"
-    },
-    {
       "glyph": "ef_play",
       "size": 26,
       "tint": "fdee00ff"
     }
   ],
   "files": {
-    "ui/drawn_ef_swords_26_eeecec.png": "98e7dd2d22e2eac1b06a3d664f62ba92bf28b0754c3ff177eb38766f0d024ee6",
-    "ui/drawn_hud_minion_26.png": "36016584104d7fca0c4f71270969c6219f129c027284c56cb2a6bde967847e52",
-    "ui/drawn_ef_skull_22_eeecec.png": "db8603d9f031aa073136c43f58bfb295e9ecbe6644160e9128a914df083ac830",
-    "ui/drawn_lock_24.png": "7efad1fa63baa43f22ec5b5ee7435e929e31959854e876a2cadf8898b5874cc0",
     "ui/drawn_ef_unavailable_20_eeecec.png": "fae5e24d8d23bd3ff4eaf90ceeafe766005143fb2ca2bb419a976dc482b66110",
     "ui/drawn_ef_coin_17_eeecec.png": "9fb9cb2242e7dd59fa9df12bc657c83717aaa90d30b5bce1934664a813235a99",
     "ui/drawn_ef_coin_17_fdee00.png": "b3a887faf6e126bbe4fdcec7d0e57ffe610f25ea6476365d3476707d2bdd6e3c",
@@ -143,9 +104,6 @@
     "ui/drawn_ef_settings_26_eeecec.png": "5e95977d07d410b67c63833baa3cc2645ec1795f1a14b1ef518e4972a27cd7b5",
     "ui/drawn_ef_list_26_eeecec.png": "bd795dd01c071ec81e56030ff26139e80db725ed7c4084cc6ba26839ec49e376",
     "ui/drawn_ef_swap_32_eeecec.png": "6b88e14fcee774ad453c64c6eae043b72e201bafa7346c5d466e410732566031",
-    "ui/drawn_ef_star_18_cbc9c7.png": "2df463786c5f69e0107845e66b0643d717925c41dbd2dffd106f14f218a664c5",
-    "ui/drawn_ef_star_18_000000.png": "8da5d773c669a63407636aec2cf5263feb7e0bd32543d5f3aa869804d5af7976",
-    "ui/drawn_ef_clock_16_fdee00.png": "314994649d50a4a525b491bbe766980573d419d5a3103e71821a82f6e0f68302",
     "ui/drawn_ef_play_26_fdee00.png": "d58bb9acc150b6dddc4ebf57491aa5fdb414135c8c9344718f31925be9219afe"
   }
 }

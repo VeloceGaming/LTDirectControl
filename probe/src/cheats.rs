@@ -2,7 +2,8 @@
 //! percentage from 0 to 99 for the athlete you control, set for all
 //! champions with an optional value per champion; "Everyone in the match"
 //! gives it to every champion of the match on screen (URF). It changes the
-//! real match, so a glyph shows on the HUD while it is on.
+//! real match, so while it is on the island shows an asterisk on a small tab
+//! (`hud_draw::cheat_tab`, 1.7.11-dev6; no tooltip: only a reminder).
 //!
 //! The game counts cooldown reduction like ability haste: cooldown x 100 /
 //! (100 + value), with positive values from items (+10, +15). A named
@@ -10,12 +11,8 @@
 //! halved the cooldowns; -100 froze the cooldown timer and the cast).
 //!
 //! The practice tool keeps the controlled champion at 90 % at least.
-use crate::lang::trf;
 use crate::{movement::Movement, settings::Values, Logger};
-use mod_api_stable::{
-    BuffDurationV1, BuffV1, StableClient, StableMatchHook, StableSim, StableSpriteParams,
-    TextAlignXV1, TextAlignYV1,
-};
+use mod_api_stable::{BuffDurationV1, BuffV1, StableMatchHook, StableSim};
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -74,11 +71,18 @@ pub fn everyone(v: &Values) -> bool {
     v.number(EVERYONE_KEY) == 1.
 }
 
-/// What the HUD glyph shows: the controlled champion's percentage and the
-/// URF switch, while either changes the match. Written by the match hook.
+/// The controlled champion's percentage and the URF switch, while either
+/// changes the match (the HUD's cheat tab shows then). Written by the match
+/// hook.
 static SHOWN: Mutex<Option<(f64, bool)>> = Mutex::new(None);
 pub fn shown() -> Option<(f64, bool)> {
     *SHOWN.lock().ok()?
+}
+#[cfg(test)]
+pub fn set_for_test(value: Option<(f64, bool)>) {
+    if let Ok(mut shown) = SHOWN.lock() {
+        *shown = value;
+    }
 }
 
 /// Keeps the buff on the champions the setting names, in the match on
@@ -185,71 +189,6 @@ impl StableMatchHook for CooldownHook {
             }
         }
     }
-}
-
-/// The pointer, for the glyph's tooltip (set each client update).
-static CURSOR: Mutex<Option<(f32, f32)>> = Mutex::new(None);
-pub fn note_cursor(cursor: Option<(f32, f32)>) {
-    if let Ok(mut c) = CURSOR.lock() {
-        *c = cursor;
-    }
-}
-/// The HUD glyph: a small yellow clock just right of the R tile, its
-/// bottom on the tile's bottom (the author, 2026-11-25), and, on hover, the
-/// value above it. Design coordinates of the 1920 x 146 strip (`player_hud`:
-/// the R tile is x 1008..1088, y 4..84), scaled to the strip's node.
-pub fn draw(ctx: &mut StableClient<'_>, (own, everyone): (f64, bool)) {
-    const GLYPH: f32 = 16.;
-    let Some((sx, sy, sw, _)) = ctx.ui_node_rect(crate::player_hud::PATH) else {
-        return;
-    };
-    let scale = sw / 1920.;
-    let at = (sx + 1092. * scale, sy + 84. * scale - GLYPH);
-    if let Some(asset) = crate::drawn_glyphs::asset("ef_clock", 16, 0xfdee00ff) {
-        ctx.draw_sprite(
-            "UI",
-            asset,
-            &StableSpriteParams {
-                x: at.0,
-                y: at.1,
-                z: 1001,
-                sample_nearest: false,
-                ..StableSpriteParams::default()
-            },
-        );
-    }
-    // A little margin around the glyph so it is easy to hover.
-    let hovered = CURSOR.lock().ok().and_then(|c| *c).is_some_and(|(x, y)| {
-        (at.0 - 4.0..at.0 + GLYPH + 4.).contains(&x) && (at.1 - 4.0..at.1 + GLYPH + 4.).contains(&y)
-    });
-    if !hovered {
-        return;
-    }
-    let value = format!("{own:.0}");
-    let text = if everyone {
-        trf(
-            "Cooldown cheat: {value} %, everyone in the match",
-            &[("value", &value)],
-        )
-    } else {
-        trf("Cooldown cheat: {value} %", &[("value", &value)])
-    };
-    // CJK glyphs render about a third wider than the packaged metrics say.
-    let wide = text.chars().filter(|c| *c as u32 >= 0x2e80).count() as f32;
-    let w = crate::hud_style::width(&text, 15.) + wide * 5. + 24.;
-    let (x, y) = (at.0, at.1 - 38.);
-    ctx.draw_rect("UI", x, y, w, 30., 1002, 6., 0x1e1e1df2);
-    ctx.draw_text(
-        "UI",
-        &text,
-        "asset/base/font/set/regular",
-        (x + 12., y, w - 24., 30.),
-        1003,
-        15.,
-        0xffffffff,
-        TextAlignXV1::Left,
-        TextAlignYV1::Center,
-    );
 }
 
 #[cfg(test)]

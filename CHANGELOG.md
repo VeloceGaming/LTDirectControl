@@ -3,6 +3,126 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.11 — 2026-11-30
+
+Release of 1.7.11-dev1 to dev11 below (the author: "Let's prepare for Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev11 and this build apart from the version number, this entry, `docs/backlog.md` and the Workshop picture tool. Seen in game by the author on 0.7.4: newly signed athletes (dev1: "Passed"), the Serpen and Morgard call's answers (dev4: "1 2 3 passed"), On my way toward bottom (dev5: "both bot and support respond now"), the pixel icons (dev6: "All test passed"), the item purchase progress (dev7, dev8: "Test passed"), the pixel digits, the route colours, the turret while dead and the pin's click (dev10: "The rest is good"), the ring's gap (dev11: "It works"). Not seen: the series score in an international tournament (no tournament; accepted untested by the author); this DLL on 0.7.3.
+
+- **Item purchase progress** (dev7, dev8, dev10, dev11): the target's route as its tile's border, the side panel with its pin, the turret while recalling, in base or dead.
+- **HUD icons and digits** (dev6, dev9, dev10): pixel icons; pixel digits, thick where you glance and thin where you look up.
+- **Pings** (dev2 to dev5): a Take call's rows answer honestly and "on it" at once, a Take before a spawn waits for it, the countdown follows the call, On my way asks every laner of the lane. Prepare (dev2) was removed in dev3.
+- **Fixes:** newly signed athletes can be controlled (dev1); the Tab panel's series score in international tournaments (dev3).
+- **Known issue:** the camera may not fly to the nexus when it explodes while you control your athlete (`docs/backlog.md` 22).
+
+## 1.7.11-dev11 (development) — 2026-11-30
+
+Development build, never for the Workshop. dev10 in game (the author): "The gold needed icon is too close to the number in the upward panel. In side panel is fine. The rest is good."; "go ahead". **Seen in game (the author, 2026-11-30, game 0.7.4): "It works."**
+
+- **The turret's gold-needed ring** (`hud_draw::turret`): 3 px before the number, as in the side panel (was touching it); the number stays.
+- **Checks:** fmt, clippy with warnings denied, tests (823).
+
+## 1.7.11-dev10 (development) — 2026-11-30
+
+Development build, never for the Workshop. dev9 in game (the author): the digits are "too thick in a lot of places. Stats panels(both player's and target's), and champion level in tab menu, for example", "pinning is missing sfx", the top panel should also open during death, and the finished steps' gray "really read badly". Asked: "B", then "1, go ahead". **Seen in game (the author, 2026-11-30, game 0.7.4): "The rest is good"**, except the turret's gold-needed ring (dev11).
+
+- **Thin digits** (`tools/generate_pixel_fonts.py`, three more sets): the 2-dot strokes of the big numbers were too heavy at 14 px, and wide values ("21.00", "101%") ran out of the stats cells. `ThinM` (4 x 7 dots, 1-dot strokes, 14 px): both stats panels, the match clock, the score bar's gold. `ThinB` (5 x 8, 16 px): the Tab panel's K/D/A, creep score and gold. `Badge` (S with a 2-dot-wide 1, 12 px): the level badges of the Tab panel and the target, where two digits now fit the 16 px square. The island, the top-right K/D/A row, the kill score, respawn counts and the input delay keep their weight.
+- **The route** (`hud_draw::route`): finished steps paper white #eeecec (was #8f8a83); the step being saved for #8f8a83 (was #d8d5cf), still with its white leading edge.
+- **The turret also opens while you are dead**, until you respawn.
+- **The pin clicks** (`ui_sound::window_click`, the flat buttons' sound in the shop), pinning and unpinning.
+- **Files:** `ui-graphics.json` 253 (three fonts and three font sets).
+- **Tests:** any level fits its badge; the score bar's, stats' and Tab's drawing records (only the digit sets changed); the HUD preview's "Purchase column: dead" state.
+- **Checks:** fmt, clippy with warnings denied, tests (823). The HUD preview renders every HUD, Tab, score and stats state with no text issues.
+
+## 1.7.11-dev9 (development) — 2026-11-30
+
+Development build, never for the Workshop. The HUD's numbers in pixel digits (design locked by the author 2026-11-30, `design/hud/font-numbers/LOCKED.md`, local), build 3 of three: "go ahead with the font-file way". Also from dev8 in game: "side purchase panel pinning isn't remembered across matches". **Seen in game (the author, 2026-11-30, game 0.7.4):** the digits show, but "too thick in a lot of places" (dev10).
+
+- **Pixel digit fonts** (`tools/generate_pixel_fonts.py`, `pixel_font.rs`): four sets on the icons' 2 px grid, each a TrueType font whose digits are squares when drawn at the set's own size: S 12 px (4 x 6 dots, 1-dot strokes), M 14 px (5 x 7), B 16 px (5 x 8), L 22 px (7 x 11), with `/ . : + - % ?` where a set needs them. Each has a font set (`font/pixel_<set>.font_set`) that falls back to the numeric font's chain, so letters ("ms") and marks a set lacks ("—", "(") keep today's look. `TextStyle::pixel(set, align)`; `pixel_font::width` lays them out by their own advances (generated `pixel_font/advances.rs`).
+- **Where:** L: the cooldown count, the kill score, the input delay. B: K/D/A, creep score, the respawn count (island and state plate), gold (M from five characters), the Tab panel's timer, K/D/A, creep score and gold. M: current health, level, live rating, the match clock, the score bar's gold, the stats wing's values and level, the Tab panel's level badge. S: max health, the gold still needed, the turret's "+N" and need, the score bar's objective counts, the skill chip's level, the stats wing's health line. Key caps (Q, W, Tab, F11) keep the numeric font.
+- **The health number:** a 1-dot (2 px) ink outline on four sides (was 1 px), as designed.
+- **The pin is kept** (`purchase_panel_pinned`, a setting that is never a row): across matches and restarts (it was per match).
+- **Font warm-up** (`prewarm.rs`): the four sets too. **HUD preview** (`tools/hud_render.cjs`): the pixel fonts, falling back to the numeric font like the game.
+- **Files:** `ui-graphics.json` 247 (four fonts and four font sets, `tools/records/pixel-fonts.json`).
+- **Checks:** fmt, clippy with warnings denied, tests (823). The HUD preview renders every HUD, Tab and stats state with no text issues.
+
+## 1.7.11-dev8 (development) — 2026-11-30
+
+Development build, never for the Workshop. dev7 in game (the author): "The behavior is fine. However I do think it's a bit too small", the owned and still-to-come greys hard to tell apart, and pausing folded the turret away. The author asked for a side panel that unfolds from the shop button with a pin to keep it; design v2 locked (`design/hud/item-progress-v2/LOCKED.md`, local), "lock it and go ahead with the code stage", then "just install it". **Seen in game (the author, 2026-11-30, game 0.7.4): "Test passed."**
+
+- **A bigger target** (`hud_draw::column`): the column holds only the target and your gold. The target tile is 48 px (was 36), centred in the column, its route on a 4 px border (was 3) with 4 px gaps; the icon 40 px. Route greys: owned #8f8a83 (was #6e6a64), still to come #34302b (was #45413c), filling #d8d5cf.
+- **The side panel** (`hud_draw::panel`, `PanelView`): the second tile (32 px) and the gold still needed (12 px) moved out of the column into a small panel grown out of the island's right edge at the top (56 x 68 px, its top edge continuing the island's; the island's edge, stepped corners and shadow run round it). It **unfolds while the cursor is on the shop button** (and stays while it is on the panel), and **the pin** in its top right corner keeps it out (grey while loose, white while it holds; a click toggles it, for the session). Motion item A9 (100 ms out in 2 px steps, contents fade in after, 60 ms back), sharing A8's timing. The open panel blocks battlefield clicks.
+- **Pause:** the turret (and the panel) keep what they showed while the match is paused (`HudUi::paused`, set by the client): the game asks nothing about the base while paused, so "in base" and "recalling" ran out.
+- **Pixel art:** the pin, loose and set (`tools/generate_hud_icons.py`, 16 images; `ui-graphics.json` 239 files).
+- **Tests:** the column and panel drawing; the HUD preview's column scene with the cursor on the shop button in three situations (the panel out).
+- **Checks:** fmt, clippy with warnings denied, tests (821). The HUD preview renders the column states with no text issues.
+
+## 1.7.11-dev7 (development) — 2026-11-30
+
+Development build, never for the Workshop. The item purchase progress (design locked by the author 2026-11-30, `design/hud/item-progress-locked/LOCKED.md`, local), build 2 of three. The author chose the same column for automatic shopping ("A, go ahead with Build 2"). **Seen in game (the author, 2026-11-30, game 0.7.4): "The behavior is fine. However I do think it's a bit too small"** (dev8).
+
+- **The purchase column** (`item_progress.rs`, `hud_draw::column`): the next-purchase tile becomes a column at the shop button. The big tile shows the **target** (the item the next purchase builds toward); its border is the target's **route**, one piece per step, clockwise from the top left: owned grey, covered by your gold yellow, the step the gold goes to filling light grey with a 2 px white leading edge, the rest dark. A one-step order is one piece all round, the tile centred. The **second tile** shows the part the gold goes to (dimmed), what you would hold after shopping now (yellow border, cut corners: "ready"), the next order on the target's last step (»), or, Vanilla order off, the first order waiting (‖). The bypass tab (») marks a target that is a later order than the first. Under the tiles: an empty coin and the gold the filling step still needs (grey), then our gold token and your gold (white, 18 px from five characters). A full inventory blocks the route: every piece red, the item dimmed, a lock, no gold still needed.
+- **Which orders:** the shop's queue with Manual shopping on; with it off (the default), the game's own build list, bought in order (a blocked first order stays the target). Where the game may choose between two upgrade branches, the route shows the cheapest one (the tooltip still lists the branches).
+- **The turret** (`hud_draw::turret`): while recalling or in base, a low row rises out of the island's top over the inventory (100 ms in 2 px steps; contents fade in over 100 ms; it sinks in 60 ms), continuing the island's edge: », up to three next orders (two and "+N" past three), a divider, the next step with the gold it still needs. "In base" now also works with Manual shopping off: the game asks its buyer about a champion only in its base, and the shop watches the controlled one's questions lock-free (`Shop::watch`, `simulation.rs`).
+- **Motion** (`hud_motion_pass` A5 to A8, all still with HUD motion Off): a newly covered piece flashes white 40 ms and the coin hops 2 px; while ready, a light band sweeps the ready tile every 3.2 s and a spark runs along the coin's rim every 4.6 s; the turret's rise. Nothing moves while you only save.
+- **Removed:** the shop's ready tag above the tile (A4, 1.7.5-dev5: the ready tile says it now, and the tag would collide with the turret), the shop key cap on the tile (buying is automatic at base; the key still opens the shop), the old dark fill and yellow border, the old coin glyph.
+- **Pixel art** (`tools/generate_hud_icons.py`, 14 images): our gold token, the empty ring, and Gemini's », ‖, bypass tab and lock. `ui-graphics.json` 237 files.
+- **Tests:** `item_progress` (8: saving, ready, the last step, a one-step order, Vanilla order off, blocked, nothing to buy, the game's build list); the column and turret drawing; A5 to A8; a HUD preview scene with the vanilla items (`ui_identity::preview_column`: saving, ready, the last step, recalling, blocked, a one-step order; the HUD preview's "Purchase column" states). The HUD test runs with the shop empty (a shared lock keeps the shop scenes apart).
+- **Files:** the column's HUD code is `player_hud/column.rs` (`player_hud.rs` was past its 3,200-line ceiling).
+- **Checks:** fmt, clippy with warnings denied, tests (821). The HUD preview renders the six column states and every HUD state with no text issues.
+
+## 1.7.11-dev6 (development) — 2026-11-30
+
+Development build, never for the Workshop. The HUD icon redesign (design locked by the author 2026-11-30, `design/hud/hud-icons-locked/LOCKED.md`, local), build 1 of three ("go ahead with Build 1"). **Seen in game (the author, 2026-11-30, game 0.7.4): "All test passed."**
+
+- **Pixel icons** (`tools/generate_hud_icons.py`, `tools/records/hud-icons.json`, names in `drawn_glyphs::pixel`): one art pixel = 2 x 2 screen pixels, colours baked in, drawn at their own size with nearest sampling. K/D/A: crossed blades (paper, 22 px, centred on the digits); creep score: a minion (light gold #f3d39a, 18 x 20); the live rating: a dial (light teal #94d8cf, 18 x 12, with the star's 2 px shadow); the respawn count: the state plate's skull (its outline and fill, 26 x 24); a locked skill: the feedback chip's lock redrawn at 11 x 12 dots (22 x 24); the skill tooltip: a clock for the recharge time (18 x 18) and a span arrow for the reach (22 x 12), both white so their nodes still tint and fade them (the item price keeps its coin, scaled smoothly).
+- **Cheat tab** (`hud_draw::cheat_tab`): while the cooldown cheat is on, a light orange asterisk (#f5b066, 14 px) on a small tab grown out of the island's right edge at the bottom (26 x 24 fill; the island's edge, stepped corners and shadow run around it with no line at the join). It slides with the island and blocks battlefield clicks like it. No tooltip: it is only a reminder. The old yellow clock right of the R tile (hidden under the inventory since 1.7.7) and its hover tooltip are gone, and with them the cursor note for it and the two tooltip texts in every language file.
+- **Removed files:** the seven drawn glyphs the icons replace (swords, minion, skull, lock, the rating star and its shadow, the cheat clock): `drawn_glyphs::BAKED` 17, `tools/records/drawn-glyphs.json`, `ui-graphics.json` 231 files, `tools/verify_build.py`.
+- **Tests:** a new HUD test step with the cheat on (frames 472 to 481; the HUD preview's "Cooldown cheat on" state); the HUD records updated for the new icons; the pixel icons are checked shipped and recorded.
+- **Checks:** fmt, clippy with warnings denied, tests (810). The HUD preview (`node tools/hud_preview.cjs hud`) renders every HUD state with no text issues; the live rating is drawn by the client and is not in the preview.
+
+## 1.7.11-dev5 (development) — 2026-11-30
+
+Development build, never for the Workshop. The author: "Whenever I ping I'm on my way toward bot lane. I only get answer from bot, support doesn't respond to the ping even when around"; "go ahead with dev5". **Seen in game (the author, 2026-11-30, game 0.7.4): "both bot and support respond now".**
+
+- **On my way asks every laner of the lane** (`pings/intent.rs`): on bottom both the bottom laner and the support get the hold-the-wave call, each with his own row (accepted, busy, or declined when the game's own bottom-support rule decides the wave at that moment). Read from the code: since 1.7.1-dev17 only the laner nearest the pinged point was asked, so on bottom one of the two never heard it. The hold still ends when you arrive near either of them, stop coming, or after 10 s.
+- **Checks:** fmt, clippy with warnings denied, tests (810).
+
+## 1.7.11-dev4 (development) — 2026-11-29
+
+Development build, never for the Workshop. dev3 in game (the author, game 0.7.4): "2 (Already on it) still failed. And 20s are too long for an answer, also the progress bar doesn't follow the wait time at all." Asked: "go ahead with dev4". **Seen in game (the author, 2026-11-30, game 0.7.4): already on it, the countdown and a ping before a spawn passed ("1 2 3 passed").** The series score (dev3) was not tested (no international tournament); the author accepted it untested. The log: every "already" came from the live play record (`record_none=1`), with the objective empty (`0xff/0`) during the team's play; the big plan read 12 in two of three (guess: SerpenHuntAndPoke).
+
+- **Already on it, wider and logged** (`native_adapter/team_call.rs` `View`, `windows/team_call.rs` `view`): "on it" also when the team's play record for the pinged monster is live (no new address: `CALL_RECORD_NONE` off the brain's team plan), besides a teammate's objective. Each brain's view is logged once per call (`PING call n=... view ... objective=... record_none=... plan=... plays=...`), so a failure shows which signal is wrong. The dev3 log showed no match at all (`docs/investigation-morgard-call.md` section 21).
+- **A 10 s call** (`team_call::WINDOW_TICKS`): a Take call lasts 10 s, or 10 s after the spawn for a monster not up yet (was 20 s); so does the early Serpen rule a Serpen ping lifts.
+- **The countdown follows the call** (`pings/stack.rs` `Stack::countdown`): the ping row's blocks run over the call's length and stop at the team's first answer (was always the 4 s pin).
+- **Checks:** fmt, clippy with warnings denied, tests (810).
+
+## 1.7.11-dev3 (development) — 2026-11-29
+
+Development build, never for the Workshop. dev2 in game (the author, game 0.7.4): "they waited for 20s and refused", and the rows "still show waiting when they are already taking it". The author: no more hooks to maintain, so prepare is removed ("remove"); fix the "already taking it" rows; and the Tab panel showed no series score in game 5 of an international tournament ("go ahead with dev3").
+
+- **Prepare removed** (`windows/team_call.rs`, the version tables, the profiles and the verifier lose `CALL_SETUP`): read from the code, a Setup record counts as a running play, so the game never asks the commit the call answers, and at the spawn its own two checks can keep the team in Setup (`docs/investigation-morgard-call.md` section 20). A Take before a spawn now only waits: the call (and the early Serpen rule a Serpen ping lifts) still lasts until 20 s after the spawn, where the commit is answered as for a monster up.
+- **Already on it** (`native_adapter/team_call.rs` `plays`, `windows/team_call.rs` step): when a teammate on your side already holds the pinged monster as his objective (set up, gather or hunt; brain + `SIGNAL_OBJECTIVE`, no new address), the rows read "on it" at once (`PING call ... already pit=... phase=...`).
+- **The rows** keep dev2's rule: "no" at once only for refusals 2, 5 and 7.
+- **Series score in an international tournament** (`series.rs` `team_of`, `team_status.rs`): the game's header there names the team's home league before the rank ("Team Vitality 歐洲甲級 #2"); only "Name" or "Name #n" was matched, so the Tab panel's series squares (and the team logo) were empty. A header now names the longest of the match's team names that starts it at a word's end. The log had the score right (`SERIES Team Vitality has won 2`).
+- **Checks:** fmt, clippy with warnings denied, tests (808).
+
+## 1.7.11-dev2 (development) — 2026-11-29
+
+Development build, never for the Workshop. dev1 in game (the author): "Passed". Asked: fix the known issue "the answer to a Serpen or Morgard call can show 'no' for a moment and then 'on it'", and "pinging objectives 15s before their spawn should mean 'prepare for objectives' and shouldn't be rejected"; the author's choices: the rows stay up while waiting ("a"), and the game's own prepare instead of the mod's walk ("can't we just use game's existing prepare call"). Read from the code on 0.7.4 (`docs/investigation-morgard-call.md` section 19); nothing here seen in game yet.
+
+- **The rows answer honestly** (`native_adapter/team_call.rs` `final_refusal`, `windows/team_call.rs`): a Take call's rows read "no" at once only on a refusal that does not clear by itself (2 the early Serpen rule, 5 the lock after a failed play, 7 the monster not found); any other (1 not up, 4 too late, 6 fewer than 3 teammates in reach, 13 the publisher's "not now" roll) keeps them waiting, and they read "no" only if the window ends without a commit. While waiting, the rows stay up for the whole window (`pings/stack.rs` `Stack::wait`), so a late "on it" shows.
+- **Prepare before a spawn** (`windows/team_call.rs` `prepare`): the game never commits to a monster that is not up. A Take on a pit whose monster spawns within 15 s now writes the game's own Setup play for it on the team's publisher, once, through the game's record writer (new address `CALL_SETUP`: 0.7.4 `0xec0b80`, 0.7.3 `0xec5270`, called only when its opening bytes match; log `PING call ... setup pit=...`), as the game's early Serpen setup does. The game's AI then holds "prepare for" that monster and decides at the spawn. The call (and the early Serpen rule a Serpen ping lifts, `plan_call::request_for`) lasts until 20 s after the spawn (`PING n=... call=... for N s, prepare: spawns in M s`).
+- **Correction:** on 0.7.4 refusal 13 is the publisher's hesitation roll, not "Serpen: no hunt committed" (0.7.1 not rechecked).
+- **Verifier:** the writer's prologue and record stores anchored for 0.7.3 and 0.7.4 (`CALL_SETUP_PROLOGUE`, `CALL_SETUP_RECORD`), checked against the record's None byte offset.
+- **Not known until played:** whether the athletes walk to the pit and wait; whether the team commits at the spawn; what ends a planted Setup that never commits.
+- **Checks:** fmt, clippy with warnings denied, tests (807).
+
+## 1.7.11-dev1 (development) — 2026-11-29
+
+Development build, never for the Workshop. The author: "go ahead with ... fix A" for the known issue "Athletes newly signed in a new season cannot be controlled until you reload the save".
+
+- **Newly signed athletes can be controlled** (seen in game by the author on 0.7.4, 2026-11-29: "Passed", log `MANUAL own_team=61: athletes [1235] in this match were signed after the team was found; added`): the cause was the team kept across matches since the management-screen hitch fix, which re-checks the known athletes only for departures, so a signing was never seen until a save exit. Now, once your team is known, every athlete in the match the team does not list has their contract read once per match (at most 10 reads, `Movement::learn_lineup`); yours are added to this match and to the kept team (`MANUAL own_team=...: athletes [...] in this match were signed after the team was found; added` in the log). The fallback to another role waits until these reads are done, so a new signing in your chosen role is not skipped. Not handled: a new signing who is not in the match (they cannot be played anyway).
+- **Checks:** fmt, clippy with warnings denied, tests (805; one new).
+
 ## 1.7.10 — 2026-11-29
 
 Release of 1.7.10-dev1 to dev9 below (the author: "Let's prepare for 1.7.10 Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev9 and this build apart from the version number, this entry and `docs/backlog.md`. Seen in game by the author on 0.7.4: the sounds and their loudness (dev5 to dev8: "Sfx works good now", "Good"), the Sound page, the purchase at the click, the shop's key press and the unpause click (dev8), the remembered zoom (dev9: "Zoom works"). Not seen: these on 0.7.3; the gold rule's passive learning was not checked in a log.
