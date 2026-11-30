@@ -3,6 +3,24 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.12-dev3 (development) — 2026-11-30
+
+Development build, never for the Workshop. dev2 in game (the author): "The outline doesn't work"; the log: stepped aside at `0x238f910` again. **Seen in game (the author, 2026-11-30, game 0.7.4): "Test passed"**, the test sheet with Dragons & Baron.
+
+- **The recogniser** (`shared_renderer::stub_target`): the engine's stub starts with `mov r9, rsp` before its jump (read off the running game); dev2 expected the jump at once (its reading of the DLL was wrong). The rest of dev2's checks hold on the running game: the function is in league_dragons.dll, whose `.rdata` names `hd_engine`; all 16 callers still call the renderer. Tested with the bytes read there.
+- **The log says why** a renderer is not shared (`sharing the renderer: ...` in the stepped-aside line).
+- **Checks:** fmt, clippy with warnings denied, tests (831).
+
+## 1.7.12-dev2 (development) — 2026-11-30
+
+Development build, never for the Workshop. The author, about League Heroes: Dragons & Baron (Workshop 3846306314): "I really want to play with this mod without sacrificing our outline"; "go ahead" with two safeguards. **Seen in game (the author, 2026-11-30, game 0.7.4): it did not work**, the outline still stepped aside (dev3).
+
+- **The outline next to BoDUD's dense-sprite engine** (`native_adapter/windows/shared_renderer.rs`; League Heroes and Dragons & Baron carry it). Read from the code (league_dragons.dll 0.6.0): it swaps the unit renderer's first 12 bytes for a jump to a stub, the stub jumps to its function, and that one calls the game's renderer; the 16 callers the outline hooks are untouched. The outline stepped aside only because it checks the renderer's first bytes (`NATIVE OUTLINE stepped aside ... 0x238f910` in the author's log). That jump is now accepted when it is exactly this form, the rest of the entry is the game's, and it ends in a loaded module that names the engine (`hd_engine`); anything else still steps aside to the ground rings. No new hook.
+- **Thickness:** the engine shrinks its denser art through the unit view's draw scale (`VIEW_DRAW_SCALE` 0x1b4, confirmed for 0.7.3 and 0.7.4, checked by `tools/verify_native_profile.py`), so the outline's nudge is divided by it while the renderer is shared.
+- **Selection:** a unit drawn at another scale keeps the bounded click area (its sprites' places in the list are not their places on screen).
+- **Load order:** looked at on install and again when control starts, for a mod that loaded after this one (then the outline already drew through it, without the two fixes).
+- **Without such a mod** nothing changes but one flag read per drawn unit.
+
 ## 1.7.12-dev1 (development) — 2026-11-30
 
 Development build, never for the Workshop. The author: "there are a lot of old design leftover in the mod files we ships. We can clean them up altogether later"; "go ahead for all three". Nothing on screen is meant to change. **Seen in game (the author, 2026-11-30, game 0.7.4): "Test passed".**

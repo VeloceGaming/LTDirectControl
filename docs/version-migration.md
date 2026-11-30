@@ -218,7 +218,9 @@ A hooked function can gain a caller without anything new in the game.
 0.7.0 gave one unit type its own identical copy of a shared draw method,
 so the unit renderer has 16 callers where Beta 2 had 15. Find what each
 extra caller draws (which method tables hold it) before hooking it, and
-hook it when it is the same drawing as before. No tool checks the outline
+hook it when it is the same drawing as before. `OUTLINE_SCALE_SITE` (the
+entity renderer's read of the draw scale) is found right after its call of
+the unit renderer; `verify_outline_scale` checks it. No other tool checks the outline
 constants against the executable; check them by script.
 
 A small method shared through the compiler cannot identify a table. The

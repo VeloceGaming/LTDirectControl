@@ -683,6 +683,11 @@ file, with the file's numbers (they do not follow patches).
   game test found champion rings too wide and the behind-champion fading
   unsuccessful. Their design history remains in CHANGELOG.md.
 
+- **Another mod on the unit renderer** (1.7.12-dev2): the outline steps aside
+  to the ground rings when the renderer's entry is not the game's, except for
+  one known engine that calls the game's renderer itself
+  (`native_adapter/windows/shared_renderer.rs` says how it is recognised and
+  what changes while it shares).
 - `sprite_art.rs` measures each unit kind's body from the installed art at
   start-up (background thread) and places it with the game's own draw data,
   recorded per unit by the outline hook (`native_adapter::sprite_draw`).

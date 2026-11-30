@@ -1217,6 +1217,28 @@ def verify_outline_setters(profile, image):
         assert image.enclosing(setter)[0] == setter, f'{name} {setter:#x} is not a function start'
 
 
+def verify_outline_scale(profile, image):
+    """The unit view's draw scale (`shared_renderer`): the entity renderer
+    reads VIEW_DRAW_SCALE at OUTLINE_SCALE_SITE, shortly after it calls the
+    unit renderer, off the register that held the view in that call."""
+    adapter = adapter_source(profile)
+    site = numbers(declaration(adapter, 'OUTLINE_SCALE_SITE'))[0]
+    code = bytes(numbers(declaration(adapter, 'OUTLINE_SCALE_BYTES')))
+    field = numbers(declaration(adapter, 'VIEW_DRAW_SCALE'))[0]
+    assert image.pe.get_data(site, len(code)) == code, 'OUTLINE_SCALE_BYTES'
+    read = next(image.cs.disasm(code, image.base + site))
+    match = re.fullmatch(r'xmm\d+, dword ptr \[(\w+) \+ (0x[0-9a-f]+)\]', read.op_str)
+    assert read.mnemonic == 'movss' and match and int(match[2], 16) == field, read.op_str
+    sites = numbers(declaration(adapter, 'OUTLINE_SITES'))[::6]
+    start = image.enclosing(site)[0]
+    calls = [s for s in sites if image.enclosing(s)[0] == start and 0 < site - s < 0x100]
+    assert len(calls) == 1, calls
+    body = image.pe.get_data(calls[0] - 0x20, 0x20)
+    views = [i.op_str for offset in range(8) for i in image.cs.disasm(body[offset:], image.base)
+             if i.op_str.startswith('rdx, ')]
+    assert f'rdx, {match[1]}' in views, views
+
+
 def verify_startup_bytes(profile, image):
     """Every (address, expected bytes) pair the hooks check when they install
     (`entries` in windows/mod.rs) holds in this executable. 1.7.5-dev7 gave
@@ -1341,6 +1363,7 @@ def verify(profile_path, executable=DEFAULT_EXE, check_sources=True):
         verify_stat_sites.verify(profile, image, tables_folder(profile))
     if check_sources and 'outline' in profile.get('families', ['outline']):
         verify_outline_setters(profile, image)
+        verify_outline_scale(profile, image)
     if check_sources:
         verify_startup_bytes(profile, image)
     if check_sources:

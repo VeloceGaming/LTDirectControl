@@ -24,6 +24,7 @@ mod ping_step;
 mod preview;
 #[cfg(feature = "research")]
 mod research;
+mod shared_renderer;
 mod shop;
 mod signal_fate;
 mod signal_hook;
@@ -48,6 +49,7 @@ pub(in crate::native_adapter) use outline::{
     clear_outline_targets, outline_status, set_outline_targets,
 };
 pub(in crate::native_adapter) use ping_step::ping_reach;
+pub(in crate::native_adapter) use shared_renderer::look_again;
 use shop::*;
 pub(in crate::native_adapter) use shop::{
     buyer_anchor_report, item_slot_capacity, native_player, player_build, player_owned_len,
@@ -353,12 +355,19 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             (family::COMBAT, AIM_WRITES[0]),
             (family::COMBAT, AIM_WRITES[1]),
         ];
+        // A known mod that runs the game's renderer itself may hold its entry.
+        let renderer_owner = if on(family::OUTLINE) {
+            shared_renderer::known_owner(base)
+        } else {
+            Err("the outline is off")
+        };
         let mut spots: Vec<(u32, usize, bool)> = entries
             .iter()
             .map(|&(family, (rva, expected))| {
                 let holds = !on(family)
                     || std::slice::from_raw_parts((base + rva) as *const u8, expected.len())
-                        == expected;
+                        == expected
+                    || (rva == OUTLINE_ORIGINAL && renderer_owner.is_ok());
                 (family, rva, holds)
             })
             .collect();
@@ -726,7 +735,8 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             let outline = lost(family::OUTLINE);
             if !outline.is_empty() {
                 shared.logger.write(&format!(
-                    "NATIVE OUTLINE stepped aside: another mod changed the unit renderer spots {outline:#x?}; hover and target outlines and the attack-click flash are off (ground rings stand in), every other family installed"
+                    "NATIVE OUTLINE stepped aside: another mod changed the unit renderer spots {outline:#x?}; hover and target outlines and the attack-click flash are off (ground rings stand in), every other family installed; sharing the renderer: {}",
+                    renderer_owner.as_deref().unwrap_or_else(|reason| reason)
                 ));
             }
             let steering = lost(family::STEERING);
@@ -760,6 +770,9 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
             if let Some(shared) = SHARED.get() {
                 shared.logger.write("BATTLEFIELD installed: the renderer and the camera clamp read the mod's window (the game's 1920x974 at y 50 unless a takeover session owns the camera, then 1920x1080)");
             }
+        }
+        if let (Ok(owner), true) = (&renderer_owner, on(family::OUTLINE)) {
+            shared_renderer::share(owner);
         }
         OUTLINE_READY.store(on(family::OUTLINE), Ordering::Release);
         if shop {

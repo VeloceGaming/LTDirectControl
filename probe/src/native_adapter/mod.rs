@@ -95,7 +95,13 @@ pub(crate) fn item_reader() -> Option<(usize, crate::native_items::Addresses)> {
 /// control an athlete on the battlefield). While false, the outline hook
 /// records nothing (docs/investigation-takeover-cost-2026-10-18.md, 3.6).
 pub fn set_selection_draws(active: bool) {
-    SELECTION_DRAWS.store(active, Ordering::Release);
+    let was = SELECTION_DRAWS.swap(active, Ordering::AcqRel);
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    if active && !was {
+        hooks!((), look_again());
+    }
+    #[cfg(not(all(windows, target_arch = "x86_64")))]
+    let _ = was;
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum OutlineRole {

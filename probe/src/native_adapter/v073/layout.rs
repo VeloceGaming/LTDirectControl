@@ -241,6 +241,14 @@ pub(crate) const OUTLINE_FLOAT_PROLOGUE: [u8; 16] = [
 pub(crate) const OUTLINE_COLOR_PROLOGUE: [u8; 16] = [
     0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0xb8,
 ];
+// A unit view's draw scale: the entity renderer reads it right after it
+// calls the unit renderer and draws the whole command list at it (movss
+// xmm1, [r12 + 0x1b4]). Only read while another mod shares the renderer
+// (`shared_renderer`).
+pub(crate) const OUTLINE_SCALE_SITE: usize = 0x2764420;
+pub(crate) const OUTLINE_SCALE_BYTES: [u8; 10] =
+    [0xf3, 0x41, 0x0f, 0x10, 0x8c, 0x24, 0xb4, 0x01, 0x00, 0x00];
+pub(crate) const VIEW_DRAW_SCALE: usize = 0x1b4;
 // Generic renderer's DrawLine discriminant write (the one
 // 0x8000000000000008 in the unit renderer).
 pub(crate) const OUTLINE_LINE_SITE: usize = 0x2754991;

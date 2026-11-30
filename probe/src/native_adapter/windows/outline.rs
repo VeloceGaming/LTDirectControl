@@ -255,6 +255,14 @@ pub(crate) unsafe fn rewrite_command(
         );
     }
 }
+/// A drawing scale's size, or 1 for one the outline cannot divide by.
+pub(crate) fn usable_scale(v: f32) -> f32 {
+    if v.is_finite() && v.abs() >= 0.05 {
+        v.abs()
+    } else {
+        1.
+    }
+}
 pub(crate) unsafe fn restyle_outline(
     vector: NativeCommandVec,
     pass: usize,
@@ -271,16 +279,9 @@ pub(crate) unsafe fn restyle_outline(
         match command_tag(command) {
             3 => {}
             TAG_TRANSFORM => {
-                let usable = |v: f32| {
-                    if v.is_finite() && v.abs() >= 0.05 {
-                        v.abs()
-                    } else {
-                        1.
-                    }
-                };
                 scale = (
-                    usable(*(command.add(0x24) as *const f32)),
-                    usable(*(command.add(0x28) as *const f32)),
+                    usable_scale(*(command.add(0x24) as *const f32)),
+                    usable_scale(*(command.add(0x28) as *const f32)),
                 );
                 continue;
             }
@@ -318,8 +319,14 @@ pub(crate) unsafe extern "system" fn outline_hook(
     let original: OutlineRenderFn = std::mem::transmute(ORIGINAL_OUTLINE.load(Ordering::Acquire));
     let result = original(out, view, a3, a4, a5, a6, a7, a8);
     crate::perf::hook(crate::perf::Hook::Outline);
-    // Only while selection can use the draws (an atomic, before any lock).
-    if OUTLINE_READY.load(Ordering::Acquire) && SELECTION_DRAWS.load(Ordering::Acquire) {
+    // Only while selection can use the draws (an atomic, before any lock),
+    // and only a unit drawn at its art's size: a sprite's place in a list
+    // another mod draws smaller is not its place on screen.
+    let scale = shared_renderer::draw_scale(view);
+    if OUTLINE_READY.load(Ordering::Acquire)
+        && SELECTION_DRAWS.load(Ordering::Acquire)
+        && (scale - 1.).abs() < 0.001
+    {
         let _ = catch_unwind(AssertUnwindSafe(|| record_draw(out, view)));
     }
     if !OUTLINE_READY.load(Ordering::Acquire) || view < 0x10000 {
@@ -422,7 +429,7 @@ pub(crate) unsafe extern "system" fn outline_hook(
     }
     let mut offset = 0;
     for (pass, copy) in copies.iter_mut().enumerate() {
-        restyle_outline(*copy, pass, weight, color);
+        restyle_outline(*copy, pass, weight / scale, color);
         offset +=
             take_outline_commands(*copy, Some(merged.add(offset * COMMAND_SIZE)), drop_command);
         free_command_buffer(copy, heap);
