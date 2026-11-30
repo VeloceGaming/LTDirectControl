@@ -15,7 +15,7 @@ const root=path.resolve(__dirname,'..'),source=path.join(root,'design/hud/endfie
 // 24 to 31 px it is drawn at 24, the icon set's own grid (its 2 px lines
 // land on whole pixels), centred in the variant's size, so the layout
 // stays; other sizes from the source at that size. Glyphs without a
-// Lucide source (hud_minion, lock) keep the PNG path.
+// Lucide source keep the PNG path.
 const LUCIDE={ef_camera:'camera',ef_clock:'clock',ef_coin:'coins',ef_cpu:'cpu',ef_eye:'eye',ef_list:'list',ef_pause:'pause',ef_play:'play',ef_recall:'house',ef_settings:'settings',ef_skull:'skull',ef_star:'star',ef_swap:'arrow-left-right',ef_swords:'swords',ef_unavailable:'circle-alert'};
 // The menu and HUD set uses square ends (as its 32 px PNGs); star and
 // settings come from the shop and settings sets with Lucide's round ends.
@@ -43,7 +43,7 @@ if(process.argv.includes('--drawn')){(async()=>{
  record.files=files;fs.writeFileSync(recordFile,JSON.stringify(record,null,2)+'\n');
  console.log('Baked '+Object.keys(files).length+' drawn glyph variants.');
 })().catch(e=>{console.error(e);process.exitCode=1});return;}
-const names={camera:'camera',more:'ellipsis',pause:'pause',play:'play',cpu:'cpu',reset:'rotate-ccw',eye:'eye',skull:'skull',swords:'swords',coin:'coins',list:'list',clock:'clock',range:'scan-line',recall:'house',check:'check',unavailable:'circle-alert',swap:'arrow-left-right',star:'star'};
+const names={camera:'camera',pause:'pause',reset:'rotate-ccw',eye:'eye',swords:'swords',coin:'coins',list:'list',clock:'clock',recall:'house',check:'check',unavailable:'circle-alert',star:'star'};
 (async()=>{const files={},sources={};for(const [name,sourceName] of Object.entries(names)){
  const raw=fs.readFileSync(path.join(source,sourceName+'.svg'),'utf8');
  // White masks let the native renderer apply the exact warm/accent tint.

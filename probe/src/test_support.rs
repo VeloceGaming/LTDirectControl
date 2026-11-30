@@ -17,6 +17,19 @@ pub(crate) fn logger(name: &str) -> Logger {
     }))
 }
 
+/// The game's own item table (`research/hud-item_setting.json`, the game
+/// developer's, so not in git). None in a checkout without it: the tests
+/// that need it say so and pass.
+pub(crate) fn vanilla_items() -> Option<crate::native_items::Catalogue> {
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../research/hud-item_setting.json");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        eprintln!("skipped: {} is not in git", path.display());
+        return None;
+    };
+    Some(serde_json::from_str(&text).unwrap())
+}
+
 #[cfg(test)]
 mod tests {
     use crate::{LogState, Logger};

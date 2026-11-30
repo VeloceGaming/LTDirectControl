@@ -975,8 +975,9 @@ fn preview_shop() {
     test_clock::stop();
     let timing = crate::native_timing::NativeTiming::running_test_worker((1, 2, 3));
     timing.set_test_phase(Some(Phase::Running));
-    let mut meta: crate::native_items::Catalogue =
-        serde_json::from_str(include_str!("../../research/hud-item_setting.json")).unwrap();
+    let Some(mut meta) = crate::test_support::vanilla_items() else {
+        return;
+    };
     // One level-4 item reachable from two level-3 items, so the recipe
     // shows Upgrade paths (vanilla items have one path each).
     let tier = |m: &crate::native_items::Catalogue, t: u64| {
@@ -1093,8 +1094,9 @@ fn preview_column() {
     let _shop = shop_scene();
     fake_ui::reset();
     test_clock::stop();
-    let meta: crate::native_items::Catalogue =
-        serde_json::from_str(include_str!("../../research/hud-item_setting.json")).unwrap();
+    let Some(meta) = crate::test_support::vanilla_items() else {
+        return;
+    };
     let mut keys: Vec<_> = meta
         .iter()
         .filter(|(_, value)| value.is_object())

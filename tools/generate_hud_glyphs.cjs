@@ -6,7 +6,7 @@ const version=process.argv[2]||'0.41.0';
 const source='design/hud/index.html';
 const html=fs.readFileSync(path.join(root,source),'utf8');
 const block=html.slice(html.indexOf('const I={'),html.indexOf('const SK='));
-const names=['pause','more','swords','minion','list','coin','recall','skull'];
+const names=['minion'];
 const files={};
 (async()=>{
  for(const name of names){

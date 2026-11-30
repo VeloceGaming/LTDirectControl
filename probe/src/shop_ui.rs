@@ -3099,8 +3099,9 @@ mod tests {
 
     #[test]
     fn every_vanilla_item_keeps_the_compact_linear_display_and_original_buyer() {
-        let meta: crate::native_items::Catalogue =
-            serde_json::from_str(include_str!("../../research/hud-item_setting.json")).unwrap();
+        let Some(meta) = crate::test_support::vanilla_items() else {
+            return;
+        };
         // The asset also has a `mod_items` list, not an item definition.
         let mut keys: Vec<_> = meta
             .iter()

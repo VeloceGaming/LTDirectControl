@@ -64,6 +64,30 @@ Copy-Item -LiteralPath (Join-Path $packageRoot 'mod.mod_info') -Destination (Joi
 Assert-Hash (Join-Path $installRoot 'lt_direct_control.dll') $newRecord.dll_sha256
 Assert-Hash (Join-Path $installRoot 'mod.mod_info') $newRecord.metadata_sha256
 foreach ($entry in $graphics.files.PSObject.Properties) { Assert-Hash (Join-Path $installRoot $entry.Name) $entry.Value }
+# Files left by earlier builds (1.7.12): anything in the mod folder that this
+# build does not install is moved to dist\removed-from-install\<time>\ and
+# listed. Kept: the Workshop uploader's two files and ui\imported (the mod's
+# cache of the user's own emotes).
+$expected = @{}
+foreach ($entry in $graphics.files.PSObject.Properties) { $expected[$entry.Name.Replace('/', '\').ToLowerInvariant()] = $true }
+foreach ($name in @('lt_direct_control.dll', 'mod.mod_info', 'mod.workshop_id', 'preview.jpg')) { $expected[$name] = $true }
+$stale = @(Get-ChildItem -LiteralPath $installRoot -Recurse -File | Where-Object {
+    $relative = $_.FullName.Substring($installRoot.Length + 1).ToLowerInvariant()
+    -not $expected.ContainsKey($relative) -and -not $relative.StartsWith('ui\imported\')
+})
+if ($stale.Count -ne 0) {
+    $removedRoot = Join-Path $taskRoot ('dist\removed-from-install\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    foreach ($file in $stale) {
+        $relative = $file.FullName.Substring($installRoot.Length + 1)
+        $backup = Join-Path $removedRoot $relative
+        New-Item -ItemType Directory -Path (Split-Path -Parent $backup) -Force | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $backup
+        Assert-Hash $backup (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        Remove-Item -LiteralPath $file.FullName -Force
+        Write-Output "Removed old file $relative"
+    }
+    Write-Output "Removed $($stale.Count) files earlier builds left; copies in $removedRoot"
+}
 if ($legacy) {
     Remove-Item -LiteralPath $legacyRoot -Recurse -Force
     Write-Output "Removed the pre-1.0 install folder $legacyRoot (mod ID lt_direct_control_probe)."

@@ -3,6 +3,15 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.12-dev1 (development) — 2026-11-30
+
+Development build, never for the Workshop. The author: "there are a lot of old design leftover in the mod files we ships. We can clean them up altogether later"; "go ahead for all three". Nothing on screen is meant to change. **Seen in game (the author, 2026-11-30, game 0.7.4): "Test passed".**
+
+- **The installer removes files earlier builds left** (`tools/install_verified_build.ps1`): it only ever added and replaced, so the installed folder held 149 files (611 KB) that no package has had for a while: old ping wheel art, replaced icons, two old shop sounds. Each is copied to `dist/removed-from-install/<time>/`, checked, removed and listed. Kept: `mod.workshop_id`, `preview.jpg`, and `ui/imported` (the cache of the user's own emotes). Guess: the Workshop uploader sends the whole folder, so players had these files too.
+- **71 pictures no code names are gone from the package**: the first glyph set (14 glyphs in three colours, and its generator `tools/generate_ui_graphics.py`), seven of the eight `hud_*` glyphs, six `ef_*` glyphs, 16 baked `drawn_*` glyphs whose windows are pixel art now (`drawn_glyphs::BAKED` 1). `ui-graphics.json` 182 files.
+- **The tests run in a fresh clone**: three read the game's item table from `research/`, which is not in git (it is the game developer's), at compile time. They now skip without it (`test_support::vanilla_items`).
+- **Checks:** fmt, clippy with warnings denied, tests (823). All 112 HUD preview pictures are byte for byte those of 1.7.11.
+
 ## 1.7.11 — 2026-11-30
 
 Release of 1.7.11-dev1 to dev11 below (the author: "Let's prepare for Workshop release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev11 and this build apart from the version number, this entry, `docs/backlog.md` and the Workshop picture tool. Seen in game by the author on 0.7.4: newly signed athletes (dev1: "Passed"), the Serpen and Morgard call's answers (dev4: "1 2 3 passed"), On my way toward bottom (dev5: "both bot and support respond now"), the pixel icons (dev6: "All test passed"), the item purchase progress (dev7, dev8: "Test passed"), the pixel digits, the route colours, the turret while dead and the pin's click (dev10: "The rest is good"), the ring's gap (dev11: "It works"). Not seen: the series score in an international tournament (no tournament; accepted untested by the author); this DLL on 0.7.3.

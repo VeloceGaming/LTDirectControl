@@ -11,111 +11,12 @@
 
 /// (glyph, size in px, tint 0xRRGGBBAA, asset). The tint is the node's
 /// image colour; white means none.
-pub const BAKED: [(&str, u32, u32, &str); 17] = [
-    (
-        "ef_unavailable",
-        20,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec",
-    ),
-    (
-        "ef_coin",
-        17,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_coin_17_eeecec",
-    ),
-    (
-        "ef_coin",
-        17,
-        0xfdee00ff,
-        "asset/lt_direct_control/ui/drawn_ef_coin_17_fdee00",
-    ),
-    (
-        "ef_recall",
-        20,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_recall_20_eeecec",
-    ),
-    (
-        "ef_play",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_play_26_eeecec",
-    ),
-    (
-        "ef_play",
-        26,
-        0x1c1a18ff,
-        "asset/lt_direct_control/ui/drawn_ef_play_26_1c1a18",
-    ),
-    (
-        "ef_pause",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_pause_26_eeecec",
-    ),
-    (
-        "ef_pause",
-        26,
-        0x1c1a18ff,
-        "asset/lt_direct_control/ui/drawn_ef_pause_26_1c1a18",
-    ),
-    (
-        "ef_eye",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_eye_26_eeecec",
-    ),
-    (
-        "ef_cpu",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_cpu_26_eeecec",
-    ),
-    (
-        "ef_camera",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_camera_26_eeecec",
-    ),
-    (
-        "ef_camera",
-        26,
-        0xfdee00ff,
-        "asset/lt_direct_control/ui/drawn_ef_camera_26_fdee00",
-    ),
-    (
-        "ef_camera",
-        26,
-        0xcbc9c7ff,
-        "asset/lt_direct_control/ui/drawn_ef_camera_26_cbc9c7",
-    ),
-    (
-        "ef_settings",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_settings_26_eeecec",
-    ),
-    (
-        "ef_list",
-        26,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_list_26_eeecec",
-    ),
-    (
-        "ef_swap",
-        32,
-        0xeeececff,
-        "asset/lt_direct_control/ui/drawn_ef_swap_32_eeecec",
-    ),
-    // Take control's play glyph (1.7.8-dev2).
-    (
-        "ef_play",
-        26,
-        0xfdee00ff,
-        "asset/lt_direct_control/ui/drawn_ef_play_26_fdee00",
-    ),
-];
+pub const BAKED: [(&str, u32, u32, &str); 1] = [(
+    "ef_unavailable",
+    20,
+    0xeeececff,
+    "asset/lt_direct_control/ui/drawn_ef_unavailable_20_eeecec",
+)];
 /// The HUD's pixel icons (1.7.11-dev6, `tools/generate_hud_icons.py`, design
 /// `design/hud/hud-icons-locked`): one art pixel = 2 x 2 screen pixels,
 /// colours baked in, drawn at their own size with nearest sampling. The
@@ -163,15 +64,8 @@ pub mod pixel {
         PIN_SET,
     ];
 }
-/// The baked PNG for `glyph` at `size` px tinted `tint`. A 32 px glyph with
-/// no tint is the shipped PNG itself.
+/// The baked PNG for `glyph` at `size` px tinted `tint`.
 pub fn asset(glyph: &str, size: u32, tint: u32) -> Option<&'static str> {
-    if size == 32 && tint == 0xffffffff {
-        return match glyph {
-            "hourglass" => Some("asset/lt_direct_control/ui/hourglass"),
-            _ => None,
-        };
-    }
     BAKED
         .iter()
         .find(|(g, s, t, _)| *g == glyph && *s == size && *t == tint)
@@ -201,12 +95,8 @@ mod tests {
                 "{file}"
             );
         }
-        assert_eq!(asset("ef_coin", 17, 0xfdee00ff), Some(BAKED[2].3));
-        assert_eq!(asset("ef_coin", 18, 0xfdee00ff), None);
-        assert_eq!(
-            asset("hourglass", 32, 0xffffffff),
-            Some("asset/lt_direct_control/ui/hourglass")
-        );
+        assert_eq!(asset("ef_unavailable", 20, 0xeeececff), Some(BAKED[0].3));
+        assert_eq!(asset("ef_unavailable", 18, 0xeeececff), None);
     }
     #[test]
     fn the_pixel_icons_are_shipped_and_recorded() {
