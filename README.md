@@ -25,9 +25,10 @@ plays (mostly).
 - Works with the vanilla item set (4 slots) and the Riot item mod (6 slots),
   and with Workshop champions (tested with Leef's Variety, Glimmer's Variety
   Pack, Oppi OC and League of Legends Heroes). Skill previews are
-  approximate, especially for modded champions. When another mod already
-  hooks the game's unit drawing (League of Legends Heroes does, on 0.6.4),
-  only the sprite outlines step aside and ground rings take their place.
+  approximate, especially for modded champions. The sprite outlines work
+  next to League Heroes: Dragons & Baron, whose sprite engine hooks the
+  game's unit drawing (since 1.7.12). When any other mod hooks it, only the
+  outlines step aside and ground rings take their place.
 - The mod's text follows the game's language (all 17), or any language you
   pick in Settings › Interface › Mod language.
 

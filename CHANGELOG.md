@@ -3,6 +3,14 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.12 — 2026-11-30
+
+Release of 1.7.12-dev1 to dev3 below (the author: "prepare the 1.7.12 release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev3 and this build apart from the version number, this entry, `README.md` and `docs/backlog.md`. Seen in game by the author on 0.7.4: the cleanup (dev1: "Test passed"), the outline with League Heroes: Dragons & Baron (dev3: "Test passed"). Not seen: League Heroes (3808793258, carries the same engine; read from the code); this DLL on 0.7.3.
+
+- **The outline next to League Heroes: Dragons & Baron** (dev2, dev3): drawn through that mod's engine instead of stepping aside to the ground rings.
+- **Cleanup** (dev1): leftovers of old designs are gone from the package and, at install, from the mod's folder.
+- **Known issue:** the camera may not fly to the nexus when it explodes while you control your athlete (`docs/backlog.md` 22).
+
 ## 1.7.12-dev3 (development) — 2026-11-30
 
 Development build, never for the Workshop. dev2 in game (the author): "The outline doesn't work"; the log: stepped aside at `0x238f910` again. **Seen in game (the author, 2026-11-30, game 0.7.4): "Test passed"**, the test sheet with Dragons & Baron.
