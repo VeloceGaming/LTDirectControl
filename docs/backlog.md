@@ -467,6 +467,11 @@ addition (not to be copied).
   `tools/check_source_size.py` enforces it from `tools/verify_build.py`.
   A split stays possible later as a stage of pure moves with its own test
   sheet, after the 1.5.x preview work lands.
+  **Superseded 2026-12-03:** the author asked for the cleanup after the
+  0.8.0 migration. New limits: 1,000 lines a file, 150 a function, with
+  shrink-only ceilings for what was over (docs/modding.md, "Keep files
+  small"). Stage 1 (1.7.15-dev1) moved the big files' tests out; stages 2
+  and 3 split the working code and the long functions.
 
 - Working out the health part of a skill value ("100 + 50% AP + 10% max
   health" as one number, like the attack and ability power parts since

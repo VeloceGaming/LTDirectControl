@@ -63,6 +63,19 @@ old one and mark it superseded with the date; do not quietly delete it.
   controlled athlete before taking a lock. See "Threads: the rules" in
   `docs/modding.md`.
 
+## Keep files small
+
+- A source file under `probe/src`: at most 1,000 lines, tests included;
+  new tests go in their own files next to the code (`name/tests.rs` or
+  `name/tests/<topic>.rs`).
+- A function: at most 150 lines. A long function becomes named steps with
+  real jobs, never `part_1`/`part_2`.
+- A new feature goes in its own file, in the place the map in
+  `docs/modding.md` ("Where new code goes") gives. No catch-all file
+  (`helpers`, `utils`, `misc`, `common`).
+- `tools/check_source_size.py` enforces the limits. Its ceilings for older
+  files and functions may only go down; raising one needs the author's OK.
+
 ## Git
 
 - Tracked: code, documentation, licences and notices. Not tracked:

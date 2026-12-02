@@ -92,21 +92,54 @@ order or hold) and validate it with the SDK.
 
 ### Keep files small
 
-Five files were already over 3,000 lines on 2026-10-23 (`movement.rs`,
-`abilities.rs`, `player_hud.rs`, `shop_ui.rs`, `skill_preview.rs`), with
-functions of 200 to 320 lines at the movement and input plug-in points.
-The author declined a refactor on the condition that they stop growing
-([backlog.md](backlog.md), Declined). So:
+The mod is meant as a base other modders read and change, so its code is
+kept in small files with one topic each (cleanup, 2026-12-03; it replaces
+the 2026-10-23 rule that only stopped five big files from growing):
 
-- A new feature goes in its own module with its own tests. The existing
-  file takes only the few lines that wire it in.
-- A long function you must change gives up the part you touch to a named
-  helper. Nothing more: a refactor is its own stage with its own test
-  sheet.
-- `python tools/check_source_size.py` refuses a `.rs` file under
-  `probe/src` over 3,000 lines, or over its own ceiling for the five above;
-  `tools/verify_build.py` runs it. When a file is split, lower its ceiling
-  in that script.
+- **A file: at most 1,000 lines, tests included.** New tests go in their
+  own file next to the code: `name/tests.rs`, or `name/tests/<topic>.rs`
+  with shared helpers in `name/tests/mod.rs` when they need more than one
+  file. Older small files still keep a `mod tests { }` inside; move it
+  out when the file grows.
+- **A function: at most 150 lines**, from its `fn` line to its closing
+  brace. A long function is a short list of named steps; each step has a
+  real job and a name that says it (`pick_target`, not `part_2`).
+- **A new feature goes in its own file**, named for the feature, in the
+  place the map below gives. The existing file takes only the few lines
+  that wire it in. No catch-all file (`helpers`, `utils`, `misc`,
+  `common`).
+- **A long function you must change** gives up the part you touch to a
+  named helper.
+- `python tools/check_source_size.py` refuses a file or a function over
+  its limit; `tools/verify_build.py` runs it. Files and functions that were
+  already over when the limits were set keep their own ceiling in that
+  script, at their size then. **A ceiling may only go down:** when you
+  split something, lower or delete its ceiling. Raising one needs the
+  author's OK. Each game version's address table
+  (`native_adapter/v<version>/layout.rs`) has no file limit.
+
+#### Where new code goes
+
+| Kind of code | Place |
+|---|---|
+| Orders, clicks, hover, click markers | `movement.rs`, `movement/` |
+| Choosing your athlete, picking units under the cursor | `own_selection.rs`, `sprite_picking.rs` |
+| Keys to casts, cast targets | `abilities.rs`, `abilities/`, `ability_targets.rs` |
+| Skill previews | `skill_preview.rs`, `skill_preview/`, `preview_table.rs`, `preview_style.rs` |
+| Session phases (Ready, Running, Paused, Released) and frame pacing | `native_timing.rs`, `native_timing/` |
+| Camera | `camera.rs`, `camera/`, `camera_margin.rs` |
+| A HUD element | its own file (as `state_plate.rs`, `score_bar.rs`, `item_progress.rs`); `player_hud.rs` only wires it in |
+| A window (settings page, shop, session, Tab) | `settings_ui/<page>.rs`, `shop_ui/<part>.rs`, `session_ui.rs`, `team_info.rs` |
+| Shop decisions (what to buy, plans, recipes) | `shop.rs`, `shop/`, `shop_builds.rs`, `shop_recipe.rs` |
+| Pings and team calls | `pings/<topic>.rs`; the game side in `native_adapter/` (`ping_orders.rs`, `signal_*.rs`, `team_call.rs`) |
+| A saved setting | `settings.rs` (see "Add a setting") |
+| Text in the 17 languages | `probe/lang/*.json` (see "Text and languages") |
+| A native hook | `native_adapter/windows/<family>.rs`; its addresses only in `native_adapter/v<version>/` |
+| Tests | next to the code: `name/tests.rs` or `name/tests/<topic>.rs`; hook tests in `native_adapter/windows/tests/<topic>.rs` |
+
+Nothing fits? Make a new file named for the feature, at the top of
+`probe/src` or inside the folder of the area it belongs to, and add a row
+here.
 
 ### Add or change a key binding
 
@@ -123,7 +156,7 @@ Home+End (the no-cooldown test toggle) is deliberately not a binding: it
 is read directly in `platform_input` and cannot be rebound.
 
 The Settings window lists new bindings automatically and saves them in
-`controls.json`. Its layout tests in `settings_ui.rs` count rows, so they
+`controls.json`. Its layout tests in `settings_ui/tests.rs` count rows, so they
 may need a new number.
 
 Key caps and tooltips that name a key show the binding as it is now

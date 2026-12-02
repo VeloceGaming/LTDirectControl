@@ -3,6 +3,15 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.15-dev1 (development) — 2026-12-03
+
+Development build: stage 1 of the code cleanup (the author: "1000", "go ahead"). No change to how the mod plays: code moved only, never changed. Not yet seen in game.
+
+- **Tests moved out of the big files.** The `mod tests { }` block of each file over 1,000 lines moved to its own file next to it: `name/tests.rs`, or `name/tests/<topic>.rs` where the block alone was over 1,000 lines (abilities, movement, native_timing, skill_preview; their non-test helpers in `name/tests/mod.rs`). `native_adapter/windows/tests.rs` became `windows/tests/` with five topics. 18 files; the same 886 tests run. Two tests that read a file by a path relative to their own file got one more `../`.
+- **New size limits** (`tools/check_source_size.py`): a file at most 1,000 lines (was 3,000), a function at most 150 lines (new; measured from `fn` to its closing brace). 14 files and 49 functions over them keep a ceiling at their size today, which may only go down. Each version's `layout.rs` has no file limit. The script's own tests cover the function measure.
+- **Corrected while measuring:** `player_hud.rs` and `shop_ui.rs` are not mostly tests as first reported; their working code is about 2,400 and 2,650 lines (a test-only line near the top ended the first count). They are split in stage 2.
+- **Rules and a "where new code goes" map:** `docs/modding.md` ("Keep files small"), `AGENTS.md` and the local working agreement. `docs/backlog.md`: the 2026-10-23 "no refactor" decision marked superseded.
+
 ## 1.7.14 — 2026-12-03
 
 Release of 1.7.13-dev1 to dev4 and 1.7.14-dev1 to dev9 below (the author: "Go with 1.7.14"). One DLL for game 0.7.3, 0.7.4 and 0.8.0 Beta 1. Nothing changed between 1.7.14-dev9 and this build apart from the version number, this entry and `README.md`. Seen in game by the author: dev9 on 0.8.0 Beta 1 ("All looking good"); the release candidate on 0.7.4 ("all looks fine"). Not seen: this DLL on 0.7.3; the 12 new 0.8.0 items in the shop (guess: read live from the game).
