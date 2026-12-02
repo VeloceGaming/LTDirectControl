@@ -3,6 +3,30 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.15-dev2 (development) — 2026-12-03
+
+Development build: stage 2 of the code cleanup (the author: "go ahead and commit first"). No change to how the mod plays: code moved only, never changed. Not yet seen in game.
+
+- **The 14 files over 1,000 lines are split by topic.** Whole functions, constants and methods moved unchanged into `name/<topic>.rs` next to their file; the file keeps the rest and imports them. Items that moved and are called from the parent became `pub(super)` (visible to the parent only).
+  - `simulation.rs` 1,020 → 495 lines: `simulation/sampling.rs`.
+  - `settings.rs` 1,155 → 421: `settings/options.rs` (`OPTIONS`), `settings/bindings.rs` (`BINDINGS`, `bind!`, chords).
+  - `shop.rs` 1,215 → 846: `shop/planner.rs`.
+  - `hud_draw.rs` 1,342 → 798: `hud_draw/panels.rs`.
+  - `movement.rs` 1,632 → 706: `movement/team.rs`, `markers.rs`, `mouse.rs`.
+  - `abilities.rs` 1,532 → 606: `abilities/input.rs`, `feedback.rs`.
+  - `native_timing.rs` 1,489 → 901: `native_timing/pacing.rs`, `watch.rs`.
+  - `client.rs` 1,455 → 708: `client/session.rs`, `windows.rs`, `diagnostics.rs`.
+  - `pings/wheel.rs` 1,732 → 730: `pings/wheel/context.rs`, `send.rs`, `window.rs`.
+  - `skill_preview.rs` 2,398 → 643: `skill_preview/reading.rs`, `ink.rs`, `shapes.rs`, `compose.rs`.
+  - `settings_ui.rs` 2,532 → 848: `settings_ui/template.rs`, `render.rs`, `row.rs`.
+  - `player_hud.rs` 2,404 → 884: `player_hud/tooltip.rs`, `skills.rs`, `items.rs`, `apply.rs`.
+  - `shop_ui.rs` 2,649 → 714: `shop_ui/catalogue.rs`, `detail.rs`, `recipe.rs`, `apply.rs`.
+  - `ui_identity.rs` (HUD preview scenes, tests only) 1,425 → 477: `ui_identity/hud.rs`, `session.rs`, `panels.rs`, `previews.rs`.
+- **Checked unchanged:** every one of the 701 moved or kept functions was compared with 1.7.15-dev1 after removing spaces and the added `pub(super)`. The only differences are a trailing comma the formatter added where a function's first line got longer. One path changed: `skill_preview/reading.rs` reads `../preview_assets.json`.
+- **Three long functions stay in their old file** (`HudUi::purchase` in `player_hud.rs`, `Client::ping_input` in `pings/wheel.rs`, `lane` in `skill_preview.rs`): moving them made the formatter rewrap their first line, one line longer than their ceiling, and a ceiling may not be raised. Stage 3 shortens them.
+- **`tools/check_source_size.py`:** no file has its own ceiling any more; the 49 function ceilings keep their sizes under the functions' new file paths.
+- **`docs/modding.md`:** pointers to moved code (`OPTIONS`, `BINDINGS`, `Chord::short`, `apply_windows`, the sampling steps, the purchase column) name their new files.
+
 ## 1.7.15-dev1 (development) — 2026-12-03
 
 Development build: stage 1 of the code cleanup (the author: "1000", "go ahead"). No change to how the mod plays: code moved only, never changed. Not yet seen in game.

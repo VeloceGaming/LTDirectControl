@@ -60,7 +60,8 @@ Rules that follow from this:
 
 ## One frame, step by step
 
-`Client` (in `client.rs`):
+`Client` (in `client.rs`; `apply_windows` in `client/windows.rs`,
+`log_frame_diagnostics` in `client/diagnostics.rs`):
 
 1. `pre_update`: on the battlefield, read input early and turn it into
    orders and casts, so a click reaches the simulation this frame.
@@ -82,7 +83,8 @@ Rules that follow from this:
    and the top-right readouts (input delay, and since 1.6.2-dev1 the live
    rating: `live_rating.rs`, read in `sample_hud`).
 
-`Simulation::think` (in `simulation.rs`): `bind_session` →
+`Simulation::think` (in `simulation.rs`; the sampling steps in
+`simulation/sampling.rs`): `bind_session` →
 `sample_prepared_roster` → `sample_team` → `trace_purchases` →
 `publish_shop` → `sample_hud` → `observe_controlled` → unit lists for
 targeting → `log_sample` → choose the controlled athlete's input (skill,
@@ -132,7 +134,7 @@ the 2026-10-23 rule that only stopped five big files from growing):
 | A window (settings page, shop, session, Tab) | `settings_ui/<page>.rs`, `shop_ui/<part>.rs`, `session_ui.rs`, `team_info.rs` |
 | Shop decisions (what to buy, plans, recipes) | `shop.rs`, `shop/`, `shop_builds.rs`, `shop_recipe.rs` |
 | Pings and team calls | `pings/<topic>.rs`; the game side in `native_adapter/` (`ping_orders.rs`, `signal_*.rs`, `team_call.rs`) |
-| A saved setting | `settings.rs` (see "Add a setting") |
+| A saved setting | `settings/options.rs`; key bindings in `settings/bindings.rs` (see "Add a setting") |
 | Text in the 17 languages | `probe/lang/*.json` (see "Text and languages") |
 | A native hook | `native_adapter/windows/<family>.rs`; its addresses only in `native_adapter/v<version>/` |
 | Tests | next to the code: `name/tests.rs` or `name/tests/<topic>.rs`; hook tests in `native_adapter/windows/tests/<topic>.rs` |
@@ -143,7 +145,7 @@ here.
 
 ### Add or change a key binding
 
-1. Add a `bind!(...)` entry to `BINDINGS` in `settings.rs`: a key name, a
+1. Add a `bind!(...)` entry to `BINDINGS` in `settings/bindings.rs`: a key name, a
    settings group, a label, and the default chord. The chord is a Windows
    virtual-key code plus modifiers (1 = Shift, 2 = Ctrl, 4 = Alt). Mouse
    buttons are codes 1–6.
@@ -162,7 +164,7 @@ may need a new number.
 Key caps and tooltips that name a key show the binding as it is now
 (1.6.0-dev4), never a typed-in letter, so a rebind shows at once:
 
-- `Chord::short` (`settings.rs`) is the short name a cap shows (`S+B`,
+- `Chord::short` (`settings/bindings.rs`) is the short name a cap shows (`S+B`,
   `F11`, `M4`, `Spc`, `PgUp`, `N5`); `Chord::label` stays the Settings
   window's full name (`Shift + B`, `Page Up`, `Num 5`). Both read one
   table, `key_names.rs`, with its tests; a key with no name there is
@@ -255,13 +257,13 @@ weight (`pixel_font::Set` says where each is used); letters fall back to the
 numeric font.
 The purchase column (1.7.11-dev7) is `item_progress.rs` (what it shows,
 from the shop's queue or the game's build list; tested on its own),
-`hud_draw::column` and `turret` (drawn), and `HudUi::column_view` and
-`purchase_motion` (`player_hud.rs`: the view, the icon nodes, motion items
+`hud_draw::column` and `turret` (drawn, `hud_draw/panels.rs`), and `HudUi::column_view` and
+`purchase_motion` (`player_hud/column.rs`: the view, the icon nodes, motion items
 A5 to A8). `ui_identity::preview_column` is its HUD preview scene.
 
 ### Add a setting
 
-Add an `OptionDef` to `OPTIONS` in `settings.rs`:
+Add an `OptionDef` to `OPTIONS` in `settings/options.rs`:
 
 - `page`: 0 Combat & casting, 2 Camera, 3 Interface, 4 Advanced General, 5 Advanced Debug,
   `PAGE_SOUND` (10) Sound; 9 hides it from the window. Advanced Acquisition uses a dedicated
