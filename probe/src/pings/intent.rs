@@ -396,6 +396,14 @@ impl PlanCall {
             _ => None,
         }
     }
+    /// The pit a Take or a Defend names (Serpen 0, Morgard 1).
+    pub fn pit(self) -> Option<u8> {
+        match self {
+            PlanCall::TakeSerpen | PlanCall::DefendSerpen => Some(0),
+            PlanCall::TakeMorgard | PlanCall::DefendMorgard => Some(1),
+            _ => None,
+        }
+    }
     /// Its name in the log.
     pub fn text(self) -> &'static str {
         match self {

@@ -435,6 +435,11 @@ enum Ref {
     /// A take at a pit made the team's own call (1.7.3-dev6): one answer
     /// for the team, by teammate.
     Call(u64, intent::Mask),
+    /// A Retreat (1.7.13-dev3): the walk-back moves every teammate it
+    /// addresses whatever the driven window answers, so the rows say yes.
+    /// Superseded 2026-12-02: the driven window's rows, "no" for a teammate
+    /// busy on a hunt while the walk-back still moved him (seen in game).
+    Retreat(intent::Mask),
 }
 impl Ref {
     fn answers(self) -> [Option<ping_orders::Status>; 5] {
@@ -444,6 +449,9 @@ impl Ref {
             Ref::Plan(serial, to) => plan_call::answers(serial, to),
             Ref::Walk(serial) => super::walk::answers(serial),
             Ref::Call(serial, to) => crate::native_adapter::team_call::answers(serial, to),
+            Ref::Retreat(to) => {
+                std::array::from_fn(|i| to[i].then_some(ping_orders::Status::Accepted))
+            }
         }
     }
 }
@@ -953,6 +961,9 @@ impl Client {
                 // for every take (1.7.2-dev10 to 1.7.3-dev5), which stay
                 // below for a Defend and where the call is not built.
                 let take = rule.and_then(intent::PlanCall::take_pit);
+                if let Some(k) = rule.and_then(intent::PlanCall::pit) {
+                    super::play_watch::start(n, k);
+                }
                 if take.is_some_and(|k| crate::native_adapter::team_call::ping(n, k)) {
                     // Prepare (1.7.11-dev2): a monster not up but due within
                     // the gate; the call lasts until 20 s after its spawn
@@ -1020,8 +1031,13 @@ impl Client {
                     serial.map_or("none".to_owned(), |s| s.to_string())
                 ));
                 o.pings.driving = true;
+                let mut moved = [false; 5];
                 if drive == ping_orders::Drive::Retreat {
-                    self.start_disengage(n, super::disengage::Kind::Retreat, to);
+                    // A Retreat at the pit takes its Take back (1.7.13-dev2).
+                    if let Some(pit) = places::pit_at(at) {
+                        crate::native_adapter::team_call::stop_at(1 - pit.tag.min(1));
+                    }
+                    moved = self.start_disengage(n, super::disengage::Kind::Retreat, to);
                 }
                 if let (ping_orders::Drive::Hold { lane }, Some(serial)) = (drive, serial) {
                     let pos = self.movement.cosmetic_anchor().and_then(|a| a.position);
@@ -1034,7 +1050,11 @@ impl Client {
                         gap: pos.map(|p| places::lane_gap(p, lane)),
                     });
                 }
-                (serial.map(Ref::Order), None)
+                if moved.contains(&true) {
+                    (Some(Ref::Retreat(moved)), None)
+                } else {
+                    (serial.map(Ref::Order), None)
+                }
             }
             Order::Missing {
                 enemy,
@@ -1138,9 +1158,9 @@ impl Client {
         let ping_orders::Send::Objective(o) = send else {
             return false;
         };
-        if o.pit_battle().is_none() {
+        let Some(defend) = o.pit_battle() else {
             return false;
-        }
+        };
         let Some(key) = self.movement.cosmetic_anchor().map(|a| a.key) else {
             return false;
         };
@@ -1168,14 +1188,29 @@ impl Client {
             return false;
         }
         let target = places::walk_target(o.tag());
-        super::walk::start(key, n, o.tag(), target, &walkers, &excluded, &self.logger);
+        super::walk::start(
+            key,
+            n,
+            o.tag(),
+            defend,
+            target,
+            &walkers,
+            &excluded,
+            &self.logger,
+        );
         true
     }
     /// Retreat or Enemy missing (1.7.2-dev8, `disengage.rs`): the window's
-    /// input change for every teammate in `to`.
-    fn start_disengage(&self, n: u64, kind: super::disengage::Kind, to: intent::Mask) {
+    /// input change for every teammate in `to`; the ones it addresses.
+    fn start_disengage(
+        &self,
+        n: u64,
+        kind: super::disengage::Kind,
+        to: intent::Mask,
+    ) -> intent::Mask {
+        let mut addressed = [false; 5];
         let Some(key) = self.movement.cosmetic_anchor().map(|a| a.key) else {
-            return;
+            return addressed;
         };
         let players: Vec<(u8, usize)> = (0..5u8)
             .filter(|i| to[usize::from(*i)])
@@ -1184,6 +1219,10 @@ impl Client {
         if !players.is_empty() {
             super::disengage::start(key, n, kind, &players, &self.logger);
         }
+        for (i, _) in &players {
+            addressed[usize::from(*i)] = true;
+        }
+        addressed
     }
     /// On my way's hold while the player is on the way: every
     /// [`COMING_EVERY`] the player's distance to the lane's centre line

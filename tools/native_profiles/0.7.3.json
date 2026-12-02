@@ -674,6 +674,19 @@
       "rva": "0xea87f0",
       "bytes": "4157415641554154565755534883ec38"
     },
+    "CALL_HOLD_CALL": {
+      "rva": "0xeb93c0",
+      "bytes": "e84b12ffff",
+      "target": "0xeaa610"
+    },
+    "CALL_HOLD_ARGS": {
+      "rva": "0xeb939f",
+      "bytes": "488b857008000048894424284c896424204889d94889f24c8b85a00700004d89e9"
+    },
+    "CALL_HOLD_RESULT": {
+      "rva": "0xeb93c5",
+      "bytes": "84c0752e"
+    },
     "CALL_STRENGTH_CALL": {
       "rva": "0xeade13",
       "bytes": "e8f8c7ffff",

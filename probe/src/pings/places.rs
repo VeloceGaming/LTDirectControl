@@ -265,6 +265,15 @@ fn places(
     })
 }
 /// The live pit whose monster is unit `entity` (a click on the monster).
+/// The entity of pit `tag`'s monster, as last seen (alive or not).
+pub fn monster_of(tag: u8) -> Option<usize> {
+    PITS.lock()
+        .ok()?
+        .get(usize::from(tag))
+        .copied()
+        .flatten()
+        .map(|s| s.entity)
+}
 pub fn pit_of(entity: usize) -> Option<Pit> {
     let pits = *PITS.lock().ok()?;
     let now = crate::clock::now();

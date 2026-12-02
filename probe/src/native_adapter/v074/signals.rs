@@ -461,6 +461,23 @@ pub(crate) const CALL_RECORD_NONE: usize = 0xb6b;
 pub(crate) const CALL_RECORD_STRIDE: usize = 0x20;
 pub(crate) const CALL_ANSWER: usize = 0x4f8;
 pub(crate) const CALL_ANSWER_STRIDE: usize = 0x10;
+/// For the play watch (1.7.13-dev1, read from the code 2026-12-01): the
+/// record's phase (the commit's store of 0x102, Assemble with battle, at
+/// it), the play's common arrival and its deadline (the direct hunt's
+/// stores), and the last stop of a play (body 1: the tick, the code 1 to 5
+/// at + 8).
+pub(crate) const CALL_RECORD_PHASE: usize = 0xb68;
+pub(crate) const CALL_ARRIVE: usize = 0xe58;
+pub(crate) const CALL_DEADLINE: usize = 0xe48;
+pub(crate) const CALL_STOP: usize = 0x550;
+/// The damage a tick predicted on monster k (`obj_pred_dpt`, by 8; the
+/// commit tests it, 1.7.13-dev3).
+pub(crate) const CALL_PRED_DPT: usize = 0xe88;
+/// The hold (1.7.13-dev2, read from the code 2026-12-01): body 1's call of
+/// the strength check while a hunt runs (`test al, al; jne` goes on with the
+/// play; k in rdx, the player state in r9).
+pub(crate) const CALL_HOLD_SITE: usize = 0xeb4fa4;
+pub(crate) const CALL_HOLD_BYTES: [u8; 5] = [0xe8, 0x97, 0x12, 0xff, 0xff];
 
 pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> =
     Some(crate::native_adapter::team_call::TeamCall {
@@ -496,4 +513,11 @@ pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> =
         record_stride: CALL_RECORD_STRIDE,
         answer: CALL_ANSWER,
         answer_stride: CALL_ANSWER_STRIDE,
+        record_phase: CALL_RECORD_PHASE,
+        arrive: CALL_ARRIVE,
+        deadline: CALL_DEADLINE,
+        stop: CALL_STOP,
+        pred_dpt: CALL_PRED_DPT,
+        hold_site: CALL_HOLD_SITE,
+        hold_bytes: CALL_HOLD_BYTES,
     });

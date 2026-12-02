@@ -1252,3 +1252,203 @@ the objective was empty (`0xff/0`): during the team's own Serpen play the
 brains hold no objective, which is why dev3's check never matched. The big
 plan read 12 in two of them and 0 in one (guess: 12 is SerpenHuntAndPoke,
 as section 11's table numbers it).
+
+## 22. Who comes to a committed play, and what stops it (0.7.4, 2026-12-01)
+
+**Seen in game (the author, 1.7.12, game 0.7.4):** a Take Serpen was
+answered "on it", the team did not come at once, the enemy zoned the player
+off, a Defend ping brought nobody. **The log:** committed at t=7445 (the
+game's own answers: 3 enemies, a threat); the bot laner's and the support's
+big plan became 12 within 0.3 s; a second Take at t=7886 read "already";
+the Defend's walks ended by the pit-area enemy rule after 72, 146 and 225
+ticks. Nothing logged the jungler's and the top laner's plans.
+
+Read from the code on 0.7.4 unless marked.
+
+**The record's bytes** (the writer `0xec0b80`, the commit's `0x102` store
+at `0xeada74`): + 0x18 phase, + 0x19 with_battle, + 0x1a stance_grind,
++ 0x1b take_born, where 2 means no record (field names: team-ai section
+27). A commit and a Setup both write take_born 0 and with_battle 1. So
+`record_none=0` in the dev4 lines says nothing about the phase.
+**Rejected 2026-12-01:** "0 means not ready to fight".
+
+**Who joins a Serpen hunt** (the plan builder's `0xed58a0`, 0.7.0
+`0xed4520`; Hunt and Assemble):
+1. Slot 0 before the first Serpen also needs `early_serpen_top`.
+2. Not released from the play (team plan + 0xed8, a bit per slot), not
+   masked (shared + 0x100b).
+3. `0xea3720`: false when, for an enemy within 250 units of the pit that
+   the team sees or saw in the last 2 s, or heads there by its last known
+   objective, `0xf17640` is true. That compares two results of the
+   simulated duel `0xf1a100` with one second. **Guess:** "this enemy kills
+   me fast, whether I fight or leave".
+4. `0xea4fe0` (the own team's skills near the pit, then a fight model).
+   When false, someone over 250 units away does not go with less than
+   half health, or with more than two other teammates at half health or
+   more: a recall (guess: raw plan 8) or nothing.
+5. **The common arrival:** nobody leaves before now + their own travel +
+   2 s reaches `obj_arrive_at` (team plan + 0xe58 + 8k, `0xed64b7`). The
+   near ones stay in lane until the slowest needed one is as close.
+6. **The quorum:** slot 1 (guess: the jungler) goes then. For the others:
+   the enemies counted for the pit plus one, at least 3, at most 5
+   (`0xeaccf0`, `0xed6529`); the athletes of the side with half health or
+   more who are allowed (`0xeda6e0`) are listed with their travel time, and
+   only the first that many go (`0xed6652`; guess: sorted by time,
+   `0xed66ef`). The loop takes all five slots, **the controlled one
+   included**: a player at the pit takes one of the three places.
+Anything else returns no plan, and the builder falls back to the lane.
+
+**What ends it** (body 1 `0xeb2160`, the Serpen handler `0xeaf300`):
+- After `obj_deadline` (+ 0xe48 + 8k) the handler turns Hunt into Setup
+  when its first count of `0xeb0390` is below the second (guess: our
+  strength near the pit against theirs), unless the monster is at 30 %
+  health or less (guess on the percentage's reading).
+- Body 1 removes the record with a stop note (+ 0x550 + 16k: the tick, then
+  a code): 1 (`0xeb5b4a`, after `0xea6000`), 2 (`0xeb5cb9`), 3 the deadline
+  passed (`0xeb61ce`), 4 `0xea32b0` said no (`0xeb70a1`), 5 `0xea4420`
+  found nobody (`0xeb6f98`). Codes 1, 2, 4 and 5 were not read further.
+
+**What this says about the match (guess):** points 5 and 6 fit "did not
+come immediately" and "only some come"; point 3 fits "still not here" once
+the enemy zoned the pit. Which of them it was needs the watch lines
+(`PING watch`, 1.7.13-dev1).
+
+**Levers, none built:**
+- A: during a Take's play, the quorum counted as five (the one call
+  `0xeaccf0` at `0xed6524` for Serpen, and Morgard's twin, not looked up):
+  one hook per monster.
+- B: the arrival taken as now for the pinged play: a write into the team
+  plan, or a hook at the compare.
+- C: no hook: the mod's walk (as for a Defend) brings the ones whose plan
+  is not the hunt, then hands them back at the pit. They may be turned
+  back by point 3 or 6 there.
+
+## 23. Five Take calls with the watch (1.7.13-dev1, game 0.7.4, 2026-12-01)
+
+**Seen in game (the author):** "It feels better, but due to the randomness
+in a match, I can't for sure tell". The log's five calls (two matches):
+
+| Ping | What the log shows |
+| --- | --- |
+| n=2 Serpen, t=8056 | Already gathering (Assemble): "on it". Top, jungler and the player's own AI on plan 12; the bot duo, 142 and 185 units away, stayed on plan 3 until t=8460..8520, about 5 s before the common arrival, as section 22 point 5 reads. The record and the monster were gone by t=8580..8640, up to 4 enemies seen in the area. |
+| n=6 Serpen, t=15922 | Committed (own_threat=1, changed). All four on plan 12 within 0.6 s. **Stopped by the game at t=16060, code 2**, no enemy seen in the area; the plans went back to lane and the walkers turned round for 3 s; the game committed again by itself by t=16260; gone (up=0) by t=17040 with three at the pit. |
+| n=8 Morgard, t=21000 | Every plan 13 (AttackNexus): the commit was never asked, the rows "no". |
+| n=13 Serpen, pinged 8.8 s before its spawn | Committed at the spawn; all five on plan 12; gone by t=16560. |
+| n=17 Serpen, pinged 5.4 s before its spawn | Committed 0.1 s after the spawn (own_threat=1, changed); all five on plan 12, four of them 617 to 735 units away; gone by t=24300 before the far ones arrived. |
+
+The log does not say which team killed a monster. No Defend at a pit was
+pinged: the new walk rule is not exercised.
+
+**Section 22 point 6 weakened:** nobody was left out of a hunt with an
+enemy count of 0 to 2 in the area. The count `0xeaccf0` asks the clock word
+times 12 (`0xed650f`), so it is not the enemies at the pit (guess: those
+who could be there within 12 s), and the quorum is then usually all five.
+
+**Stop code 2, read from the code (0.7.4):** while a record is in phase 3
+Hunt, with take_born set (`[rbp+0x7c7]`, loaded from + 0xb6b at
+`0xeb21b0`) and team plan + 0xee2 clear, body 1 asks **the strength check
+`0xea6240` again at each decision** (`0xeb4fa4`, the same function the Take
+window answers at the commit, `CALL_STRENGTH`); false, then asks
+`0xeaa330`; both false end the play with code 2 (`0xeb4fd5` to
+`0xeb5bb4`). The window stops steering at the commit, so this answer is the
+game's own.
+
+**Lever D (built in 1.7.13-dev2, 2026-12-02: `CALL_HOLD_SITE`; 0.7.3's
+call is `0xeb93c0`; k is the second argument, the player state the
+fourth, `0xea6c8a`; superseded: "not built"):** hold that answer for the pinged monster while the
+ping's 10 s last: one call-site hook (`0xeb4fa4`). It only fits a play stopped with code 2.
+
+**A Defend at a pit (the author, 1.7.13-dev1, game 0.7.4, 2026-12-02):
+seen in game, "it went well, my team came".** The log (Serpen, t about 7640;
+Normal logging keeps the `PING` lines): four walkers, let go by an enemy
+within 120 units of each after 2.4 s (support), 3.7 s (jungler), 4.1 s (bot)
+and 6.0 s (top); up to 4 enemies seen in the area from about 2 s on; the
+plans then read 0 and 1 (Battle) for most of the next ten seconds, all five
+within 230 units; afterwards four went on with plan 12 and the record ended
+at t=9420. The old rule would have let the first three go by about 2.7 s.
+**Not shown:** that the new rule made the difference: the team already held
+a Serpen play when the ping came (records live, plan 12 on the top and bot laners).
+
+## 24. The hold in game, refusal 4 and a hunt that walks away (1.7.13-dev2, 2026-12-02)
+
+**Seen in game (the author, game 0.7.4):** "Take doesn't seem to always
+works. Retreat work tho, despite teammate refuses the call." The log is
+kept in `research/logs/dev2/`.
+
+- **The hold never acted** (`held=0` in every window): no play was called
+  off with code 2 during a window.
+- **Refusal 4 for 19 s** (pings n=5, 6, 10, 11, t=16157 to 17305): Serpen
+  up, the team's record none, the player 60 to 110 units from the pit, the
+  teammates 150 to 600, 0 or 1 enemy seen; every commit call refused with
+  4, then committed at t=17305 without a change by the mod.
+- **A committed hunt that walked away** (n=11, after t=17640): plan 12 and
+  record phase Hunt on four, while their distances grew from 21 to 49 to
+  140 to 617 units, 0 to 2 enemies seen. Guess: SerpenHuntAndPoke's own
+  `flee` (`0xee9c40`, not read).
+- **Retreat:** the drive's rows read "no" (`drive ended ... why=own_plan
+  result=Declined plan=12`) while the walk-back (`disengage ... end
+  why=window replaced=300`) moved them for its 5 s.
+
+**Refusal 4, read from the code (0.7.4):** the direct hunt refuses when
+`window_intent[k]` (team plan + 0xed2 + k, `0xea8e19`) is 2. Body 1
+(`0xeb9ba0`, loop `0xeb9bb8`) writes it for Serpen: with Serpen up and no
+record, when enough teammates may go (`0xea4420` over 2), it lists them
+(`0xeb0180`) and sets 2 when, with at least three, the monster's predicted
+time left (from `obj_pred_dpt`, team plan + 0xe88; none when nobody damages
+it) is shorter than the third one's arrival plus 2 s (`0xeb9d5f` to
+`0xeb9dd1`). Otherwise 1 or 3. **Guess:** someone was hitting Serpen, the
+player perhaps, so the team judged it would be dead before they arrived.
+Normal logging does not show the player's attacks or Serpen's health.
+
+## 25. The hunt plan's update, and levers for refusal 4 (0.7.4, 2026-12-02)
+
+Read from the code, partly. The author chose the line: "the call goes
+through, and teammates may still say no for reasons the row shows"; the
+hold stays.
+
+**SerpenHuntAndPoke's update** is `0x1188c20` (its panic locations name
+`game-ai/src/plan/big_plan/serpen/hunt_and_poke.rs`; `0x1188a00` builds
+it, called from the builder at `0xed5e37`). Its first part, `0x1188d0c` to
+`0x1188fb4`:
+- it ends the plan (returns `0x8000000000000003`) when the slot's
+  `obj_released` bit (team plan + 0xed8) is set (`0x1188f2d`, `0x1188f42`),
+  or when `0xea57a0` says no after `0xea7c30` and `0x107cad0` (guess: the
+  "can we win here" and own-health tests);
+- `0xea7c30` reads `window_intent` (+ 0xed2, + 0xed3) and the arrivals (+
+  0xe58, + 0xe60), the same "too late" ingredients;
+- in phase 2 (Assemble) it holds back (`0x8000000000000010`) while the
+  common arrival is not reached (`0x1188f80`).
+**Not read:** the rest (from `0x1188fb4`, 4 KB), where the `flee` fields
+are used. So why the n=11 hunters walked away while still on plan 12 is
+open. The hold does not reach it: it is the plan's own moving, not a stop.
+
+**Refusal 4, levers (none built):**
+- It is a byte compare in the direct hunt (`cmp byte [rdi + r8 + 0xed2],
+  2` at `0xea8e19`), not a call, so no call-site hook fits. Answering it
+  would mean patching that instruction (AGENTS.md allows one instruction per
+  hook) or the writer in body 1 (`0xeb9dd1`, `mov al, 2`).
+- Under the author's line it is a refusal with a reason: shown as "too
+  late" on the row rather than lifted. The watch's `monster=` and `dpt=`
+  (1.7.13-dev3) say first whether it is the player's own damage.
+
+## 26. dev3 in game: the hold acts, "too late" with no predicted damage (2026-12-02)
+
+**Seen in game (the author, 1.7.13-dev3, game 0.7.4):** "Tested." The log
+(`research/logs/dev3/`):
+- **The hold acted:** ping n=1 (Serpen, the player alone at it, its health
+  97 to 93 %) was refused with 4, committed 1.8 s later
+  (`own_strength=0`, changed), then **held 14 times** in its 10 s: the
+  game would have called it off. All five went on plan 12 within 2 s and
+  walked in (from 570 to 76 units). After the window it stopped with code 2
+  at t=8544 (Serpen at 31 %, 3 to 4 enemies seen), then gathered again.
+- **Refusal 4 with `dpt=0`:** section 24's reading needs a predicted damage
+  for its "too late" path; here it was 0. So 4 has another path among the
+  `al = 2` sites of body 1 (`0xeba250`, `0xeba2e1`, `0xeba30f`, `0xeba422`,
+  not read). **Superseded in part:** section 24's "Guess: someone was hitting
+  Serpen" is not shown; the player was hitting it, but the prediction it
+  names was not set.
+- Retreat: every row yes; Morgard n=12, 13 to one teammate refused with 6
+  (fewer than 3 in reach) and 1 (not up), the game's own reasons.
+- **Frame rate:** the match averaged 63.9 fps (worst 10 s: 54), the mod
+  0.42 ms a frame; 1.7.12 on 2026-12-01: 66.9 fps, 0.51 ms. Nothing in this
+  log points at the build.

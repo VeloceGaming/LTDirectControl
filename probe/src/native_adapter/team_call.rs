@@ -20,7 +20,14 @@
 //!   Serpen hunt is answered the same way.
 //!
 //! Once the pinged monster is committed the window stops steering: the
-//! game's own play, and its own give-up rules, decide everything after.
+//! game's own play, and its own give-up rules, decide everything after,
+//! except one until the window ends:
+//! - **The hold** (1.7.13-dev2): a running hunt asks the strength check
+//!   again at every decision and is called off when it (and a second check)
+//!   say no, stop code 2. The window holds that answer at "yes" for the
+//!   pinged monster on the pinged side, so a call does not turn round right
+//!   after it was agreed (seen in game 2026-12-01, the log: called off 2.3 s
+//!   after the commit). The game's other ends of a play stay.
 //!
 //! The ping's rows (1.7.11-dev2): waiting, accepted once the pinged monster
 //! commits, declined at once only on a refusal that does not clear by
@@ -39,8 +46,11 @@
 //! "they waited for 20s and refused"); removed at the author's word.
 //!
 //! **Already on it** (1.7.11-dev3): when a brain on the pinged side already
-//! holds the pinged monster as its objective ([`plays`]), the rows read
-//! accepted at once: while a play runs the commit is not asked.
+//! holds the pinged monster as its objective ([`plays`]), or its record of
+//! the team's play is live, the rows read accepted at once: while a play
+//! runs the commit is not asked. Only a play being gathered or hunted
+//! counts (Assemble, Hunt; 1.7.13-dev1): a Setup only stands by, so its
+//! rows wait.
 //!
 //! Threads: the client writes [`WINDOW`] at a Take ping ([`ping`]) and at a
 //! released control or a Defend ([`stop`]); the hooks load it first, with
@@ -104,6 +114,20 @@ pub(crate) struct TeamCall {
     pub record_stride: usize,
     pub answer: usize,
     pub answer_stride: usize,
+    /// The record's phase by monster (1 Setup, 2 Assemble, 3 Hunt), the
+    /// play's common arrival and its deadline (ticks, by 8), and the last
+    /// stop of a play for it (the tick, the game's code at + 8, by 0x10).
+    pub record_phase: usize,
+    pub arrive: usize,
+    pub deadline: usize,
+    pub stop: usize,
+    /// The damage a tick predicted on the monster (`obj_pred_dpt`, by 8; 0
+    /// none): the "too late" refusal reads it.
+    pub pred_dpt: usize,
+    /// Body 1's call of the strength check while a hunt runs (the same
+    /// function as `strength`; k second, the player state fourth).
+    pub hold_site: usize,
+    pub hold_bytes: [u8; 5],
 }
 
 // ---- The window word ----
@@ -184,10 +208,22 @@ pub fn stop() {
         decode(raw).map(|w| encode(Window { ended: true, ..w }))
     });
 }
+/// Client: a Retreat at pit `k` ends its window; the other pit's stays.
+pub fn stop_at(k: u8) {
+    if decode(WINDOW.load(Ordering::Acquire)).is_some_and(|w| w.k == k) {
+        stop();
+    }
+}
 /// For the hooks: the window while it steers (open, its side resolved, its
 /// monster not committed yet). One atomic load.
 pub(crate) fn steering() -> Option<Window> {
     decode(WINDOW.load(Ordering::Acquire)).filter(|w| !w.ended && !w.committed && w.side.is_some())
+}
+/// For the hold: the window while it lasts (open, its side resolved), for
+/// monster `k`, committed or not. One atomic load.
+pub(crate) fn holding(k: usize) -> Option<Window> {
+    decode(WINDOW.load(Ordering::Acquire))
+        .filter(|w| !w.ended && w.side.is_some() && usize::from(w.k) == k)
 }
 /// Worker: the side of window `w` (read as `raw`), unless the client
 /// changed the word meanwhile.
@@ -336,6 +372,8 @@ pub(crate) struct Memo {
     last: Option<(u8, u8, u8)>,
     calls: u32,
     committed: Option<u64>,
+    /// The strength answers the hold changed.
+    held: u32,
 }
 impl Memo {
     pub(crate) fn new(w: Window, side: u8, start: u64, spawn_in: u64) -> Self {
@@ -349,6 +387,7 @@ impl Memo {
             last: None,
             calls: 0,
             committed: None,
+            held: 0,
         }
     }
     /// The tick the window ends.
@@ -390,7 +429,8 @@ impl Memo {
         ))
     }
     /// The team already plays the pinged monster (1.7.11-dev3): a teammate's
-    /// objective is it, in phase `phase` (1 Setup, 2 Assemble, 3 Hunt).
+    /// objective or the team's record is it, in phase `phase` (2 Assemble, 3
+    /// Hunt).
     pub(crate) fn already(&mut self, brain: u8, phase: u8, tick: u64) -> String {
         self.committed = Some(tick);
         format!(
@@ -412,13 +452,27 @@ impl Memo {
             own.text()
         )
     }
+    /// The hold changed the running hunt's strength answer; a line at the
+    /// first.
+    pub(crate) fn held(&mut self, brain: u8, tick: u64) -> Option<String> {
+        self.held += 1;
+        (self.held == 1).then(|| {
+            format!(
+                "PING call n={} team={} brain={brain} t={tick} held pit={} (the game would call it off)",
+                self.serial,
+                self.side,
+                pit(self.k)
+            )
+        })
+    }
     pub(crate) fn end(&self, why: End, tick: u64) -> String {
         format!(
-            "PING call window end n={} why={} ticks={} calls={} result={}",
+            "PING call window end n={} why={} ticks={} calls={} held={} result={}",
             self.serial,
             why.text(),
             tick.saturating_sub(self.start),
             self.calls,
+            self.held,
             match (self.committed, self.last) {
                 (Some(t), _) => format!("committed@{t}"),
                 (None, Some((code, a, b))) => format!("refused why={code}/{a}/{b}"),
@@ -431,27 +485,30 @@ impl Memo {
 /// `k` (Serpen 0, Morgard 1), so the ping's rows read accepted
 /// (1.7.11-dev3): the tag is `k xor 1` (Morgard 0, Serpen 1, read from the
 /// code on 0.7.4, 2026-11-29: the record player writes {k xor 1, phase,
-/// battle}) and the phase 1 Setup, 2 Assemble or 3 Hunt.
+/// battle}) and the phase 2 Assemble or 3 Hunt. Superseded 2026-12-01: 1
+/// Setup too (a play that only stands by).
 pub(crate) fn plays(k: u8, tag: u8, phase: u8) -> bool {
-    tag == (k ^ 1) && (1..=3).contains(&phase)
+    tag == (k ^ 1) && matches!(phase, 2 | 3)
 }
 /// What one brain shows of the team's play for the pinged monster, at its
 /// first step in a window (1.7.11-dev4): its objective (tag, phase), the
-/// team's play record's None byte for the monster (2: no record) and its
-/// big plan's raw tag (logged only: its numbering on 0.7.4 is not read).
+/// team's play record's None byte for the monster (2: no record), the
+/// record's phase and its big plan's raw tag (logged only: its numbering on 0.7.4 is not read).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct View {
     pub side: u8,
     pub index: u8,
     pub objective: (u8, u8),
     pub record_none: u8,
+    pub phase: u8,
     pub plan: Option<u64>,
 }
 impl View {
     /// The team already plays monster `k`: the objective ([`plays`]) or a
-    /// live play record for it.
+    /// live play record for it, being gathered or hunted.
     pub(crate) fn plays(&self, k: u8) -> bool {
-        plays(k, self.objective.0, self.objective.1) || self.record_none != 2
+        plays(k, self.objective.0, self.objective.1)
+            || (self.record_none != 2 && matches!(self.phase, 2 | 3))
     }
 }
 impl Memo {
@@ -463,13 +520,14 @@ impl Memo {
         }
         self.seen |= bit;
         Some(format!(
-            "PING call n={} view t={tick} side={} index={} objective={:#04x}/{} record_none={} plan={} plays={}",
+            "PING view n={} t={tick} side={} index={} objective={:#04x}/{} record_none={} phase={} plan={} plays={}",
             self.serial,
             v.side,
             v.index,
             v.objective.0,
             v.objective.1,
             v.record_none,
+            v.phase,
             v.plan.map_or("-".to_owned(), |p| p.to_string()),
             u8::from(v.plays(self.k))
         ))
@@ -539,7 +597,7 @@ mod tests {
         assert_eq!(m.refused(2, (6, 2, 4), own, 111), None);
         assert_eq!(
             m.end(End::Time, 1300),
-            "PING call window end n=9 why=time ticks=1200 calls=2 result=refused why=6/2/4"
+            "PING call window end n=9 why=time ticks=1200 calls=2 held=0 result=refused why=6/2/4"
         );
         let line = m.committed(2, Own::default(), 120);
         assert!(line.ends_with(
@@ -547,11 +605,19 @@ mod tests {
         ));
         assert!(m
             .end(End::Stop, 130)
-            .ends_with("calls=3 result=committed@120"));
+            .ends_with("calls=3 held=0 result=committed@120"));
+        assert_eq!(
+            m.held(1, 125).as_deref(),
+            Some(
+                "PING call n=9 team=0 brain=1 t=125 held pit=morgard (the game would call it off)"
+            )
+        );
+        assert_eq!(m.held(1, 126), None, "once a window");
+        assert!(m.end(End::Time, 130).contains(" held=2 "));
         let quiet = Memo::new(window(3, 0), 1, 0, 0);
         assert!(quiet
             .end(End::Replaced, 5)
-            .ends_with("calls=0 result=not asked"));
+            .ends_with("calls=0 held=0 result=not asked"));
     }
     #[test]
     fn a_window_ends_by_time_word_or_match() {
@@ -576,7 +642,8 @@ mod tests {
     #[test]
     fn the_teams_own_play_for_the_pinged_monster_reads_on_it() {
         // Serpen (k 0) is objective tag 1; Morgard (k 1) tag 0.
-        assert!(plays(0, 1, 1));
+        assert!(plays(0, 1, 2));
+        assert!(!plays(0, 1, 1), "Setup only stands by");
         assert!(plays(1, 0, 3));
         assert!(!plays(0, 0, 3), "the other monster");
         assert!(!plays(0, 1, 0), "no phase");
@@ -595,17 +662,16 @@ mod tests {
             index: 2,
             objective: (0xff, 0),
             record_none: 2,
+            phase: 3,
             plan: Some(12),
         };
         assert!(!v.plays(0));
-        assert!(
-            View {
-                record_none: 0,
-                ..v
-            }
-            .plays(0),
-            "a live record"
-        );
+        let live = View {
+            record_none: 0,
+            ..v
+        };
+        assert!(live.plays(0), "a live record");
+        assert!(!View { phase: 1, ..live }.plays(0), "a Setup");
         assert!(
             View {
                 objective: (1, 3),
@@ -617,7 +683,7 @@ mod tests {
         let mut m = Memo::new(window(7, 0), 1, 10, 0);
         assert_eq!(
             m.view_line(v, 11).as_deref(),
-            Some("PING call n=7 view t=11 side=1 index=2 objective=0xff/0 record_none=2 plan=12 plays=0")
+            Some("PING view n=7 t=11 side=1 index=2 objective=0xff/0 record_none=2 phase=3 plan=12 plays=0")
         );
         assert_eq!(m.view_line(v, 12), None, "once per brain");
         assert!(m.view_line(View { index: 3, ..v }, 12).is_some());
@@ -653,10 +719,13 @@ mod tests {
         );
         let raw = WINDOW.load(Ordering::Acquire);
         assert_eq!(steering(), None, "side not resolved yet");
+        assert_eq!(holding(1), None);
         set_side(raw, window(5, 1), 1);
         assert_eq!(steering().map(|w| (w.k, w.side)), Some((1, Some(1))));
         mark_committed(5);
         assert_eq!(steering(), None, "committed: no more steering");
+        assert!(holding(1).is_some(), "the hold lasts as the window does");
+        assert_eq!(holding(0), None, "the other monster");
         assert_eq!(answers(5, to)[0], Some(Status::Accepted));
         settle(5);
         assert_eq!(
@@ -683,8 +752,13 @@ mod tests {
         // An old serial whose slot was reused reads declined.
         assert!(ping(6 + KEPT as u64, 0));
         assert_eq!(answers(6, to)[0], Some(Status::Declined));
-        stop();
+        let raw = WINDOW.load(Ordering::Acquire);
+        set_side(raw, decode(raw).unwrap(), 0);
+        stop_at(1);
+        assert!(holding(0).is_some(), "a Retreat at the other pit");
+        stop_at(0);
         assert!(decode(WINDOW.load(Ordering::Acquire)).is_some_and(|w| w.ended));
+        assert_eq!(holding(0), None, "ended by the client");
         clear(WINDOW.load(Ordering::Acquire));
         assert_eq!(WINDOW.load(Ordering::Acquire), 0);
         INSTALLED.store(false, Ordering::Release);

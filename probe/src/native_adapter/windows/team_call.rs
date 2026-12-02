@@ -3,7 +3,7 @@
 //! few changed answers, so the game's own play takes the pinged monster.
 //! What is changed and why: `native_adapter/team_call.rs`.
 //!
-//! Nine call-site hooks, each replacing one `call rel32`, in or out
+//! Ten call-site hooks, each replacing one `call rel32`, in or out
 //! together (`signal_fate::patch_all`):
 //! - body 2's two calls of the commit (a, b): they mark "inside a watched
 //!   commit" for the hooks below, then note the result;
@@ -12,7 +12,10 @@
 //!   the Morgard one: run with the force on, or not run (false);
 //! - inside the direct hunt, the Serpen-or-push rule (1.7.5), the enemy
 //!   count, the threat check and the strength check: the game's answer is
-//!   called first and noted, then changed while the force is on.
+//!   called first and noted, then changed while the force is on;
+//! - in body 1, a running hunt's own strength check (the hold, 1.7.13): the
+//!   game's answer is called first; a "no" is answered "yes" while the
+//!   window lasts.
 //!
 //! Nothing is written into game memory and no game function is called that
 //! the game would not call itself. A call not run is one the game would
@@ -39,6 +42,7 @@ use super::signal_hook::{word, Step};
 use super::*;
 use crate::native_adapter::signal_call as call;
 use crate::native_adapter::team_call::{self as tc, Memo, Own, TeamCall};
+use crate::pings::play_watch::{self, Play};
 use std::cell::{Cell, RefCell};
 
 type FourFn = unsafe extern "system" fn(usize, usize, usize, usize) -> u64;
@@ -68,6 +72,7 @@ static ENEMIES: AtomicUsize = AtomicUsize::new(0);
 static THREAT: AtomicUsize = AtomicUsize::new(0);
 static STRENGTH: AtomicUsize = AtomicUsize::new(0);
 static RULE: AtomicUsize = AtomicUsize::new(0);
+static HOLD: AtomicUsize = AtomicUsize::new(0);
 /// (site RVA, patch bytes) of each hook in.
 static PATCH: OnceLock<Vec<(usize, [u8; 5])>> = OnceLock::new();
 
@@ -103,7 +108,7 @@ pub(super) unsafe fn install(base: usize, logger: &Logger) {
         ),
     });
 }
-fn hooks(t: &TeamCall) -> [Hook; 9] {
+fn hooks(t: &TeamCall) -> [Hook; 10] {
     let commit = |i: usize, hook: usize| Hook {
         site: t.commit_sites[i],
         bytes: t.commit_bytes[i],
@@ -173,6 +178,14 @@ fn hooks(t: &TeamCall) -> [Hook; 9] {
             hook: rule_hook as *const () as usize,
             slot: &RULE,
         },
+        Hook {
+            site: t.hold_site,
+            bytes: t.hold_bytes,
+            original: t.strength,
+            prologue: t.strength_prologue,
+            hook: hold_hook as *const () as usize,
+            slot: &HOLD,
+        },
     ]
 }
 /// True when every hook is still in; None when none were put in.
@@ -191,8 +204,11 @@ pub(super) fn intact(base: usize) -> Option<bool> {
 /// its answer settled at the end. The step hook calls it on the viewed
 /// match's worker, once per brain and tick.
 pub(super) fn step(s: &Step, out: &mut Vec<String>) {
-    if TEAM_CALL.is_none() {
+    let Some(t) = TEAM_CALL else {
         return;
+    };
+    if let Some(k) = play_watch::watched().filter(|_| s.brain != 0) {
+        play_watch::note(s.side, s.index, unsafe { play(s, &t, k) });
     }
     let raw = tc::WINDOW.load(Ordering::Acquire);
     if raw == 0 {
@@ -249,7 +265,12 @@ pub(super) fn step(s: &Step, out: &mut Vec<String>) {
                 }
                 if s.side == memo.side && v.plays(w.k) {
                     tc::mark_committed(w.serial);
-                    out.push(memo.already(s.index, v.objective.1, s.tick));
+                    let phase = if tc::plays(w.k, v.objective.0, v.objective.1) {
+                        v.objective.1
+                    } else {
+                        v.phase
+                    };
+                    out.push(memo.already(s.index, phase, s.tick));
                 }
             }
         }
@@ -262,12 +283,17 @@ pub(super) fn step(s: &Step, out: &mut Vec<String>) {
 /// match's worker and the player is on the pinged side.
 unsafe fn watched(player: usize) -> Option<(u8, tc::Window)> {
     let w = tc::steering()?;
+    Some((pinged(player, w)?, w))
+}
+/// The player state's index when this is the viewed match's worker and the
+/// player is on window `w`'s side.
+unsafe fn pinged(player: usize, w: tc::Window) -> Option<u8> {
     if !crate::perf::on_worker_thread() {
         return None;
     }
     let own = word(player, SIGNAL_PLAYER_SIDE)?;
     let index = std::ptr::read_unaligned((player + SIGNAL_PLAYER_INDEX) as *const u32);
-    (Some(own) == w.side.map(u64::from) && index < 5).then_some((index as u8, w))
+    (Some(own) == w.side.map(u64::from) && index < 5).then_some(index as u8)
 }
 unsafe fn commit(a: [usize; 7]) -> u64 {
     let original: SevenFn = std::mem::transmute(COMMIT.load(Ordering::Acquire));
@@ -340,15 +366,35 @@ unsafe fn report(plan: usize, index: u8, w: tc::Window, committed: bool, own: Ow
 /// One brain's view of the team's play for monster `k` (1.7.11-dev4).
 unsafe fn view(s: &Step, k: u8) -> tc::View {
     let byte = |offset: usize| std::ptr::read_unaligned((s.brain + offset) as *const u8);
-    let record_none = TEAM_CALL.map_or(2, |t| {
-        byte(SIGNAL_TEAM_PLAN + t.record_none + usize::from(k.min(1)) * t.record_stride)
+    let (record_none, phase) = TEAM_CALL.map_or((2, 0), |t| {
+        let record = SIGNAL_TEAM_PLAN + usize::from(k.min(1)) * t.record_stride;
+        (byte(record + t.record_none), byte(record + t.record_phase))
     });
     tc::View {
         side: s.side,
         index: s.index,
         objective: (byte(SIGNAL_OBJECTIVE), byte(SIGNAL_OBJECTIVE + 1)),
         record_none,
+        phase,
         plan: word(s.brain, SIGNAL_BIG_PLAN),
+    }
+}
+/// What this brain holds of the team's play for monster `k` (the watch's
+/// log lines).
+unsafe fn play(s: &Step, t: &TeamCall, k: u8) -> Play {
+    let k = usize::from(k.min(1));
+    let plan = s.brain + SIGNAL_TEAM_PLAN;
+    let byte = |offset: usize| std::ptr::read_unaligned((plan + offset) as *const u8);
+    let tick = |offset: usize| std::ptr::read_unaligned((plan + offset) as *const u64);
+    let record = k * t.record_stride;
+    let stop = t.stop + k * t.answer_stride;
+    Play {
+        plan: word(s.brain, SIGNAL_BIG_PLAN).unwrap_or(0),
+        phase: (byte(t.record_none + record) != 2).then(|| byte(t.record_phase + record)),
+        arrive: tick(t.arrive + k * 8),
+        deadline: tick(t.deadline + k * 8),
+        stop: (tick(stop), byte(stop + 8)),
+        dpt: tick(t.pred_dpt + k * 8),
     }
 }
 /// The ticks until monster `k` (Serpen 0, Morgard 1) spawns, when it is not
@@ -394,6 +440,48 @@ unsafe extern "system" fn commit_hook_b(
     g: usize,
 ) -> u64 {
     commit([a, b, c, d, e, f, g])
+}
+
+// ---- The hold ----
+
+/// A running hunt's strength check: team plan, k, ?, the player state, two
+/// on the stack. False ends the hunt (after a second check); held at true
+/// for the pinged monster and side while the window lasts.
+unsafe extern "system" fn hold_hook(
+    a: usize,
+    k: usize,
+    c: usize,
+    player: usize,
+    e: usize,
+    f: usize,
+) -> u64 {
+    let original: SixFn = std::mem::transmute(HOLD.load(Ordering::Acquire));
+    let result = original(a, k, c, player, e, f);
+    if tc::WINDOW.load(Ordering::Acquire) == 0 || result as u8 != 0 {
+        return result;
+    }
+    let held = catch_unwind(AssertUnwindSafe(|| {
+        let w = tc::holding(k)?;
+        let index = pinged(player, w)?;
+        let tick = call::TICK.load(Ordering::Relaxed);
+        let line = STATE
+            .try_with(|state| {
+                let mut state = state.try_borrow_mut().ok()?;
+                let memo = state.as_mut().filter(|m| m.serial == w.serial)?;
+                memo.held(index, tick)
+            })
+            .ok()
+            .flatten();
+        if let (Some(line), Some(shared)) = (line, SHARED.get()) {
+            shared.logger.write(&line);
+        }
+        Some(())
+    }));
+    if matches!(held, Ok(Some(()))) {
+        1
+    } else {
+        result
+    }
 }
 
 // ---- Inside the commit: the direct hunts ----

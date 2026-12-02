@@ -27,7 +27,9 @@
 //!   within the gate, `places::is_place`), once he is himself within
 //!   [`ENEMY_NEAR`] of the pit an enemy champion the team sees there
 //!   (1.7.2-dev11; dev10 counted it wherever he was, so a contested pit
-//!   ended every walk at the ping), hurt lately ([`hurt`]), arrived
+//!   ended every walk at the ping; on a Defend an enemy champion the team
+//!   sees within [`FIGHT_NEAR`] of himself instead, 1.7.13-dev1: a Defend
+//!   is asked where the enemy is), hurt lately ([`hurt`]), arrived
 //!   within [`WALK_NEAR`] of his spot, [`WALK_FOR_SECS`], a newer order to
 //!   him ([`end_for`]), control released ([`end_all`]). From then on the
 //!   game's AI decides, its own fight and flight checks included.
@@ -153,6 +155,12 @@ pub const SPOT_RADIUS: u64 = 100_000;
 /// own place counts since dev11). The game's AI then decides whether to
 /// fight or leave.
 pub const ENEMY_NEAR: u64 = places::PIT_RADIUS as u64 * 1000;
+/// A Defend's walker is handed back with an enemy champion the team sees
+/// this close to himself (1.7.13-dev1; a guess to tune).
+/// Superseded 2026-12-01: [`ENEMY_NEAR`] of the pit, a quarter of the map,
+/// handed the bot laner back after 1.2 s (the log of a contested Serpen;
+/// the author, 1.7.12: "my team still wasn't here").
+pub const FIGHT_NEAR: u64 = 120_000;
 /// Hurt lately: at least this many hp percent points lost over the last
 /// [`HURT_TICKS`] (1.7.2-dev10, a guess to tune: a tower shot or a
 /// champion's hit, not a scratch).
@@ -197,6 +205,7 @@ struct Walk {
     index: u8,
     player: usize,
     tag: u8,
+    defend: bool,
     target: Point,
     /// The tick of his first think in it.
     start: Option<usize>,
@@ -227,16 +236,22 @@ pub enum Step {
     Walk,
     End(End),
 }
-/// What a walker's think sees: his distance to his spot, an enemy champion
-/// the team sees near the pit, and whether he was hurt lately.
+/// What a walker's think sees: his distance to his spot, whether an enemy
+/// champion ends the walk ([`stops`]), and whether he was hurt lately.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Here {
     pub distance: Option<u64>,
-    /// An enemy champion the team sees within [`ENEMY_NEAR`] of the pit.
-    pub enemy_near: bool,
-    /// The walker himself within [`ENEMY_NEAR`] of the pit.
-    pub in_area: bool,
+    pub enemy: bool,
     pub hurt: bool,
+}
+/// An enemy champion the team sees at `enemy` ends the walk of one at `me`
+/// to the pit `target`.
+fn stops(defend: bool, me: Point, enemy: Point, target: Point) -> bool {
+    if defend {
+        gap(me, enemy) <= FIGHT_NEAR
+    } else {
+        gap(me, target) <= ENEMY_NEAR && gap(enemy, target) <= ENEMY_NEAR
+    }
 }
 /// A walker's think, pure: the checks in the spec's order, then the input.
 pub fn decide(
@@ -253,7 +268,7 @@ pub fn decide(
     if !place {
         return Step::End(End::Monster);
     }
-    if here.enemy_near && here.in_area {
+    if here.enemy {
         return Step::End(End::Enemy);
     }
     if here.hurt {
@@ -284,18 +299,20 @@ pub fn spot(target: Point, index: u8) -> Point {
     )
 }
 /// The distance between two world points.
-fn gap(a: Point, b: Point) -> u64 {
+pub(super) fn gap(a: Point, b: Point) -> u64 {
     let (dx, dy) = (u128::from(a.0.abs_diff(b.0)), u128::from(a.1.abs_diff(b.1)));
     ((dx * dx + dy * dy) as f64).sqrt() as u64
 }
 
-/// Client: a take at pit `tag`: `walkers` (teammate index, SDK player id)
-/// walk to `target`; `excluded` (index, row) are not walked. Any running
+/// Client: a take (or a Defend) at pit `tag`: `walkers` (teammate index,
+/// SDK player id) walk to `target`; `excluded` (index, row) are not walked. Any running
 /// walk is replaced.
+#[allow(clippy::too_many_arguments)]
 pub fn start(
     key: MatchKey,
     serial: u64,
     tag: u8,
+    defend: bool,
     target: Point,
     walkers: &[(u8, usize)],
     excluded: &[(u8, Status)],
@@ -312,6 +329,7 @@ pub fn start(
             index,
             player,
             tag,
+            defend,
             target,
             start: None,
             ended: None,
@@ -444,15 +462,15 @@ pub fn think(
     // The backstop: the ping's rule each tick, his latest samples.
     let hp = health(player);
     let is_low = hp.is_some_and(|(now, ttd)| low(now, ttd));
-    let (pos, viewed, enemy_near) = {
+    let (pos, viewed, enemy) = {
         let sim = ctx.sim()?;
         let origin = sim.sim_origin()?;
         let viewed = origin.kind == 2 && (sim.seed(), origin.match_id, origin.set_index) == key;
         let me = sim.get_player(player);
         let team = me.as_ref().map(|p| p.team());
         let pos = me.and_then(|p| p.champion()).map(|c| c.pos());
-        // An enemy champion the team sees inside the pit's area.
-        let enemy_near = team.is_some_and(|team| {
+        // An enemy champion the team sees that ends this walk.
+        let enemy = team.zip(pos).is_some_and(|(team, me)| {
             (0..sim.player_count())
                 .filter_map(|i| sim.player_at(i))
                 .filter(|p| p.team() != team)
@@ -460,22 +478,20 @@ pub fn think(
                 .any(|c| {
                     c.is_alive()
                         && sim.is_visible(team, c.id())
-                        && gap(c.pos(), walk.target) <= ENEMY_NEAR
+                        && stops(walk.defend, me, c.pos(), walk.target)
                 })
         });
-        (pos, viewed, enemy_near)
+        (pos, viewed, enemy)
     };
     if !viewed {
         return None;
     }
     let mine = spot(walk.target, walk.index);
     let distance = pos.map(|p| gap(p, mine));
-    let in_area = pos.is_some_and(|p| gap(p, walk.target) <= ENEMY_NEAR);
     let since = walk.start.map_or(0, |s| tick.saturating_sub(s));
     let here = Here {
         distance,
-        enemy_near,
-        in_area,
+        enemy,
         hurt: hurt(player),
     };
     let step = decide(
@@ -562,21 +578,25 @@ mod tests {
     fn danger_hands_the_walk_back_to_the_game() {
         // 1.7.2-dev10: an enemy champion near the pit, or hurt lately.
         let mv = input(InputKindV1::Move);
-        // 1.7.2-dev11: an enemy at the pit stops him only once he is there
-        // himself; on the way he keeps walking.
         let enemy = Here {
-            enemy_near: true,
+            enemy: true,
             ..far()
         };
-        assert_eq!(decide(mv, 30, false, enemy, true, 60), Step::Walk);
-        let contested = Here {
-            in_area: true,
-            ..enemy
-        };
         assert_eq!(
-            decide(mv, 30, false, contested, true, 60),
+            decide(mv, 30, false, enemy, true, 60),
             Step::End(End::Enemy)
         );
+        // A take (1.7.2-dev11): an enemy at the pit stops him only once he
+        // is there himself; on the way he keeps walking.
+        let pit = (672_000, 672_000);
+        let at = |gap: u64| (672_000, 672_000 + gap);
+        assert!(!stops(false, at(260_000), pit, pit));
+        assert!(stops(false, at(240_000), pit, pit));
+        // A Defend (1.7.13-dev1): the enemy at the pit stops him only when
+        // it is close to himself, wherever that is.
+        assert!(!stops(true, at(240_000), pit, pit));
+        assert!(stops(true, at(120_000), pit, pit));
+        assert!(stops(true, at(260_000), at(200_000), pit));
         let hurt_now = Here {
             hurt: true,
             ..far()
@@ -694,6 +714,7 @@ mod tests {
             key,
             77,
             1,
+            true,
             (600_000, 600_000),
             &[(0, 10), (3, 13)],
             &[(2, Status::Busy)],

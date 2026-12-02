@@ -16,6 +16,7 @@
 //! - `plan_call.rs` (crate root): Poke and All-in, the team strategy for a
 //!   window through the official mod interface.
 //! - `pings/places.rs`: where the lanes, pits and bases are.
+//! - `pings/play_watch.rs`: the log lines after a Take or Defend at a pit.
 //! - `pings/wheel_draw.rs`: the wheel; `pings/mark.rs`: the pin and its
 //!   preview; `pings/stack.rs`: the answer stack.
 //! - the native half: `native_adapter::ping_orders` (the orders, written at
@@ -38,6 +39,7 @@ mod gesture;
 mod intent;
 mod mark;
 pub(crate) mod places;
+pub(crate) mod play_watch;
 mod stack;
 mod subject;
 pub(crate) mod walk;
@@ -119,6 +121,7 @@ pub fn observe(sim: &StableSim<'_>, tick: usize, controlled: usize, logger: &Log
     if !tick.is_multiple_of(SECOND) {
         return;
     }
+    play_watch::sample(sim, tick, controlled, logger);
     let roster: Vec<RosterPlayer> = (0..sim.player_count())
         .filter_map(|i| {
             let p = sim.player_at(i)?;

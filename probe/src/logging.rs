@@ -87,6 +87,13 @@ const VERBOSE: &[&str] = &[
     "PACING ",
     "PATCH FIELDS",
     "PERF ",
+    // The pings' per-second watch, the roster re-read at each death and
+    // respawn, and each AI's view of a call (1.7.13-dev4). Superseded
+    // 2026-12-02: Normal, as unlisted tags are, a fifth of a Normal log.
+    "PING watch",
+    "PING map roster",
+    "PING map owner",
+    "PING view",
     "PLAYBACK ",
     "PLAYER HUD",
     "POINTER ",
@@ -166,6 +173,138 @@ pub fn verbose() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Every first word a log line in `probe/src` starts with, reviewed for
+    /// its level (1.7.13-dev4). A few are not log tags (texts, tests).
+    const REVIEWED: &[&str] = &[
+        "ABILITY",
+        "ACQUISITION",
+        "AIM",
+        "ATTACK",
+        "BATTLEFIELD",
+        "BUILDS",
+        "CAMERA",
+        "CAST",
+        "CHAMPION_ONLY",
+        "CHEAT",
+        "CLIENT",
+        "CONTROL",
+        "CONTROLS",
+        "CURSOR",
+        "DECK",
+        "DISPLAY",
+        "DRAW",
+        "EMOTE",
+        "EXP",
+        "FINAL",
+        "GOLD",
+        "HUD",
+        "INIT",
+        "INPUT",
+        "INVENTORY",
+        "KEY",
+        "LANGUAGE",
+        "LEVEL",
+        "LOG",
+        "MANUAL",
+        "MAP",
+        "MATCH",
+        "MINIMAP",
+        "MOVEMENT",
+        "NATIVE",
+        "NAVIGATION",
+        "OUTLINE",
+        "PACING",
+        "PANIC",
+        "PATCH",
+        "PERF",
+        "PING",
+        "PLAYBACK",
+        "PLAYER",
+        "PNG",
+        "POINTER",
+        "PRACTICE",
+        "PREVIEW",
+        "PURCHASE",
+        "RATING",
+        "RECALL",
+        "RESULT",
+        "RIP",
+        "ROSTER",
+        "SCORE",
+        "SCREEN",
+        "SDK",
+        "SERIES",
+        "SESSION",
+        "SETTINGS",
+        "SHAPE",
+        "SHOP",
+        "SIGNAL",
+        "SIM",
+        "SOMETHING",
+        "SOUND",
+        "SPECTATOR",
+        "SPRITE",
+        "STATE",
+        "STATRULE",
+        "STATS",
+        "STRATEGY",
+        "TAB",
+        "TEAM",
+        "TIMING",
+        "UPGRADE",
+        "VISION",
+        "WORKER",
+        "YOUR",
+    ];
+    /// A new kind of log line gets a level on purpose: a first word nobody
+    /// reviewed fails here. Add it to `SAFETY` or `VERBOSE` (or leave it at
+    /// Normal), then to `REVIEWED`. New lines under a reviewed word are not
+    /// caught.
+    #[test]
+    fn every_log_tag_was_given_a_level_on_purpose() {
+        let pattern = |text: &str| {
+            let mut found = Vec::new();
+            let bytes = text.as_bytes();
+            for (i, _) in text.match_indices('"') {
+                let rest = &bytes[i + 1..];
+                let word: Vec<u8> = rest
+                    .iter()
+                    .copied()
+                    .take_while(|b| b.is_ascii_uppercase() || *b == b'_')
+                    .collect();
+                let next = rest.get(word.len() + 1).copied().unwrap_or(0);
+                if word.len() >= 3
+                    && word[0].is_ascii_uppercase()
+                    && rest.get(word.len()) == Some(&b' ')
+                    && (next.is_ascii_alphabetic() || next == b'{')
+                {
+                    found.push(String::from_utf8(word).unwrap());
+                }
+            }
+            found
+        };
+        let mut unknown = std::collections::BTreeSet::new();
+        let mut stack = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else if path.extension().is_some_and(|e| e == "rs") {
+                    let text = std::fs::read_to_string(&path).unwrap();
+                    for word in pattern(&text) {
+                        if !REVIEWED.contains(&word.as_str()) {
+                            unknown.insert(word);
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            unknown.is_empty(),
+            "log tags with no level chosen: {unknown:?}"
+        );
+    }
     #[test]
     fn lines_are_classified_by_their_tag_and_failures_always_pass() {
         assert_eq!(level_of("NATIVE RELEASE reason=F12"), Level::Safety);
@@ -209,6 +348,10 @@ mod tests {
             "PATCH FIELDS champion=amazon",
             // Each reaction gate's per-shot line; the first-fire line stays Normal.
             "STATRULE gate site=0xfa1d2c caster=3 A=80 D=30",
+            "PING watch n=7 t=720 up=1 enemies=3 | 0 hp=80",
+            "PING map roster player=0 side=0 lane=0 entity=18 controlled=no",
+            "PING map owner team=1 index=2 entity=25",
+            "PING view n=7 t=11 side=1 index=2",
         ] {
             assert_eq!(level_of(line), Level::Verbose, "{line}");
         }
@@ -223,6 +366,9 @@ mod tests {
             "SHOP STATE queue=[]",
             "STATRULE installed sites=35 at the title screen",
             "STATRULE gate: first reaction of athlete 3 gated at 12 ticks (game 9)",
+            "PING n=4 slot=defend_here pit=Serpen",
+            "PING call n=11 team=0 brain=0 t=17305 committed pit=serpen",
+            "PING walk n=24 to=0 end why=enemy ticks=147",
         ] {
             assert_eq!(level_of(line), Level::Normal, "{line}");
         }

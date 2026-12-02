@@ -741,7 +741,8 @@ TEAM_CALL_FIELDS = [
     'detour_site', 'detour_bytes', 'serpen_hunt_site', 'serpen_hunt_bytes', 'enemies_site', 'enemies_bytes',
     'enemies', 'enemies_prologue', 'threat_site', 'threat_bytes', 'threat', 'threat_prologue', 'strength_site',
     'strength_bytes', 'strength', 'strength_prologue', 'rule_site', 'rule_bytes', 'rule', 'rule_prologue',
-    'record_none', 'record_stride', 'answer', 'answer_stride']
+    'record_none', 'record_stride', 'answer', 'answer_stride',
+                    'record_phase', 'arrive', 'deadline', 'stop', 'pred_dpt', 'hold_site', 'hold_bytes']
 
 
 def verify_team_call(anchors, folder):
@@ -930,6 +931,19 @@ def verify_team_call(anchors, folder):
         assert 0 < rva('CALL_STRENGTH_REFUSE') - refuse_block <= 0x20, hex(refuse_block)
     else:
         assert result[1] == f'mov {register}, 0xb' and rva('CALL_STRENGTH_REFUSE') == rva('CALL_STRENGTH_RESULT') + 1
+    # The hold: body 1's call of the same function (six arguments, the
+    # monster from rsi, the player state in r9 from r13); true goes on.
+    assert value('CALL_HOLD_SITE') == rva('CALL_HOLD_CALL')
+    assert bytes(numbers(declaration(signals, 'CALL_HOLD_BYTES'))) == code('CALL_HOLD_CALL')
+    assert int(anchors['CALL_HOLD_CALL']['target'], 16) == value('CALL_STRENGTH')
+    args = text(code('CALL_HOLD_ARGS'))
+    assert rva('CALL_HOLD_ARGS') + len(code('CALL_HOLD_ARGS')) == rva('CALL_HOLD_CALL')
+    assert args[1:3] == ['mov qword ptr [rsp + 0x28], rax', 'mov qword ptr [rsp + 0x20], r12'], args
+    assert args[3:5] == ['mov rcx, rbx', 'mov rdx, rsi'] and args[-1] == 'mov r9, r13', args
+    assert args[5].startswith('mov r8, ') and len(args) == 7, args
+    assert rva('CALL_HOLD_RESULT') == rva('CALL_HOLD_CALL') + 5
+    result = text(code('CALL_HOLD_RESULT'))
+    assert result[0] == 'test al, al' and result[1].startswith('jne '), result
     # The threat check: five arguments (one stack store; it reads the fifth
     # after eight pushes and its sub; it reads no rcx, which 0.7.2 does not
     # set); true goes on to refusal 10, false (je) to the strength check's
@@ -1239,6 +1253,43 @@ def verify_outline_scale(profile, image):
     assert f'rdx, {match[1]}' in views, views
 
 
+def verify_play_fields(profile, image):
+    """The play watch's team plan offsets (read only), each by a store the
+    game makes: the commit writes {Assemble, with battle} at the record's
+    phase (3 bytes before its None byte); the direct hunt writes the arrival,
+    the deadline and the quorum 3 by monster; body 1 writes a stop's code 8
+    bytes on, 1 to 5."""
+    signals = (tables_folder(profile)/'signals.rs').read_text(encoding='utf-8')
+    if declaration(signals, 'TEAM_CALL').strip() == 'None':
+        return
+    def value(name):
+        return numbers(declaration(signals, name))[0]
+    def lines(function):
+        start, end = image.enclosing(value(function))
+        return [f'{i.mnemonic} {i.op_str}' for i in
+                image.cs.disasm(image.pe.get_data(start, end - start), image.base + start)]
+    phase = value('CALL_RECORD_PHASE')
+    assert phase == value('CALL_RECORD_NONE') - 3
+    pattern = rf'mov dword ptr \[\w+ \+ \w+ \+ {phase:#x}\], 0x102'
+    assert any(re.fullmatch(pattern, line) for line in lines('CALL_COMMIT')), pattern
+    hunt = lines('CALL_HUNT')
+    for name in ('CALL_ARRIVE', 'CALL_DEADLINE'):
+        pattern = rf'mov qword ptr \[rcx \+ rdx\*8 \+ {value(name):#x}\], \w+'
+        assert sum(bool(re.fullmatch(pattern, line)) for line in hunt) == 1, name
+    quorum = f'mov qword ptr [rcx + rdx*8 + {value("CALL_ARRIVE") + 0x10:#x}], 3'
+    dpt = f'cmp qword ptr [rsi + rdx*8 + {value("CALL_PRED_DPT"):#x}], 0'
+    assert dpt in lines('CALL_COMMIT'), dpt
+    assert quorum in hunt, quorum
+    # The stop codes, in body 1: five stores of one function.
+    store = rb'\xc6\x84.' + re.escape(struct.pack('<I', value('CALL_STOP') + 8)) + rb'([\x01-\x05])'
+    start = value('CALL_HUNT') & ~0xffff
+    code = image.pe.get_data(start, 0x40000)
+    found = [(start + m.start(), m[1][0]) for m in re.finditer(store, code, re.S)]
+    assert sorted(c for _, c in found) == [1, 2, 3, 4, 5], found
+    body = {image.enclosing(at)[0] for at, _ in found}
+    assert body == {image.enclosing(value('CALL_HOLD_SITE'))[0]}, found
+
+
 def verify_startup_bytes(profile, image):
     """Every (address, expected bytes) pair the hooks check when they install
     (`entries` in windows/mod.rs) holds in this executable. 1.7.5-dev7 gave
@@ -1364,6 +1415,8 @@ def verify(profile_path, executable=DEFAULT_EXE, check_sources=True):
     if check_sources and 'outline' in profile.get('families', ['outline']):
         verify_outline_setters(profile, image)
         verify_outline_scale(profile, image)
+    if check_sources and 'signals' in profile.get('families', ['signals']):
+        verify_play_fields(profile, image)
     if check_sources:
         verify_startup_bytes(profile, image)
     if check_sources:

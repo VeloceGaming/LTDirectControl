@@ -3,6 +3,37 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.13-dev4 (development) — 2026-12-02
+
+Development build, never for the Workshop. dev3 in game (the author): "Tested"; the hold acted (14 changed answers in one window). The author asked whether Normal logging keeping every ping line was intended; "go ahead"; 1.7.13 will not be released on the Workshop. Not yet seen in game.
+
+- **Log levels** (`logging.rs`): `PING watch` (once a second after a pit ping), `PING map roster` and `PING map owner` (the roster at each death and respawn) and each AI's view of a call (now `PING view n=...`, was `PING call n=... view`) are Verbose; in dev3's log they were a fifth of a Normal log. Pings, calls, answers and walks stay Normal.
+- **A test for new log lines** (`every_log_tag_was_given_a_level_on_purpose`): a log line starting with a first word nobody reviewed fails the build's tests. It does not catch a new line under a reviewed word.
+
+## 1.7.13-dev3 (development) — 2026-12-02
+
+Development build, never for the Workshop. dev2 in game (the author): "Take doesn't seem to always works. Retreat work tho, despite teammate refuses the call"; the line: the call goes through and teammates may still say no, for reasons the row shows (the author: "Keep it"; the hold stays). "Go ahead with 1 2 3". Not yet seen in game.
+
+- **Retreat's rows** (`pings/wheel.rs` `Ref::Retreat`): every teammate the walk-back moves reads yes. dev2 showed the driven window's "no" for a teammate busy on a hunt while the walk-back still moved him.
+- **The watch line** (`pings/play_watch.rs`): the monster's health and what it lost in the last second (`monster=64%-5`), and the team's predicted damage a tick on it (`dpt=`, `CALL_PRED_DPT`, 0.7.3 and 0.7.4), which the "too late" refusal (code 4) reads.
+- **Reading:** `docs/investigation-morgard-call.md` section 25.
+
+## 1.7.13-dev2 (development) — 2026-12-02
+
+Development build, never for the Workshop. The author, about the hold: "go ahead". Not yet seen in game.
+
+- **A Take call is held for its window** (`native_adapter/windows/team_call.rs` `hold_hook`): while a hunt runs the game asks its strength check again at every decision and calls the hunt off (stop code 2) when it and a second check say no. Seen in the author's log: called off 2.3 s after the commit, started again 3 s later. A "no" is now answered "yes" for the pinged monster on the pinged side until the window ends: 10 s after the ping (after the spawn for a monster not up yet), at a Defend, at a Retreat pinged within that pit's area (new: it takes the Take back), or when control is released. One hook for Serpen and Morgard (`CALL_HOLD_SITE`, 0.7.3 and 0.7.4). The other ways a play ends (deadline, nobody left, the second check's own code) are the game's.
+- **Log:** `PING call ... held` at the first changed answer, `held=` in the window's end line.
+
+## 1.7.13-dev1 (development) — 2026-12-01
+
+Development build, never for the Workshop. The author, playing 1.7.12 on 0.7.4: "my team agree the recent Serpen call but some how doesn't come"; then "I pinged Defense, asking for help from the team, wait a bit, my team still wasn't here"; "go ahead with 1 to 3, and do the reading". **Played (the author, 2026-12-01, game 0.7.4):** "It feels better, but due to the randomness in a match, I can't for sure tell". From the log: the watch lines work and one running play answered "on it" while gathering; no Defend at a pit was pinged then. **Defend seen in game (the author, 2026-12-02):** "it went well, my team came"; walkers let go after 2.4 to 6.0 s, then fought (`docs/investigation-morgard-call.md` section 23).
+
+- **Defend at a pit** (`pings/walk.rs`): a walking teammate is handed back to the game when an enemy champion the team sees is within 120 units of that teammate (`FIGHT_NEAR`, a guess to tune), not when both are within 250 units of the pit. In the author's match the old rule ended three walks after 1.2, 2.4 and 3.8 s. Health, damage taken, arrival and the 10 s cap still end it; a Take's walk (only where the team call is not built) keeps the old rule.
+- **"On it" for a Take** (`native_adapter/team_call.rs`): a play already running counts only in its phase 2 Assemble or 3 Hunt, read from the record (`CALL_RECORD_PHASE`); a Setup's rows wait. Corrected before building: the byte first taken for "ready to fight" (the record's None byte, + 0xb6b) is `take_born`, 0 on every commit.
+- **Better log** (`pings/play_watch.rs`): `PING watch` once a second for 30 s after a Take or Defend at a pit: each athlete's health, distance, big plan, the play's phase, common arrival and deadline, and the game's stop code. Read only, no new hook; four team plan offsets per version, the same in 0.7.3 and 0.7.4, checked by `verify_play_fields`.
+- **Reading:** who joins a hunt and what stops it on 0.7.4, `docs/investigation-morgard-call.md` section 22.
+
 ## 1.7.12 — 2026-11-30
 
 Release of 1.7.12-dev1 to dev3 below (the author: "prepare the 1.7.12 release"), one DLL for game 0.7.3 and 0.7.4. Nothing changed between dev3 and this build apart from the version number, this entry, `README.md` and `docs/backlog.md`. Seen in game by the author on 0.7.4: the cleanup (dev1: "Test passed"), the outline with League Heroes: Dragons & Baron (dev3: "Test passed"). Not seen: League Heroes (3808793258, carries the same engine; read from the code); this DLL on 0.7.3.
