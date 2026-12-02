@@ -119,6 +119,132 @@ impl HudUi {
         self.apply_with(ctx, &mut nodes, frame, hud, log);
         self.nodes = Some(nodes);
     }
+    /// Motion state: reset for a new athlete; the death dim (B6) and the
+    /// stats hairline (D1).
+    fn update_motion(&mut self, snapshot: Option<&Snapshot>, playing: bool) {
+        let shown = snapshot.filter(|_| playing);
+        if let Some(s) = shown {
+            if self.motion_identity != Some((s.key, s.player)) {
+                self.motion.reset();
+                self.pass.reset(); // motion: pass
+                self.cooldown_peak = [0; 3];
+                self.cooling = [false; 3];
+                self.ready_at = [None; 3];
+                self.motion_identity = Some((s.key, s.player));
+            }
+        }
+        // motion: B6
+        self.view.veils =
+            pass::b6_death_dim(&mut self.pass, shown.map(|s| s.alive), playing).view();
+        // motion: D1
+        self.view.hairline =
+            pass::d1_stats_hairline(&mut self.pass, shown.map(|s| s.kda.0), playing).view();
+    }
+
+    /// The shop button: hover tint over 100 ms; a press-and-release opens
+    /// the shop.
+    fn update_shop_button(&mut self, playing: bool, cursor: Option<(f32, f32)>, pressed: bool) {
+        // Shop button: hover tint over 100 ms; a press-and-release opens the shop.
+        let shop_hover = playing
+            && cursor.is_some_and(|p| {
+                self.root_rect.is_some_and(|(rx, ry, rw, rh)| {
+                    let (x, y, w, h) = crate::hud_draw::shop_hit(self.view.columns);
+                    let (sx, sy) = (rw / WIDTH as f32, rh / HEIGHT as f32);
+                    Rect {
+                        x: rx + x * sx,
+                        y: ry + y * sy,
+                        w: w * sx,
+                        h: h * sy,
+                    }
+                    .contains(p)
+                })
+            });
+        if shop_hover && self.shop_pressed && !pressed {
+            self.shop_click = true;
+        }
+        self.shop_pressed = pressed && (shop_hover || self.shop_pressed);
+        let tint = self.motion.tonal("shop_hover", f32::from(shop_hover), 0.1);
+        let back = crate::hud_motion::color_rgba(
+            crate::ui_theme::tone(0x3a38_3700),
+            crate::ui_theme::tone(0x3a38_37ff),
+            tint,
+        );
+        self.view.shop_hit.1 = back;
+    }
+
+    /// K/D/A, CS, gold (rolling, B2) and level (lifting, B4), and the
+    /// experience strip by this match's curve.
+    fn render_stats(&mut self, ctx: &mut StableClient<'_>, s: &Snapshot, log: &Logger) {
+        // motion: B2 (restore `s.gold`)
+        let gold = pass::b2_gold_roll(&mut self.pass, s.gold);
+        let v = &mut self.view;
+        for (label, value) in [
+            (&mut v.kills, s.kda.0),
+            (&mut v.deaths, s.kda.1),
+            (&mut v.assists, s.kda.2),
+            (&mut v.cs, s.cs),
+            (&mut v.gold, gold),
+            (&mut v.level, s.level),
+        ] {
+            label.put(format_args!("{value}"));
+        }
+        // motion: B4
+        self.view.level.color = pass::b4_level_lift(&mut self.pass, s.level, 0xffffffff);
+        // The experience strip: the curve as this match has it.
+        if self.exp_table.as_ref().is_none_or(|(k, _)| *k != s.key) {
+            let json =
+                ctx.setting_get_json(mod_api_stable::SettingTargetV1::GameSetting, "need_exp");
+            let table = json.as_deref().and_then(crate::hud_exp::table);
+            log.write(&format!(
+                "EXP TABLE need_exp={json:?} levels={}",
+                table.as_ref().map_or(0, |t| t.len() + 1)
+            ));
+            self.exp_table = Some((s.key, table));
+        }
+        self.view.exp = self
+            .exp_table
+            .as_ref()
+            .and_then(|(_, t)| t.as_deref())
+            .zip(crate::hud_exp::total(Some((s.key, s.player))))
+            .and_then(|(t, total)| crate::hud_exp::share(total, s.level, t));
+    }
+
+    /// Health with its damage trail (B1) and ticks, or the respawn timer
+    /// while dead.
+    fn render_health(&mut self, s: &Snapshot) {
+        let v = &mut self.view;
+        v.hourglass = !s.alive;
+        v.respawn.shown = !s.alive;
+        match (s.alive, s.respawn) {
+            (false, respawn) if respawn > 0 => {
+                v.respawn.put(format_args!("{}", respawn.div_ceil(60)))
+            }
+            (false, _) => v.respawn.set("—"),
+            _ => v.respawn.set(""),
+        }
+        v.hp_current.shown = s.alive;
+        v.hp_max.shown = s.alive;
+        match s.hp {
+            Some((hp, max)) => {
+                v.hp_current.put(format_args!("{hp}"));
+                v.hp_max.put(format_args!(" / {max}"));
+            }
+            None => {
+                v.hp_current.set("—");
+                v.hp_max.set(" / —");
+            }
+        }
+        let health_fill = self.motion.value("hp", hp_percent(s), 0.2);
+        let health_fill = if s.alive { health_fill } else { 0. };
+        self.view.health.2 = (hundredths(health_fill), 0x2e7d46ff);
+        let trail = self.motion.value("hp_trail", hp_percent(s), 0.5);
+        let trail = if s.alive { trail } else { 0. };
+        // motion: B1 (restore the trail colour as 0xefe6cfff)
+        let trail_color = pass::b1_damage_chunk(&mut self.pass, hp_percent(s), 0xefe6cfff);
+        self.view.health.1 = (hundredths(trail), trail_color);
+        self.health_ticks(s.hp.filter(|_| s.alive).map(|(_, max)| max));
+    }
+
     pub(super) fn apply_with(
         &mut self,
         ctx: &mut StableClient<'_>,
@@ -190,23 +316,7 @@ impl HudUi {
         self.playing = playing;
         self.pass.frame(); // motion: pass
                            // motion: B6, D1
-        let shown = snapshot.filter(|_| playing);
-        if let Some(s) = shown {
-            if self.motion_identity != Some((s.key, s.player)) {
-                self.motion.reset();
-                self.pass.reset(); // motion: pass
-                self.cooldown_peak = [0; 3];
-                self.cooling = [false; 3];
-                self.ready_at = [None; 3];
-                self.motion_identity = Some((s.key, s.player));
-            }
-        }
-        // motion: B6
-        self.view.veils =
-            pass::b6_death_dim(&mut self.pass, shown.map(|s| s.alive), playing).view();
-        // motion: D1
-        self.view.hairline =
-            pass::d1_stats_hairline(&mut self.pass, shown.map(|s| s.kda.0), playing).view();
+        self.update_motion(snapshot, playing);
         let blank = self.purchase_blank;
         for (k, id) in n.shown_while_playing.iter().enumerate() {
             let node = crate::hud_nodes::SHOWN_WHILE_PLAYING[k];
@@ -216,32 +326,7 @@ impl HudUi {
         // The cooldown cheat changes the real match: its tab shows on the
         // island while it is on (`hud_draw::cheat_tab`).
         self.view.cheat = playing && crate::cheats::shown().is_some();
-        // Shop button: hover tint over 100 ms; a press-and-release opens the shop.
-        let shop_hover = playing
-            && cursor.is_some_and(|p| {
-                self.root_rect.is_some_and(|(rx, ry, rw, rh)| {
-                    let (x, y, w, h) = crate::hud_draw::shop_hit(self.view.columns);
-                    let (sx, sy) = (rw / WIDTH as f32, rh / HEIGHT as f32);
-                    Rect {
-                        x: rx + x * sx,
-                        y: ry + y * sy,
-                        w: w * sx,
-                        h: h * sy,
-                    }
-                    .contains(p)
-                })
-            });
-        if shop_hover && self.shop_pressed && !pressed {
-            self.shop_click = true;
-        }
-        self.shop_pressed = pressed && (shop_hover || self.shop_pressed);
-        let tint = self.motion.tonal("shop_hover", f32::from(shop_hover), 0.1);
-        let back = crate::hud_motion::color_rgba(
-            crate::ui_theme::tone(0x3a38_3700),
-            crate::ui_theme::tone(0x3a38_37ff),
-            tint,
-        );
-        self.view.shop_hit.1 = back;
+        self.update_shop_button(playing, cursor, pressed);
         if !playing {
             self.hover = None;
             self.tooltip_source = None;
@@ -276,38 +361,7 @@ impl HudUi {
             self.inventory_count,
         );
         self.inventory_layout(ctx, n, count, Some((s.key, s.player)), log);
-        // motion: B2 (restore `s.gold`)
-        let gold = pass::b2_gold_roll(&mut self.pass, s.gold);
-        let v = &mut self.view;
-        for (label, value) in [
-            (&mut v.kills, s.kda.0),
-            (&mut v.deaths, s.kda.1),
-            (&mut v.assists, s.kda.2),
-            (&mut v.cs, s.cs),
-            (&mut v.gold, gold),
-            (&mut v.level, s.level),
-        ] {
-            label.put(format_args!("{value}"));
-        }
-        // motion: B4
-        self.view.level.color = pass::b4_level_lift(&mut self.pass, s.level, 0xffffffff);
-        // The experience strip: the curve as this match has it.
-        if self.exp_table.as_ref().is_none_or(|(k, _)| *k != s.key) {
-            let json =
-                ctx.setting_get_json(mod_api_stable::SettingTargetV1::GameSetting, "need_exp");
-            let table = json.as_deref().and_then(crate::hud_exp::table);
-            log.write(&format!(
-                "EXP TABLE need_exp={json:?} levels={}",
-                table.as_ref().map_or(0, |t| t.len() + 1)
-            ));
-            self.exp_table = Some((s.key, table));
-        }
-        self.view.exp = self
-            .exp_table
-            .as_ref()
-            .and_then(|(_, t)| t.as_deref())
-            .zip(crate::hud_exp::total(Some((s.key, s.player))))
-            .and_then(|(t, total)| crate::hud_exp::share(total, s.level, t));
+        self.render_stats(ctx, s, log);
         self.purchase(ctx, Some(s), log);
         self.purchase_motion(ctx, n, (s.alive, cursor, pressed), log);
         for id in [n.purchase_coin, n.purchase_check] {
@@ -315,37 +369,7 @@ impl HudUi {
             let color = pass::a1_purchase_breathe(&mut self.pass, self.purchase_ready, 0xfdee00ff);
             self.pk(ctx, id, S1, (color,), color_source, log);
         }
-        let v = &mut self.view;
-        v.hourglass = !s.alive;
-        v.respawn.shown = !s.alive;
-        match (s.alive, s.respawn) {
-            (false, respawn) if respawn > 0 => {
-                v.respawn.put(format_args!("{}", respawn.div_ceil(60)))
-            }
-            (false, _) => v.respawn.set("—"),
-            _ => v.respawn.set(""),
-        }
-        v.hp_current.shown = s.alive;
-        v.hp_max.shown = s.alive;
-        match s.hp {
-            Some((hp, max)) => {
-                v.hp_current.put(format_args!("{hp}"));
-                v.hp_max.put(format_args!(" / {max}"));
-            }
-            None => {
-                v.hp_current.set("—");
-                v.hp_max.set(" / —");
-            }
-        }
-        let health_fill = self.motion.value("hp", hp_percent(s), 0.2);
-        let health_fill = if s.alive { health_fill } else { 0. };
-        self.view.health.2 = (hundredths(health_fill), 0x2e7d46ff);
-        let trail = self.motion.value("hp_trail", hp_percent(s), 0.5);
-        let trail = if s.alive { trail } else { 0. };
-        // motion: B1 (restore the trail colour as 0xefe6cfff)
-        let trail_color = pass::b1_damage_chunk(&mut self.pass, hp_percent(s), 0xefe6cfff);
-        self.view.health.1 = (hundredths(trail), trail_color);
-        self.health_ticks(s.hp.filter(|_| s.alive).map(|(_, max)| max));
+        self.render_health(s);
         for (i, unlock_level) in UNLOCK_LEVELS.into_iter().enumerate() {
             self.skill_slot(
                 ctx,

@@ -2,6 +2,349 @@
 //! update of every part.
 use super::*;
 impl ShopUi {
+    /// A new match: the window closes and forgets the last match's choices.
+    fn reset_for_match(&mut self, match_key: Option<crate::native_timing::MatchKey>) {
+        if match_key != self.match_key {
+            self.match_key = match_key;
+            self.open = false;
+            self.sounded_open = false;
+            self.root = None;
+            self.focus = None;
+            self.recipes = RecipeBrowser::default();
+            self.choices.clear();
+            self.recipe.clear();
+            self.into.clear();
+            self.names.clear();
+            self.bodies.clear();
+            self.description = Description::default();
+            self.band_first = 0;
+            self.drag = None;
+            self.undo = None;
+        }
+    }
+
+    /// Opens or closes the window: P toggles it, Esc and a click outside
+    /// close it, and it is shut while you do not control your athlete.
+    fn update_open(
+        &mut self,
+        active: bool,
+        shop_edge: bool,
+        escape_edge: bool,
+        click_outside: bool,
+        modal: bool,
+        log: &Logger,
+    ) {
+        if !active {
+            self.open = false;
+            self.sounded_open = false;
+        } else if shop_edge && !modal {
+            self.open = !self.open;
+        } else if escape_edge && self.open {
+            self.open = false;
+        } else if click_outside && self.open && !modal {
+            self.open = false;
+            log.write("SHOP UI closed by a left-click outside it");
+        }
+    }
+
+    /// Holds the last in-base answer while paused, and tells the rest of the
+    /// mod whether the window is up and where it is.
+    fn publish_shown(
+        &mut self,
+        view: &mut Option<shop::View>,
+        timing: &crate::native_timing::NativeTiming,
+        shown: bool,
+    ) {
+        // The buyer only asks while the simulation runs: hold the last
+        // in-base answer while the match is paused.
+        if let Some(v) = view.as_mut() {
+            if timing.phase() == Some(crate::native_timing::Phase::Paused) {
+                v.in_base = self.last_in_base;
+            } else {
+                self.last_in_base = v.in_base;
+            }
+        }
+        crate::ui_state::SHOP_OPEN.store(shown, Ordering::Relaxed);
+        if let Ok(mut area) = AREA.lock() {
+            *area = shown.then_some(Rect {
+                x: WINDOW.0,
+                y: WINDOW.1,
+                w: WINDOW.2,
+                h: WINDOW.3,
+            });
+        }
+    }
+
+    /// One click or key from the window's event queue.
+    fn handle_event(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        hud: &HudUi,
+        view: &shop::View,
+        event: Event,
+        log: &Logger,
+    ) {
+        match event {
+            Event::Close => self.open = false,
+            Event::Tab(tab) => {
+                if self.tab != tab {
+                    self.tab = tab;
+                    self.scroll = 0.;
+                }
+            }
+            Event::Build(click) => self.build_click(click, view, log),
+            Event::Filter(i) => {
+                match self.filters.get(i).copied() {
+                    Some(None) => self.active.clear(),
+                    Some(Some(f)) => {
+                        if let Some(at) = self.active.iter().position(|a| *a == f) {
+                            self.active.remove(at);
+                        } else {
+                            self.active.push(f);
+                        }
+                    }
+                    None => {}
+                }
+                self.scroll = 0.;
+            }
+            Event::Vanilla => {
+                let on = crate::settings::option("shop_vanilla_order") == 1.;
+                crate::settings::set_option("shop_vanilla_order", if on { 0. } else { 1. });
+            }
+            Event::Pause => {
+                let on = crate::settings::option("shop_pause") == 1.;
+                crate::settings::set_option("shop_pause", if on { 0. } else { 1. });
+            }
+            Event::QueueBuild => {
+                if !view.manual {
+                    self.say(tr(
+                        "Manual shopping is off: turn it on in Settings › Advanced › General",
+                    ));
+                } else {
+                    let added = shop::SHOP
+                        .enqueue_back(&view.live.build, |item| self.choices.get(&item).cloned());
+                    log.write(&format!("SHOP UI queue whole build added={added}"));
+                    self.say(if added == 0 {
+                        tr("The whole build is already queued or owned").to_owned()
+                    } else if added == 1 {
+                        tr("Queued 1 item from the build").to_owned()
+                    } else {
+                        trf("Queued {count} items from the build", &[("count", &added)])
+                    });
+                }
+            }
+            // Picking from the list or Builds into sets the tree root and
+            // focus; clicks inside the tree only move the focus (League).
+            Event::Tile(i) => self.pick(self.tiles.get(i).copied().flatten()),
+            Event::Rec(i) => self.pick(self.recs.get(i).copied()),
+            Event::Slot(i) => self.pick(view.live.owned.get(i).copied()),
+            Event::Recipe(i) => {
+                if let Some(item) = self.recipe.get(i).copied().flatten() {
+                    self.focus = Some(item);
+                    if let Some(path) = self.recipes.paths.get(i / RECIPE_COLS) {
+                        self.recipes.browsed = path.clone();
+                    }
+                }
+            }
+            Event::RecipePage(next) => {
+                self.recipes.page = if next {
+                    self.recipes.page.saturating_add(1)
+                } else {
+                    self.recipes.page.saturating_sub(1)
+                };
+                self.recipes.column = 0;
+            }
+            Event::RecipeColumns(next) => {
+                self.recipes.column = if next {
+                    self.recipes.column.saturating_add(1)
+                } else {
+                    self.recipes.column.saturating_sub(1)
+                };
+            }
+            Event::RecipeAuto => {
+                if let Some(root) = self.root {
+                    self.choices.remove(&root);
+                    self.recipes.browsed.clear();
+                    self.recipes.cached = None;
+                    self.focus = Some(root);
+                    self.say(tr("Automatic cheapest path · applies to new purchases"));
+                }
+            }
+            Event::RecipeUse(row) => {
+                if let (Some(root), Some(path)) = (self.root, self.recipes.paths.get(row).cloned())
+                {
+                    if self.recipes.total() > 1 {
+                        self.choices.insert(root, path);
+                        self.focus = Some(root);
+                        self.say(tr("Chosen path · applies to new purchases"));
+                    }
+                }
+            }
+            // Builds into moves up the tree: the clicked item becomes the root.
+            Event::Into(i) => {
+                if let (Some(focus), Some(target)) = (self.focus, self.into.get(i).copied()) {
+                    self.recipes.follow(focus, target);
+                    self.root = Some(target);
+                    self.focus = Some(target);
+                }
+            }
+            Event::QTile(k) => {
+                let item = self
+                    .band
+                    .get(k)
+                    .copied()
+                    .flatten()
+                    .and_then(|o| view.orders.get(o));
+                self.pick(item.map(|o| o.item));
+            }
+            Event::QRemove => {
+                if let Some(o) = self.band_x.take() {
+                    self.remove_orders(ctx, hud, view, &[o], log);
+                }
+            }
+            Event::QPrev => self.band_first = self.band_first.saturating_sub(QTILES - 1),
+            Event::QNext => self.band_first += QTILES - 1,
+            Event::Clear => {
+                let all: Vec<usize> = (0..view.orders.len()).collect();
+                self.remove_orders(ctx, hud, view, &all, log);
+            }
+            Event::Undo => self.undo_last(log),
+            Event::Buy => {
+                if let Some(item) = self.focus {
+                    self.buy(view, item, log);
+                }
+            }
+        }
+    }
+
+    /// The wheel scrolls the band a tile a notch, or the item list on All.
+    fn scroll_by_wheel(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        notches: i32,
+        height: f32,
+        cursor: Option<(f32, f32)>,
+    ) {
+        // The wheel over the band scrolls it a tile a notch.
+        if notches != 0 && Self::hovered(ctx, "bottom", cursor) {
+            let n = notches.unsigned_abs() as usize;
+            self.band_first = if notches > 0 {
+                self.band_first.saturating_sub(n)
+            } else {
+                self.band_first + n
+            };
+        }
+        if self.tab == Tab::All {
+            let grid_notches = if Self::hovered(ctx, "grid_view", cursor) {
+                notches
+            } else {
+                0
+            };
+            self.scroll = (self.scroll - grid_notches as f32 * NOTCH).clamp(0., max_scroll(height));
+        }
+    }
+
+    /// With nothing picked yet: the build's first item not owned.
+    fn pick_default_root(&mut self, view: &shop::View) {
+        if self.root.is_none() {
+            let first = view
+                .live
+                .build
+                .iter()
+                .copied()
+                .find(|t| !view.live.owned.contains(t))
+                .or(view.live.build.first().copied());
+            self.pick(first);
+        }
+    }
+
+    /// The top bar, the filter column (sliding with the tab) and the open
+    /// tab's list.
+    fn render_lists(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        view: &shop::View,
+        hud: &HudUi,
+        entries: &[(Entry, i32, f32)],
+        height: f32,
+        cursor: Option<(f32, f32)>,
+    ) {
+        // The filter column slides out on Recommended and My builds (and
+        // back in on All items) over 167 ms; the list and the build plan
+        // band move with it (1.7.8-dev4).
+        let column = self.motion.value(
+            "rail",
+            if self.tab == Tab::All {
+                RAIL_W as f32
+            } else {
+                0.
+            },
+            0.167,
+        );
+        self.rail = column.round() as i32 - RAIL_W;
+        self.render_top(ctx, view, cursor);
+        self.render_rail(ctx, view, cursor);
+        if self.tab != Tab::All {
+            self.hide_grid(ctx);
+        }
+        if self.tab == Tab::Recommended {
+            self.render_recommended(ctx, view, hud, cursor);
+        } else {
+            self.hide_recommended(ctx);
+        }
+        if self.tab == Tab::All {
+            self.render_grid(ctx, view, hud, entries, height, cursor);
+        }
+    }
+
+    /// The message (with Undo after a removal): fades in over 117 ms, shows
+    /// for 2.5 s (with Undo, 4 s), disappears at once.
+    fn render_toast(&mut self, ctx: &mut StableClient<'_>) {
+        // Message: fades in over 117 ms, shows for 2.5 s (with Undo, 4 s),
+        // disappears at once.
+        let undo = self
+            .undo
+            .as_ref()
+            .is_some_and(|u| u.at.elapsed() < UNDO_FOR && u.key == self.match_key);
+        let shown_for = if undo {
+            UNDO_FOR
+        } else {
+            Duration::from_millis(2500)
+        };
+        let toast = self
+            .toast
+            .as_ref()
+            .filter(|(_, at, _)| at.elapsed() < shown_for)
+            .cloned();
+        self.visible(ctx, "toast", toast.is_some());
+        let undo = undo && toast.is_some();
+        // A removal's message sits just above the band, with Undo at its end;
+        // other messages stay under the Buy button.
+        let y = if undo { BAND_Y - 44 } else { BUY_Y as i32 + 54 };
+        self.props(ctx, "toast", format!("y: {y}px;"));
+        self.props(
+            ctx,
+            "toast.text",
+            format!(
+                "width: {}px;",
+                if undo { TOAST_W - 126 } else { TOAST_W - 26 }
+            ),
+        );
+        self.props(
+            ctx,
+            "toast_undo",
+            format!("visible: {undo}; y: {y}px; text: {{ color: #fdee00ff; }}"),
+        );
+        self.visible(ctx, "buy_hint", toast.is_none());
+        if let Some((t, at, tone)) = toast {
+            let fade = hud_motion::easing((at.elapsed().as_secs_f32() / 0.117).min(1.), true);
+            let alpha = (242. * fade).round() as u8;
+            self.props(ctx, "toast", format!("color: #~1e1e1d{alpha:02x};"));
+            self.props(ctx, "toast.bar", format!("color: #{tone};"));
+            self.text(ctx, "toast.text", &t);
+        }
+    }
+
     /// Per client frame. `active`: battlefield under direct control.
     #[allow(clippy::too_many_arguments)]
     pub fn apply(
@@ -20,37 +363,11 @@ impl ShopUi {
         self.previous_shop = keys.shop;
         self.previous_escape = keys.raw.0[0x1b];
         self.previous_right = keys.raw.0[2];
-        if match_key != self.match_key {
-            self.match_key = match_key;
-            self.open = false;
-            self.sounded_open = false;
-            self.root = None;
-            self.focus = None;
-            self.recipes = RecipeBrowser::default();
-            self.choices.clear();
-            self.recipe.clear();
-            self.into.clear();
-            self.names.clear();
-            self.bodies.clear();
-            self.description = Description::default();
-            self.band_first = 0;
-            self.drag = None;
-            self.undo = None;
-        }
+        self.reset_for_match(match_key);
         let modal = crate::ui_state::SETTINGS_OPEN.load(Ordering::Relaxed);
         // A left-click on empty ground (movement input decides).
         let click_outside = crate::ui_state::SHOP_CLOSE.swap(false, Ordering::Relaxed);
-        if !active {
-            self.open = false;
-            self.sounded_open = false;
-        } else if shop_edge && !modal {
-            self.open = !self.open;
-        } else if escape_edge && self.open {
-            self.open = false;
-        } else if click_outside && self.open && !modal {
-            self.open = false;
-            log.write("SHOP UI closed by a left-click outside it");
-        }
+        self.update_open(active, shop_edge, escape_edge, click_outside, modal, log);
         let mut view = shop::SHOP.view();
         // The session owns this startup-only claim. Spectator start/Watch/AI
         // handoff discard it, so a late build plan cannot open the shop at the
@@ -81,24 +398,7 @@ impl ShopUi {
             modal,
             log,
         );
-        // The buyer only asks while the simulation runs: hold the last
-        // in-base answer while the match is paused.
-        if let Some(v) = view.as_mut() {
-            if timing.phase() == Some(crate::native_timing::Phase::Paused) {
-                v.in_base = self.last_in_base;
-            } else {
-                self.last_in_base = v.in_base;
-            }
-        }
-        crate::ui_state::SHOP_OPEN.store(shown, Ordering::Relaxed);
-        if let Ok(mut area) = AREA.lock() {
-            *area = shown.then_some(Rect {
-                x: WINDOW.0,
-                y: WINDOW.1,
-                w: WINDOW.2,
-                h: WINDOW.3,
-            });
-        }
+        self.publish_shown(&mut view, timing, shown);
         let Some(mut view) = view.filter(|_| shown) else {
             // Write only on a change (this runs every frame).
             crate::ui_root::hide(ctx, PATH);
@@ -152,162 +452,14 @@ impl ShopUi {
                 .drag_ended
                 .is_some_and(|t| t.elapsed() < Duration::from_millis(150));
         for event in events.into_iter().filter(|_| !dragging) {
-            match event {
-                Event::Close => self.open = false,
-                Event::Tab(tab) => {
-                    if self.tab != tab {
-                        self.tab = tab;
-                        self.scroll = 0.;
-                    }
-                }
-                Event::Build(click) => self.build_click(click, &view, log),
-                Event::Filter(i) => {
-                    match self.filters.get(i).copied() {
-                        Some(None) => self.active.clear(),
-                        Some(Some(f)) => {
-                            if let Some(at) = self.active.iter().position(|a| *a == f) {
-                                self.active.remove(at);
-                            } else {
-                                self.active.push(f);
-                            }
-                        }
-                        None => {}
-                    }
-                    self.scroll = 0.;
-                }
-                Event::Vanilla => {
-                    let on = crate::settings::option("shop_vanilla_order") == 1.;
-                    crate::settings::set_option("shop_vanilla_order", if on { 0. } else { 1. });
-                }
-                Event::Pause => {
-                    let on = crate::settings::option("shop_pause") == 1.;
-                    crate::settings::set_option("shop_pause", if on { 0. } else { 1. });
-                }
-                Event::QueueBuild => {
-                    if !view.manual {
-                        self.say(tr(
-                            "Manual shopping is off: turn it on in Settings › Advanced › General",
-                        ));
-                    } else {
-                        let added = shop::SHOP.enqueue_back(&view.live.build, |item| {
-                            self.choices.get(&item).cloned()
-                        });
-                        log.write(&format!("SHOP UI queue whole build added={added}"));
-                        self.say(if added == 0 {
-                            tr("The whole build is already queued or owned").to_owned()
-                        } else if added == 1 {
-                            tr("Queued 1 item from the build").to_owned()
-                        } else {
-                            trf("Queued {count} items from the build", &[("count", &added)])
-                        });
-                    }
-                }
-                // Picking from the list or Builds into sets the tree root and
-                // focus; clicks inside the tree only move the focus (League).
-                Event::Tile(i) => self.pick(self.tiles.get(i).copied().flatten()),
-                Event::Rec(i) => self.pick(self.recs.get(i).copied()),
-                Event::Slot(i) => self.pick(view.live.owned.get(i).copied()),
-                Event::Recipe(i) => {
-                    if let Some(item) = self.recipe.get(i).copied().flatten() {
-                        self.focus = Some(item);
-                        if let Some(path) = self.recipes.paths.get(i / RECIPE_COLS) {
-                            self.recipes.browsed = path.clone();
-                        }
-                    }
-                }
-                Event::RecipePage(next) => {
-                    self.recipes.page = if next {
-                        self.recipes.page.saturating_add(1)
-                    } else {
-                        self.recipes.page.saturating_sub(1)
-                    };
-                    self.recipes.column = 0;
-                }
-                Event::RecipeColumns(next) => {
-                    self.recipes.column = if next {
-                        self.recipes.column.saturating_add(1)
-                    } else {
-                        self.recipes.column.saturating_sub(1)
-                    };
-                }
-                Event::RecipeAuto => {
-                    if let Some(root) = self.root {
-                        self.choices.remove(&root);
-                        self.recipes.browsed.clear();
-                        self.recipes.cached = None;
-                        self.focus = Some(root);
-                        self.say(tr("Automatic cheapest path · applies to new purchases"));
-                    }
-                }
-                Event::RecipeUse(row) => {
-                    if let (Some(root), Some(path)) =
-                        (self.root, self.recipes.paths.get(row).cloned())
-                    {
-                        if self.recipes.total() > 1 {
-                            self.choices.insert(root, path);
-                            self.focus = Some(root);
-                            self.say(tr("Chosen path · applies to new purchases"));
-                        }
-                    }
-                }
-                // Builds into moves up the tree: the clicked item becomes the root.
-                Event::Into(i) => {
-                    if let (Some(focus), Some(target)) = (self.focus, self.into.get(i).copied()) {
-                        self.recipes.follow(focus, target);
-                        self.root = Some(target);
-                        self.focus = Some(target);
-                    }
-                }
-                Event::QTile(k) => {
-                    let item = self
-                        .band
-                        .get(k)
-                        .copied()
-                        .flatten()
-                        .and_then(|o| view.orders.get(o));
-                    self.pick(item.map(|o| o.item));
-                }
-                Event::QRemove => {
-                    if let Some(o) = self.band_x.take() {
-                        self.remove_orders(ctx, hud, &view, &[o], log);
-                    }
-                }
-                Event::QPrev => self.band_first = self.band_first.saturating_sub(QTILES - 1),
-                Event::QNext => self.band_first += QTILES - 1,
-                Event::Clear => {
-                    let all: Vec<usize> = (0..view.orders.len()).collect();
-                    self.remove_orders(ctx, hud, &view, &all, log);
-                }
-                Event::Undo => self.undo_last(log),
-                Event::Buy => {
-                    if let Some(item) = self.focus {
-                        self.buy(&view, item, log);
-                    }
-                }
-            }
+            self.handle_event(ctx, hud, &view, event, log);
         }
         if !self.open {
             ctx.ui_set_visible(PATH, false);
             return Vec::new();
         }
         let notches = SCROLL.swap(0, Ordering::Relaxed);
-        // The wheel over the band scrolls it a tile a notch.
-        if notches != 0 && Self::hovered(ctx, "bottom", cursor) {
-            let n = notches.unsigned_abs() as usize;
-            self.band_first = if notches > 0 {
-                self.band_first.saturating_sub(n)
-            } else {
-                self.band_first + n
-            };
-        }
-        if self.tab == Tab::All {
-            let grid_notches = if Self::hovered(ctx, "grid_view", cursor) {
-                notches
-            } else {
-                0
-            };
-            self.scroll = (self.scroll - grid_notches as f32 * NOTCH).clamp(0., max_scroll(height));
-        }
+        self.scroll_by_wheel(ctx, notches, height, cursor);
         self.update_drag(ctx, hud, &view, keys.raw.0[1], cursor, log);
         // Hover shows a tooltip at the cursor; right-click buys the hovered
         // item, or takes a band tile out of the queue.
@@ -321,42 +473,8 @@ impl ShopUi {
                 self.buy(&view, item, log);
             }
         }
-        if self.root.is_none() {
-            let first = view
-                .live
-                .build
-                .iter()
-                .copied()
-                .find(|t| !view.live.owned.contains(t))
-                .or(view.live.build.first().copied());
-            self.pick(first);
-        }
-        // The filter column slides out on Recommended and My builds (and
-        // back in on All items) over 167 ms; the list and the build plan
-        // band move with it (1.7.8-dev4).
-        let column = self.motion.value(
-            "rail",
-            if self.tab == Tab::All {
-                RAIL_W as f32
-            } else {
-                0.
-            },
-            0.167,
-        );
-        self.rail = column.round() as i32 - RAIL_W;
-        self.render_top(ctx, &view, cursor);
-        self.render_rail(ctx, &view, cursor);
-        if self.tab != Tab::All {
-            self.hide_grid(ctx);
-        }
-        if self.tab == Tab::Recommended {
-            self.render_recommended(ctx, &view, hud, cursor);
-        } else {
-            self.hide_recommended(ctx);
-        }
-        if self.tab == Tab::All {
-            self.render_grid(ctx, &view, hud, &entries, height, cursor);
-        }
+        self.pick_default_root(&view);
+        self.render_lists(ctx, &view, hud, &entries, height, cursor);
         self.use_hint = None;
         if let (Some(root), Some(focus)) = (self.root, self.focus) {
             self.render_detail(ctx, &view, hud, root, focus, cursor, notches);
@@ -366,49 +484,7 @@ impl ShopUi {
         self.render_bottom(ctx, &view, hud, cursor);
         let note = self.tip_note(ctx, &view, cursor);
         self.render_tip(ctx, &view, hud, hovered, cursor, note);
-        // Message: fades in over 117 ms, shows for 2.5 s (with Undo, 4 s),
-        // disappears at once.
-        let undo = self
-            .undo
-            .as_ref()
-            .is_some_and(|u| u.at.elapsed() < UNDO_FOR && u.key == self.match_key);
-        let shown_for = if undo {
-            UNDO_FOR
-        } else {
-            Duration::from_millis(2500)
-        };
-        let toast = self
-            .toast
-            .as_ref()
-            .filter(|(_, at, _)| at.elapsed() < shown_for)
-            .cloned();
-        self.visible(ctx, "toast", toast.is_some());
-        let undo = undo && toast.is_some();
-        // A removal's message sits just above the band, with Undo at its end;
-        // other messages stay under the Buy button.
-        let y = if undo { BAND_Y - 44 } else { BUY_Y as i32 + 54 };
-        self.props(ctx, "toast", format!("y: {y}px;"));
-        self.props(
-            ctx,
-            "toast.text",
-            format!(
-                "width: {}px;",
-                if undo { TOAST_W - 126 } else { TOAST_W - 26 }
-            ),
-        );
-        self.props(
-            ctx,
-            "toast_undo",
-            format!("visible: {undo}; y: {y}px; text: {{ color: #fdee00ff; }}"),
-        );
-        self.visible(ctx, "buy_hint", toast.is_none());
-        if let Some((t, at, tone)) = toast {
-            let fade = hud_motion::easing((at.elapsed().as_secs_f32() / 0.117).min(1.), true);
-            let alpha = (242. * fade).round() as u8;
-            self.props(ctx, "toast", format!("color: #~1e1e1d{alpha:02x};"));
-            self.props(ctx, "toast.bar", format!("color: #{tone};"));
-            self.text(ctx, "toast.text", &t);
-        }
+        self.render_toast(ctx);
         vec![Rect {
             x: WINDOW.0,
             y: WINDOW.1,

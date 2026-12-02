@@ -1,7 +1,193 @@
 //! Sending a ping: the call to the team, the walks and retreats it starts,
 //! and the 'coming' pings.
 use super::*;
+/// The ping's pin (a mark alone snaps onto open ground), its stack of
+/// rows (a repeat keeps the stack), and what it was, for the next ping.
+fn record_ping(
+    o: &mut ClientObservations,
+    choice: Choice,
+    pin: On,
+    reference: Option<Ref>,
+    enemy: Option<usize>,
+    repeat: Option<Last>,
+    now: Instant,
+) {
+    // A mark alone snaps onto open ground; an order's pin stays where
+    // the order is about.
+    let pin = match (choice.order, pin) {
+        (Order::Mark, On::Point(p)) => On::Point(
+            o.pings
+                .grid
+                .as_deref()
+                .and_then(|g| g.nearest_open(p))
+                .unwrap_or(p),
+        ),
+        _ => pin,
+    };
+    o.pings.mark = Some(Mark {
+        on: pin,
+        glyph: choice.glyph,
+        since: now,
+    });
+    let same_stack = repeat.is_some()
+        || o.pings
+            .last
+            .is_some_and(|l| l.reference.is_some() && l.reference == reference);
+    match (reference, o.pings.stack.as_mut()) {
+        (Some(_), Some(s)) if same_stack => s.since = now,
+        (Some(r), _) => {
+            let mut stack = Stack::new(choice.glyph, now);
+            // A Take call's rows wait for the team for its whole window.
+            if matches!(r, Ref::Call(..)) {
+                stack.wait = o.pings.call_wait;
+            }
+            o.pings.stack = Some(stack);
+        }
+        // A ping nobody hears: the ping row only.
+        (None, _) => o.pings.stack = Some(Stack::new(choice.glyph, now)),
+    }
+    o.pings.last = Some(Last {
+        choice,
+        reference,
+        enemy,
+    });
+}
+
+/// A ping's log label: its number, the gesture and what it pointed at.
+#[derive(Clone, Copy)]
+struct Tag<'a> {
+    n: u64,
+    gesture: &'a str,
+    what: &'a str,
+}
+
 impl Client {
+    /// A take at a pit where this game version has the team's own call: the
+    /// call lasts its window (longer while the monster is due), Serpen's early
+    /// rule is lifted for it, and the stack waits for the team.
+    fn start_take_call(
+        &self,
+        o: &mut ClientObservations,
+        n: u64,
+        take: Option<u8>,
+        rule: Option<intent::PlanCall>,
+        to: intent::Mask,
+    ) -> (Option<Ref>, Option<usize>) {
+        // Prepare (1.7.11-dev2): a monster not up but due within
+        // the gate; the call lasts until 20 s after its spawn
+        // (places' tag: Morgard 0, Serpen 1; the call's k: Serpen
+        // 0, Morgard 1).
+        let early = take
+            .and_then(|k| super::super::places::prepare_in(1 - k.min(1)))
+            .map_or(0, |(ticks, tps)| {
+                ticks as usize * super::super::SECOND / tps.max(1) as usize
+            });
+        let window = crate::native_adapter::team_call::WINDOW_TICKS as usize + early;
+        o.pings.call_wait = Duration::from_millis((window * 1000 / super::super::SECOND) as u64);
+        self.logger.write(&format!(
+            "PING n={n} call={} for {} s{} (the team's own call)",
+            rule.map_or("", intent::PlanCall::text),
+            window / super::super::SECOND,
+            if early > 0 {
+                format!(", prepare: spawns in {} s", early / super::super::SECOND)
+            } else {
+                String::new()
+            }
+        ));
+        // Serpen before its first spawn: the team strategy's
+        // early rule may forbid it (refusal 2), so the ping
+        // allows it for the window (1.7.3-dev7), nothing more.
+        if take == Some(0) {
+            let plan = plan_call::request_for(intent::PlanCall::SerpenEarly, window);
+            self.logger.write(&format!(
+                "PING n={n} plan=serpen_early for {} s request={plan}",
+                window / super::super::SECOND
+            ));
+        }
+        o.pings.driving = true;
+        (Some(Ref::Call(n, to)), None)
+    }
+
+    /// Otherwise the mod walks them there (spec 15.2), and at a pit the
+    /// team's rule applies for a while (a Defend ends a Take's call window).
+    fn walk_or_plan(
+        &self,
+        o: &mut ClientObservations,
+        n: u64,
+        send: ping_orders::Send,
+        to: intent::Mask,
+        rule: Option<intent::PlanCall>,
+        serial: Option<u64>,
+    ) -> (Option<Ref>, Option<usize>) {
+        // Otherwise the mod walks them there (spec 15.2); the
+        // stack shows the walk's rows.
+        let walk = self.start_walk(n, send, to);
+        // At a pit also the team's rule for a while; a Defend
+        // ends a Take's call window.
+        if let Some(rule) = rule {
+            let plan = plan_call::request(rule);
+            crate::native_adapter::team_call::stop();
+            self.logger.write(&format!(
+                "PING n={n} plan={} for {} s request={plan}",
+                rule.text(),
+                plan_call::WINDOW / super::super::SECOND
+            ));
+            o.pings.driving = true;
+        }
+        if walk {
+            (Some(Ref::Walk(n)), None)
+        } else {
+            (serial.map(Ref::Order), None)
+        }
+    }
+
+    /// A drive order (Retreat, Hold a lane, ...): its request window, and a
+    /// Retreat also walks them away (at a pit it takes the Take back).
+    fn send_drive(
+        &self,
+        o: &mut ClientObservations,
+        tag: Tag<'_>,
+        drive: ping_orders::Drive,
+        to: intent::Mask,
+        at: (u64, u64),
+        now: Instant,
+    ) -> (Option<Ref>, Option<usize>) {
+        let Tag { n, gesture, what } = tag;
+        let all = |to: intent::Mask| -> Vec<usize> { (0..5).filter(|i| to[*i]).collect() };
+        let serial = ping_orders::post_window(drive, to);
+        self.logger.write(&format!(
+            "PING n={n} {gesture} {what} drive={} to={:?} request={}",
+            drive.text(),
+            all(to),
+            serial.map_or("none".to_owned(), |s| s.to_string())
+        ));
+        o.pings.driving = true;
+        let mut moved = [false; 5];
+        if drive == ping_orders::Drive::Retreat {
+            // A Retreat at the pit takes its Take back (1.7.13-dev2).
+            if let Some(pit) = places::pit_at(at) {
+                crate::native_adapter::team_call::stop_at(1 - pit.tag.min(1));
+            }
+            moved = self.start_disengage(n, super::super::disengage::Kind::Retreat, to);
+        }
+        if let (ping_orders::Drive::Hold { lane }, Some(serial)) = (drive, serial) {
+            let pos = self.movement.cosmetic_anchor().and_then(|a| a.position);
+            o.pings.coming = Some(Coming {
+                serial,
+                lane,
+                to,
+                since: now,
+                last: now,
+                gap: pos.map(|p| places::lane_gap(p, lane)),
+            });
+        }
+        if moved.contains(&true) {
+            (Some(Ref::Retreat(moved)), None)
+        } else {
+            (serial.map(Ref::Order), None)
+        }
+    }
+
     /// A ping: its order to the worker (or a repeat's refresh), the pin and
     /// the stack.
     #[allow(clippy::too_many_arguments)]
@@ -81,96 +267,13 @@ impl Client {
                     super::super::play_watch::start(n, k);
                 }
                 if take.is_some_and(|k| crate::native_adapter::team_call::ping(n, k)) {
-                    // Prepare (1.7.11-dev2): a monster not up but due within
-                    // the gate; the call lasts until 20 s after its spawn
-                    // (places' tag: Morgard 0, Serpen 1; the call's k: Serpen
-                    // 0, Morgard 1).
-                    let early = take
-                        .and_then(|k| super::super::places::prepare_in(1 - k.min(1)))
-                        .map_or(0, |(ticks, tps)| {
-                            ticks as usize * super::super::SECOND / tps.max(1) as usize
-                        });
-                    let window = crate::native_adapter::team_call::WINDOW_TICKS as usize + early;
-                    o.pings.call_wait =
-                        Duration::from_millis((window * 1000 / super::super::SECOND) as u64);
-                    self.logger.write(&format!(
-                        "PING n={n} call={} for {} s{} (the team's own call)",
-                        rule.map_or("", intent::PlanCall::text),
-                        window / super::super::SECOND,
-                        if early > 0 {
-                            format!(", prepare: spawns in {} s", early / super::super::SECOND)
-                        } else {
-                            String::new()
-                        }
-                    ));
-                    // Serpen before its first spawn: the team strategy's
-                    // early rule may forbid it (refusal 2), so the ping
-                    // allows it for the window (1.7.3-dev7), nothing more.
-                    if take == Some(0) {
-                        let plan = plan_call::request_for(intent::PlanCall::SerpenEarly, window);
-                        self.logger.write(&format!(
-                            "PING n={n} plan=serpen_early for {} s request={plan}",
-                            window / super::super::SECOND
-                        ));
-                    }
-                    o.pings.driving = true;
-                    (Some(Ref::Call(n, to)), None)
+                    self.start_take_call(o, n, take, rule, to)
                 } else {
-                    // Otherwise the mod walks them there (spec 15.2); the
-                    // stack shows the walk's rows.
-                    let walk = self.start_walk(n, send, to);
-                    // At a pit also the team's rule for a while; a Defend
-                    // ends a Take's call window.
-                    if let Some(rule) = rule {
-                        let plan = plan_call::request(rule);
-                        crate::native_adapter::team_call::stop();
-                        self.logger.write(&format!(
-                            "PING n={n} plan={} for {} s request={plan}",
-                            rule.text(),
-                            plan_call::WINDOW / super::super::SECOND
-                        ));
-                        o.pings.driving = true;
-                    }
-                    if walk {
-                        (Some(Ref::Walk(n)), None)
-                    } else {
-                        (serial.map(Ref::Order), None)
-                    }
+                    self.walk_or_plan(o, n, send, to, rule, serial)
                 }
             }
             Order::Drive(drive, to) => {
-                let serial = ping_orders::post_window(drive, to);
-                self.logger.write(&format!(
-                    "PING n={n} {gesture} {what} drive={} to={:?} request={}",
-                    drive.text(),
-                    all(to),
-                    serial.map_or("none".to_owned(), |s| s.to_string())
-                ));
-                o.pings.driving = true;
-                let mut moved = [false; 5];
-                if drive == ping_orders::Drive::Retreat {
-                    // A Retreat at the pit takes its Take back (1.7.13-dev2).
-                    if let Some(pit) = places::pit_at(at) {
-                        crate::native_adapter::team_call::stop_at(1 - pit.tag.min(1));
-                    }
-                    moved = self.start_disengage(n, super::super::disengage::Kind::Retreat, to);
-                }
-                if let (ping_orders::Drive::Hold { lane }, Some(serial)) = (drive, serial) {
-                    let pos = self.movement.cosmetic_anchor().and_then(|a| a.position);
-                    o.pings.coming = Some(Coming {
-                        serial,
-                        lane,
-                        to,
-                        since: now,
-                        last: now,
-                        gap: pos.map(|p| places::lane_gap(p, lane)),
-                    });
-                }
-                if moved.contains(&true) {
-                    (Some(Ref::Retreat(moved)), None)
-                } else {
-                    (serial.map(Ref::Order), None)
-                }
+                self.send_drive(o, Tag { n, gesture, what }, drive, to, at, now)
             }
             Order::Missing {
                 enemy,
@@ -226,45 +329,7 @@ impl Client {
                 (None, None)
             }
         };
-        // A mark alone snaps onto open ground; an order's pin stays where
-        // the order is about.
-        let pin = match (choice.order, pin) {
-            (Order::Mark, On::Point(p)) => On::Point(
-                o.pings
-                    .grid
-                    .as_deref()
-                    .and_then(|g| g.nearest_open(p))
-                    .unwrap_or(p),
-            ),
-            _ => pin,
-        };
-        o.pings.mark = Some(Mark {
-            on: pin,
-            glyph: choice.glyph,
-            since: now,
-        });
-        let same_stack = repeat.is_some()
-            || o.pings
-                .last
-                .is_some_and(|l| l.reference.is_some() && l.reference == reference);
-        match (reference, o.pings.stack.as_mut()) {
-            (Some(_), Some(s)) if same_stack => s.since = now,
-            (Some(r), _) => {
-                let mut stack = Stack::new(choice.glyph, now);
-                // A Take call's rows wait for the team for its whole window.
-                if matches!(r, Ref::Call(..)) {
-                    stack.wait = o.pings.call_wait;
-                }
-                o.pings.stack = Some(stack);
-            }
-            // A ping nobody hears: the ping row only.
-            (None, _) => o.pings.stack = Some(Stack::new(choice.glyph, now)),
-        }
-        o.pings.last = Some(Last {
-            choice,
-            reference,
-            enemy,
-        });
+        record_ping(o, choice, pin, reference, enemy, repeat, now);
     }
     /// A take at a pit (Take here, the click on a pit or its monster): the
     /// walk (spec section 15.2) for every teammate in `to` who is not

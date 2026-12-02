@@ -305,6 +305,27 @@ pub(crate) unsafe fn restyle_outline(
         *y += dy;
     }
 }
+/// An extra outline pass the renderer produced is usable: a valid vector of
+/// supported commands with at least one sprite. A broken vector or an
+/// unsupported command turns the outline off; each failure is counted.
+unsafe fn extra_pass_usable(copy: NativeCommandVec) -> bool {
+    if !valid_command_vec(copy) {
+        OUTLINE_BAD_VEC.fetch_add(1, Ordering::Relaxed);
+        OUTLINE_READY.store(false, Ordering::Release);
+        return false;
+    }
+    if !supported_outline_commands(copy) {
+        record_outline_commands(copy);
+        OUTLINE_UNSUPPORTED.fetch_add(1, Ordering::Relaxed);
+        OUTLINE_READY.store(false, Ordering::Release);
+        return false;
+    }
+    if sprite_count(copy) == 0 {
+        OUTLINE_NO_SPRITE.fetch_add(1, Ordering::Relaxed);
+        return false;
+    }
+    true
+}
 pub(crate) unsafe extern "system" fn outline_hook(
     out: usize,
     view: usize,
@@ -401,21 +422,7 @@ pub(crate) unsafe extern "system" fn outline_hook(
     let mut failed = false;
     for copy in &mut copies {
         original(copy as *mut _ as usize, view, a3, a4, a5, a6, a7, a8);
-        if !valid_command_vec(*copy) {
-            OUTLINE_BAD_VEC.fetch_add(1, Ordering::Relaxed);
-            OUTLINE_READY.store(false, Ordering::Release);
-            failed = true;
-            break;
-        }
-        if !supported_outline_commands(*copy) {
-            record_outline_commands(*copy);
-            OUTLINE_UNSUPPORTED.fetch_add(1, Ordering::Relaxed);
-            OUTLINE_READY.store(false, Ordering::Release);
-            failed = true;
-            break;
-        }
-        if sprite_count(*copy) == 0 {
-            OUTLINE_NO_SPRITE.fetch_add(1, Ordering::Relaxed);
+        if !extra_pass_usable(*copy) {
             failed = true;
             break;
         }

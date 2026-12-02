@@ -330,6 +330,116 @@ fn cap_width(key: &str) -> f32 {
     w + w % 2.
 }
 
+/// The three vision keys: the chosen one lit and bracketed in its team's
+/// colour.
+fn vision_keys(v: &RowView, list: &mut DrawList, (x, y): (f32, f32)) {
+    for (i, team) in TEAM.iter().enumerate() {
+        let (sx, sy, sw, sh) = slot(Control::Vision(i)).unwrap();
+        let r = (x + sx, y + sy, sw, sh);
+        let chosen = v.vision == i;
+        let hot = v.hover == Some(Control::Vision(i));
+        let (palette, icon, lift) = if chosen {
+            (VISION_ON, "row_eye_ink", 0.)
+        } else if hot {
+            (INK_HOVER, "row_eye_paper", -2.)
+        } else {
+            (VISION_OFF, "row_eye_off", 0.)
+        };
+        let top = key(list, r, palette, lift, None, icon, Z + 1);
+        if i < 2 {
+            list.rect((r.0 + 4., top + 6., 2., 20.), Z + 4, 0., *team);
+        }
+        if chosen {
+            brackets(list, (r.0, top, KEY, 36.), v.spread, *team, Z + 5);
+        }
+    }
+}
+
+/// The swap column above its key (while open): the athlete you control
+/// bracketed, the others dimmed (the portraits are tree nodes between).
+fn swap_column(v: &RowView, list: &mut DrawList, (x, y): (f32, f32), swap_open: bool) {
+    // The swap column above its key: the athlete you control bracketed,
+    // the others dimmed (the portraits are tree nodes between).
+    if swap_open {
+        let (cx, cy, cw, ch) = column(v.swap.len());
+        let c = (x + cx, y + cy, cw, ch);
+        cut(list, (c.0 + 4., c.1 + 4., c.2, c.3), 4., Z - 3, INK);
+        cut(list, c, 4., Z - 2, PAPER);
+        cut(
+            list,
+            (c.0 + 2., c.1 + 2., c.2 - 4., c.3 - 4.),
+            2.,
+            Z - 1,
+            PANEL,
+        );
+        for (i, t) in v.swap.iter().enumerate() {
+            let (tx, ty, tw, th) = tile(v.swap.len(), i);
+            let r = (x + tx, y + ty, tw, th);
+            list.rect(r, Z, 0., INK);
+            let hot = v.hover == Some(Control::Lane(t.lane));
+            if t.chosen {
+                brackets(list, r, 0., YELLOW, Z + 9);
+            } else if hot {
+                list.rect((r.0, r.1, tw, 2.), Z + 9, 0., PAPER);
+            } else {
+                // Above the portrait nodes (z 1104).
+                list.rect((r.0 + 2., r.1 + 2., 32., 32.), Z + 8, 0., 0x0b0a095a);
+            }
+        }
+    }
+}
+
+/// The tooltip: the deck's box, left-aligned to the hovered control, its
+/// text with key caps.
+fn tooltip(v: &RowView, list: &mut DrawList, (x, y): (f32, f32)) {
+    // The tooltip: the deck's box, left-aligned to the hovered control.
+    if let (Some(lines), Some(c)) = (&v.tip, v.hover) {
+        let (cx, cy, _, _) = rect(v, c).unwrap_or((x, y, 0., 0.));
+        let tw = tip_layout(lines);
+        let th = 10. + 22. * lines.len() as f32;
+        let top = cy.min(y) - 8. - th;
+        let left = cx.min(1920. - tw - 8.).max(0.);
+        list.rect((left + 4., top + 4., tw, th), Z + 20, 0., INK);
+        list.rect((left, top, tw, th), Z + 21, 0., PAPER);
+        list.rect((left + 2., top + 2., tw - 4., th - 4.), Z + 22, 0., PANEL);
+        list.rect((left + 2., top + 2., tw - 4., 2.), Z + 23, 0., YELLOW);
+        for (n, line) in lines.iter().enumerate() {
+            let ly = top + 6. + 22. * n as f32;
+            let ink = if n == 0 { PAPER } else { 0xa8a29eff };
+            let mut lx = left + 11.;
+            for part in line {
+                match part {
+                    TipPart::Text(t) => {
+                        let tw = crate::hud_style::width(t, 13.).ceil();
+                        list.text(
+                            t,
+                            (lx, ly, tw + 4., 20.),
+                            Z + 23,
+                            TextStyle::medium(13., Align::Start),
+                            ink,
+                        );
+                        lx += tw;
+                    }
+                    TipPart::Cap(k) => {
+                        let w = cap_width(k);
+                        lx += 3.;
+                        list.rect((lx, ly + 2., w, 16.), Z + 23, 0., PAPER);
+                        list.rect((lx, ly + 16., w, 2.), Z + 24, 0., 0x7d7a76ff);
+                        list.text(
+                            k,
+                            (lx, ly + 2., w, 14.),
+                            Z + 24,
+                            TextStyle::numeric(12., Align::Center),
+                            INK,
+                        );
+                        lx += w + 3.;
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub fn build(v: &RowView, list: &mut DrawList) {
     if !v.shown {
         return;
@@ -446,101 +556,9 @@ pub fn build(v: &RowView, list: &mut DrawList) {
             sparks(list, r, t, spark, Z + 5);
         }
     }
-    for (i, team) in TEAM.iter().enumerate() {
-        let (sx, sy, sw, sh) = slot(Control::Vision(i)).unwrap();
-        let r = (x + sx, y + sy, sw, sh);
-        let chosen = v.vision == i;
-        let hot = v.hover == Some(Control::Vision(i));
-        let (palette, icon, lift) = if chosen {
-            (VISION_ON, "row_eye_ink", 0.)
-        } else if hot {
-            (INK_HOVER, "row_eye_paper", -2.)
-        } else {
-            (VISION_OFF, "row_eye_off", 0.)
-        };
-        let top = key(list, r, palette, lift, None, icon, Z + 1);
-        if i < 2 {
-            list.rect((r.0 + 4., top + 6., 2., 20.), Z + 4, 0., *team);
-        }
-        if chosen {
-            brackets(list, (r.0, top, KEY, 36.), v.spread, *team, Z + 5);
-        }
-    }
-    // The swap column above its key: the athlete you control bracketed,
-    // the others dimmed (the portraits are tree nodes between).
-    if swap_open {
-        let (cx, cy, cw, ch) = column(v.swap.len());
-        let c = (x + cx, y + cy, cw, ch);
-        cut(list, (c.0 + 4., c.1 + 4., c.2, c.3), 4., Z - 3, INK);
-        cut(list, c, 4., Z - 2, PAPER);
-        cut(
-            list,
-            (c.0 + 2., c.1 + 2., c.2 - 4., c.3 - 4.),
-            2.,
-            Z - 1,
-            PANEL,
-        );
-        for (i, t) in v.swap.iter().enumerate() {
-            let (tx, ty, tw, th) = tile(v.swap.len(), i);
-            let r = (x + tx, y + ty, tw, th);
-            list.rect(r, Z, 0., INK);
-            let hot = v.hover == Some(Control::Lane(t.lane));
-            if t.chosen {
-                brackets(list, r, 0., YELLOW, Z + 9);
-            } else if hot {
-                list.rect((r.0, r.1, tw, 2.), Z + 9, 0., PAPER);
-            } else {
-                // Above the portrait nodes (z 1104).
-                list.rect((r.0 + 2., r.1 + 2., 32., 32.), Z + 8, 0., 0x0b0a095a);
-            }
-        }
-    }
-    // The tooltip: the deck's box, left-aligned to the hovered control.
-    if let (Some(lines), Some(c)) = (&v.tip, v.hover) {
-        let (cx, cy, _, _) = rect(v, c).unwrap_or((x, y, 0., 0.));
-        let tw = tip_layout(lines);
-        let th = 10. + 22. * lines.len() as f32;
-        let top = cy.min(y) - 8. - th;
-        let left = cx.min(1920. - tw - 8.).max(0.);
-        list.rect((left + 4., top + 4., tw, th), Z + 20, 0., INK);
-        list.rect((left, top, tw, th), Z + 21, 0., PAPER);
-        list.rect((left + 2., top + 2., tw - 4., th - 4.), Z + 22, 0., PANEL);
-        list.rect((left + 2., top + 2., tw - 4., 2.), Z + 23, 0., YELLOW);
-        for (n, line) in lines.iter().enumerate() {
-            let ly = top + 6. + 22. * n as f32;
-            let ink = if n == 0 { PAPER } else { 0xa8a29eff };
-            let mut lx = left + 11.;
-            for part in line {
-                match part {
-                    TipPart::Text(t) => {
-                        let tw = crate::hud_style::width(t, 13.).ceil();
-                        list.text(
-                            t,
-                            (lx, ly, tw + 4., 20.),
-                            Z + 23,
-                            TextStyle::medium(13., Align::Start),
-                            ink,
-                        );
-                        lx += tw;
-                    }
-                    TipPart::Cap(k) => {
-                        let w = cap_width(k);
-                        lx += 3.;
-                        list.rect((lx, ly + 2., w, 16.), Z + 23, 0., PAPER);
-                        list.rect((lx, ly + 16., w, 2.), Z + 24, 0., 0x7d7a76ff);
-                        list.text(
-                            k,
-                            (lx, ly + 2., w, 14.),
-                            Z + 24,
-                            TextStyle::numeric(12., Align::Center),
-                            INK,
-                        );
-                        lx += w + 3.;
-                    }
-                }
-            }
-        }
-    }
+    vision_keys(v, list, (x, y));
+    swap_column(v, list, (x, y), swap_open);
+    tooltip(v, list, (x, y));
 }
 
 /// A translated tooltip string split into text and key caps: each

@@ -604,6 +604,147 @@ impl ShopUi {
         }
         None
     }
+    /// A card's item tiles: owned ticked, items missing from this game marked.
+    fn render_card_items(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        view: &shop::View,
+        hud: &HudUi,
+        c: usize,
+        items: &[Option<usize>],
+        cursor: Option<(f32, f32)>,
+    ) {
+        for j in 0..ITEMS {
+            let tile = format!("bitem{c}_{j}");
+            let Some(item) = items.get(j).copied() else {
+                self.visible(ctx, &tile, false);
+                continue;
+            };
+            let hover = Self::hovered(ctx, &tile, cursor);
+            let frame = if hover { "eeececff" } else { "~3e3c3aff" };
+            self.props(
+                ctx,
+                &tile,
+                format!("visible: true; x: {}px;", item_x(j) + self.rail),
+            );
+            self.props(ctx, &format!("{tile}.frame"), format!("color: #{frame};"));
+            let key = item.map(|i| view.cat[i].key.clone());
+            self.icon(ctx, &format!("{tile}.icon"), hud, key.as_deref());
+            let owned = item.is_some_and(|i| view.live.owned.contains(&i));
+            self.visible(ctx, &format!("{tile}.have"), owned);
+            self.visible(ctx, &format!("{tile}.miss"), item.is_none());
+        }
+    }
+
+    /// A card's Load button and its side button (delete on a saved build,
+    /// keep on the last match).
+    fn render_card_buttons(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        parts: &[String; 2],
+        last: bool,
+        full: bool,
+        cursor: Option<(f32, f32)>,
+    ) {
+        // Load: light, yellow on the last match; hover darkens (100 ms).
+        let hover = Self::hovered(ctx, &parts[0], cursor);
+        let t = self.motion.tonal(&parts[0], f32::from(hover), 0.1);
+        let (from, to) = if last {
+            (0xfdee_00ff, 0xcfc3_00ff)
+        } else {
+            (0xeeec_ecff, 0xb8b6_b5ff)
+        };
+        let back = hud_motion::color(from, to, t);
+        self.props(
+            ctx,
+            &parts[0],
+            format!("visible: true; btn: {{ back_color: #{back}; }} text: {{ color: #393939ff; }}"),
+        );
+        // Delete (red) on a saved build; keep (bookmark) on the last match.
+        let hover = Self::hovered(ctx, &parts[1], cursor);
+        let plate = match (last, hover) {
+            (true, true) if !full => "~3a3837ff",
+            (true, _) => "~292726ff",
+            (false, true) => "e34d4dff",
+            (false, false) => "5a1f1cff",
+        };
+        self.props(ctx, &parts[1], "visible: true;".into());
+        self.props(
+            ctx,
+            &format!("{}.plate", parts[1]),
+            format!("color: #{plate};"),
+        );
+        self.visible(ctx, &format!("{}.x", parts[1]), !last);
+        let keep = if full { "6f6d6bff" } else { "cbc9c7ff" };
+        self.props(
+            ctx,
+            &format!("{}.keep", parts[1]),
+            format!("visible: {last}; color: #{keep};"),
+        );
+    }
+
+    /// The tab's heading (saved count) and the empty state.
+    fn render_head(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        data: &shop_builds::Champion,
+        shown: bool,
+    ) {
+        self.props(
+            ctx,
+            "bhead_icon",
+            format!("visible: {shown}; x: {}px;", GRID_X + self.rail),
+        );
+        self.visible(ctx, "bhead_count", shown);
+        self.text(ctx, "bhead_count", &format!("{} / {MAX}", data.saved.len()));
+        let empty_w = CARD_W - self.rail;
+        self.props(
+            ctx,
+            "bempty",
+            format!(
+                "visible: {}; x: {}px; width: {empty_w}px;",
+                shown && data.saved.is_empty(),
+                GRID_X + self.rail
+            ),
+        );
+        self.props(ctx, "bempty.fill", format!("width: {}px;", empty_w - 2));
+        self.props(ctx, "bempty.save", format!("x: {}px;", empty_w / 2 - 24));
+        self.props(ctx, "bempty.down", format!("x: {}px;", empty_w / 2 + 4));
+    }
+
+    /// The text tooltip beside the pointer, kept on screen.
+    fn show_hint(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        hint: Option<String>,
+        cursor: Option<(f32, f32)>,
+    ) {
+        match hint.zip(cursor) {
+            Some((text, (cx, cy))) => {
+                // Sized for the game's label width; clear of the pointer's
+                // right edge (1.7.8-dev4: it covered the first letter).
+                let w = crate::hud_style::label_width(&text, 14.).ceil() + 32.;
+                let x = if cx + 28. + w > 1910. {
+                    cx - 18. - w
+                } else {
+                    cx + 28.
+                };
+                let y = if cy + 54. > 1070. { cy - 44. } else { cy + 22. };
+                self.props(
+                    ctx,
+                    "hint",
+                    format!(
+                        "visible: true; x: {:.0}px; y: {:.0}px; width: {w:.0}px;",
+                        x - WINDOW.0,
+                        y - WINDOW.1
+                    ),
+                );
+                self.text(ctx, "hint.text", &text);
+            }
+            None => self.visible(ctx, "hint", false),
+        }
+    }
+
     /// The tab (when shown), Save's state in the band, and the text tooltip.
     pub(super) fn render_builds(
         &mut self,
@@ -666,63 +807,8 @@ impl ShopUi {
             self.visible(ctx, &format!("{node}.num_icon"), last);
             let n = if last { String::new() } else { c.to_string() };
             self.text(ctx, &format!("{node}.num_text"), &n);
-            for j in 0..ITEMS {
-                let tile = format!("bitem{c}_{j}");
-                let Some(item) = items.get(j).copied() else {
-                    self.visible(ctx, &tile, false);
-                    continue;
-                };
-                let hover = Self::hovered(ctx, &tile, cursor);
-                let frame = if hover { "eeececff" } else { "~3e3c3aff" };
-                self.props(
-                    ctx,
-                    &tile,
-                    format!("visible: true; x: {}px;", item_x(j) + self.rail),
-                );
-                self.props(ctx, &format!("{tile}.frame"), format!("color: #{frame};"));
-                let key = item.map(|i| view.cat[i].key.clone());
-                self.icon(ctx, &format!("{tile}.icon"), hud, key.as_deref());
-                let owned = item.is_some_and(|i| view.live.owned.contains(&i));
-                self.visible(ctx, &format!("{tile}.have"), owned);
-                self.visible(ctx, &format!("{tile}.miss"), item.is_none());
-            }
-            // Load: light, yellow on the last match; hover darkens (100 ms).
-            let hover = Self::hovered(ctx, &parts[0], cursor);
-            let t = self.motion.tonal(&parts[0], f32::from(hover), 0.1);
-            let (from, to) = if last {
-                (0xfdee_00ff, 0xcfc3_00ff)
-            } else {
-                (0xeeec_ecff, 0xb8b6_b5ff)
-            };
-            let back = hud_motion::color(from, to, t);
-            self.props(
-                ctx,
-                &parts[0],
-                format!(
-                    "visible: true; btn: {{ back_color: #{back}; }} text: {{ color: #393939ff; }}"
-                ),
-            );
-            // Delete (red) on a saved build; keep (bookmark) on the last match.
-            let hover = Self::hovered(ctx, &parts[1], cursor);
-            let plate = match (last, hover) {
-                (true, true) if !full => "~3a3837ff",
-                (true, _) => "~292726ff",
-                (false, true) => "e34d4dff",
-                (false, false) => "5a1f1cff",
-            };
-            self.props(ctx, &parts[1], "visible: true;".into());
-            self.props(
-                ctx,
-                &format!("{}.plate", parts[1]),
-                format!("color: #{plate};"),
-            );
-            self.visible(ctx, &format!("{}.x", parts[1]), !last);
-            let keep = if full { "6f6d6bff" } else { "cbc9c7ff" };
-            self.props(
-                ctx,
-                &format!("{}.keep", parts[1]),
-                format!("visible: {last}; color: #{keep};"),
-            );
+            self.render_card_items(ctx, view, hud, c, &items, cursor);
+            self.render_card_buttons(ctx, &parts, last, full, cursor);
             // The record and, on a saved build, its two main stats.
             let (record, main) = if last {
                 let won = data.last_match(current.as_deref()).and_then(|p| p.won);
@@ -745,26 +831,7 @@ impl ShopUi {
         }
         self.builds.cards = cards;
         self.builds.stats = stats;
-        self.props(
-            ctx,
-            "bhead_icon",
-            format!("visible: {shown}; x: {}px;", GRID_X + self.rail),
-        );
-        self.visible(ctx, "bhead_count", shown);
-        self.text(ctx, "bhead_count", &format!("{} / {MAX}", data.saved.len()));
-        let empty_w = CARD_W - self.rail;
-        self.props(
-            ctx,
-            "bempty",
-            format!(
-                "visible: {}; x: {}px; width: {empty_w}px;",
-                shown && data.saved.is_empty(),
-                GRID_X + self.rail
-            ),
-        );
-        self.props(ctx, "bempty.fill", format!("width: {}px;", empty_w - 2));
-        self.props(ctx, "bempty.save", format!("x: {}px;", empty_w / 2 - 24));
-        self.props(ctx, "bempty.down", format!("x: {}px;", empty_w / 2 + 4));
+        self.render_head(ctx, &data, shown);
         // Save, in the band: dimmed when there is nothing to keep.
         let nothing = self.builds.champion.is_empty()
             || (view.live.owned.is_empty() && view.orders.is_empty());
@@ -814,30 +881,7 @@ impl ShopUi {
             .map(str::to_owned)
             .or_else(|| self.meta_hint(ctx, cursor, &data, current.as_deref()))
             .or_else(|| self.window_hint(ctx, cursor));
-        match hint.zip(cursor) {
-            Some((text, (cx, cy))) => {
-                // Sized for the game's label width; clear of the pointer's
-                // right edge (1.7.8-dev4: it covered the first letter).
-                let w = crate::hud_style::label_width(&text, 14.).ceil() + 32.;
-                let x = if cx + 28. + w > 1910. {
-                    cx - 18. - w
-                } else {
-                    cx + 28.
-                };
-                let y = if cy + 54. > 1070. { cy - 44. } else { cy + 22. };
-                self.props(
-                    ctx,
-                    "hint",
-                    format!(
-                        "visible: true; x: {:.0}px; y: {:.0}px; width: {w:.0}px;",
-                        x - WINDOW.0,
-                        y - WINDOW.1
-                    ),
-                );
-                self.text(ctx, "hint.text", &text);
-            }
-            None => self.visible(ctx, "hint", false),
-        }
+        self.show_hint(ctx, hint, cursor);
     }
 }
 

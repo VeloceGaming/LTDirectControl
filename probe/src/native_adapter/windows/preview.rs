@@ -397,6 +397,23 @@ unsafe fn payload(
             }
             children(base, object + 120, inherited, out, nodes, depth);
         }
+        _ => champion_payload(base, object, apply, size, inherited, out, nodes, depth),
+    }
+}
+/// `payload`, continued: timed dashes, buff variants and the
+/// champion-specific effects (ultimates, the line hit).
+#[allow(clippy::too_many_arguments)]
+unsafe fn champion_payload(
+    base: usize,
+    object: usize,
+    apply: Option<usize>,
+    size: usize,
+    inherited: Placement,
+    out: &mut Geometry,
+    nodes: &mut usize,
+    depth: usize,
+) {
+    match (apply, size) {
         (Some(RUSH_TIME), 56) => {
             // A dash for a fixed time: { applied effects, speed, ticks, range,
             // flags }. Its length is speed x ticks. With effects on units it
@@ -518,6 +535,22 @@ unsafe fn payload(
                 _ => out.issue("invalid native swordman dash"),
             }
         }
+        _ => area_payload(base, object, apply, size, out, nodes, depth),
+    }
+}
+/// `payload`, continued: shots, moves onto a unit, range areas,
+/// projectiles, lines, and the effects with no area to draw. None of
+/// them keeps the parent's placement, so it is not passed on.
+unsafe fn area_payload(
+    base: usize,
+    object: usize,
+    apply: Option<usize>,
+    size: usize,
+    out: &mut Geometry,
+    nodes: &mut usize,
+    depth: usize,
+) {
+    match (apply, size) {
         (Some(GAMBLER_Q), 64) => {
             out.family("native Gambler Q");
             match (

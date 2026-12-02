@@ -3,6 +3,30 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.15-dev3 (development) — 2026-12-03
+
+Development build: stage 3 of the code cleanup (the author: "go ahead for the stage 3"). Meant to change nothing in how the mod plays. Not yet seen in game.
+
+- **No function over 150 lines** except the five UI templates (agreed in stage 1: each is one window's node tree written out in full). The 44 other long functions became short ones that call named steps, each step a helper with its own doc comment, in the order the code ran before. Examples: `install` (native patches) is now `enabled_families` → `entry_spots` → `site_spots` → `hook_specs` → `minimap_constants` → `collect_patches` → `protect_pages` → `store_originals` → `write_patches` → `log_installed` → `finish_install`; `Simulation::decide` hands its last part to `send_input`; `Abilities::take_input` uses `take_pending`, `try_cast` and `refusal_text`.
+- **Native hooks:** every game call, every read or write of game memory that only the hook does, each `catch_unwind` and each check that turns away other units stays where it was. `view_hook_body` calls the game's update through one `run` closure instead of six copies of the same call (five with the frame's dt, one with the paced dt). `install` keeps its order and stops at the same mismatches with the same messages.
+- **Two new files:** `session_ui/deck.rs` (the spectating deck and character select; `session_ui.rs` went over 1,000 lines) and `shop_ui/band/lane.rs` (the item band's tiles, marks, scrolling and ghost; `band.rs` was at 997).
+- **How it was checked:**
+  - Moved code compared with 1.7.15-dev2 after removing spaces, a helper's call expanded back into its body. The only differences are listed below.
+  - Every early exit (`return`, `?`) in a new helper checked by hand: it either sits inside a closure as before, or its caller passes it on with `?`, or nothing followed it in the old code.
+  - Skill previews: every stroke and disc of about 25,000 preview drawings (21 shapes, 5 placements, 3 cast types, colour, projectile and exact flags, two aims) compared bit for bit before and after the split of `lane` and `drawing`: identical. The test was temporary and is not in the build.
+  - `install`: every line of the old function found again in the new one or its helpers.
+  - The research build too (the live skill reader is only built there): lint clean, its 922 tests pass, the preview reader's among them. The split `payload`'s last part no longer takes the parent's placement, which it never used.
+- **Deliberate differences, all with the same result:**
+  - Small structs pass several values at once to a helper (`RecipeFrame`, `BandFrame`, `Card`, `OrderClick`, `FootprintFrame`, `LaneFrame`, `Taken`, `Situation`, `Attempt`, `Decision`, `Tag`); helpers unpack them first.
+  - Helpers that work out a value now return it (for example the hovered HUD tile, the cast's banner text, the camera's edge pan).
+  - In `try_cast`, the closure's `reason`, `approaching` and `distance` became fields of `Attempt`.
+  - The settings row draws the mute button just before the slider instead of after it (it only draws).
+  - Two one-line closures are written again in the helper that needs them (`hidden`, `face_shown`), and `step`/`Step` for the worker watch in the simulation's helpers.
+  - The camera lock reaches the camera from `apply_session_and_settings`, which also returns your team's players (read once, as before).
+  - `payload` (skill preview reader) and `collect` (data-file reader) are split into a first `match` that hands every other case to the next one, in the same order.
+- **`tools/check_source_size.py`:** only the five template ceilings are left.
+- **`docs/modding.md`:** "One frame, step by step" names the new steps; the deck's motion is in `session_ui/deck.rs`.
+
 ## 1.7.15-dev2 (development) — 2026-12-03
 
 Development build: stage 2 of the code cleanup (the author: "go ahead and commit first"). No change to how the mod plays: code moved only, never changed. Not yet seen in game.

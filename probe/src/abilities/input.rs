@@ -80,7 +80,344 @@ pub(super) fn request_has_target(
     }
 }
 
+/// A quick-cast key released while aiming: the cast at the cursor.
+fn release_cast(
+    s: &mut State,
+    keys: Keys,
+    released: [bool; 3],
+    action: &mut ClientAction,
+    log: &Logger,
+) {
+    if let Some(slot) = s.release_slot.filter(|slot| released[*slot]) {
+        s.release_slot = None;
+        s.generation = s.generation.wrapping_add(1);
+        let (bound, target_from) = s.press_binding(slot, keys.champion_only, false);
+        s.pending = Some(CastRequest {
+            stamp: crate::input_trace::Stamp::new(NAMES[slot]),
+            slot,
+            aim: s.aim,
+            at: Instant::now(),
+            normal_cast: true,
+            generation: s.generation,
+            champion_only: keys.champion_only,
+            self_cast: false,
+            waiting: false,
+            press_action: s.native_action(),
+            bound,
+            target_from,
+            holding: false,
+        });
+        action.new_cast = true;
+        log.write(&format!(
+            "ABILITY RELEASE {} cursor={:?}",
+            NAMES[slot], keys.cursor
+        ));
+    }
+}
+
+/// A pending press taken for casting, with what was read with it.
+struct Taken {
+    request: CastRequest,
+    desc: Option<Descriptor>,
+    level: Option<usize>,
+    cooldown: usize,
+    native: Option<usize>,
+    charge: Option<Charges>,
+    locked: bool,
+    live_aim: Option<Aim>,
+}
+
+/// The caster and the skill state a cast attempt is judged against.
+#[derive(Clone, Copy)]
+struct Situation<'a> {
+    actor: usize,
+    position: (u64, u64),
+    units: &'a [Unit],
+    busy: bool,
+    learned: bool,
+    charged: bool,
+    locked: bool,
+}
+
+/// Why a cast attempt ended as it did, and for a target out of range
+/// where to walk and how far it was (world units x 1000).
+struct Attempt {
+    reason: &'static str,
+    approaching: Option<(u64, u64)>,
+    distance: Option<u64>,
+}
+
+/// What a press becomes: its target (bound once, from the cursor or the
+/// caster for a self-cast) and the input, sent only when the skill is
+/// learned, the champion is free and the game's own check accepts it.
+/// Otherwise `attempt` says why, and whether the champion walks into range.
+fn try_cast(
+    d: Descriptor,
+    request: &mut CastRequest,
+    at: &Situation<'_>,
+    valid: &mut impl FnMut(&InputV1) -> bool,
+    attempt: &mut Attempt,
+) -> Option<InputV1> {
+    let Situation {
+        actor,
+        position,
+        units,
+        busy,
+        learned,
+        charged,
+        locked,
+    } = *at;
+    attempt.reason = "native-validation-rejected";
+    let make = |target| InputV1::action(KINDS[request.slot], target);
+    let target = if let Some(bound) = request.bound {
+        bound
+    } else {
+        let target = if request.self_cast {
+            match d.casting {
+                0 => InputTargetV1::target(actor),
+                1 => InputTargetV1::pos(position.0, position.1),
+                _ => {
+                    attempt.reason = "self-cast-unsupported";
+                    return None;
+                }
+            }
+        } else {
+            match d.casting {
+                0 if d.target == 4 => InputTargetV1::target(actor),
+                0 => {
+                    let aim = request.aim.or_else(|| {
+                        attempt.reason = "aim-unavailable";
+                        None
+                    })?;
+                    let mut hits = crate::combat::clicked_units(
+                        aim.frame,
+                        aim.cursor,
+                        units,
+                        request.champion_only,
+                    );
+                    // The caster last, as in `unit_at_cursor`.
+                    hits.sort_by_key(|id| *id == actor);
+                    // Try native-valid overlaps first; only semantically
+                    // eligible hits may become a busy/approach intent.
+                    let id = hits
+                        .iter()
+                        .copied()
+                        .find(|id| valid(&make(InputTargetV1::target(*id))))
+                        .or_else(|| {
+                            hits.into_iter().find(|id| {
+                                units
+                                    .iter()
+                                    .any(|u| u.id == *id && eligible(d.target, actor, u))
+                            })
+                        })
+                        .or_else(|| {
+                            attempt.reason = "cursor-missed-eligible-target";
+                            None
+                        })?;
+                    InputTargetV1::target(id)
+                }
+                1 => {
+                    let aim = request.aim.or_else(|| {
+                        attempt.reason = "aim-unavailable";
+                        None
+                    })?;
+                    InputTargetV1::pos(aim.world.0, aim.world.1)
+                }
+                2 => {
+                    let aim = request.aim.or_else(|| {
+                        attempt.reason = "aim-unavailable";
+                        None
+                    })?;
+                    let x = aim.world.0 as i64 - position.0 as i64;
+                    let y = aim.world.1 as i64 - position.1 as i64;
+                    if x == 0 && y == 0 {
+                        attempt.reason = "zero-direction";
+                        return None;
+                    }
+                    InputTargetV1::dir(x, y)
+                }
+                _ => InputTargetV1::NONE,
+            }
+        };
+        // Retain a unit identity or world point, never a cursor hit
+        // search on each retry. Directions are rebuilt at cast start.
+        if d.casting != 2 {
+            request.bound = Some(target);
+        }
+        target
+    };
+    if target.kind == 1
+        && target.target_id != actor
+        && !units.iter().any(|u| u.id == target.target_id)
+    {
+        // usize::MAX is a press that found no target, not a lost one.
+        attempt.reason = if target.target_id == usize::MAX {
+            "no-target"
+        } else {
+            "bound-target-disappeared"
+        };
+        return None;
+    }
+    let input = make(target);
+    if learned && !busy && valid(&input) {
+        attempt.reason = "dispatched";
+        return Some(input);
+    }
+    if locked {
+        attempt.reason = "locked-by-game";
+    } else if !learned {
+        attempt.reason = "unlearned";
+    } else if !charged {
+        attempt.reason = "no-charge-or-cooldown";
+    } else if busy {
+        attempt.reason = "native-action-busy";
+    }
+    if learned && charged && d.casting == 0 && target.target_id != actor {
+        let unit = units
+            .iter()
+            .find(|u| u.id == target.target_id && eligible(d.target, actor, u))
+            .or_else(|| {
+                attempt.reason = "bound-target-no-longer-eligible";
+                None
+            })?;
+        let reach = d.range.saturating_add(unit.radius);
+        let dx = position.0.abs_diff(unit.position.0) as u128;
+        let dy = position.1.abs_diff(unit.position.1) as u128;
+        attempt.distance = Some((dx * dx + dy * dy).isqrt() as u64);
+        // Recently-attacked restrictions have no stable query. Never
+        // start chasing such a target from an unvalidated request.
+        if d.target != 9 && dx * dx + dy * dy > u128::from(reach).pow(2) {
+            attempt.approaching = Some(unit.position);
+            attempt.reason = "walking-into-range";
+        }
+    }
+    None
+}
+
+/// The banner text for a cast outcome and the refused tile's chip.
+fn refusal_text(
+    slot: usize,
+    sent: bool,
+    level: Option<usize>,
+    cooldown: usize,
+    desc: Option<Descriptor>,
+) -> (Option<String>, Option<crate::hud_draw::Chip>) {
+    // The banner's text for this outcome. A refusal with no reason the
+    // player can act on has none since 1.6.0-dev5 (it was a debugging
+    // aid); its log lines, sound and red flash stay.
+    // The status text and the refused skill tile's chip (1.7.9-dev9;
+    // none while cooling down: the tile counts down).
+    use crate::hud_draw::{Chip, ChipKind};
+    let (key, need) = (NAMES[slot], [1, 3, 5][slot]);
+    let (message, chip) = if sent {
+        (Some(format!("{key} cast sent")), None)
+    } else if level.is_some_and(|l| l < need) {
+        let text = crate::lang::trf("{key}: Lv {level}", &[("key", &key), ("level", &need)]);
+        (Some(text), Some(ChipKind::Level(need as u8)))
+    } else if cooldown > 0 {
+        (Some(format!("{key}: {:.1}s", cooldown as f32 / 60.)), None)
+    } else if desc.is_none() {
+        let text = crate::lang::trf(
+            "{key} unavailable: current ability data not ready",
+            &[("key", &key)],
+        );
+        (Some(text), Some(ChipKind::NotReady))
+    } else if desc.is_some_and(|d| d.casting == 0 && d.target == 2) {
+        let text = crate::lang::trf("{key} needs an ally under crowd control", &[("key", &key)]);
+        (Some(text), Some(ChipKind::NeedsAlly))
+    } else {
+        (None, None)
+    };
+    let chip = chip.map(|kind| Chip { slot, kind });
+    (message, chip)
+}
+
 impl Abilities {
+    /// The skill keys pressed this frame: an unavailable press flashes its
+    /// tile; a preview press enters aiming (release or left-click casts); any
+    /// other press is the one pending cast (R > W > Q in one frame).
+    fn press_skills(
+        &self,
+        s: &mut State,
+        keys: Keys,
+        edges: [bool; 3],
+        action: &mut ClientAction,
+        log: &Logger,
+    ) {
+        for (slot, edge) in edges.into_iter().enumerate() {
+            if !edge {
+                continue;
+            }
+            // A normal-cast press can enter aiming without reaching the worker.
+            // Give unavailable presses the same visual cue; leave input alone.
+            let unlearned = s.level.is_some_and(|l| l < [1, 3, 5][slot]);
+            let no_effect = s
+                .metadata
+                .as_ref()
+                .is_some_and(|m| m.at.elapsed() <= FRESH && m.skills[slot].is_none());
+            let ready = s.fresh_charges(slot).map_or(s.cooldowns[slot] == 0, |c| {
+                c.remaining(s.cooldowns[slot]) > 0
+            });
+            if unlearned || no_effect || !ready {
+                s.denied_at[slot] = Some(Instant::now());
+            }
+            let preview = if keys.mapped {
+                keys.previews[slot] || keys.cast_modes[slot] != 0
+            } else {
+                keys.shift || self.1
+            };
+            let self_cast = if keys.mapped {
+                keys.self_casts[slot]
+            } else {
+                keys.alt
+            };
+            if preview && !self_cast {
+                s.cancel_logged("new-aiming-command", log);
+                s.preview = Some(slot);
+                if (keys.mapped && keys.cast_modes[slot] == 2 && !keys.previews[slot])
+                    || (!keys.mapped && self.1 && !keys.shift)
+                {
+                    s.release_slot = Some(slot);
+                }
+                action.disarm_attack_move = true;
+                log.write(&format!(
+                    "ABILITY AIMING {} selected; release keeps mode; left-click confirms",
+                    NAMES[slot]
+                ));
+            } else {
+                s.cancel_logged("newer-skill", log);
+                action.disarm_attack_move = true;
+                action.new_cast = true;
+                let self_cast = if keys.mapped {
+                    keys.self_casts[slot]
+                } else {
+                    keys.alt
+                };
+                let (bound, target_from) = s.press_binding(slot, keys.champion_only, self_cast);
+                // One pending cast; simultaneous polled edges use R > W > Q.
+                s.pending = Some(CastRequest {
+                    stamp: crate::input_trace::Stamp::new(NAMES[slot]),
+                    slot,
+                    aim: s.aim,
+                    at: Instant::now(),
+                    normal_cast: false,
+                    generation: s.generation,
+                    champion_only: keys.champion_only,
+                    self_cast,
+                    waiting: false,
+                    press_action: s.native_action(),
+                    bound,
+                    target_from,
+                    holding: false,
+                });
+                log.write(&format!(
+                    "ABILITY PRESS {} cursor={:?}",
+                    NAMES[slot], keys.cursor
+                ));
+            }
+        }
+    }
+
     pub fn update(
         &self,
         keys: Keys,
@@ -167,103 +504,8 @@ impl Abilities {
             }
             return action;
         }
-        for (slot, edge) in edges.into_iter().enumerate() {
-            if !edge {
-                continue;
-            }
-            // A normal-cast press can enter aiming without reaching the worker.
-            // Give unavailable presses the same visual cue; leave input alone.
-            let unlearned = s.level.is_some_and(|l| l < [1, 3, 5][slot]);
-            let no_effect = s
-                .metadata
-                .as_ref()
-                .is_some_and(|m| m.at.elapsed() <= FRESH && m.skills[slot].is_none());
-            let ready = s.fresh_charges(slot).map_or(s.cooldowns[slot] == 0, |c| {
-                c.remaining(s.cooldowns[slot]) > 0
-            });
-            if unlearned || no_effect || !ready {
-                s.denied_at[slot] = Some(Instant::now());
-            }
-            let preview = if keys.mapped {
-                keys.previews[slot] || keys.cast_modes[slot] != 0
-            } else {
-                keys.shift || self.1
-            };
-            let self_cast = if keys.mapped {
-                keys.self_casts[slot]
-            } else {
-                keys.alt
-            };
-            if preview && !self_cast {
-                s.cancel_logged("new-aiming-command", log);
-                s.preview = Some(slot);
-                if (keys.mapped && keys.cast_modes[slot] == 2 && !keys.previews[slot])
-                    || (!keys.mapped && self.1 && !keys.shift)
-                {
-                    s.release_slot = Some(slot);
-                }
-                action.disarm_attack_move = true;
-                log.write(&format!(
-                    "ABILITY AIMING {} selected; release keeps mode; left-click confirms",
-                    NAMES[slot]
-                ));
-            } else {
-                s.cancel_logged("newer-skill", log);
-                action.disarm_attack_move = true;
-                action.new_cast = true;
-                let self_cast = if keys.mapped {
-                    keys.self_casts[slot]
-                } else {
-                    keys.alt
-                };
-                let (bound, target_from) = s.press_binding(slot, keys.champion_only, self_cast);
-                // One pending cast; simultaneous polled edges use R > W > Q.
-                s.pending = Some(CastRequest {
-                    stamp: crate::input_trace::Stamp::new(NAMES[slot]),
-                    slot,
-                    aim: s.aim,
-                    at: Instant::now(),
-                    normal_cast: false,
-                    generation: s.generation,
-                    champion_only: keys.champion_only,
-                    self_cast,
-                    waiting: false,
-                    press_action: s.native_action(),
-                    bound,
-                    target_from,
-                    holding: false,
-                });
-                log.write(&format!(
-                    "ABILITY PRESS {} cursor={:?}",
-                    NAMES[slot], keys.cursor
-                ));
-            }
-        }
-        if let Some(slot) = s.release_slot.filter(|slot| released[*slot]) {
-            s.release_slot = None;
-            s.generation = s.generation.wrapping_add(1);
-            let (bound, target_from) = s.press_binding(slot, keys.champion_only, false);
-            s.pending = Some(CastRequest {
-                stamp: crate::input_trace::Stamp::new(NAMES[slot]),
-                slot,
-                aim: s.aim,
-                at: Instant::now(),
-                normal_cast: true,
-                generation: s.generation,
-                champion_only: keys.champion_only,
-                self_cast: false,
-                waiting: false,
-                press_action: s.native_action(),
-                bound,
-                target_from,
-                holding: false,
-            });
-            action.new_cast = true;
-            log.write(&format!(
-                "ABILITY RELEASE {} cursor={:?}",
-                NAMES[slot], keys.cursor
-            ));
-        }
+        self.press_skills(&mut s, keys, edges, &mut action, log);
+        release_cast(&mut s, keys, released, &mut action, log);
         if left_click && !ability_pressed && s.aim.is_some() {
             if let Some(slot) = s.preview {
                 s.release_slot = None;
@@ -299,6 +541,56 @@ impl Abilities {
         }
         action
     }
+    /// The pending press, if it may still be cast (control active, the same
+    /// match and champion, a fresh client frame, inside the buffer), with
+    /// the skill's data and the champion's state read under the same lock.
+    fn take_pending(&self, key: MatchKey, actor: usize, log: &Logger) -> Option<Taken> {
+        let mut s = self.0.lock().ok()?;
+        let request = s.pending.take()?;
+        if !s.active
+            || !s.focused
+            || s.key != Some(key)
+            || s.actor != Some(actor)
+            || s.updated.is_none_or(|t| t.elapsed() > FRESH)
+            || request.at.elapsed() > BUFFER
+        {
+            let reason = if !s.active || !s.focused {
+                "control-inactive-or-focus-changed"
+            } else if s.key != Some(key) || s.actor != Some(actor) {
+                "identity-changed"
+            } else if request.at.elapsed() > BUFFER {
+                "buffer-expired"
+            } else {
+                "client-heartbeat-stale"
+            };
+            log.write(&cast_timing(&request, "dropped", reason));
+            log.write(&format!(
+                "ABILITY DROP {} trace_id={} reason={reason} age_ms={} waiting={} bound={:?}",
+                NAMES[request.slot],
+                request.stamp.id,
+                request.at.elapsed().as_millis(),
+                request.waiting,
+                request.bound
+            ));
+            s.wait_state = None;
+            return None;
+        }
+        let desc = s
+            .metadata
+            .as_ref()
+            .filter(|m| m.actor == actor && m.key == key && m.at.elapsed() <= FRESH)
+            .and_then(|m| m.skills[request.slot]);
+        Some(Taken {
+            request,
+            desc,
+            level: s.level,
+            cooldown: s.cooldowns[request.slot],
+            native: s.native_action(),
+            charge: s.fresh_charges(request.slot),
+            locked: s.fresh_locked(request.slot),
+            live_aim: s.aim,
+        })
+    }
     pub fn take_input(
         &self,
         key: MatchKey,
@@ -308,53 +600,16 @@ impl Abilities {
         mut valid: impl FnMut(&InputV1) -> bool,
         log: &Logger,
     ) -> Option<InputV1> {
-        let (mut request, desc, level, cooldown, native, charge, locked, live_aim) = {
-            let mut s = self.0.lock().ok()?;
-            let request = s.pending.take()?;
-            if !s.active
-                || !s.focused
-                || s.key != Some(key)
-                || s.actor != Some(actor)
-                || s.updated.is_none_or(|t| t.elapsed() > FRESH)
-                || request.at.elapsed() > BUFFER
-            {
-                let reason = if !s.active || !s.focused {
-                    "control-inactive-or-focus-changed"
-                } else if s.key != Some(key) || s.actor != Some(actor) {
-                    "identity-changed"
-                } else if request.at.elapsed() > BUFFER {
-                    "buffer-expired"
-                } else {
-                    "client-heartbeat-stale"
-                };
-                log.write(&cast_timing(&request, "dropped", reason));
-                log.write(&format!(
-                    "ABILITY DROP {} trace_id={} reason={reason} age_ms={} waiting={} bound={:?}",
-                    NAMES[request.slot],
-                    request.stamp.id,
-                    request.at.elapsed().as_millis(),
-                    request.waiting,
-                    request.bound
-                ));
-                s.wait_state = None;
-                return None;
-            }
-            let desc = s
-                .metadata
-                .as_ref()
-                .filter(|m| m.actor == actor && m.key == key && m.at.elapsed() <= FRESH)
-                .and_then(|m| m.skills[request.slot]);
-            (
-                request,
-                desc,
-                s.level,
-                s.cooldowns[request.slot],
-                s.native_action(),
-                s.fresh_charges(request.slot),
-                s.fresh_locked(request.slot),
-                s.aim,
-            )
-        };
+        let Taken {
+            mut request,
+            desc,
+            level,
+            cooldown,
+            native,
+            charge,
+            locked,
+            live_aim,
+        } = self.take_pending(key, actor, log)?;
         // A press that needs a crowd-controlled target and found none waits
         // up to `CONTROLLED_HOLD` for one near the live cursor (e.g. a stun
         // still in flight), sending nothing meanwhile; then it is denied.
@@ -390,143 +645,33 @@ impl Abilities {
                 }
             }
         }
-        let mut approaching = None;
-        // Caster to bound unit, for the refusal log (world units x 1000).
-        let mut distance: Option<u64> = None;
         let busy = native.is_some_and(|action| action > 2);
         let charged = charge.map_or(cooldown == 0, |c| c.remaining(cooldown) > 0);
         // Never send a skill that is not learned yet: the game's own input
         // check accepts one, and casting some stopped the match (seen in game
         // on 0.6.5 and 0.6.4: Crossbowman W, Dynamo R before they unlocked).
         let learned = !locked && level.is_none_or(|l| l >= [1, 3, 5][request.slot]);
-        let mut reason = "metadata-unavailable-or-stale";
-        let result = desc.and_then(|d| {
-            reason = "native-validation-rejected";
-            let make = |target| InputV1::action(KINDS[request.slot], target);
-            let target = if let Some(bound) = request.bound {
-                bound
-            } else {
-                let target = if request.self_cast {
-                    match d.casting {
-                        0 => InputTargetV1::target(actor),
-                        1 => InputTargetV1::pos(position.0, position.1),
-                        _ => {
-                            reason = "self-cast-unsupported";
-                            return None;
-                        }
-                    }
-                } else {
-                    match d.casting {
-                        0 if d.target == 4 => InputTargetV1::target(actor),
-                        0 => {
-                            let aim = request.aim.or_else(|| {
-                                reason = "aim-unavailable";
-                                None
-                            })?;
-                            let mut hits = crate::combat::clicked_units(
-                                aim.frame,
-                                aim.cursor,
-                                units,
-                                request.champion_only,
-                            );
-                            // The caster last, as in `unit_at_cursor`.
-                            hits.sort_by_key(|id| *id == actor);
-                            // Try native-valid overlaps first; only semantically
-                            // eligible hits may become a busy/approach intent.
-                            let id = hits
-                                .iter()
-                                .copied()
-                                .find(|id| valid(&make(InputTargetV1::target(*id))))
-                                .or_else(|| {
-                                    hits.into_iter().find(|id| {
-                                        units
-                                            .iter()
-                                            .any(|u| u.id == *id && eligible(d.target, actor, u))
-                                    })
-                                })
-                                .or_else(|| {
-                                    reason = "cursor-missed-eligible-target";
-                                    None
-                                })?;
-                            InputTargetV1::target(id)
-                        }
-                        1 => {
-                            let aim = request.aim.or_else(|| {
-                                reason = "aim-unavailable";
-                                None
-                            })?;
-                            InputTargetV1::pos(aim.world.0, aim.world.1)
-                        }
-                        2 => {
-                            let aim = request.aim.or_else(|| {
-                                reason = "aim-unavailable";
-                                None
-                            })?;
-                            let x = aim.world.0 as i64 - position.0 as i64;
-                            let y = aim.world.1 as i64 - position.1 as i64;
-                            if x == 0 && y == 0 {
-                                reason = "zero-direction";
-                                return None;
-                            }
-                            InputTargetV1::dir(x, y)
-                        }
-                        _ => InputTargetV1::NONE,
-                    }
-                };
-                // Retain a unit identity or world point, never a cursor hit
-                // search on each retry. Directions are rebuilt at cast start.
-                if d.casting != 2 {
-                    request.bound = Some(target);
-                }
-                target
-            };
-            if target.kind == 1
-                && target.target_id != actor
-                && !units.iter().any(|u| u.id == target.target_id)
-            {
-                // usize::MAX is a press that found no target, not a lost one.
-                reason = if target.target_id == usize::MAX {
-                    "no-target"
-                } else {
-                    "bound-target-disappeared"
-                };
-                return None;
-            }
-            let input = make(target);
-            if learned && !busy && valid(&input) {
-                reason = "dispatched";
-                return Some(input);
-            }
-            if locked {
-                reason = "locked-by-game";
-            } else if !learned {
-                reason = "unlearned";
-            } else if !charged {
-                reason = "no-charge-or-cooldown";
-            } else if busy {
-                reason = "native-action-busy";
-            }
-            if learned && charged && d.casting == 0 && target.target_id != actor {
-                let unit = units
-                    .iter()
-                    .find(|u| u.id == target.target_id && eligible(d.target, actor, u))
-                    .or_else(|| {
-                        reason = "bound-target-no-longer-eligible";
-                        None
-                    })?;
-                let reach = d.range.saturating_add(unit.radius);
-                let dx = position.0.abs_diff(unit.position.0) as u128;
-                let dy = position.1.abs_diff(unit.position.1) as u128;
-                distance = Some((dx * dx + dy * dy).isqrt() as u64);
-                // Recently-attacked restrictions have no stable query. Never
-                // start chasing such a target from an unvalidated request.
-                if d.target != 9 && dx * dx + dy * dy > u128::from(reach).pow(2) {
-                    approaching = Some(unit.position);
-                    reason = "walking-into-range";
-                }
-            }
-            None
-        });
+        let mut attempt = Attempt {
+            reason: "metadata-unavailable-or-stale",
+            approaching: None,
+            distance: None,
+        };
+        let situation = Situation {
+            actor,
+            position,
+            units,
+            busy,
+            learned,
+            charged,
+            locked,
+        };
+        let result =
+            desc.and_then(|d| try_cast(d, &mut request, &situation, &mut valid, &mut attempt));
+        let Attempt {
+            reason,
+            approaching,
+            distance,
+        } = attempt;
         let retain = result.is_none()
             && desc.is_some()
             && learned
@@ -534,37 +679,7 @@ impl Abilities {
             && (approaching.is_some()
                 || ((busy || (native.is_some() && !request.waiting))
                     && request_has_target(request, desc.unwrap(), actor, units)));
-        // The banner's text for this outcome. A refusal with no reason the
-        // player can act on has none since 1.6.0-dev5 (it was a debugging
-        // aid); its log lines, sound and red flash stay.
-        // The status text and the refused skill tile's chip (1.7.9-dev9;
-        // none while cooling down: the tile counts down).
-        use crate::hud_draw::{Chip, ChipKind};
-        let (key, need) = (NAMES[request.slot], [1, 3, 5][request.slot]);
-        let (message, chip) = if result.is_some() {
-            (Some(format!("{key} cast sent")), None)
-        } else if level.is_some_and(|l| l < need) {
-            let text = crate::lang::trf("{key}: Lv {level}", &[("key", &key), ("level", &need)]);
-            (Some(text), Some(ChipKind::Level(need as u8)))
-        } else if cooldown > 0 {
-            (Some(format!("{key}: {:.1}s", cooldown as f32 / 60.)), None)
-        } else if desc.is_none() {
-            let text = crate::lang::trf(
-                "{key} unavailable: current ability data not ready",
-                &[("key", &key)],
-            );
-            (Some(text), Some(ChipKind::NotReady))
-        } else if desc.is_some_and(|d| d.casting == 0 && d.target == 2) {
-            let text =
-                crate::lang::trf("{key} needs an ally under crowd control", &[("key", &key)]);
-            (Some(text), Some(ChipKind::NeedsAlly))
-        } else {
-            (None, None)
-        };
-        let chip = chip.map(|kind| Chip {
-            slot: request.slot,
-            kind,
-        });
+        let (message, chip) = refusal_text(request.slot, result.is_some(), level, cooldown, desc);
         if let Ok(mut s) = self.0.lock() {
             // A newer command can arrive while native validation is running.
             // Do not deliver the stale request or dismiss a newer aiming mode.

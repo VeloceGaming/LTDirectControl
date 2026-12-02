@@ -2,16 +2,8 @@
 //! popups and key conflicts.
 use super::*;
 impl SettingsUi {
-    pub(super) fn render_frame(&mut self, ctx: &mut StableClient<'_>, cursor: Option<(f32, f32)>) {
-        self.visible(ctx, "advanced_nav", self.page == NAV_ADVANCED);
-        self.props(
-            ctx,
-            "mask_top",
-            format!(
-                "height: {}px;",
-                if self.page == NAV_ADVANCED { 172 } else { 112 }
-            ),
-        );
+    /// The Advanced page's sub-page buttons (only on that page).
+    fn render_advanced_nav(&mut self, ctx: &mut StableClient<'_>, cursor: Option<(f32, f32)>) {
         if self.page == NAV_ADVANCED {
             for i in 0..ADVANCED.len() {
                 let selected = self.advanced == i;
@@ -41,32 +33,10 @@ impl SettingsUi {
                 );
             }
         }
-        self.text(ctx, "page_title", tr(PAGES[self.page].0));
-        self.text(ctx, "page_hint", tr(PAGES[self.page].1));
-        self.text(
-            ctx,
-            "position",
-            &format!("{:02} / {:02}", self.page + 1, PAGES.len()),
-        );
-        self.text(ctx, "nav_note", tr("Settings apply to every\nmatch."));
-        self.text(
-            ctx,
-            "pause",
-            if self.paused_by_me {
-                tr("Paused for settings")
-            } else {
-                tr("Match already paused")
-            },
-        );
-        self.text(
-            ctx,
-            "return",
-            if self.paused_by_me {
-                tr("Match resumes when you close this window")
-            } else {
-                tr("Match stays paused when you close this window")
-            },
-        );
+    }
+
+    /// The page buttons down the left side, the open page in yellow.
+    fn render_page_nav(&mut self, ctx: &mut StableClient<'_>, cursor: Option<(f32, f32)>) {
         for (i, (title, _, _)) in PAGES.iter().enumerate() {
             let node = format!("nav{i}");
             let selected = self.page == i;
@@ -104,6 +74,11 @@ impl SettingsUi {
             let title = tr(title).replacen(" & ", " &\n", 1);
             self.text(ctx, &format!("{node}.label"), &title);
         }
+    }
+
+    /// The close button, Reset, Cancel and Apply (dimmed until the essential
+    /// keys are bound), and the status line.
+    fn render_footer(&mut self, ctx: &mut StableClient<'_>, cursor: Option<(f32, f32)>) {
         self.paint(
             ctx,
             "close",
@@ -208,6 +183,105 @@ impl SettingsUi {
             ),
         );
     }
+
+    pub(super) fn render_frame(&mut self, ctx: &mut StableClient<'_>, cursor: Option<(f32, f32)>) {
+        self.visible(ctx, "advanced_nav", self.page == NAV_ADVANCED);
+        self.props(
+            ctx,
+            "mask_top",
+            format!(
+                "height: {}px;",
+                if self.page == NAV_ADVANCED { 172 } else { 112 }
+            ),
+        );
+        self.render_advanced_nav(ctx, cursor);
+        self.text(ctx, "page_title", tr(PAGES[self.page].0));
+        self.text(ctx, "page_hint", tr(PAGES[self.page].1));
+        self.text(
+            ctx,
+            "position",
+            &format!("{:02} / {:02}", self.page + 1, PAGES.len()),
+        );
+        self.text(ctx, "nav_note", tr("Settings apply to every\nmatch."));
+        self.text(
+            ctx,
+            "pause",
+            if self.paused_by_me {
+                tr("Paused for settings")
+            } else {
+                tr("Match already paused")
+            },
+        );
+        self.text(
+            ctx,
+            "return",
+            if self.paused_by_me {
+                tr("Match resumes when you close this window")
+            } else {
+                tr("Match stays paused when you close this window")
+            },
+        );
+        self.render_page_nav(ctx, cursor);
+        self.render_footer(ctx, cursor);
+    }
+    /// Hides the section titles, column heads and rows this page leaves over.
+    fn hide_unused_slots(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        sections: usize,
+        heads: usize,
+        rows: usize,
+    ) {
+        for i in sections..SECTIONS {
+            self.visible(ctx, &format!("sec{i}"), false);
+        }
+        for i in heads..HEADS {
+            self.visible(ctx, &format!("head{i}"), false);
+        }
+        for i in rows..ROWS {
+            self.props(ctx, &format!("row{i}"), "visible: false;".into());
+            for node in [
+                "seg0",
+                "seg1",
+                "field",
+                "key0",
+                "key1",
+                "slider",
+                "check_hit",
+                "mute",
+            ] {
+                self.props(
+                    ctx,
+                    &format!("row{i}.{node}"),
+                    "visible: false; ignore_event: true;".into(),
+                );
+            }
+        }
+    }
+
+    /// The scrollbar, shown only when the page is taller than the view.
+    fn render_scrollbar(&mut self, ctx: &mut StableClient<'_>, top: f32, scroll: f32) {
+        // Scrollbar.
+        let max = max_scroll(active_page(self.page, self.advanced));
+        let view = VIEW_BOTTOM - top;
+        self.props(
+            ctx,
+            "scroll_track",
+            format!("y: {top}px; height: {view}px;"),
+        );
+        self.visible(ctx, "scroll_track", max > 0.);
+        self.visible(ctx, "scroll_thumb", max > 0.);
+        if max > 0. {
+            let thumb = (view * view / (view + max)).max(40.);
+            let y = top + (view - thumb) * (scroll / max).clamp(0., 1.);
+            self.props(
+                ctx,
+                "scroll_thumb",
+                format!("y: {y:.1}px; height: {thumb:.1}px;"),
+            );
+        }
+    }
+
     pub(super) fn render_content(
         &mut self,
         ctx: &mut StableClient<'_>,
@@ -339,57 +413,16 @@ impl SettingsUi {
         if !cooldowns {
             self.cooldowns.hide();
         }
-        for i in sections..SECTIONS {
-            self.visible(ctx, &format!("sec{i}"), false);
-        }
-        for i in heads..HEADS {
-            self.visible(ctx, &format!("head{i}"), false);
-        }
-        for i in rows..ROWS {
-            self.props(ctx, &format!("row{i}"), "visible: false;".into());
-            for node in [
-                "seg0",
-                "seg1",
-                "field",
-                "key0",
-                "key1",
-                "slider",
-                "check_hit",
-                "mute",
-            ] {
-                self.props(
-                    ctx,
-                    &format!("row{i}.{node}"),
-                    "visible: false; ignore_event: true;".into(),
-                );
-            }
-        }
-        // Scrollbar.
-        let max = max_scroll(active_page(self.page, self.advanced));
-        let view = VIEW_BOTTOM - top;
-        self.props(
-            ctx,
-            "scroll_track",
-            format!("y: {top}px; height: {view}px;"),
-        );
-        self.visible(ctx, "scroll_track", max > 0.);
-        self.visible(ctx, "scroll_thumb", max > 0.);
-        if max > 0. {
-            let thumb = (view * view / (view + max)).max(40.);
-            let y = top + (view - thumb) * (scroll / max).clamp(0., 1.);
-            self.props(
-                ctx,
-                "scroll_thumb",
-                format!("y: {y:.1}px; height: {thumb:.1}px;"),
-            );
-        }
+        self.hide_unused_slots(ctx, sections, heads, rows);
+        self.render_scrollbar(ctx, top, scroll);
     }
-    pub(super) fn render_popup(
+    /// The open select menu's option and the y of its field in this frame;
+    /// a menu whose field scrolled away closes (and says why in the log).
+    fn locate_open_select(
         &mut self,
         ctx: &mut StableClient<'_>,
-        cursor: Option<(f32, f32)>,
         log: &Logger,
-    ) {
+    ) -> Option<(usize, i32)> {
         // Locate the open select's field in the current frame; scrolled-away menus close.
         let at = self.drop.and_then(|index| {
             let slot = self
@@ -414,6 +447,16 @@ impl SettingsUi {
             ));
             self.drop = None;
         }
+        at
+    }
+
+    pub(super) fn render_popup(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        cursor: Option<(f32, f32)>,
+        log: &Logger,
+    ) {
+        let at = self.locate_open_select(ctx, log);
         let fade = self.motion.tonal(
             "popup",
             f32::from(at.is_some()),

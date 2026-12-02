@@ -471,48 +471,8 @@ impl CameraControl {
             if s.expected_follow || native_mode != 1 {
                 request = Some(Request::Free(frame.center));
             }
-            if keys.focused && !keys.emote_capture && !keys.middle {
-                if let Some(p) = keys
-                    .cursor
-                    .filter(|_| keys.camera_options.is_none_or(|o| o.0))
-                    .filter(|p| (0.0..1920.0).contains(&p.0) && (0.0..1080.0).contains(&p.1))
-                {
-                    let dx = if p.0 < 12.0 {
-                        -1.0
-                    } else if p.0 >= 1908.0 {
-                        1.0
-                    } else {
-                        0.0
-                    };
-                    let dy = if p.1 < 12.0 {
-                        -1.0
-                    } else if p.1 >= 1068.0 {
-                        1.0
-                    } else {
-                        0.0
-                    };
-                    if dx != 0.0 || dy != 0.0 {
-                        let elapsed = if dt.is_finite() {
-                            dt.clamp(0.0, 0.05)
-                        } else {
-                            0.0
-                        };
-                        request = Some(Request::Free((
-                            frame.center.0
-                                + dx * 800.0
-                                    * elapsed
-                                    * keys.camera_options.map_or(1., |o| o.3 / 1.4)
-                                    * frame.extent.0
-                                    / 2048.0,
-                            frame.center.1
-                                + dy * 800.0
-                                    * elapsed
-                                    * keys.camera_options.map_or(1., |o| o.3 / 1.4)
-                                    * frame.extent.1
-                                    / 2048.0,
-                        )));
-                    }
-                }
+            if let Some(pan) = edge_pan(frame, keys, dt) {
+                request = Some(pan);
             }
         }
         if !following
@@ -540,6 +500,56 @@ impl CameraControl {
         s.centred |= running;
         request
     }
+}
+
+/// The pointer at a screen edge (12 px) pans the camera at the edge-pan
+/// speed, scaled by the zoom.
+fn edge_pan(frame: CameraFrame, keys: Keys, dt: f32) -> Option<Request> {
+    let mut request = None;
+    if keys.focused && !keys.emote_capture && !keys.middle {
+        if let Some(p) = keys
+            .cursor
+            .filter(|_| keys.camera_options.is_none_or(|o| o.0))
+            .filter(|p| (0.0..1920.0).contains(&p.0) && (0.0..1080.0).contains(&p.1))
+        {
+            let dx = if p.0 < 12.0 {
+                -1.0
+            } else if p.0 >= 1908.0 {
+                1.0
+            } else {
+                0.0
+            };
+            let dy = if p.1 < 12.0 {
+                -1.0
+            } else if p.1 >= 1068.0 {
+                1.0
+            } else {
+                0.0
+            };
+            if dx != 0.0 || dy != 0.0 {
+                let elapsed = if dt.is_finite() {
+                    dt.clamp(0.0, 0.05)
+                } else {
+                    0.0
+                };
+                request = Some(Request::Free((
+                    frame.center.0
+                        + dx * 800.0
+                            * elapsed
+                            * keys.camera_options.map_or(1., |o| o.3 / 1.4)
+                            * frame.extent.0
+                            / 2048.0,
+                    frame.center.1
+                        + dy * 800.0
+                            * elapsed
+                            * keys.camera_options.map_or(1., |o| o.3 / 1.4)
+                            * frame.extent.1
+                            / 2048.0,
+                )));
+            }
+        }
+    }
+    request
 }
 
 #[cfg(test)]

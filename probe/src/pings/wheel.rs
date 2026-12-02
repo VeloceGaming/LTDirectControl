@@ -245,6 +245,44 @@ struct Input {
     click: Option<(f32, f32)>,
 }
 impl State {
+    /// A press: out of the dead zone it opens the wheel at the press point
+    /// (whether or not the button is still down: distance, never time);
+    /// released inside, the quick ping. An open wheel follows the cursor.
+    fn follow_press(&mut self, k: Keys, now: Instant, out: &mut Input) {
+        // A press: out of the dead zone opens the wheel at the press
+        // point (whether or not the button is still down: distance,
+        // never time); released inside, the quick ping.
+        if let (Some(p), None) = (self.press, self.wheel) {
+            let far = k
+                .cursor
+                .filter(finite)
+                .is_some_and(|q| (q.0 - p.at.0).hypot(q.1 - p.at.1) > DEAD);
+            if far {
+                self.press = None;
+                self.wheel = Some(Wheel {
+                    gesture: Gesture::new(p.at, wheel_center(p.at)),
+                    anchor: p.anchor,
+                    opened: now,
+                });
+            } else if !k.left {
+                self.press = None;
+                out.click = Some(p.at);
+                self.armed = self.key_held.then_some(now);
+                self.pinged = self.key_held;
+            }
+        }
+        if let Some(w) = self.wheel.as_mut() {
+            match k.cursor.filter(finite) {
+                Some(p) => w.gesture.update(p),
+                None => {
+                    out.cancelled = self.wheel.take();
+                    out.disarmed = Some("blocked");
+                    self.armed = None;
+                }
+            }
+        }
+    }
+
     /// League's input model (1.7.1-dev17, spec section 10.1). The ping key
     /// enters ping mode (a tap arms it, holding keeps it); it never opens
     /// the wheel. In it a left click is the quick ping on what is under the
@@ -345,38 +383,7 @@ impl State {
                     }
                 }
             }
-            // A press: out of the dead zone opens the wheel at the press
-            // point (whether or not the button is still down: distance,
-            // never time); released inside, the quick ping.
-            if let (Some(p), None) = (self.press, self.wheel) {
-                let far = k
-                    .cursor
-                    .filter(finite)
-                    .is_some_and(|q| (q.0 - p.at.0).hypot(q.1 - p.at.1) > DEAD);
-                if far {
-                    self.press = None;
-                    self.wheel = Some(Wheel {
-                        gesture: Gesture::new(p.at, wheel_center(p.at)),
-                        anchor: p.anchor,
-                        opened: now,
-                    });
-                } else if !k.left {
-                    self.press = None;
-                    out.click = Some(p.at);
-                    self.armed = self.key_held.then_some(now);
-                    self.pinged = self.key_held;
-                }
-            }
-            if let Some(w) = self.wheel.as_mut() {
-                match k.cursor.filter(finite) {
-                    Some(p) => w.gesture.update(p),
-                    None => {
-                        out.cancelled = self.wheel.take();
-                        out.disarmed = Some("blocked");
-                        self.armed = None;
-                    }
-                }
-            }
+            self.follow_press(k, now, &mut out);
             // The left release: a slot fires; the hub cancels. Ping mode
             // ends with the press (it stays while the key is held).
             if let Some(w) = self.wheel.filter(|_| !k.left) {

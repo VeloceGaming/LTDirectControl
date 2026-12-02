@@ -52,6 +52,49 @@ fn scoreboard_needs_write(
             .is_some_and(|(panel, parent)| !scoreboard_centred(panel, parent))
 }
 impl TeamInfo {
+    /// Hides the game's spectator tooltips (the champion info popup, the
+    /// champion, item and plain tooltips) every frame while you control your
+    /// athlete.
+    fn suppress_native_tooltips(
+        &mut self,
+        ctx: &mut mod_api_stable::StableClient<'_>,
+        log: &crate::Logger,
+    ) {
+        // Native hover code can republish tooltips after its UI update.
+        // Suppress only spectator tooltips; the player's HUD owns its own.
+        // This larger popup is separate from the short champion_tooltip.
+        // Check each frame because native code can create it on first hover.
+        const INFO_TOOLTIP: &str = "ingame.champion_info_tooltip";
+        let info_visible = ctx.ui_visible(INFO_TOOLTIP);
+        if !self.info_tooltip_checked || (!self.info_tooltip_found && info_visible.is_some()) {
+            log.write(&format!(
+                "HUD champion info popup path={INFO_TOOLTIP} exists={} visible={info_visible:?}",
+                ctx.ui_exists(INFO_TOOLTIP)
+            ));
+            self.info_tooltip_checked = true;
+            self.info_tooltip_found = info_visible.is_some();
+        }
+        if info_visible == Some(true) {
+            let applied = ctx.ui_set_visible(INFO_TOOLTIP, false);
+            if self.info_tooltip_reports < 4 {
+                log.write(&format!(
+                    "HUD champion info popup suppress applied={applied} after={:?}",
+                    ctx.ui_visible(INFO_TOOLTIP)
+                ));
+                self.info_tooltip_reports += 1;
+            }
+        }
+        for path in [
+            "ingame.champion_tooltip",
+            "ingame.item_tooltip",
+            "ingame.tooltip",
+        ] {
+            if ctx.ui_visible(path) == Some(true) {
+                ctx.ui_set_visible(path, false);
+            }
+        }
+    }
+
     pub fn apply(
         &mut self,
         ctx: &mut mod_api_stable::StableClient<'_>,
@@ -121,39 +164,7 @@ impl TeamInfo {
             }
             #[cfg(feature = "research")]
             self.log_center_children(ctx, log);
-            // Native hover code can republish tooltips after its UI update.
-            // Suppress only spectator tooltips; the player's HUD owns its own.
-            // This larger popup is separate from the short champion_tooltip.
-            // Check each frame because native code can create it on first hover.
-            const INFO_TOOLTIP: &str = "ingame.champion_info_tooltip";
-            let info_visible = ctx.ui_visible(INFO_TOOLTIP);
-            if !self.info_tooltip_checked || (!self.info_tooltip_found && info_visible.is_some()) {
-                log.write(&format!(
-                    "HUD champion info popup path={INFO_TOOLTIP} exists={} visible={info_visible:?}",
-                    ctx.ui_exists(INFO_TOOLTIP)
-                ));
-                self.info_tooltip_checked = true;
-                self.info_tooltip_found = info_visible.is_some();
-            }
-            if info_visible == Some(true) {
-                let applied = ctx.ui_set_visible(INFO_TOOLTIP, false);
-                if self.info_tooltip_reports < 4 {
-                    log.write(&format!(
-                        "HUD champion info popup suppress applied={applied} after={:?}",
-                        ctx.ui_visible(INFO_TOOLTIP)
-                    ));
-                    self.info_tooltip_reports += 1;
-                }
-            }
-            for path in [
-                "ingame.champion_tooltip",
-                "ingame.item_tooltip",
-                "ingame.tooltip",
-            ] {
-                if ctx.ui_visible(path) == Some(true) {
-                    ctx.ui_set_visible(path, false);
-                }
-            }
+            self.suppress_native_tooltips(ctx, log);
             // Before 1.3.7 this was written every frame. Now: on engaging, and
             // again only when the game has moved the panel off centre. (The
             // per-frame write may have been deliberate; to be seen in game.)

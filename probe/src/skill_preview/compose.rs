@@ -74,6 +74,67 @@ pub fn drawing(frame: CameraFrame, p: Preview) -> Drawing {
     };
     // Unit input marks the unit; it never erases a corridor or an area
     // declared by the effect.
+    mark_target(&mut out, s, frame, &p, origin, range, world_target);
+    for f in &p.geometry.footprints {
+        // A unit-targeted footprint needs a selected unit unless it is self-centered.
+        if p.casting == 0 && !self_area && world_target.is_none() {
+            continue;
+        }
+        let ink = ink.side(s, f.allies, p.ready);
+        let aiming = aim.unwrap_or(origin);
+        let base = placed(origin, aiming, f.placement, range, p.casting);
+        let at = project(base);
+        // A projectile registers a hit at its radius plus the stat rules'
+        // fixed margin on each side; the preview shows that width.
+        let margin = if f.projectile {
+            crate::athlete_rules::preview_margin()
+        } else {
+            0.
+        };
+        draw_footprint(
+            &mut out,
+            s,
+            frame,
+            f.shape,
+            FootprintFrame {
+                origin,
+                base,
+                aiming,
+                at,
+                center,
+                range,
+                sx,
+                sy,
+                margin,
+                ink,
+            },
+        );
+    }
+    if let Some(aim) = aim.filter(|_| !self_area && p.casting != 0) {
+        let end = endpoint(origin, aim, range, p.casting == 2);
+        let at = project(end);
+        if p.geometry.footprints.is_empty() && !p.geometry.known_without_area() {
+            // A skill not understood: only how it is cast, no shape.
+            cast_cue(&mut out, s, center, at, p.casting == 2, ink);
+        }
+        if p.casting == 1 && (end.0 - aim.0).hypot(end.1 - aim.1) > 0.1 {
+            beyond(&mut out, s, at, project(aim), p.ready);
+        }
+    }
+    out
+}
+/// Unit input marks the target unit (team colour, and yellow in range or
+/// orange out of it); it never erases a corridor or an area.
+fn mark_target(
+    out: &mut Drawing,
+    s: &Style,
+    frame: CameraFrame,
+    p: &Preview,
+    origin: Point,
+    range: f32,
+    world_target: Option<Point>,
+) {
+    let project = |p: Point| frame.project_unclipped(p.0, p.1);
     if p.casting == 0 && !p.self_target {
         if let (Some(target), Some(world)) = (p.target, world_target) {
             let in_range = (world.0 - origin.0).hypot(world.1 - origin.1) <= range;
@@ -92,166 +153,155 @@ pub fn drawing(frame: CameraFrame, p: Preview) -> Drawing {
                 s.orange
             };
             let (x0, y0, x1, _, _) = crate::combat::body_screen_area(frame, &target);
-            target_marker(
-                &mut out,
-                s,
-                project(world),
-                ((x0 + x1) / 2., y0),
-                team,
-                marker,
-            );
+            target_marker(out, s, project(world), ((x0 + x1) / 2., y0), team, marker);
         }
     }
-    for f in &p.geometry.footprints {
-        // A unit-targeted footprint needs a selected unit unless it is self-centered.
-        if p.casting == 0 && !self_area && world_target.is_none() {
-            continue;
-        }
-        let ink = ink.side(s, f.allies, p.ready);
-        let aiming = aim.unwrap_or(origin);
-        let base = placed(origin, aiming, f.placement, range, p.casting);
-        let at = project(base);
-        // A projectile registers a hit at its radius plus the stat rules'
-        // fixed margin on each side; the preview shows that width.
-        let margin = if f.projectile {
-            crate::athlete_rules::preview_margin()
-        } else {
-            0.
-        };
-        match f.shape {
-            Shape::Circle { radius } => {
-                let around_caster = (base.0 - origin.0).hypot(base.1 - origin.1) < 0.5;
-                area(&mut out, s, at, radius * sx, ink, !around_caster);
-            }
-            Shape::Rectangle { width, height } => {
-                wall(&mut out, s, at, (width / 2. * sx, height / 2. * sy), ink);
-            }
-            Shape::Cone { radius, cosine } => {
-                // Away from the caster, a cone faces caster -> area centre
-                // (not centre -> cursor, which can reverse on short clicks);
-                // at the caster it faces the aim (Ice Mage R's sweep).
-                let away = (base.0 - origin.0).hypot(base.1 - origin.1) > f32::EPSILON;
-                let facing = if away {
-                    Some((2. * base.0 - origin.0, 2. * base.1 - origin.1))
-                } else {
-                    Some(aiming).filter(|a| (a.0 - origin.0).hypot(a.1 - origin.1) > f32::EPSILON)
-                };
-                if let Some(facing) = facing {
-                    let points = cone(base, facing, radius, cosine)
-                        .into_iter()
-                        .map(project)
-                        .collect::<Vec<_>>();
-                    cone_area(&mut out, s, &points, ink);
-                }
-            }
-            Shape::Corridor { radius, length } => {
-                // Length 0: as far as the cast range (dashes). A zero-width
-                // projectile is still drawn as a thin line.
-                let length = if length > 0. { length } else { range };
-                let end = project(endpoint(base, aiming, length, true));
-                let half = (radius.max(1.5) + margin) * sx;
-                lane(&mut out, s, at, end, half, false, ink);
-            }
-            Shape::Shot { radius, length, .. } => {
-                let end = project(endpoint(base, aiming, length, true));
-                lane(
-                    &mut out,
-                    s,
-                    at,
-                    end,
-                    (radius.max(1.5) + margin) * sx,
-                    false,
-                    ink,
-                );
-            }
-            Shape::Capsule { radius, length } => {
-                let length = if length > 0. { length } else { range };
-                let end = project(endpoint(base, aiming, length, true));
-                lane(
-                    &mut out,
-                    s,
-                    at,
-                    end,
-                    (radius.max(1.5) + margin) * sx,
-                    true,
-                    ink,
-                );
-            }
-            Shape::Segment { radius, from, to } => {
-                // Absolute endpoints: no direction of travel is implied.
-                let (a, b) = (project(from), project(to));
-                corridor_body(&mut out, s, a, b, radius * sx, ink, End::Still);
-            }
-            Shape::Movement { blink: true } => blink(&mut out, s, at, ink),
-            Shape::Reach { extra } => {
-                if let Some(range) = attack_range() {
-                    let active = REACH_ACTIVE.load(std::sync::atomic::Ordering::Relaxed);
-                    area(
-                        &mut out,
-                        s,
-                        project(origin),
-                        reach_radius(range, extra, active) * sx,
-                        ink,
-                        false,
-                    );
-                }
-            }
-            Shape::Fan {
-                count,
-                radius,
-                length,
-                rounded,
-            } => {
-                let end_kind = if rounded { End::Round } else { End::Plain };
-                if let Some(dir) = unit_vector(base, aiming) {
-                    for offset in fan_offsets(count) {
-                        let d = turned(dir, offset);
-                        let end = project((base.0 + d.0 * length, base.1 + d.1 * length));
-                        corridor_body(&mut out, s, at, end, (radius + margin) * sx, ink, end_kind);
-                    }
-                }
-            }
-            Shape::Spread {
-                count,
-                radius,
-                length,
-                degrees,
-                rounded,
-            } => {
-                let length = if length > 0. { length } else { range };
-                let end_kind = if rounded { End::Round } else { End::Plain };
-                if let Some(dir) = unit_vector(base, aiming) {
-                    for offset in spread_offsets(count, degrees) {
-                        let d = turned(dir, offset);
-                        let end = project((base.0 + d.0 * length, base.1 + d.1 * length));
-                        let half = (radius.max(1.5) + margin) * sx;
-                        corridor_body(&mut out, s, at, end, half, ink, end_kind);
-                    }
-                }
-            }
-            Shape::Backstep { length } => {
-                // Straight away from the aim (the target of a unit cast).
-                if let Some(dir) = unit_vector(aiming, origin) {
-                    let end = (origin.0 + dir.0 * length, origin.1 + dir.1 * length);
-                    dash(&mut out, s, center, project(end), ink, sx);
-                }
-            }
-            Shape::Movement { blink: false } => dash(&mut out, s, center, at, ink, sx),
-        }
-    }
-    if let Some(aim) = aim.filter(|_| !self_area && p.casting != 0) {
-        let end = endpoint(origin, aim, range, p.casting == 2);
-        let at = project(end);
-        if p.geometry.footprints.is_empty() && !p.geometry.known_without_area() {
-            // A skill not understood: only how it is cast, no shape.
-            cast_cue(&mut out, s, center, at, p.casting == 2, ink);
-        }
-        if p.casting == 1 && (end.0 - aim.0).hypot(end.1 - aim.1) > 0.1 {
-            beyond(&mut out, s, at, project(aim), p.ready);
-        }
-    }
-    out
 }
+
+/// Where one footprint is drawn: the caster, the placed centre and the
+/// aim (world), the centre and the caster on screen, the cast range, the
+/// zoom, a projectile's hit margin and its colours.
+#[derive(Clone, Copy)]
+struct FootprintFrame {
+    origin: Point,
+    base: Point,
+    aiming: Point,
+    at: Point,
+    center: Point,
+    range: f32,
+    sx: f32,
+    sy: f32,
+    margin: f32,
+    ink: Ink,
+}
+
+/// One footprint of a skill, by its shape.
+fn draw_footprint(
+    out: &mut Drawing,
+    s: &Style,
+    frame: CameraFrame,
+    shape: Shape,
+    fp: FootprintFrame,
+) {
+    let FootprintFrame {
+        origin,
+        base,
+        aiming,
+        at,
+        center,
+        range,
+        sx,
+        sy,
+        margin,
+        ink,
+    } = fp;
+    let project = |p: Point| frame.project_unclipped(p.0, p.1);
+    match shape {
+        Shape::Circle { radius } => {
+            let around_caster = (base.0 - origin.0).hypot(base.1 - origin.1) < 0.5;
+            area(out, s, at, radius * sx, ink, !around_caster);
+        }
+        Shape::Rectangle { width, height } => {
+            wall(out, s, at, (width / 2. * sx, height / 2. * sy), ink);
+        }
+        Shape::Cone { radius, cosine } => {
+            // Away from the caster, a cone faces caster -> area centre
+            // (not centre -> cursor, which can reverse on short clicks);
+            // at the caster it faces the aim (Ice Mage R's sweep).
+            let away = (base.0 - origin.0).hypot(base.1 - origin.1) > f32::EPSILON;
+            let facing = if away {
+                Some((2. * base.0 - origin.0, 2. * base.1 - origin.1))
+            } else {
+                Some(aiming).filter(|a| (a.0 - origin.0).hypot(a.1 - origin.1) > f32::EPSILON)
+            };
+            if let Some(facing) = facing {
+                let points = cone(base, facing, radius, cosine)
+                    .into_iter()
+                    .map(project)
+                    .collect::<Vec<_>>();
+                cone_area(out, s, &points, ink);
+            }
+        }
+        Shape::Corridor { radius, length } => {
+            // Length 0: as far as the cast range (dashes). A zero-width
+            // projectile is still drawn as a thin line.
+            let length = if length > 0. { length } else { range };
+            let end = project(endpoint(base, aiming, length, true));
+            let half = (radius.max(1.5) + margin) * sx;
+            lane(out, s, at, end, half, false, ink);
+        }
+        Shape::Shot { radius, length, .. } => {
+            let end = project(endpoint(base, aiming, length, true));
+            lane(out, s, at, end, (radius.max(1.5) + margin) * sx, false, ink);
+        }
+        Shape::Capsule { radius, length } => {
+            let length = if length > 0. { length } else { range };
+            let end = project(endpoint(base, aiming, length, true));
+            lane(out, s, at, end, (radius.max(1.5) + margin) * sx, true, ink);
+        }
+        Shape::Segment { radius, from, to } => {
+            // Absolute endpoints: no direction of travel is implied.
+            let (a, b) = (project(from), project(to));
+            corridor_body(out, s, a, b, radius * sx, ink, End::Still);
+        }
+        Shape::Movement { blink: true } => blink(out, s, at, ink),
+        Shape::Reach { extra } => {
+            if let Some(range) = attack_range() {
+                let active = REACH_ACTIVE.load(std::sync::atomic::Ordering::Relaxed);
+                area(
+                    out,
+                    s,
+                    project(origin),
+                    reach_radius(range, extra, active) * sx,
+                    ink,
+                    false,
+                );
+            }
+        }
+        Shape::Fan {
+            count,
+            radius,
+            length,
+            rounded,
+        } => {
+            let end_kind = if rounded { End::Round } else { End::Plain };
+            if let Some(dir) = unit_vector(base, aiming) {
+                for offset in fan_offsets(count) {
+                    let d = turned(dir, offset);
+                    let end = project((base.0 + d.0 * length, base.1 + d.1 * length));
+                    corridor_body(out, s, at, end, (radius + margin) * sx, ink, end_kind);
+                }
+            }
+        }
+        Shape::Spread {
+            count,
+            radius,
+            length,
+            degrees,
+            rounded,
+        } => {
+            let length = if length > 0. { length } else { range };
+            let end_kind = if rounded { End::Round } else { End::Plain };
+            if let Some(dir) = unit_vector(base, aiming) {
+                for offset in spread_offsets(count, degrees) {
+                    let d = turned(dir, offset);
+                    let end = project((base.0 + d.0 * length, base.1 + d.1 * length));
+                    let half = (radius.max(1.5) + margin) * sx;
+                    corridor_body(out, s, at, end, half, ink, end_kind);
+                }
+            }
+        }
+        Shape::Backstep { length } => {
+            // Straight away from the aim (the target of a unit cast).
+            if let Some(dir) = unit_vector(aiming, origin) {
+                let end = (origin.0 + dir.0 * length, origin.1 + dir.1 * length);
+                dash(out, s, center, project(end), ink, sx);
+            }
+        }
+        Shape::Movement { blink: false } => dash(out, s, center, at, ink, sx),
+    }
+}
+
 /// The game's Dancer R spread, in degrees, for `count` blades: blade 0 on
 /// the aim, then +60 x i / half for i up to half, -60 x (i - half) / half
 /// after it (half = count / 2), in the game's integer millidegrees.

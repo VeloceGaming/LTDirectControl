@@ -392,32 +392,71 @@ enum End {
 /// 2026-10-23). The design's sizes are scaled to each skill: the start gap,
 /// the fade-in and the crescents with the line's length, the inner edge and
 /// ring with its width; edge widths and stars are fixed px.
-fn lane(d: &mut Drawing, s: &Style, from: Point, to: Point, half: f32, rounded: bool, ink: Ink) {
-    use std::f32::consts::FRAC_PI_2;
-    let Some(dir) = unit_vector(from, to) else {
-        return;
-    };
-    let length = (to.0 - from.0).hypot(to.1 - from.1);
-    let facing = dir.1.atan2(dir.0);
-    let at = |t: f32, side: f32| {
+/// A skill lane's shared geometry (`lane`): the axis from the caster, the
+/// faded root and the colours.
+#[derive(Clone, Copy)]
+struct LaneFrame {
+    from: Point,
+    to: Point,
+    dir: Point,
+    length: f32,
+    facing: f32,
+    half: f32,
+    rounded: bool,
+    start: f32,
+    fade: f32,
+    body: f32,
+    gold: u32,
+    pale: u32,
+    deep: u32,
+}
+impl LaneFrame {
+    /// `t` along the lane from the caster, `side` across it.
+    fn at(&self, t: f32, side: f32) -> Point {
         (
-            from.0 + dir.0 * t - dir.1 * side,
-            from.1 + dir.1 * t + dir.0 * side,
+            self.from.0 + self.dir.0 * t - self.dir.1 * side,
+            self.from.1 + self.dir.1 * t + self.dir.0 * side,
         )
-    };
-    let gold = ink.col;
-    let pale = mix(ink.col, ink.white, s.lane_pale);
-    let deep = mix(s.ink, gold, s.lane_core_deep);
-    let start = s.lane_start.min(0.2 * length);
-    let fade = s.lane_fade.min(0.3 * (length - start)).max(0.);
-    let body = start + fade;
+    }
+    /// The `i`th of the eight pieces of the faded root.
+    fn piece(&self, i: usize) -> (f32, f32) {
+        (
+            self.start + self.fade * i as f32 / 8.,
+            self.start + self.fade * (i + 1) as f32 / 8.,
+        )
+    }
+    /// The half circle past the end, of radius `r`.
+    fn cap(&self, r: f32, pieces: usize) -> Vec<Point> {
+        use std::f32::consts::FRAC_PI_2;
+        arc(
+            self.to,
+            r,
+            self.facing - FRAC_PI_2,
+            self.facing + FRAC_PI_2,
+            pieces,
+        )
+    }
+}
+
+/// The lane's fill (fading in over the root, a half disc past a rounded
+/// end) and two thin crescents near the root.
+fn lane_fill(d: &mut Drawing, s: &Style, l: &LaneFrame) {
+    let LaneFrame {
+        length,
+        facing,
+        half,
+        rounded,
+        start,
+        body,
+        gold,
+        pale,
+        to,
+        ..
+    } = *l;
+    let at = |t: f32, side: f32| l.at(t, side);
+    let piece = |i: usize| l.piece(i);
     let root = |i: usize| smooth((i as f32 + 0.5) / 8.);
-    let piece = |i: usize| {
-        (
-            start + fade * i as f32 / 8.,
-            start + fade * (i + 1) as f32 / 8.,
-        )
-    };
+    let cap = |r: f32, pieces: usize| l.cap(r, pieces);
     // Fill: fading in over the root, then even; a half disc past the end.
     for i in 0..8 {
         let (a, b) = piece(i);
@@ -436,7 +475,6 @@ fn lane(d: &mut Drawing, s: &Style, from: Point, to: Point, half: f32, rounded: 
         alpha(gold, s.lane_fill),
         Z_FILL,
     );
-    let cap = |r: f32, pieces: usize| arc(to, r, facing - FRAC_PI_2, facing + FRAC_PI_2, pieces);
     if rounded {
         d.fill(s, &cap(half, 16), gold, s.lane_cap_fill);
     }
@@ -462,6 +500,24 @@ fn lane(d: &mut Drawing, s: &Style, from: Point, to: Point, half: f32, rounded: 
             );
         }
     }
+}
+
+/// The lane's outer edges (shadow and glow) and its core line, along both
+/// sides and round or across the end.
+fn lane_edges(d: &mut Drawing, s: &Style, l: &LaneFrame) {
+    let LaneFrame {
+        length,
+        half,
+        rounded,
+        body,
+        gold,
+        deep,
+        ..
+    } = *l;
+    let at = |t: f32, side: f32| l.at(t, side);
+    let piece = |i: usize| l.piece(i);
+    let root = |i: usize| smooth((i as f32 + 0.5) / 8.);
+    let cap = |r: f32, pieces: usize| l.cap(r, pieces);
     // The outer edge on both sides, and round the end or across it.
     let end_edge = |d: &mut Drawing, width: f32, color: u32, z: i32| {
         if rounded {
@@ -538,6 +594,25 @@ fn lane(d: &mut Drawing, s: &Style, from: Point, to: Point, half: f32, rounded: 
         }
     }
     end_edge(d, s.lane_core_width, alpha(gold, 1.), Z_MAIN);
+}
+
+/// The pale inner edge, the ring inside a rounded end, the dots along the
+/// centre and the stars.
+fn lane_details(d: &mut Drawing, s: &Style, l: &LaneFrame) {
+    let LaneFrame {
+        length,
+        half,
+        rounded,
+        start,
+        fade,
+        body,
+        gold,
+        pale,
+        to,
+        ..
+    } = *l;
+    let at = |t: f32, side: f32| l.at(t, side);
+    let cap = |r: f32, pieces: usize| l.cap(r, pieces);
     // A pale inner edge, brightening toward the end.
     let inset = half - s.lane_inner_inset;
     if inset > 2. {
@@ -615,6 +690,38 @@ fn lane(d: &mut Drawing, s: &Style, from: Point, to: Point, half: f32, rounded: 
     }
     let tip = if rounded { length + half } else { length };
     star(d, s, at(tip, 0.), s.lane_tip_star, gold, 1.);
+}
+
+fn lane(d: &mut Drawing, s: &Style, from: Point, to: Point, half: f32, rounded: bool, ink: Ink) {
+    let Some(dir) = unit_vector(from, to) else {
+        return;
+    };
+    let length = (to.0 - from.0).hypot(to.1 - from.1);
+    let facing = dir.1.atan2(dir.0);
+    let gold = ink.col;
+    let pale = mix(ink.col, ink.white, s.lane_pale);
+    let deep = mix(s.ink, gold, s.lane_core_deep);
+    let start = s.lane_start.min(0.2 * length);
+    let fade = s.lane_fade.min(0.3 * (length - start)).max(0.);
+    let body = start + fade;
+    let l = LaneFrame {
+        from,
+        to,
+        dir,
+        length,
+        facing,
+        half,
+        rounded,
+        start,
+        fade,
+        body,
+        gold,
+        pale,
+        deep,
+    };
+    lane_fill(d, s, &l);
+    lane_edges(d, s, &l);
+    lane_details(d, s, &l);
 }
 
 mod compose;

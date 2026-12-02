@@ -90,79 +90,16 @@ impl Pings {
         }
         false
     }
-    pub(super) fn render(&mut self, ctx: &mut StableClient<'_>, f: Frame, log: &Logger) {
-        let Frame {
-            camera: frame,
-            show,
-            mark_at,
-            heads,
-            cursor,
-            faces,
-            now,
-        } = f;
-        self.list.clear();
-        self.bounds = None;
-        let open = self.state.wheel.is_some();
-        let armed = self.state.armed.is_some();
-        let wanted = show
-            && (open
-                || armed
-                || self.closing.is_some()
-                || self.mark.is_some()
-                || self.stack.is_some());
-        if !wanted && !self.shown && (self.ready || !show) {
-            return;
-        }
-        if !ctx.ui_exists(PATH) {
-            self.shown = false;
-            if !show
-                || self
-                    .spawn_attempt
-                    .is_some_and(|t| t.elapsed() < Duration::from_secs(2))
-            {
-                return;
-            }
-            self.spawn_attempt = Some(Instant::now());
-            if !self.spawn(ctx) {
-                log.write("PING UI spawn failed; the window retries, pings still work");
-                return;
-            }
-        }
-        self.ready = true;
-        let visible = wanted && !crate::ui_root::hidden();
-        self.props(ctx, PATH, &format!("visible: {visible};"));
-        // The click catcher, while the wheel is open.
-        self.props(
-            ctx,
-            &format!("{PATH}.capture"),
-            &format!("visible: {};", visible && open),
-        );
-        self.shown = wanted;
-        if !visible {
-            return;
-        }
-        // The pins and the armed preview.
+    /// The answer stack, under the target state panel, with the target's and
+    /// the recipients' faces.
+    fn render_stack(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        faces: Option<(Option<String>, [Option<String>; 5])>,
+        now: Instant,
+        log: &Logger,
+    ) {
         let hidden = || "visible: false;".to_owned();
-        let mut pins: [String; 6] = std::array::from_fn(|_| hidden());
-        if let (Some(m), Some(frame)) = (self.mark, frame) {
-            let [a, b, c, d] = mark::nodes(frame, &m, mark_at, now);
-            pins[..4].clone_from_slice(&[a, b, c, d]);
-        }
-        if let (true, Some(g)) = (armed, self.preview) {
-            let [a, b] = mark::preview(cursor, g);
-            pins[4..].clone_from_slice(&[a, b]);
-        }
-        for (node, props) in PIN_NODES.iter().zip(pins.iter()) {
-            self.props(ctx, &format!("{PATH}.{node}"), props);
-        }
-        // Every order's answers over the recipients' champions.
-        let answers = match frame {
-            Some(frame) => mark::heads(frame, heads.0, heads.1),
-            None => std::array::from_fn(|_| hidden()),
-        };
-        for (node, props) in mark::HEAD_NODES.iter().zip(answers.iter()) {
-            self.props(ctx, &format!("{PATH}.{node}"), props);
-        }
         // The answer stack, under the target state panel.
         let mut stack_nodes: [String; 12] = std::array::from_fn(|_| hidden());
         if let Some((target, rows)) = faces {
@@ -188,6 +125,11 @@ impl Pings {
         for (node, props) in stack::NODES.iter().zip(stack_nodes.iter()) {
             self.props(ctx, &format!("{PATH}.{node}"), props);
         }
+    }
+
+    /// The wheel, open or closing, with the chosen slot's tooltip and the
+    /// stroke's faint ink trail from the press point.
+    fn render_wheel(&mut self, ctx: &mut StableClient<'_>, now: Instant) {
         // The wheel, open or closing.
         let hover = self.hover;
         let view = match (self.state.wheel.as_ref(), self.closing.as_ref()) {
@@ -277,6 +219,83 @@ impl Pings {
                 );
             }
         }
+    }
+
+    pub(super) fn render(&mut self, ctx: &mut StableClient<'_>, f: Frame, log: &Logger) {
+        let Frame {
+            camera: frame,
+            show,
+            mark_at,
+            heads,
+            cursor,
+            faces,
+            now,
+        } = f;
+        self.list.clear();
+        self.bounds = None;
+        let open = self.state.wheel.is_some();
+        let armed = self.state.armed.is_some();
+        let wanted = show
+            && (open
+                || armed
+                || self.closing.is_some()
+                || self.mark.is_some()
+                || self.stack.is_some());
+        if !wanted && !self.shown && (self.ready || !show) {
+            return;
+        }
+        if !ctx.ui_exists(PATH) {
+            self.shown = false;
+            if !show
+                || self
+                    .spawn_attempt
+                    .is_some_and(|t| t.elapsed() < Duration::from_secs(2))
+            {
+                return;
+            }
+            self.spawn_attempt = Some(Instant::now());
+            if !self.spawn(ctx) {
+                log.write("PING UI spawn failed; the window retries, pings still work");
+                return;
+            }
+        }
+        self.ready = true;
+        let visible = wanted && !crate::ui_root::hidden();
+        self.props(ctx, PATH, &format!("visible: {visible};"));
+        // The click catcher, while the wheel is open.
+        self.props(
+            ctx,
+            &format!("{PATH}.capture"),
+            &format!("visible: {};", visible && open),
+        );
+        self.shown = wanted;
+        if !visible {
+            return;
+        }
+        // The pins and the armed preview.
+        let hidden = || "visible: false;".to_owned();
+        let mut pins: [String; 6] = std::array::from_fn(|_| hidden());
+        if let (Some(m), Some(frame)) = (self.mark, frame) {
+            let [a, b, c, d] = mark::nodes(frame, &m, mark_at, now);
+            pins[..4].clone_from_slice(&[a, b, c, d]);
+        }
+        if let (true, Some(g)) = (armed, self.preview) {
+            let [a, b] = mark::preview(cursor, g);
+            pins[4..].clone_from_slice(&[a, b]);
+        }
+        for (node, props) in PIN_NODES.iter().zip(pins.iter()) {
+            self.props(ctx, &format!("{PATH}.{node}"), props);
+        }
+        // Every order's answers over the recipients' champions.
+        let answers = match frame {
+            Some(frame) => mark::heads(frame, heads.0, heads.1),
+            None => std::array::from_fn(|_| hidden()),
+        };
+        for (node, props) in mark::HEAD_NODES.iter().zip(answers.iter()) {
+            self.props(ctx, &format!("{PATH}.{node}"), props);
+        }
+        self.render_stack(ctx, faces, now, log);
+        self.render_wheel(ctx, now);
     }
     pub(super) fn spawn(&mut self, ctx: &mut StableClient<'_>) -> bool {
         self.cache.clear();

@@ -218,29 +218,14 @@ impl Panel {
             .map(|e| e.art.clone())
             .unwrap_or_else(|| library.playable(values, self.slot).clone())
     }
-    pub fn render(
+    /// The library grid's page of emotes, the selected one outlined.
+    fn render_cells(
         &mut self,
         ui: &mut SettingsUi,
         ctx: &mut StableClient<'_>,
+        library: &emote_library::Snapshot,
         cursor: Option<(f32, f32)>,
     ) {
-        let library = emote_library::snapshot();
-        if self.revision != library.revision {
-            self.revision = library.revision;
-            self.message.clear();
-        }
-        self.page = self
-            .page
-            .min(library.entries.len().saturating_sub(1) / PAGE_SIZE);
-        if self
-            .selected
-            .as_deref()
-            .and_then(|id| library.find(id))
-            .is_none()
-        {
-            self.selected = Some(library.entries[0].art.id.clone());
-        }
-        self.cells.resize(CELLS, String::new());
         for i in 0..CELLS {
             let node = format!("emote_panel.library.cell{i}");
             let entry = library.entries.get(self.page * PAGE_SIZE + i);
@@ -277,6 +262,17 @@ impl Panel {
                 );
             }
         }
+    }
+
+    /// The five emote slots with their assigned images (a clock while an
+    /// image is missing).
+    fn render_slots(
+        &self,
+        ui: &mut SettingsUi,
+        ctx: &mut StableClient<'_>,
+        library: &emote_library::Snapshot,
+        cursor: Option<(f32, f32)>,
+    ) {
         for i in 0..5 {
             let node = format!("emote_panel.library.slot{i}");
             let entry = library.assigned(&ui.draft, i);
@@ -309,6 +305,33 @@ impl Panel {
                 ),
             );
         }
+    }
+
+    pub fn render(
+        &mut self,
+        ui: &mut SettingsUi,
+        ctx: &mut StableClient<'_>,
+        cursor: Option<(f32, f32)>,
+    ) {
+        let library = emote_library::snapshot();
+        if self.revision != library.revision {
+            self.revision = library.revision;
+            self.message.clear();
+        }
+        self.page = self
+            .page
+            .min(library.entries.len().saturating_sub(1) / PAGE_SIZE);
+        if self
+            .selected
+            .as_deref()
+            .and_then(|id| library.find(id))
+            .is_none()
+        {
+            self.selected = Some(library.entries[0].art.id.clone());
+        }
+        self.cells.resize(CELLS, String::new());
+        self.render_cells(ui, ctx, &library, cursor);
+        self.render_slots(ui, ctx, &library, cursor);
         let selected = self
             .selected
             .as_deref()

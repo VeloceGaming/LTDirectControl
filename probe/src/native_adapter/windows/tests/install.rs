@@ -1,30 +1,9 @@
 //! Hook tests (run once per game version): install.
 use super::*;
-#[test]
-fn windows_hash_rel32_and_forwarding_abi() {
-    // The steering table is the movement family's: checked where that
-    // family is reviewed (0.7.2 carries it later, 1.7.4-dev1).
-    let on = |family: u32| ENABLED & family != 0;
+/// Every call or jump the hooks replace still points at its original, and
+/// each byte rewrite keeps its instruction length.
+fn call_sites_match_their_originals(on: impl Fn(u32) -> bool) {
     use crate::native_profile::family;
-    if on(family::MOVEMENT) {
-        assert_eq!(
-            relative_call(STEER_SITE, STEER_ORIGINAL).unwrap(),
-            STEER_BYTES
-        );
-    }
-    ORIGINAL_STEER.store(fake_steer as *const () as usize, Ordering::Release);
-    unsafe {
-        steer_hook(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-    }
-    assert_eq!(
-        *RECEIVED.lock().unwrap(),
-        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    );
-    let step: DirectStepFn = fake_step;
-    unsafe {
-        step(1, 2, 3, 4, 5, 6, 7, 8);
-    }
-    assert_eq!(*RECEIVED.lock().unwrap(), vec![1, 2, 3, 4, 5, 6, 7, 8]);
     assert_eq!(
         asset_digest(b"abc").unwrap(),
         "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
@@ -70,6 +49,33 @@ fn windows_hash_rel32_and_forwarding_abi() {
             );
         }
     }
+}
+#[test]
+fn windows_hash_rel32_and_forwarding_abi() {
+    // The steering table is the movement family's: checked where that
+    // family is reviewed (0.7.2 carries it later, 1.7.4-dev1).
+    let on = |family: u32| ENABLED & family != 0;
+    use crate::native_profile::family;
+    if on(family::MOVEMENT) {
+        assert_eq!(
+            relative_call(STEER_SITE, STEER_ORIGINAL).unwrap(),
+            STEER_BYTES
+        );
+    }
+    ORIGINAL_STEER.store(fake_steer as *const () as usize, Ordering::Release);
+    unsafe {
+        steer_hook(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+    }
+    assert_eq!(
+        *RECEIVED.lock().unwrap(),
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    );
+    let step: DirectStepFn = fake_step;
+    unsafe {
+        step(1, 2, 3, 4, 5, 6, 7, 8);
+    }
+    assert_eq!(*RECEIVED.lock().unwrap(), vec![1, 2, 3, 4, 5, 6, 7, 8]);
+    call_sites_match_their_originals(on);
     ORIGINAL_ATTACK.store(fake_attack as *const () as usize, Ordering::Release);
     unsafe {
         attack_hook(11, 22, 33);

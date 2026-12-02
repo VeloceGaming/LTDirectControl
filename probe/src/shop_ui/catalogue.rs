@@ -84,12 +84,9 @@ pub(super) fn named_passive(text: &str) -> bool {
 }
 
 impl ShopUi {
-    pub(super) fn render_rail(
-        &mut self,
-        ctx: &mut StableClient<'_>,
-        view: &shop::View,
-        cursor: Option<(f32, f32)>,
-    ) {
+    /// The three tabs: the open tab's block and yellow bar slide over
+    /// 167 ms; each icon and name is centred in its tab.
+    fn render_tabs(&mut self, ctx: &mut StableClient<'_>) {
         // The open tab's block and yellow bar slide over 167 ms (ease-move).
         let at = self.motion.value("tab", self.tab as u8 as f32, 0.167);
         let x = at * TAB_W as f32;
@@ -133,6 +130,15 @@ impl ShopUi {
                 format!("x: {left}px; color: #{color};"),
             );
         }
+    }
+
+    pub(super) fn render_rail(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        view: &shop::View,
+        cursor: Option<(f32, f32)>,
+    ) {
+        self.render_tabs(ctx);
         // Stat filters present in this item set, in their groups. Counts
         // (in the hover name) show how many items would remain if that
         // filter were added to the ticked ones.

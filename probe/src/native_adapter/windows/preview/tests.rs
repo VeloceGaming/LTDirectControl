@@ -6,29 +6,30 @@ use super::*;
 fn reader_reviewed() -> bool {
     super::super::ENABLED & crate::native_profile::family::READERS != 0
 }
+/// One logged effect payload (`words`) read as effect `apply` of `size` bytes.
+fn decode_logged(apply: usize, size: usize, words: &[usize], inherited: Placement) -> Geometry {
+    let mut g = Geometry::default();
+    unsafe {
+        payload(
+            0,
+            words.as_ptr() as usize,
+            Some(apply),
+            size,
+            inherited,
+            &mut g,
+            &mut 0,
+            0,
+        )
+    };
+    g
+}
 #[test]
 fn inventory_identified_types_decode_from_logged_payloads() {
     if !reader_reviewed() {
         return;
     }
-    let decode = |apply: usize, size: usize, words: &[usize], inherited: Placement| {
-        let mut g = Geometry::default();
-        unsafe {
-            payload(
-                0,
-                words.as_ptr() as usize,
-                Some(apply),
-                size,
-                inherited,
-                &mut g,
-                &mut 0,
-                0,
-            )
-        };
-        g
-    };
     // Ghost W dash: {applied, radius 5000, _, speed 12000, flags}.
-    let g = decode(RUSH, 56, &[0, 8, 0, 0x1388, 0, 0x2ee0, 7], Placement::Aim);
+    let g = decode_logged(RUSH, 56, &[0, 8, 0, 0x1388, 0, 0x2ee0, 7], Placement::Aim);
     assert_eq!(
         g.footprints[0].shape,
         Shape::Corridor {
@@ -38,12 +39,12 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     );
     assert_eq!(g.footprints[0].placement, Placement::Caster);
     // Ghost Q movement: {effects, speed 4500, maximum 80000}.
-    let g = decode(MOVE, 40, &[0, 8, 0, 0x1194, 0x13880], Placement::Aim);
+    let g = decode_logged(MOVE, 40, &[0, 8, 0, 0x1194, 0x13880], Placement::Aim);
     assert_eq!(g.footprints[0].shape, Shape::Movement { blink: false });
     // Poison Dart Hunter's poison area, radius 48000, keeps its placement.
     let mut area = [0usize; 19];
     area[1] = 0xbb80;
-    let g = decode(RANGE_PERIOD, 152, &area, Placement::End { length: 50. });
+    let g = decode_logged(RANGE_PERIOD, 152, &area, Placement::End { length: 50. });
     assert_eq!(g.footprints[0].shape, Shape::Circle { radius: 48. });
     assert_eq!(g.footprints[0].placement, Placement::End { length: 50. });
     // A shot that hits units on the way: radius 0 (a line), length 50000.
@@ -53,7 +54,7 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     shot[11] = 1;
     shot[13] = 8; // empty end-effects vector
     shot[16] = 0xc350;
-    let g = decode(LINEAR, 152, &shot, Placement::Aim);
+    let g = decode_logged(LINEAR, 152, &shot, Placement::Aim);
     assert_eq!(
         g.footprints[0].shape,
         Shape::Capsule {
@@ -65,13 +66,13 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     // effects): no corridor; its splash lands at the aim (not followed here).
     let mut dart = shot;
     (dart[9], dart[11]) = (0, 0);
-    let g = decode(LINEAR, 152, &dart, Placement::Aim);
+    let g = decode_logged(LINEAR, 152, &dart, Placement::Aim);
     assert!(g.footprints.is_empty() && g.issues.is_empty());
     // Bomber W (base, logged): a 40000 circle after 61 ticks at the aim.
     let bomb = [
         0, 0x9c40, 0x64, 0x1770, 0x10, 0, 0x13, 0, 0x13, 2, 0, 2, 0x3d, 0x3c, 6,
     ];
-    let g = decode(RANGE_PROJECTILE, 120, &bomb, Placement::Aim);
+    let g = decode_logged(RANGE_PROJECTILE, 120, &bomb, Placement::Aim);
     assert_eq!(g.footprints[0].shape, Shape::Circle { radius: 40. });
     assert_eq!(g.footprints[0].placement, Placement::Aim);
     // Alchemist Q (JSON: Circle 9000, travel 28, range 70000), no
@@ -82,12 +83,12 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     flask[16] = 8; // empty landing effects
     flask[18] = 0x1c;
     flask[19] = 0x11170;
-    let g = decode(PARABOLIC, 168, &flask, Placement::Aim);
+    let g = decode_logged(PARABOLIC, 168, &flask, Placement::Aim);
     assert_eq!(g.footprints[0].shape, Shape::Circle { radius: 9. });
     assert_eq!(g.footprints[0].placement, Placement::Aim);
     // Harpy R (JSON: speed 2500, 70 ticks, four effects on units hit):
     // a 175-unit body-wide dash.
-    let g = decode(
+    let g = decode_logged(
         RUSH_TIME,
         56,
         &[4, 8, 4, 0x9c4, 0x46, 0x2710, 7],
@@ -102,13 +103,13 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     );
     assert_eq!(g.footprints[0].placement, Placement::Caster);
     // Candygel W (JSON: MoveToTarget speed 4000).
-    let g = decode(MOVE_TO_TARGET, 40, &[0, 8, 0, 0xfa0, 0], Placement::Aim);
+    let g = decode_logged(MOVE_TO_TARGET, 40, &[0, 8, 0, 0xfa0, 0], Placement::Aim);
     assert_eq!(g.footprints[0].shape, Shape::Movement { blink: false });
     // Ice Mage R (logged; champion_info range 70000, half angle 45°).
     let ult = [
         0x11170, 0x50, 0x32, 0x2c3, 0x2d, 0xbb8, 0xf, 0x3c, 0xb4, 0x78, 0x14,
     ];
-    let g = decode(ICE_MAGE_ULT, 88, &ult, Placement::Aim);
+    let g = decode_logged(ICE_MAGE_ULT, 88, &ult, Placement::Aim);
     assert_eq!(
         g.footprints[0].shape,
         Shape::Cone {
@@ -119,18 +120,18 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     assert_eq!(g.footprints[0].placement, Placement::Caster);
     // Bard R (logged; range 100000, 99000 after patch): an aura.
     let ult = [0x182b8, 0x64, 0x6a, 0x33, 0x96, 0x32, 0x1e, 0x1e, 0xf0, 3];
-    let g = decode(BARD_ULT, 80, &ult, Placement::Aim);
+    let g = decode_logged(BARD_ULT, 80, &ult, Placement::Aim);
     assert_eq!(g.footprints[0].shape, Shape::Circle { radius: 99. });
     assert_eq!(g.footprints[0].placement, Placement::Caster);
     // Exorcist R (logged; range 60000, 61000 after patch) at the cast.
     let ult = [0x96, 0x4c, 0x64, 0xa, 0xee48, 0x3c];
-    let g = decode(EXORCIST_ULT, 48, &ult, Placement::Aim);
+    let g = decode_logged(EXORCIST_ULT, 48, &ult, Placement::Aim);
     assert_eq!(g.footprints[0].shape, Shape::Circle { radius: 61. });
     assert_eq!(g.footprints[0].placement, Placement::Aim);
     // Dancer R (logged; champion_info range 130000 -> 134000, attack
     // range 10000, base 4, max 10): 4 blades without stacks.
     let ult = [0x14, 0x1f, 0x28, 0x32, 0x20b70, 0x2710, 0xe0e, 4, 10, 7];
-    let g = decode(DANCER_ULT, 80, &ult, Placement::Aim);
+    let g = decode_logged(DANCER_ULT, 80, &ult, Placement::Aim);
     assert_eq!(
         g.footprints[0].shape,
         Shape::Fan {
@@ -142,7 +143,7 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     );
     // Stacks add blades up to the maximum.
     CASTER_STACK.with(|c| c.set(9));
-    let g = decode(DANCER_ULT, 80, &ult, Placement::Aim);
+    let g = decode_logged(DANCER_ULT, 80, &ult, Placement::Aim);
     assert!(matches!(
         g.footprints[0].shape,
         Shape::Fan { count: 10, .. }
@@ -150,11 +151,11 @@ fn inventory_identified_types_decode_from_logged_payloads() {
     CASTER_STACK.with(|c| c.set(0));
     // Recognised effects without an area are named, not reported.
     let caster_buff = NO_AREA.iter().find(|e| e.2 == "AddCasterBuff").unwrap().0;
-    let g = decode(caster_buff, 296, &[0; 37], Placement::Aim);
+    let g = decode_logged(caster_buff, 296, &[0; 37], Placement::Aim);
     assert!(g.footprints.is_empty() && g.issues.is_empty());
     assert_eq!(g.families, ["native AddCasterBuff"]);
     // An empty Delayed wrapper is traversed without inventing a footprint.
-    let g = decode(DELAYED, 32, &[0, 8, 0, 0x24], Placement::Aim);
+    let g = decode_logged(DELAYED, 32, &[0, 8, 0, 0x24], Placement::Aim);
     assert!(g.footprints.is_empty() && g.issues.is_empty());
     assert_eq!(g.families, ["native Delayed"]);
 }

@@ -66,11 +66,15 @@ Rules that follow from this:
 1. `pre_update`: on the battlefield, read input early and turn it into
    orders and casts, so a click reaches the simulation this frame.
 2. `post_update`, in this order:
-   `install_once` (title screen only) → scene flags → movement input →
+   `refresh_interface` (recovery after a panic, the mod language, the
+   background colour) → `install_once` (title screen only) → scene flags
+   and `observe_scene` (series score, pointer clip) → movement input →
    `choose_prepared_athlete` (before Start) → heartbeat → `rearm_if_needed`
-   (new match or save exit) → session buttons → `apply_windows` (Tab, HUD
-   strip, session bar, settings, shop, screen effect, result audit; each
-   drawn window also builds its draw list here) →
+   (new match or save exit) → session buttons (`apply_session_action`) →
+   `apply_windows` (Tab, then `apply_hud`, `apply_team`,
+   `apply_session_and_settings`, `apply_shop`, `apply_effects` (emotes,
+   pings, screen effect, sounds) and `audit_and_prespawn`; each drawn
+   window also builds its draw list here) →
    `block_native_ui` (UI rectangles where clicks are not orders) → gameplay
    input → `update_pointer` (hover, outlines, cursor) →
    `log_frame_diagnostics`.
@@ -79,16 +83,21 @@ Rules that follow from this:
    `post_update`: screen effect, HUD strip, state plate, stats panels,
    session strip, and since 1.6.1-dev1 the Tab panel; `draw_list::submit`),
    then battlefield drawing (skill
-   previews, minimap frame, attack range, target markers, click markers)
-   and the top-right readouts (input delay, and since 1.6.2-dev1 the live
-   rating: `live_rating.rs`, read in `sample_hud`).
+   previews, minimap frame, attack range, target markers, click markers),
+   `draw_debug_overlays` (acquisition and collision debug) and
+   `draw_readouts` (input delay, and since 1.6.2-dev1 the live rating:
+   `live_rating.rs`, read in `sample_hud`; the practice tool's lines; an
+   exceptional release reason).
 
 `Simulation::think` (in `simulation.rs`; the sampling steps in
-`simulation/sampling.rs`): `bind_session` →
+`simulation/sampling.rs`), through `decide`: `bind_session` →
 `sample_prepared_roster` → `sample_team` → `trace_purchases` →
-`publish_shop` → `sample_hud` → `observe_controlled` → unit lists for
-targeting → `log_sample` → choose the controlled athlete's input (skill,
-order or hold) and validate it with the SDK.
+`publish_shop` → `sample_hud` → `observe_controlled` → `sample_units`
+(the pings' roster, unit lists for targeting, the stat rules' stamp) →
+`combat_step` (attack range and cooldown, the mouse's order) →
+`log_sample` → `send_input`: choose the controlled athlete's input (skill,
+order or hold) and validate it with the SDK. `decide` holds the session
+lock until `send_input` returns.
 
 ## Common changes
 
@@ -217,7 +226,7 @@ match", the Ready phase, when the game hides its own interface) the same
 file draws the character select at the bottom centre (1.7.9-dev6): the
 Start key, your five athletes' faces (tree image nodes `pick0`..`pick4`,
 placed each frame) and the blue Watch key. Both share the key, bracket and
-motion drawing; `session_ui.rs` times the motion (hover, press, click
+motion drawing; `session_ui/deck.rs` times the motion (hover, press, click
 flash and sparks, the sweep, the brackets' fly-in, the eye's blink). Its
 images are pixel art on the game's 2 px grid from
 `tools/generate_spectate_deck.py` (one PNG per colour: `draw_sprite`

@@ -107,6 +107,319 @@ impl SettingsUi {
         );
         dragged
     }
+    /// A key binding row: its label and two key caps (yellow while one waits
+    /// for a key).
+    fn render_bind_row(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        row: &str,
+        index: usize,
+        cursor: Option<(f32, f32)>,
+        show: &mut [bool; 8],
+    ) {
+        let def = &BINDINGS[index];
+        self.text(ctx, &format!("{row}.label"), tr(def.label));
+        self.props(
+            ctx,
+            &format!("{row}.label"),
+            "visible: true; y: 14px; height: 42px;".into(),
+        );
+        self.props(ctx, &format!("{row}.hint"), "visible: false;".into());
+        show[5] = true;
+        for j in 0..2 {
+            let node = format!("{row}.key{j}");
+            let capturing = self.capture == Some((index, j));
+            let chord = self.draft.binding(def.key)[j];
+            let text = if capturing {
+                tr("Press input…").to_string()
+            } else {
+                chord.map_or_else(|| tr("Unbound").into(), Chord::label)
+            };
+            self.props(ctx, &node, format!("text: {{ text: {}; }}", json(&text)));
+            let (colors, border, ink) = if capturing {
+                ((0xfdee00ff, 0xfdee00ff, 0xfdee00ff), 0xfdee00ff, 0x393939ff)
+            } else if chord.is_some() {
+                ((0xeeececff, 0xb8b6b5ff, 0x989694ff), 0xffffffff, 0x393939ff)
+            } else {
+                (
+                    (
+                        crate::ui_theme::tone(0x3a3837ff),
+                        crate::ui_theme::tone(0x3a3837ff),
+                        crate::ui_theme::tone(0x4b4a49ff),
+                    ),
+                    crate::ui_theme::tone(0x5b5b5bff),
+                    0x989694ff,
+                )
+            };
+            self.paint(ctx, &node, true, cursor, colors, (border, 1), ink);
+        }
+    }
+
+    /// A toggle row: the check box with its label and hint.
+    fn render_toggle(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        row: &str,
+        def: &crate::settings::OptionDef,
+        value: f64,
+        cursor: Option<(f32, f32)>,
+        show: &mut [bool; 8],
+    ) {
+        show[3] = true;
+        let hit = format!("{row}.check_hit");
+        let hover = self.hovered(ctx, &hit, cursor);
+        let checked = value >= 0.5;
+        let fill = self.tone(
+            &format!("check_{}_{checked}", def.key),
+            hover,
+            if checked {
+                (0x434242ff, 0x383737ff, 0x2e2d2dff)
+            } else {
+                (0xeeececff, 0x8e8e8eff, 0x707070ff)
+            },
+        );
+        let border = if checked { "302f2eff" } else { "201e1dff" };
+        self.props(
+            ctx,
+            &format!("{row}.check_box"),
+            format!("visible: true; color: #{border};"),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.check_box.fill"),
+            format!("color: #{fill:08x};"),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.check_box.rail"),
+            format!(
+                "visible: {checked}; width: {}px;",
+                if hover { 4 } else { 3 }
+            ),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.check_box.mark"),
+            format!("visible: {checked}; x: {}px;", if hover { 7 } else { 6 }),
+        );
+        self.text(ctx, &format!("{row}.check_label"), tr(def.label));
+        self.text(ctx, &format!("{row}.check_hint"), tr(def.hint));
+        for node in ["check_label", "check_hint"] {
+            self.visible(ctx, &format!("{row}.{node}"), true);
+        }
+        self.props(
+            ctx,
+            &hit,
+            "visible: true; ignore_event: false; btn: { back_color: #00000000; color: #00000000; stroke: 0; }".into(),
+        );
+    }
+
+    /// A two-choice row: the segmented track whose pill slides to the choice.
+    fn render_segmented(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        row: &str,
+        def: &crate::settings::OptionDef,
+        options: &'static [&'static str],
+        value: f64,
+        cursor: Option<(f32, f32)>,
+    ) {
+        let hover = (0..2).any(|j| self.hovered(ctx, &format!("{row}.seg{j}"), cursor));
+        let at = self
+            .motion
+            .value(&format!("ind_{}", def.key), value as f32, 0.167);
+        let track = self.tone(
+            &format!("track_{}", def.key),
+            hover,
+            (crate::ui_theme::tone(0x5b5b5bff), 0x7f7f7fff, 0x6a6a6aff),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.track"),
+            format!("visible: true; color: #{track:08x};"),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.track.ind"),
+            format!("x: {:.1}px; color: #eeececff;", at * 183.),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.track.pill_shadow"),
+            format!("x: {:.1}px;", at * 183. - 2.),
+        );
+        for (j, text) in options.iter().enumerate() {
+            let sel = self.motion.tonal(
+                &format!("sel_{}_{j}", def.key),
+                f32::from(value as usize == j),
+                0.1,
+            );
+            self.text(ctx, &format!("{row}.track.opt{j}"), tr(text));
+            self.props(
+                ctx,
+                &format!("{row}.track.opt{j}"),
+                format!(
+                    "color: #{};",
+                    hud_motion::color(0xb8b6b5ff, 0x393939ff, sel)
+                ),
+            );
+            self.props(
+                ctx,
+                &format!("{row}.seg{j}"),
+                "visible: true; ignore_event: false; btn: { back_color: #00000000; color: #00000000; stroke: 0; }".into(),
+            );
+        }
+    }
+
+    /// A slider or volume row: the drag (it follows the cursor outside the
+    /// box), the fill, the thumb and the number.
+    fn render_slider(
+        &mut self,
+        ctx: &mut StableClient<'_>,
+        row: &str,
+        def: &crate::settings::OptionDef,
+        value: f64,
+        cursor: Option<(f32, f32)>,
+        keys: Keys,
+    ) {
+        let volume = matches!(def.control, Control::Volume(_));
+        let (lo, hi, step, unit) = match def.control {
+            Control::Slider(lo, hi, step, unit) => (lo, hi, step, unit),
+            _ => (0., 100., 5., "%"),
+        };
+        let width = if volume { VOLUME_W } else { SLIDER_W };
+        // A muted volume keeps its level, shown dimmed.
+        let muted = match def.control {
+            Control::Volume(mute) => self.draft.number(mute) == 1.,
+            _ => false,
+        };
+        self.props(
+            ctx,
+            &format!("{row}.slider"),
+            format!("visible: true; ignore_event: false; width: {width}px;"),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.number"),
+            format!(
+                "visible: true; x: {}px; width: {}px; color: #{};",
+                if volume {
+                    CONTROL_X + 222
+                } else {
+                    CONTROL_X + 276
+                },
+                if volume { 100 } else { 110 },
+                if muted { "6d6c6aff" } else { "eeececff" }
+            ),
+        );
+        let node = format!("{PATH}.window.{row}.slider");
+        let hover = self.hovered(ctx, &format!("{row}.slider"), cursor);
+        if keys.focused
+            && keys.raw.0[1]
+            && hover
+            && self.drop.is_none()
+            && self.slide.is_none()
+            && !self.slide_missed
+        {
+            self.slide = Some(def.key);
+        }
+        let dragging = self.slide == Some(def.key);
+        let mut number = value;
+        if dragging {
+            // The cursor's own position, not the native
+            // slider's: the drag continues outside its box.
+            if let (Some((cx, _)), Some((x, _, w, _))) = (cursor, ctx.ui_node_rect(&node)) {
+                let r = slide_ratio_in(cx, x, w, width);
+                number = if def.key == "cursor_size" {
+                    crate::cursor::size_from_ratio(r) as f64
+                } else {
+                    ((lo + r * (hi - lo)) / step).round() * step
+                };
+                self.draft.set(def.key, number);
+            }
+        } else {
+            ctx.ui_set_slider_ratio(&node, (value - lo) / (hi - lo));
+        }
+        let ratio = if def.key == "cursor_size" {
+            crate::cursor::ratio_from_size(number as u32)
+        } else {
+            (number - lo) / (hi - lo)
+        };
+        let thumb = self.tone(
+            &format!("thumb_{}", def.key),
+            hover || dragging,
+            if muted {
+                (0x6d6c6aff, 0x8e8e8eff, 0x8e8e8eff)
+            } else {
+                (0xeeececff, 0x8e8e8eff, 0x8e8e8eff)
+            },
+        );
+        self.props(
+            ctx,
+            &format!("{row}.slider.fill"),
+            format!(
+                "width: {:.2}px; color: #{};",
+                thumb_x_in(ratio, width),
+                if muted { "6d6c6aff" } else { "eeececff" }
+            ),
+        );
+        self.props(
+            ctx,
+            &format!("{row}.slider.thumb"),
+            format!("x: {:.2}px; color: #{thumb:08x};", thumb_x_in(ratio, width)),
+        );
+        self.text(
+            ctx,
+            &format!("{row}.number"),
+            &if step >= 1. {
+                format!("{}{unit}", number as i32)
+            } else {
+                format!("{number:.1}{unit}")
+            },
+        );
+    }
+
+    /// Hides every control this row does not use (`show` from `render_row`).
+    fn hide_unused(&mut self, ctx: &mut StableClient<'_>, row: &str, show: [bool; 8]) {
+        let hidden = "visible: false; ignore_event: true;";
+        if !show[7] {
+            self.props(ctx, &format!("{row}.mute"), hidden.into());
+        }
+        if !show[0] {
+            self.props(ctx, &format!("{row}.track"), "visible: false;".into());
+            for j in 0..2 {
+                self.props(ctx, &format!("{row}.seg{j}"), hidden.into());
+            }
+        }
+        if !show[3] {
+            for node in ["check_box", "check_label", "check_hint"] {
+                self.visible(ctx, &format!("{row}.{node}"), false);
+            }
+            self.props(ctx, &format!("{row}.check_hit"), hidden.into());
+        }
+        if !show[1] {
+            self.props(ctx, &format!("{row}.field"), hidden.into());
+        }
+        if !show[2] {
+            self.props(ctx, &format!("{row}.slider"), hidden.into());
+            self.props(ctx, &format!("{row}.number"), "visible: false;".into());
+        }
+        if !show[5] {
+            for j in 0..2 {
+                self.props(ctx, &format!("{row}.key{j}"), hidden.into());
+            }
+        }
+        if !show[4] {
+            self.visible(ctx, &format!("{row}.hex_box"), false);
+        }
+        if !show[6] {
+            for j in 0..SWATCHES {
+                self.props(ctx, &format!("{row}.sw{j}"), hidden.into());
+            }
+            self.visible(ctx, &format!("{row}.sw_name"), false);
+        }
+    }
+
     pub(super) fn render_row(
         &mut self,
         ctx: &mut StableClient<'_>,
@@ -128,42 +441,7 @@ impl SettingsUi {
         let mut show = [false; 8]; // segmented, field, slider, checkbox, colour, keys, swatches, mute
         match entry {
             Entry::Bind(index) => {
-                let def = &BINDINGS[index];
-                self.text(ctx, &format!("{row}.label"), tr(def.label));
-                self.props(
-                    ctx,
-                    &format!("{row}.label"),
-                    "visible: true; y: 14px; height: 42px;".into(),
-                );
-                self.props(ctx, &format!("{row}.hint"), "visible: false;".into());
-                show[5] = true;
-                for j in 0..2 {
-                    let node = format!("{row}.key{j}");
-                    let capturing = self.capture == Some((index, j));
-                    let chord = self.draft.binding(def.key)[j];
-                    let text = if capturing {
-                        tr("Press input…").to_string()
-                    } else {
-                        chord.map_or_else(|| tr("Unbound").into(), Chord::label)
-                    };
-                    self.props(ctx, &node, format!("text: {{ text: {}; }}", json(&text)));
-                    let (colors, border, ink) = if capturing {
-                        ((0xfdee00ff, 0xfdee00ff, 0xfdee00ff), 0xfdee00ff, 0x393939ff)
-                    } else if chord.is_some() {
-                        ((0xeeececff, 0xb8b6b5ff, 0x989694ff), 0xffffffff, 0x393939ff)
-                    } else {
-                        (
-                            (
-                                crate::ui_theme::tone(0x3a3837ff),
-                                crate::ui_theme::tone(0x3a3837ff),
-                                crate::ui_theme::tone(0x4b4a49ff),
-                            ),
-                            crate::ui_theme::tone(0x5b5b5bff),
-                            0x989694ff,
-                        )
-                    };
-                    self.paint(ctx, &node, true, cursor, colors, (border, 1), ink);
-                }
+                self.render_bind_row(ctx, &row, index, cursor, &mut show);
             }
             Entry::Opt(index) => {
                 let def = &OPTIONS[index];
@@ -187,102 +465,11 @@ impl SettingsUi {
                 let value = self.draft.number(def.key);
                 match def.control {
                     Control::Toggle => {
-                        show[3] = true;
-                        let hit = format!("{row}.check_hit");
-                        let hover = self.hovered(ctx, &hit, cursor);
-                        let checked = value >= 0.5;
-                        let fill = self.tone(
-                            &format!("check_{}_{checked}", def.key),
-                            hover,
-                            if checked {
-                                (0x434242ff, 0x383737ff, 0x2e2d2dff)
-                            } else {
-                                (0xeeececff, 0x8e8e8eff, 0x707070ff)
-                            },
-                        );
-                        let border = if checked { "302f2eff" } else { "201e1dff" };
-                        self.props(
-                            ctx,
-                            &format!("{row}.check_box"),
-                            format!("visible: true; color: #{border};"),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.check_box.fill"),
-                            format!("color: #{fill:08x};"),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.check_box.rail"),
-                            format!(
-                                "visible: {checked}; width: {}px;",
-                                if hover { 4 } else { 3 }
-                            ),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.check_box.mark"),
-                            format!("visible: {checked}; x: {}px;", if hover { 7 } else { 6 }),
-                        );
-                        self.text(ctx, &format!("{row}.check_label"), tr(def.label));
-                        self.text(ctx, &format!("{row}.check_hint"), tr(def.hint));
-                        for node in ["check_label", "check_hint"] {
-                            self.visible(ctx, &format!("{row}.{node}"), true);
-                        }
-                        self.props(
-                            ctx,
-                            &hit,
-                            "visible: true; ignore_event: false; btn: { back_color: #00000000; color: #00000000; stroke: 0; }".into(),
-                        );
+                        self.render_toggle(ctx, &row, def, value, cursor, &mut show);
                     }
                     Control::Choice(options) if options.len() == 2 => {
                         show[0] = true;
-                        let hover =
-                            (0..2).any(|j| self.hovered(ctx, &format!("{row}.seg{j}"), cursor));
-                        let at =
-                            self.motion
-                                .value(&format!("ind_{}", def.key), value as f32, 0.167);
-                        let track = self.tone(
-                            &format!("track_{}", def.key),
-                            hover,
-                            (crate::ui_theme::tone(0x5b5b5bff), 0x7f7f7fff, 0x6a6a6aff),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.track"),
-                            format!("visible: true; color: #{track:08x};"),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.track.ind"),
-                            format!("x: {:.1}px; color: #eeececff;", at * 183.),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.track.pill_shadow"),
-                            format!("x: {:.1}px;", at * 183. - 2.),
-                        );
-                        for (j, text) in options.iter().enumerate() {
-                            let sel = self.motion.tonal(
-                                &format!("sel_{}_{j}", def.key),
-                                f32::from(value as usize == j),
-                                0.1,
-                            );
-                            self.text(ctx, &format!("{row}.track.opt{j}"), tr(text));
-                            self.props(
-                                ctx,
-                                &format!("{row}.track.opt{j}"),
-                                format!(
-                                    "color: #{};",
-                                    hud_motion::color(0xb8b6b5ff, 0x393939ff, sel)
-                                ),
-                            );
-                            self.props(
-                                ctx,
-                                &format!("{row}.seg{j}"),
-                                "visible: true; ignore_event: false; btn: { back_color: #00000000; color: #00000000; stroke: 0; }".into(),
-                            );
-                        }
+                        self.render_segmented(ctx, &row, def, options, value, cursor);
                     }
                     Control::Choice(options) => {
                         show[1] = true;
@@ -344,149 +531,18 @@ impl SettingsUi {
                     }
                     Control::Slider(..) | Control::Volume(_) => {
                         show[2] = true;
-                        let volume = matches!(def.control, Control::Volume(_));
-                        let (lo, hi, step, unit) = match def.control {
-                            Control::Slider(lo, hi, step, unit) => (lo, hi, step, unit),
-                            _ => (0., 100., 5., "%"),
-                        };
-                        let width = if volume { VOLUME_W } else { SLIDER_W };
-                        // A muted volume keeps its level, shown dimmed.
-                        let muted = match def.control {
-                            Control::Volume(mute) => self.draft.number(mute) == 1.,
-                            _ => false,
-                        };
-                        self.props(
-                            ctx,
-                            &format!("{row}.slider"),
-                            format!("visible: true; ignore_event: false; width: {width}px;"),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.number"),
-                            format!(
-                                "visible: true; x: {}px; width: {}px; color: #{};",
-                                if volume {
-                                    CONTROL_X + 222
-                                } else {
-                                    CONTROL_X + 276
-                                },
-                                if volume { 100 } else { 110 },
-                                if muted { "6d6c6aff" } else { "eeececff" }
-                            ),
-                        );
                         if let Control::Volume(mute) = def.control {
                             show[7] = true;
                             self.render_mute(ctx, &row, mute, cursor);
                         }
-                        let node = format!("{PATH}.window.{row}.slider");
-                        let hover = self.hovered(ctx, &format!("{row}.slider"), cursor);
-                        if keys.focused
-                            && keys.raw.0[1]
-                            && hover
-                            && self.drop.is_none()
-                            && self.slide.is_none()
-                            && !self.slide_missed
-                        {
-                            self.slide = Some(def.key);
-                        }
-                        let dragging = self.slide == Some(def.key);
-                        let mut number = value;
-                        if dragging {
-                            // The cursor's own position, not the native
-                            // slider's: the drag continues outside its box.
-                            if let (Some((cx, _)), Some((x, _, w, _))) =
-                                (cursor, ctx.ui_node_rect(&node))
-                            {
-                                let r = slide_ratio_in(cx, x, w, width);
-                                number = if def.key == "cursor_size" {
-                                    crate::cursor::size_from_ratio(r) as f64
-                                } else {
-                                    ((lo + r * (hi - lo)) / step).round() * step
-                                };
-                                self.draft.set(def.key, number);
-                            }
-                        } else {
-                            ctx.ui_set_slider_ratio(&node, (value - lo) / (hi - lo));
-                        }
-                        let ratio = if def.key == "cursor_size" {
-                            crate::cursor::ratio_from_size(number as u32)
-                        } else {
-                            (number - lo) / (hi - lo)
-                        };
-                        let thumb = self.tone(
-                            &format!("thumb_{}", def.key),
-                            hover || dragging,
-                            if muted {
-                                (0x6d6c6aff, 0x8e8e8eff, 0x8e8e8eff)
-                            } else {
-                                (0xeeececff, 0x8e8e8eff, 0x8e8e8eff)
-                            },
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.slider.fill"),
-                            format!(
-                                "width: {:.2}px; color: #{};",
-                                thumb_x_in(ratio, width),
-                                if muted { "6d6c6aff" } else { "eeececff" }
-                            ),
-                        );
-                        self.props(
-                            ctx,
-                            &format!("{row}.slider.thumb"),
-                            format!("x: {:.2}px; color: #{thumb:08x};", thumb_x_in(ratio, width)),
-                        );
-                        self.text(
-                            ctx,
-                            &format!("{row}.number"),
-                            &if step >= 1. {
-                                format!("{}{unit}", number as i32)
-                            } else {
-                                format!("{number:.1}{unit}")
-                            },
-                        );
+                        self.render_slider(ctx, &row, def, value, cursor, keys);
                     }
                     Control::Mute => {}
                 }
             }
             _ => {}
         }
-        if !show[7] {
-            self.props(ctx, &format!("{row}.mute"), hidden.into());
-        }
-        if !show[0] {
-            self.props(ctx, &format!("{row}.track"), "visible: false;".into());
-            for j in 0..2 {
-                self.props(ctx, &format!("{row}.seg{j}"), hidden.into());
-            }
-        }
-        if !show[3] {
-            for node in ["check_box", "check_label", "check_hint"] {
-                self.visible(ctx, &format!("{row}.{node}"), false);
-            }
-            self.props(ctx, &format!("{row}.check_hit"), hidden.into());
-        }
-        if !show[1] {
-            self.props(ctx, &format!("{row}.field"), hidden.into());
-        }
-        if !show[2] {
-            self.props(ctx, &format!("{row}.slider"), hidden.into());
-            self.props(ctx, &format!("{row}.number"), "visible: false;".into());
-        }
-        if !show[5] {
-            for j in 0..2 {
-                self.props(ctx, &format!("{row}.key{j}"), hidden.into());
-            }
-        }
-        if !show[4] {
-            self.visible(ctx, &format!("{row}.hex_box"), false);
-        }
-        if !show[6] {
-            for j in 0..SWATCHES {
-                self.props(ctx, &format!("{row}.sw{j}"), hidden.into());
-            }
-            self.visible(ctx, &format!("{row}.sw_name"), false);
-        }
+        self.hide_unused(ctx, &row, show);
     }
     /// The colour row: typed text updates the draft when it is a valid
     /// "#rrggbb"; a draft changed elsewhere (Reset) rewrites the text. The

@@ -174,6 +174,46 @@ impl HudUi {
             _ => k.uses.set(""),
         }
     }
+    /// The ready sound, when this skill (or one of its uses) comes off
+    /// cooldown.
+    fn sound_when_ready(
+        &mut self,
+        i: usize,
+        live: bool,
+        ready: bool,
+        remaining: usize,
+        skills: HudSkills,
+    ) {
+        let uses = skills.uses[i]
+            .zip(skills.uses_max[i])
+            .filter(|(_, held)| *held > 1);
+        if self.track_readiness(
+            i,
+            live,
+            ready,
+            remaining,
+            skills.period[i],
+            uses,
+            crate::clock::now(),
+        ) {
+            crate::ui_sound::ready();
+        }
+    }
+
+    /// The ready cue (opacity, lift) and flash strength since the skill came
+    /// off cooldown; the flash's start is forgotten once it is over.
+    fn ready_cue_state(&mut self, i: usize, live: bool, ready: bool) -> (Option<(f32, f32)>, f32) {
+        let ready_age = self.ready_at[i]
+            .filter(|_| live && ready)
+            .map(|at| crate::clock::since(at).as_secs_f32());
+        let cue = ready_age.and_then(ready_cue);
+        let ready_flash = ready_age.map_or(0., ready_flash_strength);
+        if ready_flash <= 0. {
+            self.ready_at[i] = None;
+        }
+        (cue, ready_flash)
+    }
+
     /// One skill slot while you play: readiness (and its chime), the
     /// cooldown drain, hover, press and the slot's border.
     #[allow(clippy::too_many_arguments)]
@@ -197,33 +237,13 @@ impl HudUi {
         let remaining = skills.wait[i].unwrap_or(s.cooldowns[i]);
         // Ready cues and sounds wait for the respawn.
         let live = learned && !unavailable && s.alive;
-        let uses = skills.uses[i]
-            .zip(skills.uses_max[i])
-            .filter(|(_, held)| *held > 1);
-        if self.track_readiness(
-            i,
-            live,
-            ready,
-            remaining,
-            skills.period[i],
-            uses,
-            crate::clock::now(),
-        ) {
-            crate::ui_sound::ready();
-        }
+        self.sound_when_ready(i, live, ready, remaining, skills);
         // motion: B4
         let (b4_shade, b4_cue) = pass::b4_learned_drain(&mut self.pass, i, learned);
         if b4_cue && live && ready {
             self.ready_at[i] = Some(crate::clock::now());
         }
-        let ready_age = self.ready_at[i]
-            .filter(|_| live && ready)
-            .map(|at| crate::clock::since(at).as_secs_f32());
-        let cue = ready_age.and_then(ready_cue);
-        let ready_flash = ready_age.map_or(0., ready_flash_strength);
-        if ready_flash <= 0. {
-            self.ready_at[i] = None;
-        }
+        let (cue, ready_flash) = self.ready_cue_state(i, live, ready);
         // A multi-use skill with some uses left still shows the next use
         // refilling, lighter, with its countdown (the author, 2026-10-22).
         let refill = skills.refill[i].filter(|_| ready && !unavailable && learned);

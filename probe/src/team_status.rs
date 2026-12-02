@@ -339,6 +339,77 @@ impl TeamUi {
             );
         }
     }
+    /// Spawns item tiles up to `count` per row (the widest build decides).
+    fn allocate_items(&mut self, ctx: &mut StableClient<'_>, count: usize, log: &Logger) {
+        for i in self.allocated..count {
+            let mut ok = true;
+            for side in 0..2 {
+                for lane in 0..5 {
+                    ok &= ctx
+                        .ui_spawn_source(&format!("{PATH}.side{side}.lane{lane}"), &item_tile(i));
+                }
+            }
+            if !ok {
+                log.write(&format!("TAB additional item node rejected index={i}"));
+                break;
+            }
+            self.allocated = i + 1;
+        }
+    }
+
+    /// The row's champion portrait (retried once a second after a refusal).
+    fn portrait(&mut self, ctx: &mut StableClient<'_>, r: &Row, p: &Player) {
+        let retry = self
+            .portraits
+            .get(&r.icon_path)
+            .is_none_or(|(name, at, ok)| {
+                name != &p.champion || (!ok && crate::clock::since(at) >= Duration::from_secs(1))
+            });
+        if retry && !p.champion.is_empty() {
+            let ok = ctx.ui_set_champion_icon(&r.icon_path, &p.champion, 44., 48., 2.);
+            self.portraits.insert(
+                r.icon_path.clone(),
+                (p.champion.clone(), crate::clock::now(), ok),
+            );
+        }
+        let visible = self
+            .portraits
+            .get(&r.icon_path)
+            .is_some_and(|(name, _, ok)| *ok && name == &p.champion);
+        self.cache
+            .props_keyed(ctx, r.icon, 0, (visible,), vis_source);
+    }
+
+    /// A row's numbers: yours marked, the dead shaded with the respawn wait
+    /// filling, level, CS, gold and K/D/A.
+    fn fill_row(&mut self, side: usize, lane: usize, p: &Player, selected: Option<usize>) {
+        let row = &mut self.view.rows[side][lane];
+        row.shown = true;
+        row.mine = selected == Some(p.id);
+        row.frame = [crate::hud_look::BLUE, crate::hud_look::RED][side];
+        row.shade = p.alive != Some(true);
+        // The respawn wait's length: the first count seen this death.
+        let total = &mut self.death_totals[side][lane];
+        *total = match p.alive {
+            Some(false) if p.respawn > 0 => Some(total.unwrap_or(0).max(p.respawn)),
+            Some(false) => *total,
+            _ => None,
+        };
+        row.dead_fill = total
+            .filter(|t| *t > 0 && p.alive == Some(false))
+            .map(|t| 1. - p.respawn.min(t) as f32 / t as f32);
+        let alive = match p.alive {
+            Some(true) => 1u8,
+            Some(false) => 0,
+            None => 2,
+        };
+        row.timer.set((alive, p.respawn), |s| write_caption(p, s));
+        row.level.set(p.level);
+        row.cs.set(p.cs);
+        row.gold.set(p.gold);
+        row.kda.set(p.kda);
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn panel(
         &mut self,
@@ -379,20 +450,7 @@ impl TeamUi {
             .map(|p| crate::inventory::slots(p.build.as_ref().map(Vec::len), p.items.len(), None))
             .max()
             .unwrap_or(0);
-        for i in self.allocated..count {
-            let mut ok = true;
-            for side in 0..2 {
-                for lane in 0..5 {
-                    ok &= ctx
-                        .ui_spawn_source(&format!("{PATH}.side{side}.lane{lane}"), &item_tile(i));
-                }
-            }
-            if !ok {
-                log.write(&format!("TAB additional item node rejected index={i}"));
-                break;
-            }
-            self.allocated = i + 1;
-        }
+        self.allocate_items(ctx, count, log);
         n.grow(&mut self.cache, self.allocated);
         let g = geometry(count);
         if self.layout != Some(g) {
@@ -449,54 +507,12 @@ impl TeamUi {
                         )
                     },
                 );
-                let retry = self
-                    .portraits
-                    .get(&r.icon_path)
-                    .is_none_or(|(name, at, ok)| {
-                        name != &p.champion
-                            || (!ok && crate::clock::since(at) >= Duration::from_secs(1))
-                    });
-                if retry && !p.champion.is_empty() {
-                    let ok = ctx.ui_set_champion_icon(&r.icon_path, &p.champion, 44., 48., 2.);
-                    self.portraits.insert(
-                        r.icon_path.clone(),
-                        (p.champion.clone(), crate::clock::now(), ok),
-                    );
-                }
-                let visible = self
-                    .portraits
-                    .get(&r.icon_path)
-                    .is_some_and(|(name, _, ok)| *ok && name == &p.champion);
-                self.cache
-                    .props_keyed(ctx, r.icon, 0, (visible,), vis_source);
-                let row = &mut self.view.rows[side][lane];
-                row.shown = true;
-                row.mine = selected == Some(p.id);
-                row.frame = [crate::hud_look::BLUE, crate::hud_look::RED][side];
-                row.shade = p.alive != Some(true);
-                // The respawn wait's length: the first count seen this death.
-                let total = &mut self.death_totals[side][lane];
-                *total = match p.alive {
-                    Some(false) if p.respawn > 0 => Some(total.unwrap_or(0).max(p.respawn)),
-                    Some(false) => *total,
-                    _ => None,
-                };
-                row.dead_fill = total
-                    .filter(|t| *t > 0 && p.alive == Some(false))
-                    .map(|t| 1. - p.respawn.min(t) as f32 / t as f32);
-                let alive = match p.alive {
-                    Some(true) => 1u8,
-                    Some(false) => 0,
-                    None => 2,
-                };
-                row.timer.set((alive, p.respawn), |s| write_caption(p, s));
-                row.level.set(p.level);
-                row.cs.set(p.cs);
-                row.gold.set(p.gold);
-                row.kda.set(p.kda);
+                self.portrait(ctx, r, p);
+                self.fill_row(side, lane, p, selected);
                 let capacity =
                     crate::inventory::slots(p.build.as_ref().map(Vec::len), p.items.len(), None);
-                row.tiles
+                self.view.rows[side][lane]
+                    .tiles
                     .resize(self.allocated, crate::team_draw::TileView::default());
                 for i in 0..self.allocated {
                     let (tile, icon_node) = r.items[i];

@@ -288,52 +288,15 @@ impl Panel {
             _ => {}
         }
     }
-    pub fn render(
+    /// The Display tab's option rows: two-choice buttons and sliders (a
+    /// slider follows the native one while it is dragged).
+    fn render_options(
         &mut self,
         ui: &mut SettingsUi,
         ctx: &mut StableClient<'_>,
-        y: i32,
         cursor: Option<(f32, f32)>,
         keys: Keys,
     ) {
-        if !self.visible {
-            self.started = Instant::now();
-            self.visible = true;
-        }
-        if !keys.focused || !keys.raw.0[1] {
-            self.drag = None;
-        }
-        ui.props(ctx, "emote_panel", format!("visible: true; y: {y}px;"));
-        for i in 0..2 {
-            ui.paint(
-                ctx,
-                &format!("emote_panel.tab{i}"),
-                true,
-                cursor,
-                (
-                    if self.tab == i {
-                        0xfdee00ff
-                    } else {
-                        crate::ui_theme::tone(0x393939ff)
-                    },
-                    0x707070ff,
-                    0x5b5b5bff,
-                ),
-                (crate::ui_theme::tone(0x6d6c6aff), 1),
-                if self.tab == i {
-                    0x393939ff
-                } else {
-                    0xeeececff
-                },
-            );
-        }
-        ui.visible(ctx, "emote_panel.display", self.tab == 1);
-        ui.visible(ctx, "emote_panel.library", self.tab == 0);
-        if self.tab == 0 {
-            self.drag = None;
-            self.library.render(ui, ctx, cursor);
-            return;
-        }
         for (i, def) in definitions() {
             let row = format!("emote_panel.display.opt{i}");
             if def.key == "emotes" {
@@ -423,38 +386,11 @@ impl Panel {
                 _ => {}
             }
         }
-        ui.paint(
-            ctx,
-            "emote_panel.display.replay",
-            true,
-            cursor,
-            (crate::ui_theme::tone(0x393939ff), 0x707070ff, 0x5b5b5bff),
-            (crate::ui_theme::tone(0x6d6c6aff), 1),
-            0xeeececff,
-        );
-        for i in 0..ZOOMS.len() {
-            ui.paint(
-                ctx,
-                &format!("emote_panel.display.zoom{i}"),
-                true,
-                cursor,
-                (
-                    if self.zoom == i {
-                        0xfdee00ff
-                    } else {
-                        crate::ui_theme::tone(0x393939ff)
-                    },
-                    0x707070ff,
-                    0x5b5b5bff,
-                ),
-                (crate::ui_theme::tone(0x6d6c6aff), 1),
-                if self.zoom == i {
-                    0x393939ff
-                } else {
-                    0xeeececff
-                },
-            );
-        }
+    }
+
+    /// The live preview: the emote over a stand-in champion at the chosen
+    /// zoom, and its size readout.
+    fn render_preview(&self, ui: &mut SettingsUi, ctx: &mut StableClient<'_>) {
         let config = Config::from_values(&ui.draft);
         let zoom = ZOOMS[self.zoom];
         let fit = PREVIEW_SCALE;
@@ -512,6 +448,88 @@ impl Panel {
                 )
             },
         );
+    }
+
+    pub fn render(
+        &mut self,
+        ui: &mut SettingsUi,
+        ctx: &mut StableClient<'_>,
+        y: i32,
+        cursor: Option<(f32, f32)>,
+        keys: Keys,
+    ) {
+        if !self.visible {
+            self.started = Instant::now();
+            self.visible = true;
+        }
+        if !keys.focused || !keys.raw.0[1] {
+            self.drag = None;
+        }
+        ui.props(ctx, "emote_panel", format!("visible: true; y: {y}px;"));
+        for i in 0..2 {
+            ui.paint(
+                ctx,
+                &format!("emote_panel.tab{i}"),
+                true,
+                cursor,
+                (
+                    if self.tab == i {
+                        0xfdee00ff
+                    } else {
+                        crate::ui_theme::tone(0x393939ff)
+                    },
+                    0x707070ff,
+                    0x5b5b5bff,
+                ),
+                (crate::ui_theme::tone(0x6d6c6aff), 1),
+                if self.tab == i {
+                    0x393939ff
+                } else {
+                    0xeeececff
+                },
+            );
+        }
+        ui.visible(ctx, "emote_panel.display", self.tab == 1);
+        ui.visible(ctx, "emote_panel.library", self.tab == 0);
+        if self.tab == 0 {
+            self.drag = None;
+            self.library.render(ui, ctx, cursor);
+            return;
+        }
+        self.render_options(ui, ctx, cursor, keys);
+        ui.paint(
+            ctx,
+            "emote_panel.display.replay",
+            true,
+            cursor,
+            (crate::ui_theme::tone(0x393939ff), 0x707070ff, 0x5b5b5bff),
+            (crate::ui_theme::tone(0x6d6c6aff), 1),
+            0xeeececff,
+        );
+        for i in 0..ZOOMS.len() {
+            ui.paint(
+                ctx,
+                &format!("emote_panel.display.zoom{i}"),
+                true,
+                cursor,
+                (
+                    if self.zoom == i {
+                        0xfdee00ff
+                    } else {
+                        crate::ui_theme::tone(0x393939ff)
+                    },
+                    0x707070ff,
+                    0x5b5b5bff,
+                ),
+                (crate::ui_theme::tone(0x6d6c6aff), 1),
+                if self.zoom == i {
+                    0x393939ff
+                } else {
+                    0xeeececff
+                },
+            );
+        }
+        self.render_preview(ui, ctx);
     }
 }
 

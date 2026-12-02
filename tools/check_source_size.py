@@ -40,58 +40,16 @@ TABLES = re.compile(r'native_adapter/v[0-9a-z]+/layout\.rs')
 FILE_CEILINGS = {
 }
 
-# Functions over FUNCTION_LIMIT on 2026-12-03, as 'file::name': lines.
-# They may only shrink. Filled in from `python tools/check_source_size.py --list`.
+# Functions over FUNCTION_LIMIT, as 'file::name': lines. They may only
+# shrink. Since cleanup stage 3 (1.7.15-dev3) only the five UI templates
+# are left: each is one window's node tree written out in full, kept whole
+# as agreed with the author on 2026-12-03. A new entry needs the author's OK.
 FUNCTION_CEILINGS = {
-    'abilities/input.rs::update': 218,
-    'abilities/input.rs::take_input': 327,
-    'camera.rs::step': 163,
-    'client/windows.rs::apply_windows': 272,
-    'client.rs::post_update_inner': 216,
-    'client.rs::post_render_inner': 189,
-    'movement/mouse.rs::update_mouse_with_cast': 288,
-    'movement/tests/attack.rs::live_orders_target_clicked_unit_and_attack_move_through_scoreboard': 180,
-    'native_adapter/windows/mod.rs::install': 599,
-    'native_adapter/windows/outline.rs::outline_hook': 154,
-    'native_adapter/windows/preview/tests.rs::inventory_identified_types_decode_from_logged_payloads': 151,
-    'native_adapter/windows/preview.rs::payload': 366,
-    'native_adapter/windows/stats.rs::adjust': 191,
-    'native_adapter/windows/tests/install.rs::windows_hash_rel32_and_forwarding_abi': 179,
-    'native_adapter/windows/view.rs::view_hook_body': 257,
-    'pings/wheel/send.rs::fire': 261,
-    'pings/wheel/window.rs::render': 188,
-    'pings/wheel.rs::input': 159,
-    'player_hud/apply.rs::apply_with': 251,
-    'player_hud/skills.rs::skill_slot': 166,
-    'player_hud/tooltip.rs::tooltip': 397,
-    'player_hud.rs::purchase': 211,
-    'result_audit.rs::update': 158,
-    'session_row.rs::build': 212,
-    'session_ui.rs::deck': 291,
-    'settings_ui/acquisition_panel.rs::render': 281,
-    'settings_ui/emote_panel/library.rs::render': 173,
     'settings_ui/emote_panel.rs::template': 178,
-    'settings_ui/emote_panel.rs::render': 225,
-    'settings_ui/render.rs::render_frame': 206,
-    'settings_ui/render.rs::render_content': 176,
-    'settings_ui/render.rs::render_popup': 160,
-    'settings_ui/row.rs::render_row': 381,
     'settings_ui/template.rs::row_template': 172,
     'settings_ui/template.rs::template': 317,
-    'shop_ui/apply.rs::apply': 412,
     'shop_ui/band.rs::template': 280,
-    'shop_ui/band.rs::render_bottom': 340,
-    'shop_ui/catalogue.rs::render_rail': 178,
-    'shop_ui/detail.rs::render_detail': 463,
-    'shop_ui/my_builds.rs::render_builds': 234,
     'shop_ui/template.rs::template': 664,
-    'simulation.rs::decide': 356,
-    'skill_preview/compose.rs::drawing': 205,
-    'skill_preview/reading.rs::collect': 223,
-    'skill_preview.rs::lane': 224,
-    'team_info.rs::apply': 151,
-    'team_status.rs::panel': 188,
-    'ui_identity.rs::hud_frames': 191,
 }
 
 

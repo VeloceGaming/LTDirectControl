@@ -203,7 +203,10 @@ impl Client {
             o.early_input = Some((self.timing.generation(), keys));
         }
     }
-    fn post_update_inner(&self, ctx: &mut StableClient<'_>, dt_micros: u64) {
+    /// The interface's shared state: recovered after a panic in the mod's own
+    /// code (logged once), the mod language and the background colour (a
+    /// change rebuilds the windows through their usual missing-node path).
+    fn refresh_interface(&self, ctx: &mut StableClient<'_>) {
         // A new background colour or mod language (applied in Settings, or
         // the game's language changing) rebuilds the windows through their
         // usual missing-node path.
@@ -240,9 +243,16 @@ impl Client {
                 pings::PATH,
             ],
         );
-        self.install_once(ctx);
-        let scene = ctx.client_scene_kind();
-        let battlefield = scene == Some(mod_api_stable::ClientSceneKindV1::InGame);
+    }
+
+    /// The series score (the match while it runs, each result screen's
+    /// score) and the pointer clip (kept in the window while you play).
+    fn observe_scene(
+        &self,
+        ctx: &mut StableClient<'_>,
+        scene: Option<mod_api_stable::ClientSceneKindV1>,
+        battlefield: bool,
+    ) {
         // The series score for the Tab panel (1.7.7-dev7): the match while it
         // runs, the score from each game's result screen.
         crate::series::observe(
@@ -260,6 +270,47 @@ impl Client {
             ),
             &self.logger,
         );
+    }
+
+    /// A session button or key (Start, Pause, Resume, Take control, Return
+    /// to AI): applied while no simulation think is in flight.
+    fn apply_session_action(
+        &self,
+        session_action: Option<native_timing::SessionAction>,
+        keys: platform_input::Keys,
+    ) {
+        if let Some(action) = session_action {
+            // Exclude an in-flight SDK think while changing input ownership.
+            // Publication waits happen outside this gate.
+            if let Ok(_gate) = self.session_gate.write() {
+                self.movement.clear_commands();
+                self.abilities.clear_commands();
+                if matches!(
+                    action,
+                    native_timing::SessionAction::ReturnAi
+                        | native_timing::SessionAction::TakeControl
+                ) {
+                    self.camera.suspend(keys);
+                }
+                // The shop's own resume follows its close click within the
+                // click gap, so the two sound once.
+                if matches!(
+                    action,
+                    native_timing::SessionAction::Pause | native_timing::SessionAction::Resume
+                ) {
+                    ui_sound::click();
+                }
+                self.timing.apply_action(action, &self.logger);
+            }
+        }
+    }
+
+    fn post_update_inner(&self, ctx: &mut StableClient<'_>, dt_micros: u64) {
+        self.refresh_interface(ctx);
+        self.install_once(ctx);
+        let scene = ctx.client_scene_kind();
+        let battlefield = scene == Some(mod_api_stable::ClientSceneKindV1::InGame);
+        self.observe_scene(ctx, scene, battlefield);
         let pre_match = matches!(
             scene,
             Some(
@@ -333,30 +384,7 @@ impl Client {
             o.ai_handback.update(ctx, &self.timing, keys, &self.logger);
         }
         let session_action = self.timing.take_action();
-        if let Some(action) = session_action {
-            // Exclude an in-flight SDK think while changing input ownership.
-            // Publication waits happen outside this gate.
-            if let Ok(_gate) = self.session_gate.write() {
-                self.movement.clear_commands();
-                self.abilities.clear_commands();
-                if matches!(
-                    action,
-                    native_timing::SessionAction::ReturnAi
-                        | native_timing::SessionAction::TakeControl
-                ) {
-                    self.camera.suspend(keys);
-                }
-                // The shop's own resume follows its close click within the
-                // click gap, so the two sound once.
-                if matches!(
-                    action,
-                    native_timing::SessionAction::Pause | native_timing::SessionAction::Resume
-                ) {
-                    ui_sound::click();
-                }
-                self.timing.apply_action(action, &self.logger);
-            }
-        }
+        self.apply_session_action(session_action, keys);
         wheel::update(
             self.timing.client_controls(None),
             &self.camera,
@@ -420,76 +448,9 @@ impl Client {
         self.log_frame_diagnostics(ctx, dt_micros, battlefield);
     }
 
-    fn post_render_inner(&self, ctx: &mut StableClient<'_>) {
-        // The hidden drawing probe (perf_draw_probe): nothing while off.
-        crate::draw_probe::draw(ctx, &self.logger);
-        // The mod's drawn windows (1.6.0-perf-dev3, draw_list.rs): built in
-        // post_update, sent here at the z values their nodes had.
-        if let Ok(o) = self.observations.lock() {
-            crate::draw_list::submit(
-                ctx,
-                &[
-                    &o.screen_effect.list,
-                    &o.hud_ui.list,
-                    &o.state_plate.list,
-                    &o.score_bar.list,
-                    &o.stats_ui.list,
-                    &o.session_ui.list,
-                    &o.team_ui.list,
-                    &o.pings.list,
-                ],
-            );
-        }
-        if !matches!(
-            ctx.client_scene_kind(),
-            Some(
-                mod_api_stable::ClientSceneKindV1::InGame
-                    | mod_api_stable::ClientSceneKindV1::Match
-                    | mod_api_stable::ClientSceneKindV1::StadiumEntrance
-                    | mod_api_stable::ClientSceneKindV1::Main
-                    | mod_api_stable::ClientSceneKindV1::Lineup
-            )
-        ) || !ctx.can_draw()
-        {
-            return;
-        }
-        if matches!(
-            ctx.client_scene_kind(),
-            Some(
-                mod_api_stable::ClientSceneKindV1::StadiumEntrance
-                    | mod_api_stable::ClientSceneKindV1::Lineup
-                    | mod_api_stable::ClientSceneKindV1::Main
-            )
-        ) {
-            crate::prewarm::warm_fonts(ctx, &self.logger);
-        }
-        self.abilities.draw(ctx, &self.camera);
-        // A game version whose minimap family is off keeps its own minimap
-        // look (0.7.0 Beta 2 for now).
-        if native_adapter::minimap_installed() {
-            minimap::draw_frame(ctx, &self.camera);
-        }
-        // motion: S7
-        let target_panel = (ctx.ui_visible(stats_ui::TARGET) == Some(true))
-            .then(|| ctx.ui_node_rect(&format!("{}.panel", stats_ui::TARGET)))
-            .flatten();
-        hud_motion_pass::s7_target_brackets(ctx, target_panel, stats_panel::target_id());
-        if self.timing.client_running() {
-            self.movement.draw_attack_range(ctx, &self.camera);
-            self.movement.draw_targets(
-                ctx,
-                &self.camera,
-                self.settings.number("selection_debug") == 1.,
-            );
-            if self.settings.number("selection_debug") == 1. {
-                self.draw_selection_areas(ctx);
-            }
-            if self.settings.number("map_path") == 1. {
-                self.movement.draw_minimap_path(ctx, &self.camera);
-            }
-            cursor::draw_clicks(ctx, &self.camera, &self.movement.click_feedback());
-        }
-        self.draw_ground_rings(ctx);
+    /// The debug overlays, while their settings are on and you play (or
+    /// pause): the acquisition areas and the collision bodies.
+    fn draw_debug_overlays(&self, ctx: &mut StableClient<'_>) {
         if self.settings.number("acquisition_debug") == 1.
             && matches!(
                 self.timing.ui_phase(),
@@ -510,6 +471,11 @@ impl Client {
         {
             self.draw_collision_bodies(ctx);
         }
+    }
+
+    /// The corner readouts: the input delay, the live rating, the practice
+    /// tool's tag and shots, and an exceptional release reason.
+    fn draw_readouts(&self, ctx: &mut StableClient<'_>) {
         // The measured input delay, while its setting is on and you play:
         // a number in the top right corner (UI space is 1920 x 1080), just
         // under the game's 50 px header bar, in the mod's numeric font, with
@@ -608,6 +574,80 @@ impl Client {
                 );
             }
         }
+    }
+
+    fn post_render_inner(&self, ctx: &mut StableClient<'_>) {
+        // The hidden drawing probe (perf_draw_probe): nothing while off.
+        crate::draw_probe::draw(ctx, &self.logger);
+        // The mod's drawn windows (1.6.0-perf-dev3, draw_list.rs): built in
+        // post_update, sent here at the z values their nodes had.
+        if let Ok(o) = self.observations.lock() {
+            crate::draw_list::submit(
+                ctx,
+                &[
+                    &o.screen_effect.list,
+                    &o.hud_ui.list,
+                    &o.state_plate.list,
+                    &o.score_bar.list,
+                    &o.stats_ui.list,
+                    &o.session_ui.list,
+                    &o.team_ui.list,
+                    &o.pings.list,
+                ],
+            );
+        }
+        if !matches!(
+            ctx.client_scene_kind(),
+            Some(
+                mod_api_stable::ClientSceneKindV1::InGame
+                    | mod_api_stable::ClientSceneKindV1::Match
+                    | mod_api_stable::ClientSceneKindV1::StadiumEntrance
+                    | mod_api_stable::ClientSceneKindV1::Main
+                    | mod_api_stable::ClientSceneKindV1::Lineup
+            )
+        ) || !ctx.can_draw()
+        {
+            return;
+        }
+        if matches!(
+            ctx.client_scene_kind(),
+            Some(
+                mod_api_stable::ClientSceneKindV1::StadiumEntrance
+                    | mod_api_stable::ClientSceneKindV1::Lineup
+                    | mod_api_stable::ClientSceneKindV1::Main
+            )
+        ) {
+            crate::prewarm::warm_fonts(ctx, &self.logger);
+        }
+        self.abilities.draw(ctx, &self.camera);
+        // A game version whose minimap family is off keeps its own minimap
+        // look (0.7.0 Beta 2 for now).
+        if native_adapter::minimap_installed() {
+            minimap::draw_frame(ctx, &self.camera);
+        }
+        // motion: S7
+        let target_panel = (ctx.ui_visible(stats_ui::TARGET) == Some(true))
+            .then(|| ctx.ui_node_rect(&format!("{}.panel", stats_ui::TARGET)))
+            .flatten();
+        hud_motion_pass::s7_target_brackets(ctx, target_panel, stats_panel::target_id());
+        if self.timing.client_running() {
+            self.movement.draw_attack_range(ctx, &self.camera);
+            self.movement.draw_targets(
+                ctx,
+                &self.camera,
+                self.settings.number("selection_debug") == 1.,
+            );
+            if self.settings.number("selection_debug") == 1. {
+                self.draw_selection_areas(ctx);
+            }
+            if self.settings.number("map_path") == 1. {
+                self.movement.draw_minimap_path(ctx, &self.camera);
+            }
+            cursor::draw_clicks(ctx, &self.camera, &self.movement.click_feedback());
+        }
+        self.draw_ground_rings(ctx);
+        self.draw_debug_overlays(ctx);
+        self.draw_readouts(ctx);
     }
 }
 

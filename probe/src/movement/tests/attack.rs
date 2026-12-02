@@ -501,11 +501,9 @@ fn aiming_disarms_attack_move_and_confirmation_click_is_not_reused() {
     assert!(movement.attack_move_armed());
     assert_eq!(movement.input(5, pos), Some(InputV1::move_to(pos.0, pos.1)));
 }
-#[test]
-fn live_orders_target_clicked_unit_and_attack_move_through_scoreboard() {
-    let movement = movement();
-    let log = logger("combat-orders");
-    start(&movement, &log, 0);
+/// A 1920-wide battlefield camera whose scoreboard rectangle blocks the
+/// pointer but not commands.
+fn scoreboard_camera() -> (crate::camera::CameraControl, crate::camera::Rect) {
     let camera = crate::camera::CameraControl::default();
     camera.capture(crate::camera::CameraFrame {
         viewport: crate::camera::Rect {
@@ -532,7 +530,11 @@ fn live_orders_target_clicked_unit_and_attack_move_through_scoreboard() {
     };
     camera.set_blocked(&[scoreboard]);
     camera.set_command_blocked(&[]);
-    let units = vec![
+    (camera, scoreboard)
+}
+/// Two enemy champions: id 2 next to the athlete, id 9 further away.
+fn two_enemies() -> Vec<Unit> {
+    vec![
         Unit {
             id: 2,
             position: (210_000, 200_000),
@@ -555,7 +557,15 @@ fn live_orders_target_clicked_unit_and_attack_move_through_scoreboard() {
             is_tower: false,
             body: None,
         },
-    ];
+    ]
+}
+#[test]
+fn live_orders_target_clicked_unit_and_attack_move_through_scoreboard() {
+    let movement = movement();
+    let log = logger("combat-orders");
+    start(&movement, &log, 0);
+    let (camera, scoreboard) = scoreboard_camera();
+    let units = two_enemies();
     let pos = (200_000, 200_000);
     movement.update(keys(0, 0), true, false, &log);
     movement.update_mouse(keys(0, 0), true, &camera, &log);

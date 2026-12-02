@@ -34,6 +34,197 @@ pub(super) fn plain_left_click(unit: Option<usize>, shop_open: bool) -> LeftClic
     }
 }
 
+/// Out of control: every order and the recall are dropped. During a pause
+/// a plain left-click still selects; otherwise the hover list is cleared.
+fn release_orders(
+    s: &mut State,
+    camera: &crate::camera::CameraControl,
+    keys: Keys,
+    left_click: bool,
+    paused: bool,
+) {
+    s.clicks.clear();
+    s.target = None;
+    s.route.clear();
+    s.marker = None;
+    s.attack_move_armed = false;
+    s.pending_recall = None;
+    s.command_stamp = None;
+    s.cancel_recall = false;
+    s.manual_release = None;
+    // During a pause the units stand still: keep the last list, so a
+    // plain left-click can still tell a unit from empty ground (the
+    // author, 2026-10-21: selecting and closing the shop work in every
+    // pause, including the shop's own).
+    if paused {
+        if left_click && keys.focused && !keys.emote_capture {
+            plain_click(s, camera, keys);
+        }
+    } else {
+        s.hover_units.clear();
+        s.hover_updated = None;
+        s.hover_actor = None;
+    }
+}
+
+/// A held right button repeats its order at the cursor (an enemy under it
+/// is attacked, as a click on it would be).
+fn repeat_held_order(s: &mut State, camera: &crate::camera::CameraControl, keys: Keys) {
+    let (held_attack_move, _) = s.right_hold.expect("checked above");
+    s.right_hold = Some((held_attack_move, Instant::now()));
+    let frame = camera.frame();
+    let minimap_target = frame.and_then(|f| keys.cursor.and_then(|p| f.unproject_minimap(p)));
+    let target = minimap_target.or_else(|| {
+        keys.cursor
+            .filter(|p| !camera.command_blocked(*p))
+            .and_then(|p| frame.and_then(|f| f.unproject_order(p)))
+    });
+    // An enemy under the cursor of a held move is attacked, as a
+    // click on it would be; attack-move picks its own targets.
+    let hit = (!held_attack_move && minimap_target.is_none() && target.is_some())
+        .then(|| {
+            s.units_updated
+                .filter(|t| t.elapsed() <= Duration::from_millis(250))
+                .and_then(|_| {
+                    crate::combat::clicked_unit(frame?, keys.cursor?, &s.units, keys.champion_only)
+                })
+        })
+        .flatten();
+    if let Some(id) = hit {
+        s.repeat_attack(id);
+    } else if let Some(target) = target {
+        s.repeat_order(target, held_attack_move, minimap_target.is_some());
+    }
+}
+
+/// A click that became an order, with where it landed.
+#[derive(Clone, Copy)]
+struct OrderClick {
+    keys: Keys,
+    presses: crate::platform_input::Presses,
+    frame: Option<crate::camera::CameraFrame>,
+    minimap_target: Option<(u64, u64)>,
+    target: (u64, u64),
+    click: bool,
+    attack_click: bool,
+    attack_move: bool,
+}
+
+/// A click's order: a unit under the cursor is attacked, otherwise a move
+/// (routed on the map), an attack-move or an A-click; a direct attack keeps
+/// the walk in progress beside it. Shows the click mark and logs it.
+fn give_order(s: &mut State, order_click: OrderClick, log: &Logger) {
+    let OrderClick {
+        keys,
+        presses,
+        frame,
+        minimap_target,
+        target,
+        click,
+        attack_click,
+        attack_move,
+    } = order_click;
+    let hit = minimap_target
+        .is_none()
+        .then(|| {
+            s.units_updated
+                .filter(|t| t.elapsed() <= Duration::from_millis(250))
+                .and_then(|_| {
+                    crate::combat::clicked_unit(frame?, keys.cursor?, &s.units, keys.champion_only)
+                })
+        })
+        .flatten();
+    let order = if let Some(id) = hit.filter(|_| !keys.attack_click) {
+        Order::Attack(id)
+    } else if attack_click {
+        Order::AttackClick(target)
+    } else if attack_move {
+        Order::AttackMove(target)
+    } else {
+        Order::Move(target)
+    };
+    // A unit click already has sprite feedback. Use the same body
+    // picker at click time, including allies, rather than the next
+    // frame's hover (which may have moved away by then).
+    let clicked_body = hit.is_some()
+        || (minimap_target.is_none()
+            && s.hover_updated
+                .is_some_and(|t| t.elapsed() <= Duration::from_millis(250))
+            && frame.zip(keys.cursor).is_some_and(|(f, cursor)| {
+                crate::combat::clicked_units(f, cursor, &s.hover_units, keys.champion_only)
+                    .into_iter()
+                    .any(|id| Some(id) != s.hover_actor)
+            }));
+    // A direct attack is laid over the walk in progress; whether
+    // the walk continues beside it is decided each tick.
+    let carried = match (order, s.target) {
+        (Order::Attack(_), Some(Order::Move(_) | Order::AttackMove(_) | Order::AttackClick(_))) => {
+            s.target
+        }
+        (Order::Attack(_), Some(Order::Attack(_))) => s.carry,
+        _ => None,
+    }
+    .map(|walk| (walk, std::mem::take(&mut s.route)));
+    s.carry = None;
+    s.target = Some(order);
+    s.attack_click = match order {
+        Order::Attack(id) => Some((id, Instant::now())),
+        _ => None,
+    };
+    let label = if attack_move {
+        "A-click"
+    } else {
+        "right-click"
+    };
+    s.command_stamp = Some(crate::input_trace::Stamp::press(label, &presses));
+    s.route.clear();
+    if matches!(order, Order::Move(_)) {
+        if let (Some(grid), Some(start)) = (&s.navigation, s.champion_position) {
+            if let Some(route) = grid.route(start, target) {
+                if let Some(end) = route.last().copied() {
+                    s.target = Some(Order::Move(end));
+                }
+                s.route = route.into();
+            } else {
+                s.target = None;
+                s.route.clear();
+                log.write("MANUAL MOVE no traversable map route; command ignored");
+            }
+        }
+    }
+    if let Some((walk, route)) = carried {
+        s.carry = Some(walk);
+        s.route = route;
+    }
+    s.cancel_recall = true;
+    s.attack_move_armed = false;
+    s.right_hold = match order {
+        Order::Move(_) if click => Some((false, Instant::now())),
+        Order::AttackMove(_) if click => Some((true, Instant::now())),
+        _ => None,
+    };
+    s.manual_release = matches!(s.target, Some(Order::Move(_))).then(Instant::now);
+    s.marker = s.target.map(|order| match order {
+        Order::Move(p) => p,
+        _ => target,
+    });
+    s.clicks.clear();
+    if let Some(position) = s.marker.filter(|_| !clicked_body) {
+        s.clicks.push_back(ClickFeedback {
+            position,
+            attack: !matches!(order, Order::Move(_)),
+            minimap: minimap_target.is_some(),
+            at: Instant::now(),
+        });
+    }
+    log.write(&format!(
+            "MANUAL CLICK player={:?} order={order:?} champion_only={} cursor={:?} target={target:?} camera={frame:?}",
+            s.selection.selected().map(|p| p.player),
+            keys.champion_only,
+            keys.cursor
+        ));
+}
+
 impl Movement {
     #[cfg(test)]
     pub fn update_mouse(
@@ -82,28 +273,7 @@ impl Movement {
             s.right_hold = None;
         }
         if !active {
-            s.clicks.clear();
-            s.target = None;
-            s.route.clear();
-            s.marker = None;
-            s.attack_move_armed = false;
-            s.pending_recall = None;
-            s.command_stamp = None;
-            s.cancel_recall = false;
-            s.manual_release = None;
-            // During a pause the units stand still: keep the last list, so a
-            // plain left-click can still tell a unit from empty ground (the
-            // author, 2026-10-21: selecting and closing the shop work in every
-            // pause, including the shop's own).
-            if paused {
-                if left_click && keys.focused && !keys.emote_capture {
-                    plain_click(&s, camera, keys);
-                }
-            } else {
-                s.hover_units.clear();
-                s.hover_updated = None;
-                s.hover_actor = None;
-            }
+            release_orders(&mut s, camera, keys, left_click, paused);
             return;
         }
         if !keys.focused {
@@ -166,37 +336,7 @@ impl Movement {
                 && s.right_hold
                     .is_some_and(|(_, at)| at.elapsed() >= HOLD_REPEAT);
             if repeat {
-                let (held_attack_move, _) = s.right_hold.expect("checked above");
-                s.right_hold = Some((held_attack_move, Instant::now()));
-                let frame = camera.frame();
-                let minimap_target =
-                    frame.and_then(|f| keys.cursor.and_then(|p| f.unproject_minimap(p)));
-                let target = minimap_target.or_else(|| {
-                    keys.cursor
-                        .filter(|p| !camera.command_blocked(*p))
-                        .and_then(|p| frame.and_then(|f| f.unproject_order(p)))
-                });
-                // An enemy under the cursor of a held move is attacked, as a
-                // click on it would be; attack-move picks its own targets.
-                let hit = (!held_attack_move && minimap_target.is_none() && target.is_some())
-                    .then(|| {
-                        s.units_updated
-                            .filter(|t| t.elapsed() <= Duration::from_millis(250))
-                            .and_then(|_| {
-                                crate::combat::clicked_unit(
-                                    frame?,
-                                    keys.cursor?,
-                                    &s.units,
-                                    keys.champion_only,
-                                )
-                            })
-                    })
-                    .flatten();
-                if let Some(id) = hit {
-                    s.repeat_attack(id);
-                } else if let Some(target) = target {
-                    s.repeat_order(target, held_attack_move, minimap_target.is_some());
-                }
+                repeat_held_order(&mut s, camera, keys);
                 return;
             }
             if !click && !attack_move {
@@ -215,116 +355,20 @@ impl Movement {
                     .and_then(|p| frame.and_then(|f| f.unproject_order(p)))
             });
             if let Some(target) = target {
-                let hit = minimap_target
-                    .is_none()
-                    .then(|| {
-                        s.units_updated
-                            .filter(|t| t.elapsed() <= Duration::from_millis(250))
-                            .and_then(|_| {
-                                crate::combat::clicked_unit(
-                                    frame?,
-                                    keys.cursor?,
-                                    &s.units,
-                                    keys.champion_only,
-                                )
-                            })
-                    })
-                    .flatten();
-                let order = if let Some(id) = hit.filter(|_| !keys.attack_click) {
-                    Order::Attack(id)
-                } else if attack_click {
-                    Order::AttackClick(target)
-                } else if attack_move {
-                    Order::AttackMove(target)
-                } else {
-                    Order::Move(target)
-                };
-                // A unit click already has sprite feedback. Use the same body
-                // picker at click time, including allies, rather than the next
-                // frame's hover (which may have moved away by then).
-                let clicked_body = hit.is_some()
-                    || (minimap_target.is_none()
-                        && s.hover_updated
-                            .is_some_and(|t| t.elapsed() <= Duration::from_millis(250))
-                        && frame.zip(keys.cursor).is_some_and(|(f, cursor)| {
-                            crate::combat::clicked_units(
-                                f,
-                                cursor,
-                                &s.hover_units,
-                                keys.champion_only,
-                            )
-                            .into_iter()
-                            .any(|id| Some(id) != s.hover_actor)
-                        }));
-                // A direct attack is laid over the walk in progress; whether
-                // the walk continues beside it is decided each tick.
-                let carried = match (order, s.target) {
-                    (
-                        Order::Attack(_),
-                        Some(Order::Move(_) | Order::AttackMove(_) | Order::AttackClick(_)),
-                    ) => s.target,
-                    (Order::Attack(_), Some(Order::Attack(_))) => s.carry,
-                    _ => None,
-                }
-                .map(|walk| (walk, std::mem::take(&mut s.route)));
-                s.carry = None;
-                s.target = Some(order);
-                s.attack_click = match order {
-                    Order::Attack(id) => Some((id, Instant::now())),
-                    _ => None,
-                };
-                let label = if attack_move {
-                    "A-click"
-                } else {
-                    "right-click"
-                };
-                s.command_stamp = Some(crate::input_trace::Stamp::press(label, &presses));
-                s.route.clear();
-                if matches!(order, Order::Move(_)) {
-                    if let (Some(grid), Some(start)) = (&s.navigation, s.champion_position) {
-                        if let Some(route) = grid.route(start, target) {
-                            if let Some(end) = route.last().copied() {
-                                s.target = Some(Order::Move(end));
-                            }
-                            s.route = route.into();
-                        } else {
-                            s.target = None;
-                            s.route.clear();
-                            log.write("MANUAL MOVE no traversable map route; command ignored");
-                        }
-                    }
-                }
-                if let Some((walk, route)) = carried {
-                    s.carry = Some(walk);
-                    s.route = route;
-                }
-                s.cancel_recall = true;
-                s.attack_move_armed = false;
-                s.right_hold = match order {
-                    Order::Move(_) if click => Some((false, Instant::now())),
-                    Order::AttackMove(_) if click => Some((true, Instant::now())),
-                    _ => None,
-                };
-                s.manual_release = matches!(s.target, Some(Order::Move(_))).then(Instant::now);
-                s.marker = s.target.map(|order| match order {
-                    Order::Move(p) => p,
-                    _ => target,
-                });
-                s.clicks.clear();
-                if let Some(position) = s.marker.filter(|_| !clicked_body) {
-                    s.clicks.push_back(ClickFeedback {
-                        position,
-                        attack: !matches!(order, Order::Move(_)),
-                        minimap: minimap_target.is_some(),
-                        at: Instant::now(),
-                    });
-                }
-                log.write(&format!(
-                    "MANUAL CLICK player={:?} order={order:?} champion_only={} cursor={:?} target={target:?} camera={frame:?}",
-                    s.selection.selected().map(|p| p.player),
-                    keys.champion_only,
-                    keys.cursor
-                ));
+                give_order(
+                    &mut s,
+                    OrderClick {
+                        keys,
+                        presses,
+                        frame,
+                        minimap_target,
+                        target,
+                        click,
+                        attack_click,
+                        attack_move,
+                    },
+                    log,
+                );
             } else {
                 log.write(&format!(
                     "MANUAL CLICK ignored cursor={:?}; UI/minimap/off-map or camera unavailable",

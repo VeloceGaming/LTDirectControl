@@ -15,6 +15,23 @@ struct Call {
     side: usize,
 }
 
+/// The mouse's order as an input, and the enemy it chases if any.
+type Proposal = Option<(InputV1, Option<(u64, u64)>)>;
+
+/// What one `think` call sampled for the controlled athlete, for
+/// `send_input`.
+struct Decision {
+    selected: bool,
+    proposal: Proposal,
+    position: Option<(u64, u64)>,
+    actor: Option<usize>,
+    match_key: MatchKey,
+    skill_units: Vec<combat::Unit>,
+    live_worker: bool,
+    attack_in_range: Option<bool>,
+    attack_cooldown: Option<usize>,
+}
+
 pub(crate) struct Simulation {
     pub(crate) logger: Arc<Logger>,
     pub(crate) last_sample: Option<(usize, u32, u64, u64, u64)>,
@@ -76,30 +93,17 @@ impl StablePlayerAi for Simulation {
 }
 
 impl Simulation {
-    fn decide(&mut self, ctx: &mut StableAiContext<'_>, _base: Option<InputV1>) -> Option<InputV1> {
-        let _profile = perf::work(perf::Work::Think);
-        // The same session lock, held via its own handle so the steps below
-        // may borrow `self` mutably.
-        // Stall report markers (crate::worker_watch); Outside again on return.
-        let _watch = crate::worker_watch::begin(ctx.player_id());
-        let gate = self.session_gate.clone();
-        let _session;
-        let tick = ctx.tick();
-        let player_id = ctx.player_id();
-        let athlete = ctx.athlete_id();
-        let lane = ctx.lane().map(|lane| lane.code() as usize);
-        let side = ctx.team();
-        let call = Call {
-            tick,
-            player_id,
-            athlete,
-            lane,
-            side,
-        };
-        let step = |s| crate::worker_watch::enter(s, player_id);
-        use crate::worker_watch::Step;
-        step(Step::Bind);
-        let (
+    /// The controlled athlete's input for this tick: a skill first, else the
+    /// mouse's order (a refused recall stands still, a refused attack keeps
+    /// approaching). Logged and traced; a rejected one ends control.
+    fn send_input(
+        &mut self,
+        ctx: &mut StableAiContext<'_>,
+        decision: Decision,
+        call: Call,
+        _base: Option<InputV1>,
+    ) -> Option<InputV1> {
+        let Decision {
             selected,
             proposal,
             position,
@@ -109,225 +113,12 @@ impl Simulation {
             live_worker,
             attack_in_range,
             attack_cooldown,
-        ) = {
-            let sim = ctx.sim()?;
-            let Some(origin) = sim.sim_origin() else {
-                if self.last_sample.is_none() {
-                    self.logger.write("SIM origin unavailable");
-                    self.last_sample = Some((tick, u32::MAX, 0, 0, 0));
-                }
-                return None;
-            };
-            let key = (sim.seed(), origin.match_id, origin.set_index);
-            // Champion names by actor for the shape table: the combat hook
-            // on this thread sees the actors but not their names.
-            #[cfg(feature = "research")]
-            crate::shape_record::observe_roster(key, || {
-                (0..sim.player_count())
-                    .filter_map(|i| {
-                        let c = sim.player_at(i)?.champion()?;
-                        Some((c.id(), c.name()?))
-                    })
-                    .collect()
-            });
-            // Diagnostic (Verbose only): the latest numbers of the server
-            // pre-simulation (1) and of the match on screen (2).
-            if matches!(origin.kind, 1 | 2)
-                && tick.is_multiple_of(result_audit::RUN_SAMPLE_TICKS)
-                && logging::verbose()
-            {
-                result_audit::observe_run(key, origin.kind, tick, || {
-                    (0..sim.player_count())
-                        .filter_map(|index| sim.player_at(index))
-                        .map(|p| result_audit::RunPlayer {
-                            player: p.id(),
-                            side: p.team(),
-                            kda: (p.kills(), p.deaths(), p.assists()),
-                            cs: p.cs(),
-                            level: p.level(),
-                            gold: p.gold(),
-                        })
-                        .collect()
-                });
-            }
-            if crate::native_timing::left_match(key) {
-                return None;
-            }
-            step(Step::SessionGate);
-            _session = gate.read().ok()?;
-            step(Step::Bind);
-            self.bind_session(&sim, &origin, key, call);
-            step(Step::Roster);
-            let selected = origin.kind == 2
-                && self.timing.owns_worker(key)
-                && self.movement.hud_identity() == Some((key, player_id));
-            self.sample_prepared_roster(&sim, &origin, key, call);
-            step(Step::Team);
-            self.sample_team(&sim, &origin, key, call);
-            step(Step::Purchases);
-            self.trace_purchases(&sim, &origin, key, call);
-            step(Step::Shop);
-            self.publish_shop(&sim, &origin, key, call);
-            step(Step::Hud);
-            self.sample_hud(&sim, &origin, key, call);
-            step(Step::Controlled);
-            let current_champion = selected
-                .then(|| {
-                    sim.get_player(player_id)
-                        .and_then(|player| player.champion())
-                })
-                .flatten();
-            if selected {
-                self.observe_controlled(&sim, key, call, &current_champion);
-            }
-            // The roster for the pings' native mapping and the pits'
-            // positions (1.7.1-dev13); research builds also the watch after
-            // a fight call (pings/battle_help.rs).
-            // 1.7.1-dev16: from any living actor of the viewed match, once a
-            // tick, so the pings keep their team's sight while the
-            // controlled champion is dead (his own think is off then).
-            if let Some((_, hud_player)) = self.movement.hud_identity().filter(|(hud_key, _)| {
-                origin.kind == 2 && *hud_key == key && self.timing.owns_worker(key)
-            }) {
-                crate::pings::observe(&sim, tick, hud_player, &self.logger);
-            }
-            if selected {
-                #[cfg(feature = "research")]
-                crate::pings::battle_help::observe(&sim, tick, player_id, &self.logger);
-            }
-            step(Step::Units);
-            let collect_units = selected
-                && self.timing.allows_input(key)
-                && current_champion.as_ref().is_some_and(|c| c.is_alive());
-            // Every unit the strip's vision choice shows is playable: hover,
-            // selection, attacks and skill aiming (user, 2026-10-18).
-            let skill_units = if collect_units {
-                let _profile = perf::work(perf::Work::Units);
-                visible_units(&sim, side)
-            } else {
-                Vec::new()
-            };
-            // This callback also runs for other players and background matches.
-            // Their empty local list must never erase the live player's allies.
-            if let Some(c) = current_champion.as_ref().filter(|_| collect_units) {
-                self.movement
-                    .observe_hover_units(key, player_id, c.id(), &skill_units);
-            }
-            if let Some(c) = current_champion.as_ref().filter(|c| c.is_alive()) {
-                self.abilities.observe_units(key, c.id(), &skill_units);
-            }
-            // The stat rules apply to this athlete while it is controlled and
-            // alive (stamped every tick; ended by release and hand-back).
-            if selected && self.timing.allows_input(key) {
-                if let Some(champion) = current_champion.as_ref() {
-                    crate::athlete_rules::stamp(crate::platform_input::thread_id(), champion.id());
-                    if crate::athlete_rules::in_effect() {
-                        if let Some((a, q, w, r)) =
-                            sim.get_player(player_id).and_then(|p| p.cooldowns())
-                        {
-                            crate::athlete_rules::observe_cooldowns([a, q, w, r], tick);
-                        }
-                        let cast = crate::athlete_rules::last_cast(tick);
-                        let context = || {
-                            format!(
-                                "champion={} cast={} tick={tick}",
-                                champion.name().unwrap_or_default(),
-                                cast.map_or("none".to_owned(), |(slot, ago)| format!(
-                                    "{slot} {ago} ticks before"
-                                ))
-                            )
-                        };
-                        let shots = native_adapter::stat_rules_report(&self.logger, &context);
-                        crate::practice::record(&shots, tick, cast);
-                    }
-                }
-            }
-            step(Step::AttackRange);
-            let attack_ranges = current_champion
-                .as_ref()
-                .filter(|_| selected && self.timing.allows_input(key))
-                .and_then(|champion| native_adapter::attack_ranges(&sim, champion.id()));
-            let attack_range = attack_ranges.map(|r| r.0);
-            let acquisition_range = current_champion.as_ref().and_then(|champion| {
-                let (current, maximum) = attack_ranges?;
-                let name = champion.name()?;
-                crate::acquisition::observe(&name, current, maximum);
-                Some(crate::settings::GLOBAL.get().map_or_else(
-                    || {
-                        crate::acquisition::radius(
-                            &crate::settings::Values::default(),
-                            &name,
-                            current,
-                            maximum,
-                        )
-                    },
-                    |s| s.acquisition_radius(&name, current, maximum),
-                ))
-            });
-            if selected && self.timing.allows_input(key) {
-                let sample = current_champion
-                    .as_ref()
-                    .filter(|c| c.is_alive())
-                    .and_then(|c| Some((c.pos(), attack_range?, acquisition_range?)));
-                self.movement
-                    .observe_acquisition_debug(key, player_id, sample);
-            }
-            // The game's own attack cooldown, from the official interface.
-            let attack_cooldown = (selected && self.timing.allows_input(key))
-                .then(|| sim.get_player(player_id)?.cooldowns())
-                .flatten()
-                .map(|cooldowns| cooldowns.0);
-            step(Step::Combat);
-            let candidate = if selected && self.timing.allows_input(key) {
-                current_champion
-                    .as_ref()
-                    .filter(|champion| champion.is_alive())
-                    .and_then(|champion| {
-                        let _profile = perf::work(perf::Work::Combat);
-                        // Same live borrow, visibility and targetability as the
-                        // skill snapshot. Reuse scalar data; no second SDK scan.
-                        let units = combat::enemy_units(&skill_units, champion.id());
-                        self.movement.combat_input(
-                            player_id,
-                            champion.pos(),
-                            units,
-                            acquisition_range,
-                            combat::AttackState {
-                                actor: Some((key, champion.id())),
-                                range: attack_range,
-                                ready: attack_ready(attack_cooldown),
-                            },
-                        )
-                    })
-            } else {
-                None
-            };
-            let position = current_champion.as_ref().map(|champion| champion.pos());
-            let attack_in_range = current_champion
-                .as_ref()
-                .zip(candidate.as_ref())
-                .filter(|(_, (input, _))| input.kind == mod_api_stable::InputKindV1::Attack.code())
-                .and_then(|(champion, (_, chase))| {
-                    let range = attack_range?;
-                    Some(combat::attack_in_range(champion.pos(), (*chase)?, range))
-                });
-            self.log_sample(&sim, &origin, call);
-            let actor = current_champion
-                .as_ref()
-                .filter(|c| c.is_alive())
-                .map(|c| c.id());
-            (
-                selected,
-                candidate,
-                position,
-                actor,
-                key,
-                skill_units,
-                origin.kind == 2 && self.timing.owns_worker(key),
-                attack_in_range,
-                attack_cooldown,
-            )
-        };
+        } = decision;
+        let Call {
+            tick, player_id, ..
+        } = call;
+        let step = |s| crate::worker_watch::enter(s, player_id);
+        use crate::worker_watch::Step;
         step(Step::Items);
         if live_worker {
             self.hud.capture_items(ctx, match_key, &self.logger);
@@ -431,6 +222,302 @@ impl Simulation {
         // None keeps native input only outside control, with no living actor,
         // or after an explicitly logged failure releases the coordinator.
         candidate.filter(|_| valid)
+    }
+
+    /// The pings' roster, the units the controlled athlete can hover, select,
+    /// attack and aim at (what the strip's vision choice shows), and the stat
+    /// rules' stamp while it is controlled and alive.
+    fn sample_units(
+        &self,
+        sim: &StableSim<'_>,
+        origin: &SimOriginV1,
+        key: MatchKey,
+        call: Call,
+        selected: bool,
+        current_champion: &Option<StableEntity<'_, '_>>,
+    ) -> Vec<combat::Unit> {
+        let Call {
+            tick,
+            player_id,
+            side,
+            ..
+        } = call;
+        let step = |s| crate::worker_watch::enter(s, player_id);
+        use crate::worker_watch::Step;
+        // The roster for the pings' native mapping and the pits'
+        // positions (1.7.1-dev13); research builds also the watch after
+        // a fight call (pings/battle_help.rs).
+        // 1.7.1-dev16: from any living actor of the viewed match, once a
+        // tick, so the pings keep their team's sight while the
+        // controlled champion is dead (his own think is off then).
+        if let Some((_, hud_player)) = self.movement.hud_identity().filter(|(hud_key, _)| {
+            origin.kind == 2 && *hud_key == key && self.timing.owns_worker(key)
+        }) {
+            crate::pings::observe(sim, tick, hud_player, &self.logger);
+        }
+        if selected {
+            #[cfg(feature = "research")]
+            crate::pings::battle_help::observe(sim, tick, player_id, &self.logger);
+        }
+        step(Step::Units);
+        let collect_units = selected
+            && self.timing.allows_input(key)
+            && current_champion.as_ref().is_some_and(|c| c.is_alive());
+        // Every unit the strip's vision choice shows is playable: hover,
+        // selection, attacks and skill aiming (user, 2026-10-18).
+        let skill_units = if collect_units {
+            let _profile = perf::work(perf::Work::Units);
+            visible_units(sim, side)
+        } else {
+            Vec::new()
+        };
+        // This callback also runs for other players and background matches.
+        // Their empty local list must never erase the live player's allies.
+        if let Some(c) = current_champion.as_ref().filter(|_| collect_units) {
+            self.movement
+                .observe_hover_units(key, player_id, c.id(), &skill_units);
+        }
+        if let Some(c) = current_champion.as_ref().filter(|c| c.is_alive()) {
+            self.abilities.observe_units(key, c.id(), &skill_units);
+        }
+        // The stat rules apply to this athlete while it is controlled and
+        // alive (stamped every tick; ended by release and hand-back).
+        if selected && self.timing.allows_input(key) {
+            if let Some(champion) = current_champion.as_ref() {
+                crate::athlete_rules::stamp(crate::platform_input::thread_id(), champion.id());
+                if crate::athlete_rules::in_effect() {
+                    if let Some((a, q, w, r)) =
+                        sim.get_player(player_id).and_then(|p| p.cooldowns())
+                    {
+                        crate::athlete_rules::observe_cooldowns([a, q, w, r], tick);
+                    }
+                    let cast = crate::athlete_rules::last_cast(tick);
+                    let context = || {
+                        format!(
+                            "champion={} cast={} tick={tick}",
+                            champion.name().unwrap_or_default(),
+                            cast.map_or("none".to_owned(), |(slot, ago)| format!(
+                                "{slot} {ago} ticks before"
+                            ))
+                        )
+                    };
+                    let shots = native_adapter::stat_rules_report(&self.logger, &context);
+                    crate::practice::record(&shots, tick, cast);
+                }
+            }
+        }
+        skill_units
+    }
+
+    /// The attack range (the game's own and the acquisition radius), the
+    /// attack cooldown, and the mouse's order as an input for this tick.
+    fn combat_step(
+        &self,
+        sim: &StableSim<'_>,
+        key: MatchKey,
+        call: Call,
+        selected: bool,
+        current_champion: &Option<StableEntity<'_, '_>>,
+        skill_units: &[combat::Unit],
+    ) -> (Proposal, Option<u64>, Option<usize>) {
+        let Call { player_id, .. } = call;
+        let step = |s| crate::worker_watch::enter(s, player_id);
+        use crate::worker_watch::Step;
+        step(Step::AttackRange);
+        let attack_ranges = current_champion
+            .as_ref()
+            .filter(|_| selected && self.timing.allows_input(key))
+            .and_then(|champion| native_adapter::attack_ranges(sim, champion.id()));
+        let attack_range = attack_ranges.map(|r| r.0);
+        let acquisition_range = current_champion.as_ref().and_then(|champion| {
+            let (current, maximum) = attack_ranges?;
+            let name = champion.name()?;
+            crate::acquisition::observe(&name, current, maximum);
+            Some(crate::settings::GLOBAL.get().map_or_else(
+                || {
+                    crate::acquisition::radius(
+                        &crate::settings::Values::default(),
+                        &name,
+                        current,
+                        maximum,
+                    )
+                },
+                |s| s.acquisition_radius(&name, current, maximum),
+            ))
+        });
+        if selected && self.timing.allows_input(key) {
+            let sample = current_champion
+                .as_ref()
+                .filter(|c| c.is_alive())
+                .and_then(|c| Some((c.pos(), attack_range?, acquisition_range?)));
+            self.movement
+                .observe_acquisition_debug(key, player_id, sample);
+        }
+        // The game's own attack cooldown, from the official interface.
+        let attack_cooldown = (selected && self.timing.allows_input(key))
+            .then(|| sim.get_player(player_id)?.cooldowns())
+            .flatten()
+            .map(|cooldowns| cooldowns.0);
+        step(Step::Combat);
+        let candidate = if selected && self.timing.allows_input(key) {
+            current_champion
+                .as_ref()
+                .filter(|champion| champion.is_alive())
+                .and_then(|champion| {
+                    let _profile = perf::work(perf::Work::Combat);
+                    // Same live borrow, visibility and targetability as the
+                    // skill snapshot. Reuse scalar data; no second SDK scan.
+                    let units = combat::enemy_units(skill_units, champion.id());
+                    self.movement.combat_input(
+                        player_id,
+                        champion.pos(),
+                        units,
+                        acquisition_range,
+                        combat::AttackState {
+                            actor: Some((key, champion.id())),
+                            range: attack_range,
+                            ready: attack_ready(attack_cooldown),
+                        },
+                    )
+                })
+        } else {
+            None
+        };
+        (candidate, attack_range, attack_cooldown)
+    }
+
+    fn decide(&mut self, ctx: &mut StableAiContext<'_>, _base: Option<InputV1>) -> Option<InputV1> {
+        let _profile = perf::work(perf::Work::Think);
+        // The same session lock, held via its own handle so the steps below
+        // may borrow `self` mutably.
+        // Stall report markers (crate::worker_watch); Outside again on return.
+        let _watch = crate::worker_watch::begin(ctx.player_id());
+        let gate = self.session_gate.clone();
+        let _session;
+        let tick = ctx.tick();
+        let player_id = ctx.player_id();
+        let athlete = ctx.athlete_id();
+        let lane = ctx.lane().map(|lane| lane.code() as usize);
+        let side = ctx.team();
+        let call = Call {
+            tick,
+            player_id,
+            athlete,
+            lane,
+            side,
+        };
+        let step = |s| crate::worker_watch::enter(s, player_id);
+        use crate::worker_watch::Step;
+        step(Step::Bind);
+        let decision = {
+            let sim = ctx.sim()?;
+            let Some(origin) = sim.sim_origin() else {
+                if self.last_sample.is_none() {
+                    self.logger.write("SIM origin unavailable");
+                    self.last_sample = Some((tick, u32::MAX, 0, 0, 0));
+                }
+                return None;
+            };
+            let key = (sim.seed(), origin.match_id, origin.set_index);
+            observe_diagnostics(&sim, &origin, key, tick);
+            if crate::native_timing::left_match(key) {
+                return None;
+            }
+            step(Step::SessionGate);
+            _session = gate.read().ok()?;
+            step(Step::Bind);
+            self.bind_session(&sim, &origin, key, call);
+            step(Step::Roster);
+            let selected = origin.kind == 2
+                && self.timing.owns_worker(key)
+                && self.movement.hud_identity() == Some((key, player_id));
+            self.sample_prepared_roster(&sim, &origin, key, call);
+            step(Step::Team);
+            self.sample_team(&sim, &origin, key, call);
+            step(Step::Purchases);
+            self.trace_purchases(&sim, &origin, key, call);
+            step(Step::Shop);
+            self.publish_shop(&sim, &origin, key, call);
+            step(Step::Hud);
+            self.sample_hud(&sim, &origin, key, call);
+            step(Step::Controlled);
+            let current_champion = selected
+                .then(|| {
+                    sim.get_player(player_id)
+                        .and_then(|player| player.champion())
+                })
+                .flatten();
+            if selected {
+                self.observe_controlled(&sim, key, call, &current_champion);
+            }
+            let skill_units =
+                self.sample_units(&sim, &origin, key, call, selected, &current_champion);
+            let (candidate, attack_range, attack_cooldown) =
+                self.combat_step(&sim, key, call, selected, &current_champion, &skill_units);
+            let position = current_champion.as_ref().map(|champion| champion.pos());
+            let attack_in_range = current_champion
+                .as_ref()
+                .zip(candidate.as_ref())
+                .filter(|(_, (input, _))| input.kind == mod_api_stable::InputKindV1::Attack.code())
+                .and_then(|(champion, (_, chase))| {
+                    let range = attack_range?;
+                    Some(combat::attack_in_range(champion.pos(), (*chase)?, range))
+                });
+            self.log_sample(&sim, &origin, call);
+            let actor = current_champion
+                .as_ref()
+                .filter(|c| c.is_alive())
+                .map(|c| c.id());
+            Decision {
+                selected,
+                proposal: candidate,
+                position,
+                actor,
+                match_key: key,
+                skill_units,
+                live_worker: origin.kind == 2 && self.timing.owns_worker(key),
+                attack_in_range,
+                attack_cooldown,
+            }
+        };
+        self.send_input(ctx, decision, call, _base)
+    }
+}
+
+/// Research and Verbose diagnostics of a simulation: the champion names for
+/// the shape table and the latest numbers of the server pre-simulation (1)
+/// and of the match on screen (2).
+fn observe_diagnostics(sim: &StableSim<'_>, origin: &SimOriginV1, key: MatchKey, tick: usize) {
+    // Champion names by actor for the shape table: the combat hook
+    // on this thread sees the actors but not their names.
+    #[cfg(feature = "research")]
+    crate::shape_record::observe_roster(key, || {
+        (0..sim.player_count())
+            .filter_map(|i| {
+                let c = sim.player_at(i)?.champion()?;
+                Some((c.id(), c.name()?))
+            })
+            .collect()
+    });
+    // Diagnostic (Verbose only): the latest numbers of the server
+    // pre-simulation (1) and of the match on screen (2).
+    if matches!(origin.kind, 1 | 2)
+        && tick.is_multiple_of(result_audit::RUN_SAMPLE_TICKS)
+        && logging::verbose()
+    {
+        result_audit::observe_run(key, origin.kind, tick, || {
+            (0..sim.player_count())
+                .filter_map(|index| sim.player_at(index))
+                .map(|p| result_audit::RunPlayer {
+                    player: p.id(),
+                    side: p.team(),
+                    kda: (p.kills(), p.deaths(), p.assists()),
+                    cs: p.cs(),
+                    level: p.level(),
+                    gold: p.gold(),
+                })
+                .collect()
+        });
     }
 }
 

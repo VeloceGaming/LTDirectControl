@@ -200,6 +200,135 @@ fn next_point() -> (f32, f32) {
 /// The strip's shop button on screen (strip x 1386, y 90, 148 x 52).
 const SHOP_HIT: (f32, f32, f32, f32) = (1386., HUD_TOP + 90., 148., 52.);
 
+/// The HUD while the pointer hovers and presses, and while items are
+/// bought and casts are refused.
+fn pointer_and_purchase_frames(playing: &HudFrame, frames: &mut Vec<HudFrame>) {
+    // Hover on Q (tooltip), a press and release on it, then on the next
+    // purchase tile and off again.
+    for t in 0..40 {
+        let mut f = playing.clone();
+        f.cursor = Some(skill_point(0));
+        f.pressed = (10..14).contains(&t);
+        frames.push(f);
+    }
+    for _ in 0..20 {
+        let mut f = playing.clone();
+        f.cursor = Some(next_point());
+        frames.push(f);
+    }
+    for _ in 0..10 {
+        let mut f = playing.clone();
+        f.cursor = Some((300., 300.));
+        frames.push(f);
+    }
+    // A press and release on the strip's shop button.
+    for t in 0..12 {
+        let mut f = playing.clone();
+        f.cursor = Some((SHOP_HIT.0 + 10., SHOP_HIT.1 + 10.));
+        f.pressed = (3..6).contains(&t);
+        frames.push(f);
+    }
+    // A purchase: the gold drops, a second item appears; a level-up.
+    for t in 0..30 {
+        let mut f = playing.clone();
+        let s = f.snapshot.as_mut().unwrap();
+        s.gold = 490 - (t * 2).min(30);
+        s.items = vec!["iron_blade".into(), "dagger".into()];
+        s.level = if t > 10 { 3 } else { 1 };
+        // A refused W (not learned yet): its tile's chip (1.7.9-dev9).
+        f.chip = (t < 8).then_some(crate::hud_draw::Chip {
+            slot: 1,
+            kind: crate::hud_draw::ChipKind::Level(3),
+        });
+        frames.push(f);
+    }
+    // A cast refused (red feedback), a multi-use R with a refill, aiming W.
+    let denied = crate::clock::now();
+    for t in 0..40 {
+        let mut f = playing.clone();
+        let s = f.snapshot.as_mut().unwrap();
+        s.level = 5;
+        s.items = vec!["iron_blade".into(), "dagger".into()];
+        f.skills.denied_at[0] = (t < 20).then_some(denied);
+        f.skills.uses[2] = Some(if t < 25 { 1 } else { 2 });
+        f.skills.uses_max[2] = Some(2);
+        f.skills.refill[2] = (t < 25).then_some(60 - t);
+        f.skills.aiming = (t > 30).then_some(1);
+        frames.push(f);
+    }
+}
+
+/// Death, recall, a theme and language change, pause, AI control and the
+/// cheat tab, then the HUD closing.
+fn health_and_session_frames(playing: &HudFrame, rest: &HudFrame, frames: &mut Vec<HudFrame>) {
+    // Low health, then a death with its respawn countdown, a recall, and
+    // the respawn.
+    for t in 0..20usize {
+        let mut f = playing.clone();
+        let s = f.snapshot.as_mut().unwrap();
+        s.hp = Some((900 - t * 40, 1000));
+        s.level = 5;
+        frames.push(f);
+    }
+    for t in 0..50usize {
+        let mut f = playing.clone();
+        let s = f.snapshot.as_mut().unwrap();
+        s.hp = Some((0, 1000));
+        s.alive = false;
+        s.respawn = 300 - t * 6;
+        s.kda = (0, 1, 0);
+        s.level = 5;
+        frames.push(f);
+    }
+    for t in 0..30usize {
+        let mut f = playing.clone();
+        let s = f.snapshot.as_mut().unwrap();
+        s.hp = Some((1000, 1000));
+        s.kda = (1, 1, 0);
+        s.level = 5;
+        f.recalling = (5..20).contains(&t);
+        frames.push(f);
+    }
+    // A new background colour, then another mod language: the HUD is
+    // rebuilt each time (ui_theme::refresh) and every write follows.
+    for t in 0..25 {
+        let mut f = playing.clone();
+        f.snapshot.as_mut().unwrap().level = 5;
+        f.background = Some(0x151720);
+        f.language = (t > 12).then_some(3);
+        f.cursor = (t > 18).then(|| skill_point(1));
+        frames.push(f);
+    }
+    // Pause, then AI control (HUD up, not playing), then back.
+    for _ in 0..20 {
+        frames.push(HudFrame {
+            phase: Some(Phase::Paused),
+            ..playing.clone()
+        });
+    }
+    for _ in 0..20 {
+        frames.push(HudFrame {
+            playing: false,
+            phase: Some(Phase::Ai),
+            ..playing.clone()
+        });
+    }
+    for _ in 0..10 {
+        frames.push(playing.clone());
+    }
+    // The cooldown cheat is on: the cheat tab (1.7.11-dev6).
+    for _ in 0..10 {
+        frames.push(HudFrame {
+            cheat: true,
+            ..playing.clone()
+        });
+    }
+    // Control returns to the AI for good; the HUD closes.
+    for _ in 0..5 {
+        frames.push(rest.clone());
+    }
+}
+
 fn hud_frames() -> Vec<HudFrame> {
     let rest = HudFrame {
         active: false,
@@ -270,125 +399,8 @@ fn hud_frames() -> Vec<HudFrame> {
         f.skills = skills([q, w, 0], 120);
         frames.push(f);
     }
-    // Hover on Q (tooltip), a press and release on it, then on the next
-    // purchase tile and off again.
-    for t in 0..40 {
-        let mut f = playing.clone();
-        f.cursor = Some(skill_point(0));
-        f.pressed = (10..14).contains(&t);
-        frames.push(f);
-    }
-    for _ in 0..20 {
-        let mut f = playing.clone();
-        f.cursor = Some(next_point());
-        frames.push(f);
-    }
-    for _ in 0..10 {
-        let mut f = playing.clone();
-        f.cursor = Some((300., 300.));
-        frames.push(f);
-    }
-    // A press and release on the strip's shop button.
-    for t in 0..12 {
-        let mut f = playing.clone();
-        f.cursor = Some((SHOP_HIT.0 + 10., SHOP_HIT.1 + 10.));
-        f.pressed = (3..6).contains(&t);
-        frames.push(f);
-    }
-    // A purchase: the gold drops, a second item appears; a level-up.
-    for t in 0..30 {
-        let mut f = playing.clone();
-        let s = f.snapshot.as_mut().unwrap();
-        s.gold = 490 - (t * 2).min(30);
-        s.items = vec!["iron_blade".into(), "dagger".into()];
-        s.level = if t > 10 { 3 } else { 1 };
-        // A refused W (not learned yet): its tile's chip (1.7.9-dev9).
-        f.chip = (t < 8).then_some(crate::hud_draw::Chip {
-            slot: 1,
-            kind: crate::hud_draw::ChipKind::Level(3),
-        });
-        frames.push(f);
-    }
-    // A cast refused (red feedback), a multi-use R with a refill, aiming W.
-    let denied = crate::clock::now();
-    for t in 0..40 {
-        let mut f = playing.clone();
-        let s = f.snapshot.as_mut().unwrap();
-        s.level = 5;
-        s.items = vec!["iron_blade".into(), "dagger".into()];
-        f.skills.denied_at[0] = (t < 20).then_some(denied);
-        f.skills.uses[2] = Some(if t < 25 { 1 } else { 2 });
-        f.skills.uses_max[2] = Some(2);
-        f.skills.refill[2] = (t < 25).then_some(60 - t);
-        f.skills.aiming = (t > 30).then_some(1);
-        frames.push(f);
-    }
-    // Low health, then a death with its respawn countdown, a recall, and
-    // the respawn.
-    for t in 0..20usize {
-        let mut f = playing.clone();
-        let s = f.snapshot.as_mut().unwrap();
-        s.hp = Some((900 - t * 40, 1000));
-        s.level = 5;
-        frames.push(f);
-    }
-    for t in 0..50usize {
-        let mut f = playing.clone();
-        let s = f.snapshot.as_mut().unwrap();
-        s.hp = Some((0, 1000));
-        s.alive = false;
-        s.respawn = 300 - t * 6;
-        s.kda = (0, 1, 0);
-        s.level = 5;
-        frames.push(f);
-    }
-    for t in 0..30usize {
-        let mut f = playing.clone();
-        let s = f.snapshot.as_mut().unwrap();
-        s.hp = Some((1000, 1000));
-        s.kda = (1, 1, 0);
-        s.level = 5;
-        f.recalling = (5..20).contains(&t);
-        frames.push(f);
-    }
-    // A new background colour, then another mod language: the HUD is
-    // rebuilt each time (ui_theme::refresh) and every write follows.
-    for t in 0..25 {
-        let mut f = playing.clone();
-        f.snapshot.as_mut().unwrap().level = 5;
-        f.background = Some(0x151720);
-        f.language = (t > 12).then_some(3);
-        f.cursor = (t > 18).then(|| skill_point(1));
-        frames.push(f);
-    }
-    // Pause, then AI control (HUD up, not playing), then back.
-    for _ in 0..20 {
-        frames.push(HudFrame {
-            phase: Some(Phase::Paused),
-            ..playing.clone()
-        });
-    }
-    for _ in 0..20 {
-        frames.push(HudFrame {
-            playing: false,
-            phase: Some(Phase::Ai),
-            ..playing.clone()
-        });
-    }
-    for _ in 0..10 {
-        frames.push(playing.clone());
-    }
-    // The cooldown cheat is on: the cheat tab (1.7.11-dev6).
-    for _ in 0..10 {
-        frames.push(HudFrame {
-            cheat: true,
-            ..playing.clone()
-        });
-    }
-    // Control returns to the AI for good; the HUD closes.
-    for _ in 0..5 {
-        frames.push(rest.clone());
-    }
+    pointer_and_purchase_frames(&playing, &mut frames);
+    health_and_session_frames(&playing, &rest, &mut frames);
     frames
 }
 

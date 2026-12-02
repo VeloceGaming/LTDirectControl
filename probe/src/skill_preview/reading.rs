@@ -477,6 +477,14 @@ pub(super) fn collect(v: &Value, inherited: Placement, out: &mut Geometry, depth
             ),
             _ => out.issue("LineRangeProjectile width/length missing"),
         },
+        _ => collect_more(v, kind, inherited, out, depth),
+    }
+}
+/// `collect`, continued: movers and lobs (with what happens where they
+/// land), bouncing shots, buff variants, hand-written (`Native`) effects,
+/// and the effects that have no area to draw.
+fn collect_more(v: &Value, kind: &str, inherited: Placement, out: &mut Geometry, depth: usize) {
+    match kind {
         // Movers end where the caster lands, so their `end_effects` drawn
         // "around the caster" belong at the aim. MoveToTarget dashes to the
         // target unit; RushTime and Rush charge toward the aim; RushMoveToBack

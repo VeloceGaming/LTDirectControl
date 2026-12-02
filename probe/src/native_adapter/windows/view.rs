@@ -650,6 +650,114 @@ pub(crate) unsafe extern "system" fn view_hook(
         }
     }
 }
+/// The session's entrance check for this viewer update (a diagnostic
+/// trace when asked); a panic in it cancels control and refuses it.
+fn entrance_accepted(shared: &Shared) -> bool {
+    catch_unwind(AssertUnwindSafe(|| {
+        let (accepted, trace) = shared.timing.hook_entry(false, &shared.logger);
+        if trace {
+            capture_trace("native viewer entrance", &shared.logger);
+        }
+        accepted
+    }))
+    .unwrap_or_else(|_| {
+        shared
+            .timing
+            .cancel("Viewer entrance diagnostic panic", &shared.logger);
+        false
+    })
+}
+/// What this viewer update does (native, bootstrap, paused or running),
+/// from the played and queued counts; a panic cancels control (native).
+fn view_mode(shared: &Shared, view: usize, played: usize, queued: usize) -> ViewMode {
+    catch_unwind(AssertUnwindSafe(|| {
+        shared
+            .timing
+            .before_view(view, played, queued, &shared.logger)
+    }))
+    .unwrap_or_else(|_| {
+        shared.timing.cancel("Viewer adapter panic", &shared.logger);
+        ViewMode::Native
+    })
+}
+/// AI control: the speed field becomes the pacing multiplier, and each
+/// change of the four raw fields (sync, mode, speed, paused) is logged
+/// at Verbose; a panic cancels control.
+fn note_spectator_fields(shared: &Shared, fields: (u8, u32, u32, u8)) {
+    let (sync, playback_mode, speed, paused) = fields;
+    if catch_unwind(AssertUnwindSafe(|| {
+        shared
+            .timing
+            .spectator_fields(sync, playback_mode, speed, paused, &shared.logger)
+    }))
+    .is_err()
+    {
+        shared
+            .timing
+            .cancel("Spectator speed diagnostic panic", &shared.logger);
+    }
+}
+/// After the viewer's update: what it played and what is left queued go
+/// to the session; a panic cancels control.
+fn acknowledge_view(
+    shared: &Shared,
+    mode: ViewMode,
+    queued: usize,
+    remaining: usize,
+    played_after: usize,
+) {
+    if catch_unwind(AssertUnwindSafe(|| {
+        shared
+            .timing
+            .after_view(mode, queued, remaining, played_after, &shared.logger)
+    }))
+    .is_err()
+    {
+        shared
+            .timing
+            .cancel("Viewer acknowledgement panic", &shared.logger);
+    }
+}
+/// The dt of this viewer update, and the viewer's frame clock: zero while
+/// bootstrapping or paused; while running, the time the last frames could
+/// not play comes back a little each frame and dt follows the pacing lead.
+unsafe fn frame_dt(
+    view: usize,
+    mode: ViewMode,
+    untouched: bool,
+    tps: usize,
+    dt: f32,
+    shared: &Shared,
+) -> f32 {
+    match mode {
+        ViewMode::Bootstrap => {
+            std::ptr::write_unaligned((view + VIEW_FRAME_CLOCK) as *mut f32, 0.0);
+            1.0 / tps as f32
+        }
+        ViewMode::Paused => {
+            std::ptr::write_unaligned((view + VIEW_FRAME_CLOCK) as *mut f32, 0.0);
+            0.0
+        }
+        // Untouched: the frame is only timed for the PACING line (the lead
+        // stays fixed); the clock and dt are the game's.
+        ViewMode::Running if untouched => {
+            shared.timing.frame_time(tps, &shared.logger);
+            dt
+        }
+        // The viewer plays what is queued; the worker's lead follows the
+        // frame rate so that a slow client still plays every tick.
+        ViewMode::Running => {
+            let lead = shared.timing.frame_time(tps, &shared.logger);
+            // Time the last frames could not play (the queue ran empty)
+            // comes back a little each frame, not two ticks at once.
+            let clock = (view + VIEW_FRAME_CLOCK) as *mut f32;
+            let ticks = std::ptr::read_unaligned(clock) * tps as f32;
+            std::ptr::write_unaligned(clock, shared.timing.smooth_clock(ticks) / tps as f32);
+            dt.min(lead.max(2) as f32 / tps as f32)
+        }
+        ViewMode::Native => dt,
+    }
+}
 #[allow(clippy::too_many_arguments)]
 pub(crate) unsafe fn view_hook_body(
     view: usize,
@@ -664,7 +772,8 @@ pub(crate) unsafe fn view_hook_body(
 ) {
     VIEW_ENTRIES.fetch_add(1, Ordering::Relaxed);
     let original: ViewFn = std::mem::transmute(ORIGINAL_VIEW.load(Ordering::Acquire));
-    let Some(shared) = SHARED.get() else {
+    // The game's own update for this viewer, with the frame's dt.
+    let run = |dt: f32| {
         original(
             view,
             ui,
@@ -675,22 +784,13 @@ pub(crate) unsafe fn view_hook_body(
             tps,
             ingame_node,
             dt,
-        );
+        )
+    };
+    let Some(shared) = SHARED.get() else {
+        run(dt);
         return;
     };
-    let accepted = catch_unwind(AssertUnwindSafe(|| {
-        let (accepted, trace) = shared.timing.hook_entry(false, &shared.logger);
-        if trace {
-            capture_trace("native viewer entrance", &shared.logger);
-        }
-        accepted
-    }))
-    .unwrap_or_else(|_| {
-        shared
-            .timing
-            .cancel("Viewer entrance diagnostic panic", &shared.logger);
-        false
-    });
+    let accepted = entrance_accepted(shared);
     // The game's own camera margin and battlefield window unless this
     // update's camera is owned (set again after `prepare_camera`). While a
     // camera lease is held, only its viewer writes them: a match left
@@ -720,44 +820,16 @@ pub(crate) unsafe fn view_hook_body(
     };
     if !accepted {
         restore_camera(view, config, ingame, shared);
-        original(
-            view,
-            ui,
-            system,
-            config,
-            assets,
-            systems,
-            tps,
-            ingame_node,
-            dt,
-        );
+        run(dt);
         capture(shared);
         return;
     }
     let played = std::ptr::read_unaligned((view + VIEW_PLAYED) as *const usize);
     let queued = std::ptr::read_unaligned((view + 0x70) as *const usize);
-    let mode = catch_unwind(AssertUnwindSafe(|| {
-        shared
-            .timing
-            .before_view(view, played, queued, &shared.logger)
-    }))
-    .unwrap_or_else(|_| {
-        shared.timing.cancel("Viewer adapter panic", &shared.logger);
-        ViewMode::Native
-    });
+    let mode = view_mode(shared, view, played, queued);
     if mode == ViewMode::Native {
         restore_camera(view, config, ingame, shared);
-        original(
-            view,
-            ui,
-            system,
-            config,
-            assets,
-            systems,
-            tps,
-            ingame_node,
-            dt,
-        );
+        run(dt);
         capture(shared);
         return;
     }
@@ -767,17 +839,7 @@ pub(crate) unsafe fn view_hook_body(
             &shared.logger,
         );
         restore_camera(view, config, ingame, shared);
-        original(
-            view,
-            ui,
-            system,
-            config,
-            assets,
-            systems,
-            tps,
-            ingame_node,
-            dt,
-        );
+        run(dt);
         return;
     }
     let Some(ingame_ui) = ingame.or((!camera).then_some(0)) else {
@@ -786,17 +848,7 @@ pub(crate) unsafe fn view_hook_body(
             &shared.logger,
         );
         restore_camera(view, config, ingame, shared);
-        original(
-            view,
-            ui,
-            system,
-            config,
-            assets,
-            systems,
-            tps,
-            ingame_node,
-            dt,
-        );
+        run(dt);
         return;
     };
     // `perf_pacing_off` (a diagnosis switch, latched per match): a running
@@ -809,19 +861,7 @@ pub(crate) unsafe fn view_hook_body(
         Some(s) => (s.sync, s.mode, s.speed, s.paused),
         None => playback_fields(config),
     };
-    // AI control: the speed field becomes the pacing multiplier, and each
-    // change of the four raw fields is logged at Verbose.
-    if catch_unwind(AssertUnwindSafe(|| {
-        shared
-            .timing
-            .spectator_fields(sync, playback_mode, speed, paused, &shared.logger)
-    }))
-    .is_err()
-    {
-        shared
-            .timing
-            .cancel("Spectator speed diagnostic panic", &shared.logger);
-    }
+    note_spectator_fields(shared, (sync, playback_mode, speed, paused));
     if camera
         && catch_unwind(AssertUnwindSafe(|| {
             prepare_camera(view, config, ingame_ui, mode, dt, shared)
@@ -838,45 +878,8 @@ pub(crate) unsafe fn view_hook_body(
                 .is_ok_and(|l| l.as_ref().is_some_and(|l| !l.ai_camera)),
         );
     }
-    let actual_dt = match mode {
-        ViewMode::Bootstrap => {
-            std::ptr::write_unaligned((view + VIEW_FRAME_CLOCK) as *mut f32, 0.0);
-            1.0 / tps as f32
-        }
-        ViewMode::Paused => {
-            std::ptr::write_unaligned((view + VIEW_FRAME_CLOCK) as *mut f32, 0.0);
-            0.0
-        }
-        // Untouched: the frame is only timed for the PACING line (the lead
-        // stays fixed); the clock and dt are the game's.
-        ViewMode::Running if untouched => {
-            shared.timing.frame_time(tps, &shared.logger);
-            dt
-        }
-        // The viewer plays what is queued; the worker's lead follows the
-        // frame rate so that a slow client still plays every tick.
-        ViewMode::Running => {
-            let lead = shared.timing.frame_time(tps, &shared.logger);
-            // Time the last frames could not play (the queue ran empty)
-            // comes back a little each frame, not two ticks at once.
-            let clock = (view + VIEW_FRAME_CLOCK) as *mut f32;
-            let ticks = std::ptr::read_unaligned(clock) * tps as f32;
-            std::ptr::write_unaligned(clock, shared.timing.smooth_clock(ticks) / tps as f32);
-            dt.min(lead.max(2) as f32 / tps as f32)
-        }
-        ViewMode::Native => dt,
-    };
-    original(
-        view,
-        ui,
-        system,
-        config,
-        assets,
-        systems,
-        tps,
-        ingame_node,
-        actual_dt,
-    );
+    let actual_dt = frame_dt(view, mode, untouched, tps, dt, shared);
+    run(actual_dt);
     drop(snapshot);
     if camera && catch_unwind(AssertUnwindSafe(|| recentre_at_border(view, config))).is_err() {
         shared.timing.cancel("Camera adapter panic", &shared.logger);
@@ -896,15 +899,5 @@ pub(crate) unsafe fn view_hook_body(
     if mode != ViewMode::Running {
         std::ptr::write_unaligned((view + VIEW_FRAME_CLOCK) as *mut f32, 0.0);
     }
-    if catch_unwind(AssertUnwindSafe(|| {
-        shared
-            .timing
-            .after_view(mode, queued, remaining, played_after, &shared.logger)
-    }))
-    .is_err()
-    {
-        shared
-            .timing
-            .cancel("Viewer acknowledgement panic", &shared.logger);
-    }
+    acknowledge_view(shared, mode, queued, remaining, played_after);
 }

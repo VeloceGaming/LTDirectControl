@@ -516,6 +516,47 @@ pub struct HudUi {
     /// read once per match.
     exp_table: Option<(MatchKey, Option<Vec<usize>>)>,
 }
+/// On an inventory, build or item-data change: the log's PURCHASE TRACE
+/// line with every item connected to the owned and build items.
+fn log_purchase_trace(
+    trace: bool,
+    snapshot: Option<&Snapshot>,
+    metadata: &std::collections::HashMap<String, crate::purchase_tracker::Item>,
+    forecast: &Option<crate::purchase_tracker::Forecast>,
+    log: &Logger,
+) {
+    if trace {
+        if let Some(s) = snapshot {
+            let mut relevant = std::collections::BTreeSet::new();
+            relevant.extend(s.items.iter().cloned());
+            relevant.extend(s.build.iter().flatten().cloned());
+            // Include connected components, capped to this catalogue.
+            for _ in 0..16 {
+                let before = relevant.len();
+                for (key, item) in metadata {
+                    if relevant.contains(key) || item.next.iter().any(|n| relevant.contains(n)) {
+                        relevant.insert(key.clone());
+                    }
+                }
+                if relevant.len() == before {
+                    break;
+                }
+            }
+            let chain = relevant
+                .iter()
+                .map(|key| match metadata.get(key) {
+                    Some(i) => format!(
+                        "{key}:price={},tier={},enabled={},next={:?}",
+                        i.price, i.tier, i.enabled, i.next
+                    ),
+                    None => format!("{key}:MISSING"),
+                })
+                .collect::<Vec<_>>();
+            log.write(&format!("PURCHASE TRACE player={} build={:?} owned={:?} gold={} forecast={forecast:?} chain={chain:?}",s.player,s.build,s.items,s.gold));
+        }
+    }
+}
+
 impl HudUi {
     // motion: A2
     /// The recall bar (from client.rs after the strip), then the strip's
@@ -617,6 +658,68 @@ impl HudUi {
         self.pk(ctx, id, VIS, (on,), |(on,)| format!("visible: {on};"), log);
     }
 
+    /// The next purchase under automatic shopping: its icon, the gold still
+    /// needed, and the tooltip (next step, items affordable at base now, and
+    /// the game's upgrade branches).
+    fn automatic_next(
+        &self,
+        s: &Snapshot,
+        f: &crate::purchase_tracker::Forecast,
+        name: &dyn Fn(&str) -> String,
+    ) -> (Option<Icon>, String, String) {
+        let key = f
+            .next
+            .as_ref()
+            .map_or(f.target.as_str(), |n| n.key.as_str());
+        let text = purchase_requirement(f, s.gold);
+        let mut tooltip = format!("{}\n", name(&f.target));
+        if let Some(next) = &f.next {
+            tooltip.push_str(&format!(
+                "{}\n{}\n",
+                crate::lang::trf(
+                    "Next: {item} · {price} gold",
+                    &[("item", &name(&next.key)), ("price", &next.price)]
+                ),
+                crate::lang::trf(
+                    "{gold} more gold",
+                    &[("gold", &next.price.saturating_sub(s.gold))]
+                )
+            ));
+        }
+        if !f.affordable.is_empty() {
+            tooltip.push_str(crate::lang::tr("At base now:"));
+            tooltip.push('\n');
+            for p in &f.affordable {
+                tooltip.push_str(&crate::lang::trf(
+                    "{item} · {price} gold",
+                    &[("item", &name(&p.key)), ("price", &p.price)],
+                ));
+                tooltip.push('\n');
+            }
+        }
+        if f.branching {
+            tooltip.push_str(crate::lang::tr(
+                "The game chooses an upgrade branch when buying:",
+            ));
+            tooltip.push('\n');
+            tooltip.push_str(crate::lang::tr("A + after the HUD amount means the minimum shortfall; the chosen branch may cost more."));
+            tooltip.push('\n');
+            for p in &f.alternatives {
+                tooltip.push_str(&crate::lang::trf(
+                    "{item} · {price} gold · {gold} more gold",
+                    &[
+                        ("item", &name(&p.key)),
+                        ("price", &p.price),
+                        ("gold", &p.price.saturating_sub(s.gold)),
+                    ],
+                ));
+                tooltip.push('\n');
+            }
+            tooltip.push_str(crate::lang::tr("Further purchases are not yet fixed."));
+        }
+        (self.item_icon(key), text, tooltip)
+    }
+
     fn purchase(&mut self, ctx: &mut StableClient<'_>, snapshot: Option<&Snapshot>, log: &Logger) {
         // Manual shopping: the next purchase follows the player's shop queue.
         if let (Some(s), Some(old)) = (snapshot, self.purchase_inputs.as_ref()) {
@@ -675,37 +778,7 @@ impl HudUi {
             .and_then(|f| f.next.as_ref())
             .map(|n| n.price as u64);
         let unavailable = forecast.is_none();
-        if trace {
-            if let Some(s) = snapshot {
-                let mut relevant = std::collections::BTreeSet::new();
-                relevant.extend(s.items.iter().cloned());
-                relevant.extend(s.build.iter().flatten().cloned());
-                // Include connected components, capped to this catalogue.
-                for _ in 0..16 {
-                    let before = relevant.len();
-                    for (key, item) in &metadata {
-                        if relevant.contains(key) || item.next.iter().any(|n| relevant.contains(n))
-                        {
-                            relevant.insert(key.clone());
-                        }
-                    }
-                    if relevant.len() == before {
-                        break;
-                    }
-                }
-                let chain = relevant
-                    .iter()
-                    .map(|key| match metadata.get(key) {
-                        Some(i) => format!(
-                            "{key}:price={},tier={},enabled={},next={:?}",
-                            i.price, i.tier, i.enabled, i.next
-                        ),
-                        None => format!("{key}:MISSING"),
-                    })
-                    .collect::<Vec<_>>();
-                log.write(&format!("PURCHASE TRACE player={} build={:?} owned={:?} gold={} forecast={forecast:?} chain={chain:?}",s.player,s.build,s.items,s.gold));
-            }
-        }
+        log_purchase_trace(trace, snapshot, &metadata, &forecast, log);
         let manual = shop.as_ref().zip(snapshot).map(|(v, s)| {
             let vanilla = crate::settings::option("shop_vanilla_order") == 1.;
             let (target, step) = crate::shop::upcoming(&v.cat, &v.live, &v.orders, vanilla)?;
@@ -744,59 +817,7 @@ impl HudUi {
                 };
                 (self.item_icon(&next), text, tooltip)
             }
-            (Some(s), Some(f)) if !f.completed => {
-                let key = f
-                    .next
-                    .as_ref()
-                    .map_or(f.target.as_str(), |n| n.key.as_str());
-                let text = purchase_requirement(&f, s.gold);
-                let mut tooltip = format!("{}\n", name(&f.target));
-                if let Some(next) = &f.next {
-                    tooltip.push_str(&format!(
-                        "{}\n{}\n",
-                        crate::lang::trf(
-                            "Next: {item} · {price} gold",
-                            &[("item", &name(&next.key)), ("price", &next.price)]
-                        ),
-                        crate::lang::trf(
-                            "{gold} more gold",
-                            &[("gold", &next.price.saturating_sub(s.gold))]
-                        )
-                    ));
-                }
-                if !f.affordable.is_empty() {
-                    tooltip.push_str(crate::lang::tr("At base now:"));
-                    tooltip.push('\n');
-                    for p in &f.affordable {
-                        tooltip.push_str(&crate::lang::trf(
-                            "{item} · {price} gold",
-                            &[("item", &name(&p.key)), ("price", &p.price)],
-                        ));
-                        tooltip.push('\n');
-                    }
-                }
-                if f.branching {
-                    tooltip.push_str(crate::lang::tr(
-                        "The game chooses an upgrade branch when buying:",
-                    ));
-                    tooltip.push('\n');
-                    tooltip.push_str(crate::lang::tr("A + after the HUD amount means the minimum shortfall; the chosen branch may cost more."));
-                    tooltip.push('\n');
-                    for p in &f.alternatives {
-                        tooltip.push_str(&crate::lang::trf(
-                            "{item} · {price} gold · {gold} more gold",
-                            &[
-                                ("item", &name(&p.key)),
-                                ("price", &p.price),
-                                ("gold", &p.price.saturating_sub(s.gold)),
-                            ],
-                        ));
-                        tooltip.push('\n');
-                    }
-                    tooltip.push_str(crate::lang::tr("Further purchases are not yet fixed."));
-                }
-                (self.item_icon(key), text, tooltip)
-            }
+            (Some(s), Some(f)) if !f.completed => self.automatic_next(s, &f, &name),
             (Some(_), Some(_)) => (
                 None,
                 "✓".into(),

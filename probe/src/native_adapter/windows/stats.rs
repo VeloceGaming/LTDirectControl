@@ -142,6 +142,67 @@ fn log(line: &str) {
     });
 }
 
+/// An accuracy producer: logs the traced word once per kind, and for the
+/// controlled athlete's shot writes the collision marker in place of the
+/// game's accuracy value (`Kind::AccuracyProducer`).
+unsafe fn mark_accuracy(
+    c: &mut Registers,
+    site: &rules::Site,
+    thread: u64,
+    output: Output,
+    caster: Caster,
+    trace: usize,
+) {
+    let Some(actor) = caster_id(c, caster) else {
+        return;
+    };
+    // The traced word lives in the caster's object; a caster
+    // read from a frame slot (0.7.1) has no object to trace.
+    let base = match caster {
+        Caster::Field { reg, .. } if reg != Register::Rbp => c.get(reg),
+        _ => 0,
+    };
+    let word = read(base, trace);
+    let controlled = rules::controlled(thread, actor);
+    if let Some(word) = word {
+        let key = ((c.site as u64) << 56) ^ (u64::from(controlled) << 55) ^ word;
+        if first_trace(key) {
+            log(&format!(
+                "STATRULE trace producer={:#x} {} caster={}",
+                site.rva,
+                trace_value(trace, word),
+                if controlled { "you" } else { "other" }
+            ));
+        }
+    }
+    if !controlled {
+        SHOT.set(None);
+        return;
+    }
+    SHOT.set(word.map(|w| (c.site, w)));
+    if let Some(word) = word {
+        event(rules::ShotEvent {
+            producer: site.rva,
+            entity: trace == STAT_TRACE_ACTION_STATE,
+            word,
+            hit_test: None,
+        });
+    }
+    match output {
+        Output::Frame(offset) => std::ptr::write_unaligned(
+            (c.get(Register::Rbp) as usize + offset) as *mut u64,
+            rules::COLLISION_MARKER,
+        ),
+        Output::Register(r) => c.set(r, rules::COLLISION_MARKER),
+    }
+    if rules::applied(Rule::Accuracy) {
+        log(&format!(
+            "STATRULE accuracy: first shot of athlete {actor} marked as {} units",
+            rules::COLLISION_MARKER / 1000
+        ));
+    }
+}
+
 unsafe extern "system" fn adjust(registers: *mut Registers) {
     let _ = catch_unwind(AssertUnwindSafe(|| {
         let c = &mut *registers;
@@ -158,54 +219,7 @@ unsafe extern "system" fn adjust(registers: *mut Registers) {
                 caster,
                 trace,
             } => {
-                let Some(actor) = caster_id(c, caster) else {
-                    return;
-                };
-                // The traced word lives in the caster's object; a caster
-                // read from a frame slot (0.7.1) has no object to trace.
-                let base = match caster {
-                    Caster::Field { reg, .. } if reg != Register::Rbp => c.get(reg),
-                    _ => 0,
-                };
-                let word = read(base, trace);
-                let controlled = rules::controlled(thread, actor);
-                if let Some(word) = word {
-                    let key = ((c.site as u64) << 56) ^ (u64::from(controlled) << 55) ^ word;
-                    if first_trace(key) {
-                        log(&format!(
-                            "STATRULE trace producer={:#x} {} caster={}",
-                            site.rva,
-                            trace_value(trace, word),
-                            if controlled { "you" } else { "other" }
-                        ));
-                    }
-                }
-                if !controlled {
-                    SHOT.set(None);
-                    return;
-                }
-                SHOT.set(word.map(|w| (c.site, w)));
-                if let Some(word) = word {
-                    event(rules::ShotEvent {
-                        producer: site.rva,
-                        entity: trace == STAT_TRACE_ACTION_STATE,
-                        word,
-                        hit_test: None,
-                    });
-                }
-                match output {
-                    Output::Frame(offset) => std::ptr::write_unaligned(
-                        (c.get(Register::Rbp) as usize + offset) as *mut u64,
-                        rules::COLLISION_MARKER,
-                    ),
-                    Output::Register(r) => c.set(r, rules::COLLISION_MARKER),
-                }
-                if rules::applied(Rule::Accuracy) {
-                    log(&format!(
-                        "STATRULE accuracy: first shot of athlete {actor} marked as {} units",
-                        rules::COLLISION_MARKER / 1000
-                    ));
-                }
+                mark_accuracy(c, site, thread, output, caster, trace);
             }
             Kind::DodgingProducer { output, entity } => {
                 let Some(actor) = read(c.get(entity), STAT_ENTITY_ID) else {

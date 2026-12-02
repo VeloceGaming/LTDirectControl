@@ -228,6 +228,29 @@ impl ResultAudit {
             self.athletes
         ));
     }
+    /// A new match (or run): forget the last one and note the replays that
+    /// already exist, so only new ones are candidates.
+    fn start_audit(&mut self, ctx: &StableClient<'_>, audit_key: MatchKey, generation: u64) {
+        self.generation = generation;
+        let key = audit_key;
+        self.key = Some(key);
+        self.baseline = ctx
+            .record_ids(RecordKindV1::MatchReplay)
+            .into_iter()
+            .collect();
+        self.was_battlefield = false;
+        self.deadline = None;
+        self.next_read = None;
+        self.last_report = None;
+        self.last_player = None;
+        self.result_screen = None;
+        self.athletes.clear();
+        self.started = Some(Instant::now());
+        self.captured_start = false;
+        self.captured_during = false;
+        self.captured_after = false;
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn update(
         &mut self,
@@ -245,24 +268,7 @@ impl ResultAudit {
             return;
         };
         if key.is_some() && (self.key != key || self.generation != generation) {
-            self.generation = generation;
-            let key = audit_key;
-            self.key = Some(key);
-            self.baseline = ctx
-                .record_ids(RecordKindV1::MatchReplay)
-                .into_iter()
-                .collect();
-            self.was_battlefield = false;
-            self.deadline = None;
-            self.next_read = None;
-            self.last_report = None;
-            self.last_player = None;
-            self.result_screen = None;
-            self.athletes.clear();
-            self.started = Some(Instant::now());
-            self.captured_start = false;
-            self.captured_during = false;
-            self.captured_after = false;
+            self.start_audit(ctx, audit_key, generation);
         }
         let key = audit_key;
         self.observe_player(key, battlefield, last_player);

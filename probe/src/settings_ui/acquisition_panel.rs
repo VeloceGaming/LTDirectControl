@@ -407,64 +407,16 @@ impl Panel {
         }
         self.slots[i] = name.into();
     }
-    pub fn render(
-        &mut self,
+    /// Automatic, Custom, the two resets and the scroll arrows.
+    fn paint_buttons(
+        &self,
         ui: &mut SettingsUi,
         ctx: &mut StableClient<'_>,
-        y: i32,
+        rows: &[acquisition::Champion],
+        custom: Option<f64>,
+        present: bool,
         cursor: Option<(f32, f32)>,
-        keys: Keys,
     ) {
-        self.visible = true;
-        self.ensure_name();
-        ui.props(ctx, "acquisition", format!("visible: true; y: {y}px;"));
-        let rows = self.rows();
-        let present = !self.name.is_empty();
-        let c = acquisition::champion(&self.name);
-        let custom = acquisition::custom(&ui.draft, &self.name);
-        let effective = acquisition::radius(
-            &ui.draft,
-            &self.name,
-            c.current.or(c.base).unwrap_or(0),
-            c.maximum,
-        );
-        let chosen = custom.unwrap_or(effective as f64 / 1000.);
-        ui.text(
-            ctx,
-            "acquisition.champion",
-            if present {
-                if c.label.is_empty() {
-                    &c.name
-                } else {
-                    &c.label
-                }
-            } else {
-                tr("No matching champions")
-            },
-        );
-        ui.text(ctx, "acquisition.id", &c.name);
-        ui.text(
-            ctx,
-            "acquisition.count",
-            &trf(
-                "Champions: {count} · rows {first}–{last} / {total}",
-                &[
-                    ("count", &rows.len()),
-                    ("first", &if rows.is_empty() { 0 } else { self.offset + 1 }),
-                    ("last", &(self.offset + ROWS).min(rows.len().div_ceil(COLS))),
-                    ("total", &rows.len().div_ceil(COLS)),
-                ],
-            ),
-        );
-        self.slots.resize(CELLS, String::new());
-        self.faces.resize(CELLS, String::new());
-        for i in 0..CELLS {
-            let name = rows
-                .get(self.offset * COLS + i)
-                .map(|c| c.name.as_str())
-                .unwrap_or("");
-            self.render_portrait(ui, ctx, i, name, cursor);
-        }
         for (name, selected, on) in [
             ("automatic", custom.is_none(), present),
             ("custom", custom.is_some(), present),
@@ -499,67 +451,11 @@ impl Panel {
                 if selected { 0x393939ff } else { 0xeeececff },
             );
         }
-        let ceiling = ((chosen.max(effective as f64 / 1000.).max(150.) / 50.).ceil() * 50.)
-            .min(acquisition::MAX_RADIUS);
-        let ratio = (chosen / ceiling).clamp(0., 1.);
-        let editable = present
-            && custom.is_some()
-            && ui.drop.is_none()
-            && ui.pending.is_none()
-            && ui.capture.is_none();
-        if let Some(r) = ui.panel_slider(
-            ctx,
-            "acquisition.slider",
-            "acquisition_radius",
-            414.,
-            ratio,
-            editable,
-            cursor,
-            keys,
-        ) {
-            acquisition::set_custom(&mut ui.draft, &self.name, Some((r * ceiling).round()));
-            self.reset_fields();
-        }
-        ui.props(
-            ctx,
-            "acquisition.number",
-            format!(
-                "visible: {}; ignore_event: {};",
-                custom.is_some(),
-                !editable
-            ),
-        );
-        ui.visible(ctx, "acquisition.automatic_value", custom.is_none());
-        ui.text(
-            ctx,
-            "acquisition.automatic_value",
-            &format!("{chosen:.1} · Automatic"),
-        );
-        if self.reset_defaults {
-            self.shared_text = [
-                format!("{:.1}", acquisition::baseline(&ui.draft, "")),
-                format!("{:.1}", acquisition::buffer(&ui.draft)),
-            ];
-            for (i, name) in ["minimum", "buffer"].into_iter().enumerate() {
-                ctx.ui_set_text_edit_text(
-                    &format!("{PATH}.window.acquisition.{name}"),
-                    &self.shared_text[i],
-                );
-            }
-            self.reset_defaults = false;
-        }
-        if self.reset {
-            self.last_number = format!(
-                "{:.1}",
-                acquisition::custom(&ui.draft, &self.name).unwrap_or(chosen)
-            );
-            ctx.ui_set_text_edit_text(
-                &format!("{PATH}.window.acquisition.number"),
-                &self.last_number,
-            );
-            ctx.ui_set_text_edit_text(&format!("{PATH}.window.acquisition.search"), &self.query);
-            self.reset = false;
-        }
+    }
+
+    /// The four text fields (minimum, buffer, search, custom radius): each
+    /// shows its text or placeholder, and a plate while it is being edited.
+    fn render_fields(&self, ui: &mut SettingsUi, ctx: &mut StableClient<'_>, custom: Option<f64>) {
         for (name, value, placeholder, width, shown) in [
             (
                 "minimum",
@@ -621,6 +517,18 @@ impl Panel {
                 edit_plate(shown && editing),
             );
         }
+    }
+
+    /// The champion's attack reach, maximum, effective radius and the note
+    /// under them.
+    fn render_readouts(
+        &self,
+        ui: &mut SettingsUi,
+        ctx: &mut StableClient<'_>,
+        c: &acquisition::Champion,
+        effective: u64,
+        custom: Option<f64>,
+    ) {
         let reach = c
             .current
             .or(c.base)
@@ -687,6 +595,130 @@ impl Panel {
         };
         // The label wraps itself (CJK: see cooldown_panel.rs).
         ui.text(ctx, "acquisition.note", &note);
+    }
+
+    pub fn render(
+        &mut self,
+        ui: &mut SettingsUi,
+        ctx: &mut StableClient<'_>,
+        y: i32,
+        cursor: Option<(f32, f32)>,
+        keys: Keys,
+    ) {
+        self.visible = true;
+        self.ensure_name();
+        ui.props(ctx, "acquisition", format!("visible: true; y: {y}px;"));
+        let rows = self.rows();
+        let present = !self.name.is_empty();
+        let c = acquisition::champion(&self.name);
+        let custom = acquisition::custom(&ui.draft, &self.name);
+        let effective = acquisition::radius(
+            &ui.draft,
+            &self.name,
+            c.current.or(c.base).unwrap_or(0),
+            c.maximum,
+        );
+        let chosen = custom.unwrap_or(effective as f64 / 1000.);
+        ui.text(
+            ctx,
+            "acquisition.champion",
+            if present {
+                if c.label.is_empty() {
+                    &c.name
+                } else {
+                    &c.label
+                }
+            } else {
+                tr("No matching champions")
+            },
+        );
+        ui.text(ctx, "acquisition.id", &c.name);
+        ui.text(
+            ctx,
+            "acquisition.count",
+            &trf(
+                "Champions: {count} · rows {first}–{last} / {total}",
+                &[
+                    ("count", &rows.len()),
+                    ("first", &if rows.is_empty() { 0 } else { self.offset + 1 }),
+                    ("last", &(self.offset + ROWS).min(rows.len().div_ceil(COLS))),
+                    ("total", &rows.len().div_ceil(COLS)),
+                ],
+            ),
+        );
+        self.slots.resize(CELLS, String::new());
+        self.faces.resize(CELLS, String::new());
+        for i in 0..CELLS {
+            let name = rows
+                .get(self.offset * COLS + i)
+                .map(|c| c.name.as_str())
+                .unwrap_or("");
+            self.render_portrait(ui, ctx, i, name, cursor);
+        }
+        self.paint_buttons(ui, ctx, &rows, custom, present, cursor);
+        let ceiling = ((chosen.max(effective as f64 / 1000.).max(150.) / 50.).ceil() * 50.)
+            .min(acquisition::MAX_RADIUS);
+        let ratio = (chosen / ceiling).clamp(0., 1.);
+        let editable = present
+            && custom.is_some()
+            && ui.drop.is_none()
+            && ui.pending.is_none()
+            && ui.capture.is_none();
+        if let Some(r) = ui.panel_slider(
+            ctx,
+            "acquisition.slider",
+            "acquisition_radius",
+            414.,
+            ratio,
+            editable,
+            cursor,
+            keys,
+        ) {
+            acquisition::set_custom(&mut ui.draft, &self.name, Some((r * ceiling).round()));
+            self.reset_fields();
+        }
+        ui.props(
+            ctx,
+            "acquisition.number",
+            format!(
+                "visible: {}; ignore_event: {};",
+                custom.is_some(),
+                !editable
+            ),
+        );
+        ui.visible(ctx, "acquisition.automatic_value", custom.is_none());
+        ui.text(
+            ctx,
+            "acquisition.automatic_value",
+            &format!("{chosen:.1} · Automatic"),
+        );
+        if self.reset_defaults {
+            self.shared_text = [
+                format!("{:.1}", acquisition::baseline(&ui.draft, "")),
+                format!("{:.1}", acquisition::buffer(&ui.draft)),
+            ];
+            for (i, name) in ["minimum", "buffer"].into_iter().enumerate() {
+                ctx.ui_set_text_edit_text(
+                    &format!("{PATH}.window.acquisition.{name}"),
+                    &self.shared_text[i],
+                );
+            }
+            self.reset_defaults = false;
+        }
+        if self.reset {
+            self.last_number = format!(
+                "{:.1}",
+                acquisition::custom(&ui.draft, &self.name).unwrap_or(chosen)
+            );
+            ctx.ui_set_text_edit_text(
+                &format!("{PATH}.window.acquisition.number"),
+                &self.last_number,
+            );
+            ctx.ui_set_text_edit_text(&format!("{PATH}.window.acquisition.search"), &self.query);
+            self.reset = false;
+        }
+        self.render_fields(ui, ctx, custom);
+        self.render_readouts(ui, ctx, &c, effective, custom);
     }
 }
 #[cfg(test)]
