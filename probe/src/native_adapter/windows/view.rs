@@ -48,7 +48,7 @@ pub(crate) unsafe fn ingame_ui_from_node(node: usize, config: usize) -> Option<u
 pub(crate) unsafe fn ingame_matches_config(ingame: usize, config: usize) -> bool {
     ingame != 0
         && config >= 0x18
-        && std::ptr::read_unaligned((ingame + 0x9150) as *const usize) == config - 0x18
+        && std::ptr::read_unaligned((ingame + INGAME_CONFIG_LINK) as *const usize) == config - 0x18
 }
 pub(crate) struct CameraLease {
     view: usize,
@@ -76,7 +76,7 @@ impl CameraLease {
             original,
             original_vision: std::ptr::read((config + CONFIG_VISION) as *const u8),
             original_full_width: std::ptr::read((config + CONFIG_FULL_WIDTH) as *const u8),
-            original_ui_full_width: std::ptr::read((ingame + 0x9234) as *const u8),
+            original_ui_full_width: std::ptr::read((ingame + INGAME_FULL_WIDTH) as *const u8),
             effective_vision: u8::MAX,
             ai_camera: false,
         }
@@ -93,7 +93,7 @@ impl CameraLease {
         }
         // Native toggle 7b4de5..7b4df1 changes both flags. UI layout reads
         // +9234 separately to position announcements, kills and controls.
-        std::ptr::write((ingame + 0x9234) as *mut u8, 1);
+        std::ptr::write((ingame + INGAME_FULL_WIDTH) as *mut u8, 1);
         std::ptr::write((config + CONFIG_FULL_WIDTH) as *mut u8, 1);
         true
     }
@@ -114,7 +114,10 @@ impl CameraLease {
                 (config + CONFIG_FULL_WIDTH) as *mut u8,
                 self.original_full_width,
             );
-            std::ptr::write((ingame + 0x9234) as *mut u8, self.original_ui_full_width);
+            std::ptr::write(
+                (ingame + INGAME_FULL_WIDTH) as *mut u8,
+                self.original_ui_full_width,
+            );
         }
         true
     }
@@ -134,7 +137,7 @@ pub(crate) unsafe fn camera_frame(
     config: usize,
 ) -> Option<crate::camera::CameraFrame> {
     use crate::camera::{CameraFrame, Rect};
-    if std::ptr::read((view + 0x130) as *const u8) != 0 {
+    if std::ptr::read((view + VIEW_HIDDEN) as *const u8) != 0 {
         return None;
     }
     let f = |offset| std::ptr::read_unaligned((view + offset) as *const f32);
@@ -154,15 +157,15 @@ pub(crate) unsafe fn camera_frame(
             h: f(0x104),
         }
     };
-    let custom =
-        (std::ptr::read_unaligned((view + 0x124) as *const u32) == 1).then(|| (f(0x128), f(0x12c)));
+    let custom = (std::ptr::read_unaligned((view + VIEW_MINIMAP_PLACEMENT) as *const u32) == 1)
+        .then(|| (f(VIEW_MINIMAP_PLACEMENT + 4), f(VIEW_MINIMAP_PLACEMENT + 8)));
     let minimap = crate::minimap::content_rect(wide, left, custom);
     let frame = CameraFrame {
         viewport,
         minimap,
-        center: (f(0x114), f(0x118)),
-        extent: (f(0x11c), f(0x120)),
-        zoom: f(0x110),
+        center: (f(VIEW_CENTER), f(VIEW_CENTER + 4)),
+        extent: (f(VIEW_EXTENT), f(VIEW_EXTENT + 4)),
+        zoom: f(VIEW_ZOOM),
     };
     frame.valid().then_some(frame)
 }
@@ -328,8 +331,8 @@ static FREE_TARGET: std::sync::Mutex<Option<(f32, f32)>> = std::sync::Mutex::new
 pub(crate) unsafe fn recentre_at_border(view: usize, config: usize) {
     let free = FREE_TARGET.lock().ok().and_then(|mut t| t.take());
     if let Some((x, y)) = free {
-        std::ptr::write_unaligned((view + 0x114) as *mut f32, x);
-        std::ptr::write_unaligned((view + 0x118) as *mut f32, y);
+        std::ptr::write_unaligned((view + VIEW_CENTER) as *mut f32, x);
+        std::ptr::write_unaligned((view + VIEW_CENTER + 4) as *mut f32, y);
         if std::ptr::read_unaligned((config + CONFIG_CAMERA) as *const u32) == 1 {
             std::ptr::write_unaligned((config + CONFIG_CAMERA + 4) as *mut f32, x);
             std::ptr::write_unaligned((config + CONFIG_CAMERA + 8) as *mut f32, y);
@@ -352,10 +355,10 @@ pub(crate) unsafe fn recentre_at_border(view: usize, config: usize) {
     let edge = crate::map_edge::units();
     let near = |v: f32, half: f32| v.is_finite() && (v < half + 1. || v > edge - half - 1.);
     if near(drawn.0, half.0) {
-        std::ptr::write_unaligned((view + 0x114) as *mut f32, drawn.0);
+        std::ptr::write_unaligned((view + VIEW_CENTER) as *mut f32, drawn.0);
     }
     if near(drawn.1, half.1) {
-        std::ptr::write_unaligned((view + 0x118) as *mut f32, drawn.1);
+        std::ptr::write_unaligned((view + VIEW_CENTER + 4) as *mut f32, drawn.1);
     }
 }
 pub(crate) unsafe fn prepare_camera(
@@ -383,7 +386,7 @@ pub(crate) unsafe fn prepare_camera(
             // The zoom the player last chose, at every match's start.
             let zoom = crate::settings::option("camera_zoom") as f32;
             if (0.5..=3.).contains(&zoom) {
-                std::ptr::write_unaligned((view + 0x110) as *mut f32, zoom);
+                std::ptr::write_unaligned((view + VIEW_ZOOM) as *mut f32, zoom);
                 shared
                     .logger
                     .write(&format!("CAMERA ZOOM remembered={zoom}"));
@@ -407,7 +410,10 @@ pub(crate) unsafe fn prepare_camera(
                     (config + CONFIG_FULL_WIDTH) as *mut u8,
                     saved.original_full_width,
                 );
-                std::ptr::write((ingame + 0x9234) as *mut u8, saved.original_ui_full_width);
+                std::ptr::write(
+                    (ingame + INGAME_FULL_WIDTH) as *mut u8,
+                    saved.original_ui_full_width,
+                );
                 saved.ai_camera = true;
                 saved.effective_vision = u8::MAX;
             }
@@ -425,9 +431,9 @@ pub(crate) unsafe fn prepare_camera(
     }
     let notches = crate::wheel::take();
     if notches != 0 {
-        let current = std::ptr::read_unaligned((view + 0x110) as *const f32);
+        let current = std::ptr::read_unaligned((view + VIEW_ZOOM) as *const f32);
         if let Some(zoom) = crate::wheel::zoom(current, notches) {
-            std::ptr::write_unaligned((view + 0x110) as *mut f32, zoom);
+            std::ptr::write_unaligned((view + VIEW_ZOOM) as *mut f32, zoom);
             crate::settings::set_option("camera_zoom", f64::from(zoom));
             shared.logger.write(&format!(
                 "CAMERA WHEEL notches={notches} zoom={current}->{zoom}"
@@ -728,7 +734,7 @@ pub(crate) unsafe fn view_hook_body(
         capture(shared);
         return;
     }
-    let played = std::ptr::read_unaligned((view + 0x290) as *const usize);
+    let played = std::ptr::read_unaligned((view + VIEW_PLAYED) as *const usize);
     let queued = std::ptr::read_unaligned((view + 0x70) as *const usize);
     let mode = catch_unwind(AssertUnwindSafe(|| {
         shared
@@ -886,7 +892,7 @@ pub(crate) unsafe fn view_hook_body(
     }
     capture(shared);
     let remaining = std::ptr::read_unaligned((view + 0x70) as *const usize);
-    let played_after = std::ptr::read_unaligned((view + 0x290) as *const usize);
+    let played_after = std::ptr::read_unaligned((view + VIEW_PLAYED) as *const usize);
     if mode != ViewMode::Running {
         std::ptr::write_unaligned((view + VIEW_FRAME_CLOCK) as *mut f32, 0.0);
     }

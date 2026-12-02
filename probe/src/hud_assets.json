@@ -575,6 +575,70 @@
         "harpooner_1",
         "harpooner_2"
       ]
+    },
+    "clockmaker": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "clockmaker_0",
+        "clockmaker_1",
+        "clockmaker_2"
+      ]
+    },
+    "goblin": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "goblin_0",
+        "goblin_1",
+        "goblin_2"
+      ]
+    },
+    "gorgon": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "gorgon_0",
+        "gorgon_1",
+        "gorgon_2"
+      ]
+    },
+    "mimic": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "mimic_0",
+        "mimic_1",
+        "mimic_2"
+      ]
+    },
+    "octopus_general": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "octopus_general_0",
+        "octopus_general_1",
+        "octopus_general_2"
+      ]
+    },
+    "scarecrow": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "scarecrow_0",
+        "scarecrow_1",
+        "scarecrow_2"
+      ]
+    },
+    "skeleton": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "skeleton_0",
+        "skeleton_1",
+        "skeleton_2"
+      ]
+    },
+    "witch": {
+      "source": "asset/base/aseprite_resources/UI_aseprite/skill_icon",
+      "tags": [
+        "witch_0",
+        "witch_1",
+        "witch_2"
+      ]
     }
   },
   "items": {

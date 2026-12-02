@@ -872,7 +872,7 @@ impl ShopUi {
         if !view.manual {
             crate::ui_sound::denied();
             self.say(tr(
-                "Manual shopping is off: turn it on in Settings › Combat & casting",
+                "Manual shopping is off: turn it on in Settings › Advanced › General",
             ));
             return;
         }
@@ -1166,7 +1166,7 @@ impl ShopUi {
                 Event::QueueBuild => {
                     if !view.manual {
                         self.say(tr(
-                            "Manual shopping is off: turn it on in Settings › Combat & casting",
+                            "Manual shopping is off: turn it on in Settings › Advanced › General",
                         ));
                     } else {
                         let added = shop::SHOP.enqueue_back(&view.live.build, |item| {

@@ -428,6 +428,10 @@ unsafe fn item_texts(
     requests: &[native_tooltips::ItemRequest],
 ) -> Vec<Result<String, &'static str>> {
     let prepared = (|| {
+        // A game version whose item tables are not reviewed yet.
+        if TOOLTIP_ITEM_TABLES.is_empty() {
+            return Err("item text not reviewed on this game version");
+        }
         let base = family_base(family::TOOLTIPS).ok_or("native adapter unavailable")?;
         if !profile_matches(base) {
             return Err("native tooltip profile mismatch");

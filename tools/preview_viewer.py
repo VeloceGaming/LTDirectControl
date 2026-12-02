@@ -78,11 +78,14 @@ FLAGS = ['allies', 'blink', 'add']
 # draws (probe/src/preview_table.rs `footprint`) with its sizes as sources.
 PIECE_SIZES = {
     'circle': ['radius'], 'strip': ['radius', 'length'], 'shot': ['radius', 'length'],
-    'rectangle': ['width', 'height'], 'cone': ['radius', 'cosine'],
+    'rectangle': ['width', 'height'], 'cone': ['radius', 'degrees', 'cosine'],
     'spread': ['count', 'radius', 'length', 'degrees'], 'fan': ['count', 'radius', 'length'],
     'dash': [], 'blink': [], 'backstep': ['length'], 'reach': ['extra'],
 }
-PIECE_OPTIONAL = {'strip': ['length'], 'spread': ['length']}
+# A cone's opening is its full angle in degrees (1.7.14-dev8) or, in pieces
+# saved before, the cosine of half of it: one of the two.
+PIECE_OPTIONAL = {'strip': ['length'], 'spread': ['length'], 'cone': ['degrees', 'cosine']}
+PIECE_ONE_OF = {'cone': ['degrees', 'cosine']}
 PIECE_FLAGS = ['allies', 'projectile', 'pierce', 'rounded']
 PLACES = ('forward', 'end', 'landing')
 MAX_PIECES = 8
@@ -526,6 +529,11 @@ def clean_custom(entry):
             if not valid_source(piece[field], low, high):
                 return None, f'piece {index}: {field} is not a size'
             clean[field] = piece[field]
+        one_of = PIECE_ONE_OF.get(kind)
+        if one_of and not any(field in clean for field in one_of):
+            return None, f'piece {index}: {one_of[0]} missing'
+        if one_of and all(field in clean for field in one_of):
+            return None, f'piece {index}: {" or ".join(one_of)}, not both'
         at = piece.get('at')
         if at in ('caster', 'aim'):
             clean['at'] = at

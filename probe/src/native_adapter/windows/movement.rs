@@ -68,7 +68,7 @@ pub(crate) unsafe fn owned_steering(
     // The fingerprinted caller establishes x/y as adjacent EntityData
     // position fields. Recover only this call's current borrow.
     let key = owned_key(shared, actor)?;
-    let entity = x.checked_sub(0x658)?;
+    let entity = x.checked_sub(UNIT_POSITION)?;
     if y != x.checked_add(8)? || owned_entity(shared, entity) != Some((key, actor)) {
         let failures = STEER_POINTER_REJECTIONS.fetch_add(1, Ordering::Relaxed);
         if failures < 8 {
@@ -150,16 +150,16 @@ pub(crate) unsafe extern "system" fn push_inline_cancel(events: usize, actor: us
     std::ptr::write_unaligned((entry + 8) as *mut usize, payload as usize);
 }
 pub(crate) unsafe fn can_stop_action(entity: usize, action: usize) -> bool {
-    if std::ptr::read_unaligned((entity + 0x68) as *const u32) != 15
-        || std::ptr::read_unaligned((entity + 0x70) as *const usize) != action
+    if std::ptr::read_unaligned((entity + UNIT_KIND) as *const u32) != 15
+        || std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize) != action
     {
         return false;
     }
-    let count = std::ptr::read_unaligned((entity + 0x2c8) as *const usize);
+    let count = std::ptr::read_unaligned((entity + UNIT_EFFECTS + 8) as *const usize);
     if count > 512 {
         return false;
     }
-    let effects = std::ptr::read_unaligned((entity + 0x2c0) as *const usize);
+    let effects = std::ptr::read_unaligned((entity + UNIT_EFFECTS) as *const usize);
     if count != 0 && effects == 0 {
         return false;
     }
@@ -172,8 +172,8 @@ pub(crate) unsafe fn can_stop_action(entity: usize, action: usize) -> bool {
 pub(crate) unsafe fn repeated_move(entity: usize, x: u64, y: u64, hold: bool) -> bool {
     !hold
         && can_stop_movement(entity)
-        && std::ptr::read_unaligned((entity + 0x78) as *const u64) == x
-        && std::ptr::read_unaligned((entity + 0x80) as *const u64) == y
+        && std::ptr::read_unaligned((entity + UNIT_ACTION + 8) as *const u64) == x
+        && std::ptr::read_unaligned((entity + UNIT_ACTION + 0x10) as *const u64) == y
 }
 pub(crate) unsafe fn stop_movement(
     entity: usize,
@@ -181,14 +181,14 @@ pub(crate) unsafe fn stop_movement(
     events: usize,
     notify: StopEventFn,
 ) -> bool {
-    if std::ptr::read_unaligned((entity + 0x70) as *const usize) == 0 {
+    if std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize) == 0 {
         return true;
     }
     if !can_stop_movement(entity) {
         return false;
     }
     notify(events, actor);
-    std::ptr::write_unaligned((entity + 0x70) as *mut usize, 0);
+    std::ptr::write_unaligned((entity + UNIT_ACTION) as *mut usize, 0);
     true
 }
 pub(crate) unsafe fn stop_recall(
@@ -197,13 +197,13 @@ pub(crate) unsafe fn stop_recall(
     events: usize,
     notify: StopEventFn,
 ) -> bool {
-    if std::ptr::read_unaligned((entity + 0x68) as *const u32) != 15
-        || std::ptr::read_unaligned((entity + 0x70) as *const usize) != 1
+    if std::ptr::read_unaligned((entity + UNIT_KIND) as *const u32) != 15
+        || std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize) != 1
     {
         return false;
     }
     notify(events, actor);
-    std::ptr::write_unaligned((entity + 0x70) as *mut usize, 0);
+    std::ptr::write_unaligned((entity + UNIT_ACTION) as *mut usize, 0);
     true
 }
 pub(crate) unsafe fn cancel_recall(shared: &Shared, entity: usize, actor: usize, events: usize) {
@@ -241,7 +241,7 @@ pub(crate) unsafe extern "system" fn move_hook(entity: usize, x: u64, y: u64, ev
         if ticket.cancel_recall {
             cancel_recall(shared, entity, ticket.actor, events);
         }
-        let action = std::ptr::read_unaligned((entity + 0x70) as *const usize);
+        let action = std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize);
         // While the attack order waits for its cooldown the game used to get
         // an attack input, which it ignores. Keep the locked attack (wind-up
         // and backswing) just as untouched: this input does not reach it.
@@ -249,12 +249,12 @@ pub(crate) unsafe extern "system" fn move_hook(entity: usize, x: u64, y: u64, ev
             return true;
         }
         let goal = (
-            std::ptr::read_unaligned((entity + 0x78) as *const u64),
-            std::ptr::read_unaligned((entity + 0x80) as *const u64),
+            std::ptr::read_unaligned((entity + UNIT_ACTION + 8) as *const u64),
+            std::ptr::read_unaligned((entity + UNIT_ACTION + 0x10) as *const u64),
         );
         let position = (
-            std::ptr::read_unaligned((entity + 0x658) as *const u64),
-            std::ptr::read_unaligned((entity + 0x660) as *const u64),
+            std::ptr::read_unaligned((entity + UNIT_POSITION) as *const u64),
+            std::ptr::read_unaligned((entity + UNIT_POSITION + 8) as *const u64),
         );
         let repeated = repeated_move(entity, x, y, ticket.hold);
         shared.movement.trace_native_move(
@@ -270,7 +270,7 @@ pub(crate) unsafe extern "system" fn move_hook(entity: usize, x: u64, y: u64, ev
             return repeated;
         }
         let actor = ticket.actor;
-        let action = std::ptr::read_unaligned((entity + 0x70) as *const usize);
+        let action = std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize);
         let notify: StopEventFn = std::mem::transmute(NOTIFY_STOP.load(Ordering::Acquire));
         let stopped = stop_movement(entity, actor, events, notify);
         if stopped && action == 2 {

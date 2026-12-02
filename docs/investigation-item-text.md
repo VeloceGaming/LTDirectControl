@@ -73,6 +73,22 @@ tables is a Beta 2 text method with the same code, strings and calls, and
 the item text sheet is Beta 2's byte for byte, so the Beta 2 check above
 carries over without being run again.
 
+0.8.0 Beta 1 (1.7.14-dev6, read from the code): 19 item tables with 16
+distinct text methods. 12 are 0.7.4 text methods with the same code. The
+other four:
+
+- 0x215b9a0 uses only the SDK's lookup;
+- 0x2049a40 (a new item's) builds `<key>.option` and returns empty text
+  when the game's lookup fails;
+- 0x15d8f90 tries `<key>.option_flat`, then `<key>.option`, and stops the
+  game only when `.option` is missing too, which the SDK check above rules
+  out;
+- 0x1641c00 returns empty text.
+
+The game's lookups are 0.7.4's (0x1e83f0, 0x1e8d90). Six further tables
+hold the item marker but are effect parts of the new items, not items;
+they are not asked.
+
 ## What the mod does (1.5.0-dev29)
 
 - An item whose effect sentence has a value slot is queued

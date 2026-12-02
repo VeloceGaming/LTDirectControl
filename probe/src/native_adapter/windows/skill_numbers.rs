@@ -103,7 +103,7 @@ unsafe fn read_named(
     slot: usize,
     names: &[String],
 ) -> Result<HashMap<String, i64>, Option<&'static str>> {
-    let level = std::ptr::read_unaligned((entity + 0x5c0) as *const usize);
+    let level = std::ptr::read_unaligned((entity + UNIT_LEVEL) as *const usize);
     let object = std::ptr::read_unaligned((entity + SLOTS[slot]) as *const usize);
     let table = std::ptr::read_unaligned((entity + SLOTS[slot] + 8) as *const usize);
     if level < UNLOCK[slot] || object == 0 {

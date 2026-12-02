@@ -123,7 +123,10 @@ function runtime(source, input = data, standalone = false) {
   equal(app.run("customProblems('tester W',assigned['tester W'])"), ['at most 8 pieces'], 'At most eight pieces');
   app.run("assigned['tester W']={type:'custom',pieces:[{kind:'shot',radius:{name:'width'},length:{cast_range:true},at:'caster'}]};stampPieces(assigned['tester W'],'tester','W',TABLE.champions.tester.W.cast)");
   equal(app.run("assigned['tester W'].pieces[0]"), {kind: 'shot', radius: {name: 'width', recorded: 60}, length: {cast_range: true, recorded: 90}, at: 'caster'}, 'Recorded values follow the numbers for the mod to fall back on');
-  equal(app.run("newPiece('cone').cosine"), {fixed: 0.866}, 'A new cone opens 60 degrees');
+  equal(app.run("newPiece('cone').degrees"), {fixed: 60}, 'A new cone opens 60 degrees');
+  equal(app.run("resolvePieces({pieces:[{kind:'cone',radius:{fixed:75},degrees:{name:'fan_angle',unit:'degrees',recorded:100},at:'caster'}]},'tester','W')[0].cosine.toFixed(4)"), Math.cos(50 * Math.PI / 180).toFixed(4), 'A cone opens by a game angle, half on each side');
+  equal(app.run("upgradeCones({'x R':{type:'custom',pieces:[{kind:'cone',radius:{fixed:45},cosine:{fixed:0.5},at:'caster'}]}})['x R'].pieces[0]"), {kind: 'cone', radius: {fixed: 45}, at: 'caster', degrees: {fixed: 120}}, 'An older cone keeps its opening, now in degrees');
+  equal(app.run("piecesOf({shapes:[{kind:'cone',radius:30,cosine:0.5,at:'caster'}]},'tester','W')[0].degrees"), {fixed: 120}, 'A cone the game reads is copied with its opening in degrees');
   equal(app.run("newPiece('circle',{at:{end:{fixed:40}},allies:true})"), {kind: 'circle', at: {end: {fixed: 40}}, radius: {fixed: 20}, allies: true}, 'A changed block keeps where it starts and its side');
   equal(app.run("newPiece('shot',{kind:'strip',radius:{name:'w',recorded:11},length:{fixed:0},at:'caster',projectile:true})"), {kind: 'shot', at: 'caster', radius: {name: 'w', recorded: 11}, length: {fixed: 0}, pierce: true, projectile: true}, 'Line to Shot keeps its width and length with their sources, and its flat ends');
   equal(app.run("[newPiece('strip').rounded,newPiece('shot').rounded,newPiece('shot',{kind:'circle',radius:{fixed:5},at:'aim'}).rounded,newPiece('spread').rounded]"), [true, true, true, true], 'A new line, shot or fan has rounded ends by default');

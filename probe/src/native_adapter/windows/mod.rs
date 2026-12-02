@@ -398,6 +398,16 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                 (family::OUTLINE, *rva, read_call(base + rva) == *expected)
             }));
         }
+        // The cast rules' call and entry, on a version that has them.
+        if let (Some(rule), true) = (CAST_RULE, on(family::COMBAT)) {
+            let entry = std::slice::from_raw_parts((base + rule.original) as *const u8, 19);
+            spots.push((family::COMBAT, rule.original, entry == rule.prologue));
+            spots.push((
+                family::COMBAT,
+                rule.site,
+                read_call(base + rule.site) == rule.bytes,
+            ));
+        }
         if on(family::STEERING) {
             spots.push((
                 family::STEERING,
@@ -503,9 +513,19 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
                 false,
             )
         });
+        let cast_rule = CAST_RULE.map(|rule| {
+            (
+                family::COMBAT,
+                rule.site,
+                rule.bytes,
+                cast_rule_hook as *const () as usize,
+                false,
+            )
+        });
         let specs: Vec<_> = specs
             .into_iter()
             .chain(extra)
+            .chain(cast_rule)
             .filter(|spec| on(spec.0))
             .collect();
         for (_, rva, expected, _, _) in &specs {
@@ -675,6 +695,9 @@ pub(in crate::native_adapter) fn install(sha: &str, skip: u32) -> Result<u32, St
         if on(family::COMBAT) {
             ORIGINAL_ATTACK.store(base + ATTACK_ORIGINAL, Ordering::Release);
             ORIGINAL_AIM.store(base + AIM_ORIGINAL, Ordering::Release);
+            if let Some(rule) = CAST_RULE {
+                ORIGINAL_CAST_RULE.store(base + rule.original, Ordering::Release);
+            }
             for i in 0..3 {
                 ORIGINAL_SKILLS[i].store(base + SKILL_ORIGINALS[i], Ordering::Release);
             }
@@ -808,7 +831,7 @@ unsafe fn owned_entity(
     shared: &Shared,
     entity: usize,
 ) -> Option<(crate::native_timing::MatchKey, usize)> {
-    let actor = std::ptr::read_unaligned((entity + 0x5b8) as *const usize);
+    let actor = std::ptr::read_unaligned((entity + UNIT_ID) as *const usize);
     let key = owned_key(shared, actor)?;
-    (std::ptr::read_unaligned((entity + 0x68) as *const u32) == 15).then_some((key, actor))
+    (std::ptr::read_unaligned((entity + UNIT_KIND) as *const u32) == 15).then_some((key, actor))
 }

@@ -159,6 +159,8 @@ pub(crate) const CANCEL_RECALL_INLINE: Option<crate::native_adapter::InlineEvent
 // Move refuses while the champion carries this status (Bombardier,
 // deployed): the list at `list`/`list + 8`, entries of `entry` bytes with
 // the kind at +0 and the name at +4.
+// No per-champion cast rule layer before 0.8.0 Beta 1.
+pub(crate) const CAST_RULE: Option<crate::native_adapter::CastRule> = None;
 pub(crate) const MOVE_BLOCK_STATUS: Option<crate::native_adapter::BlockStatus> =
     Some(crate::native_adapter::BlockStatus {
         list: 0x2d8,
@@ -255,6 +257,9 @@ pub(crate) const OUTLINE_SCALE_SITE: usize = 0x23a24c0;
 pub(crate) const OUTLINE_SCALE_BYTES: [u8; 10] =
     [0xf3, 0x41, 0x0f, 0x10, 0x8c, 0x24, 0xb4, 0x01, 0x00, 0x00];
 pub(crate) const VIEW_DRAW_SCALE: usize = 0x1b4;
+/// The unit view's own id and centre (x, then y), read by the outline.
+pub(crate) const VIEW_UNIT_ID: usize = 0x100;
+pub(crate) const VIEW_UNIT_CENTER: usize = 0x17c;
 // Generic renderer's DrawLine discriminant write (the one
 // 0x8000000000000008 in the unit renderer).
 pub(crate) const OUTLINE_LINE_SITE: usize = 0x2392311;
@@ -1984,3 +1989,45 @@ pub(crate) const SHOP_SLOT_JA: usize = 11;
 // guarded by Hammerer W's table in `identity::LAYOUT_POINTERS`.
 pub(crate) const SKILL_PATCH_NAME_SLOT: usize = 0x18;
 pub(crate) const SKILL_PATCH_GET_SLOT: usize = 0x20;
+
+/// The unit (entity) record's fields the shared hook code reads (0.8.0
+/// step 1: literals until 1.7.14-dev1; docs/migration-0.8.0.md). The attack
+/// and the three skills each have a 0x38-byte metadata block with the same
+/// inner layout (+0x10 and +0x18 the range, +0x20 the start, +0x2c the
+/// attack kind, +0x30 the cast timing).
+pub(crate) const UNIT_KIND: usize = 0x68;
+/// The action, then its two words (the attack's elapsed time and counter,
+/// or the move's target x and y).
+pub(crate) const UNIT_ACTION: usize = 0x70;
+/// The attack's cooldown, then the three skills' (8 bytes apart).
+pub(crate) const UNIT_COOLDOWNS: usize = 0xb0;
+/// The action queue: capacity, pointer, length.
+pub(crate) const UNIT_QUEUE: usize = 0x2a0;
+/// The effect list: pointer, length.
+pub(crate) const UNIT_EFFECTS: usize = 0x2c0;
+pub(crate) const UNIT_ATTACK_SPEED: usize = 0x3f4;
+pub(crate) const UNIT_LEVEL_BONUS: usize = 0x430;
+pub(crate) const UNIT_ATTACK: usize = 0x488;
+pub(crate) const UNIT_SKILLS: usize = 0x4c0;
+pub(crate) const UNIT_SKILL_STRIDE: usize = 0x38;
+/// Diagnostic for 0.8.0 only (1.7.14-dev4): not read on this version.
+pub(crate) const UNIT_SKILL_CHECKS: Option<[usize; 3]> = None;
+pub(crate) const SKILL_CHECK_METHOD: usize = 0xf0;
+pub(crate) const UNIT_ID: usize = 0x5b8;
+pub(crate) const UNIT_LEVEL: usize = 0x5c0;
+pub(crate) const UNIT_POSITION: usize = 0x658;
+
+/// The camera's fields the shared view code reads (0.8.0 step 1: literals
+/// until 1.7.14-dev1): zoom, centre (x, y), the minimap's placement mode
+/// (1 custom, then its x and y), the hidden flag, and the viewer's played
+/// tick count. The in-game UI's link to the config (it points 0x18 before
+/// it) and its full-width flag.
+pub(crate) const VIEW_ZOOM: usize = 0x110;
+pub(crate) const VIEW_CENTER: usize = 0x114;
+/// The camera's extent (width, then height), right after its centre.
+pub(crate) const VIEW_EXTENT: usize = 0x11c;
+pub(crate) const VIEW_MINIMAP_PLACEMENT: usize = 0x124;
+pub(crate) const VIEW_HIDDEN: usize = 0x130;
+pub(crate) const VIEW_PLAYED: usize = 0x290;
+pub(crate) const INGAME_CONFIG_LINK: usize = 0x9150;
+pub(crate) const INGAME_FULL_WIDTH: usize = 0x9234;

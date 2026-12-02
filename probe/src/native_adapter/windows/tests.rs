@@ -1,4 +1,6 @@
 use super::*;
+/// A unit record long enough for every field the hook code reads.
+const UNIT_TEST_SIZE: usize = UNIT_POSITION + 0x68;
 #[test]
 fn outline_roles_merge_same_unit_and_keep_target_thinner_than_hover() {
     let enemy = crate::combat::Unit {
@@ -136,18 +138,18 @@ fn spectator_layout_lease_switches_and_restores_both_native_flags() {
         config[CONFIG_COMPACT_SIDE] = 1;
         let original = config;
         let addr = config.as_mut_ptr() as usize;
-        let mut ui = vec![0x33u8; 0x9250];
+        let mut ui = vec![0x33u8; INGAME_FULL_WIDTH + 0x1c];
         let live = ui.as_mut_ptr() as usize;
         unsafe {
-            std::ptr::write_unaligned((live + 0x9150) as *mut usize, addr - 0x18);
-            ui[0x9234] = original_ui_wide;
+            std::ptr::write_unaligned((live + INGAME_CONFIG_LINK) as *mut usize, addr - 0x18);
+            ui[INGAME_FULL_WIDTH] = original_ui_wide;
             let original_ui = ui.clone();
             let lease = CameraLease::capture(101, addr, live);
             assert!(lease.full_width(101, addr, live));
-            assert_eq!((config[CONFIG_FULL_WIDTH], ui[0x9234]), (1, 1));
+            assert_eq!((config[CONFIG_FULL_WIDTH], ui[INGAME_FULL_WIDTH]), (1, 1));
             config[CONFIG_CAMERA..CONFIG_CAMERA + 16].fill(2);
             config[CONFIG_VISION] = 2;
-            ui[0x9234] = 0;
+            ui[INGAME_FULL_WIDTH] = 0;
             assert!(lease.full_width(101, addr, live));
             let overridden = config;
             let overridden_ui = ui.clone();
@@ -170,18 +172,21 @@ fn spectator_layout_lease_switches_and_restores_both_native_flags() {
             assert_eq!(other, other_before);
             assert_eq!(other_ui, overridden_ui);
             // Even an identical UI address must still link to this config.
-            std::ptr::write_unaligned((live + 0x9150) as *mut usize, other_addr - 0x18);
+            std::ptr::write_unaligned((live + INGAME_CONFIG_LINK) as *mut usize, other_addr - 0x18);
             assert!(!lease.full_width(101, addr, live));
             assert!(!lease.restore(101, addr, live));
             assert_eq!(config, overridden);
-            assert_eq!(ui[0x9234], 1);
-            std::ptr::write_unaligned((live + 0x9150) as *mut usize, addr - 0x18);
+            assert_eq!(ui[INGAME_FULL_WIDTH], 1);
+            std::ptr::write_unaligned((live + INGAME_CONFIG_LINK) as *mut usize, addr - 0x18);
             assert!(lease.restore(101, addr, live));
             assert_eq!(config, original);
             assert_eq!(ui, original_ui);
             other[CONFIG_FULL_WIDTH] = 1 - original_wide;
-            other_ui[0x9234] = 1 - original_ui_wide;
-            std::ptr::write_unaligned((other_live + 0x9150) as *mut usize, other_addr - 0x18);
+            other_ui[INGAME_FULL_WIDTH] = 1 - original_ui_wide;
+            std::ptr::write_unaligned(
+                (other_live + INGAME_CONFIG_LINK) as *mut usize,
+                other_addr - 0x18,
+            );
             let fresh_original = other;
             let fresh_ui = other_ui.clone();
             let fresh = CameraLease::capture(102, other_addr, other_live);
@@ -206,7 +211,7 @@ unsafe extern "system" fn fake_other_type_id(out: *mut [u64; 2], _: usize) {
 fn live_ingame_downcast_checks_type_and_shared_config_before_layout_access() {
     let config = [0u8; 0x60];
     let addr = config.as_ptr() as usize;
-    let mut ui = vec![0u8; 0x9250];
+    let mut ui = vec![0u8; INGAME_FULL_WIDTH + 0x1c];
     let object = ui.as_mut_ptr() as usize;
     let mut any_table = [0usize; 4];
     any_table[3] = fake_ui_type_id as *const () as usize;
@@ -220,7 +225,7 @@ fn live_ingame_downcast_checks_type_and_shared_config_before_layout_access() {
     unsafe {
         assert_eq!(ingame_ui_from_node(0, addr), None);
         assert_eq!(ingame_ui_from_node(node_addr, addr), None);
-        std::ptr::write_unaligned((object + 0x9150) as *mut usize, addr - 0x18);
+        std::ptr::write_unaligned((object + INGAME_CONFIG_LINK) as *mut usize, addr - 0x18);
         assert_eq!(ingame_ui_from_node(node_addr, addr), Some(object));
         std::ptr::write(
             any_table.as_mut_ptr().add(3),
@@ -437,11 +442,11 @@ fn owned_fixture(name: &str) -> Shared {
     );
     shared
 }
-fn owned_bytes() -> [u8; 0x6c0] {
-    let mut bytes = [0u8; 0x6c0];
-    bytes[0x68..0x6c].copy_from_slice(&15u32.to_le_bytes());
-    bytes[0x5b8..0x5c0].copy_from_slice(&7usize.to_le_bytes());
-    bytes[0x5c0..0x5c8].copy_from_slice(&1usize.to_le_bytes());
+fn owned_bytes() -> [u8; UNIT_TEST_SIZE] {
+    let mut bytes = [0u8; UNIT_TEST_SIZE];
+    bytes[UNIT_KIND..UNIT_KIND + 0x4].copy_from_slice(&15u32.to_le_bytes());
+    bytes[UNIT_ID..UNIT_ID + 0x8].copy_from_slice(&7usize.to_le_bytes());
+    bytes[UNIT_LEVEL..UNIT_LEVEL + 0x8].copy_from_slice(&1usize.to_le_bytes());
     bytes
 }
 #[test]
@@ -459,7 +464,7 @@ fn reused_actor_on_background_worker_cannot_replace_live_charge_state() {
     let other = shared.clone();
     std::thread::spawn(move || {
         let mut bytes = owned_bytes();
-        bytes[0x70..0x78].copy_from_slice(&5usize.to_le_bytes());
+        bytes[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&5usize.to_le_bytes());
         let entity = bytes.as_ptr() as usize;
         assert!(unsafe { owned_entity(&other, entity) }.is_none());
         assert!(!unsafe { observe_owned_abilities(&other, entity, (1, 33, 1), 7) });
@@ -487,38 +492,70 @@ fn steering_uses_current_borrow_without_previous_command_or_saved_address() {
     for bytes in [&first, &second] {
         let entity = bytes.as_ptr() as usize;
         assert_eq!(
-            unsafe { owned_steering(&shared, 7, entity + 0x658, entity + 0x660) },
+            unsafe {
+                owned_steering(
+                    &shared,
+                    7,
+                    entity + UNIT_POSITION,
+                    entity + UNIT_POSITION + 8,
+                )
+            },
             Some((1, 33, 1))
         );
-        assert!(unsafe { owned_steering(&shared, 7, entity + 0x658, entity + 0x668) }.is_none());
-        assert!(unsafe { owned_steering(&shared, 8, entity + 0x658, entity + 0x660) }.is_none());
+        assert!(unsafe {
+            owned_steering(
+                &shared,
+                7,
+                entity + UNIT_POSITION,
+                entity + UNIT_POSITION + 0x10,
+            )
+        }
+        .is_none());
+        assert!(unsafe {
+            owned_steering(
+                &shared,
+                8,
+                entity + UNIT_POSITION,
+                entity + UNIT_POSITION + 8,
+            )
+        }
+        .is_none());
     }
     let mut wrong = owned_bytes();
-    wrong[0x68..0x6c].copy_from_slice(&12u32.to_le_bytes());
+    wrong[UNIT_KIND..UNIT_KIND + 0x4].copy_from_slice(&12u32.to_le_bytes());
     let entity = wrong.as_ptr() as usize;
-    assert!(unsafe { owned_steering(&shared, 7, entity + 0x658, entity + 0x660) }.is_none());
+    assert!(unsafe {
+        owned_steering(
+            &shared,
+            7,
+            entity + UNIT_POSITION,
+            entity + UNIT_POSITION + 8,
+        )
+    }
+    .is_none());
     assert!(unsafe { owned_steering(&shared, 7, 0, 8) }.is_none());
 }
 #[test]
 fn identical_move_does_not_suppress_changed_goals_holds_busy_or_forced_actions() {
-    let mut bytes = [0u8; 0x6c0];
-    bytes[0x68..0x6c].copy_from_slice(&15u32.to_le_bytes());
-    bytes[0x70..0x78].copy_from_slice(&2usize.to_le_bytes());
-    bytes[0x78..0x80].copy_from_slice(&300_000u64.to_le_bytes());
-    bytes[0x80..0x88].copy_from_slice(&400_000u64.to_le_bytes());
+    let mut bytes = [0u8; UNIT_TEST_SIZE];
+    bytes[UNIT_KIND..UNIT_KIND + 0x4].copy_from_slice(&15u32.to_le_bytes());
+    bytes[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&2usize.to_le_bytes());
+    bytes[UNIT_ACTION + 8..UNIT_ACTION + 8 + 0x8].copy_from_slice(&300_000u64.to_le_bytes());
+    bytes[UNIT_ACTION + 0x10..UNIT_ACTION + 0x10 + 0x8].copy_from_slice(&400_000u64.to_le_bytes());
     let address = bytes.as_ptr() as usize;
     assert!(unsafe { repeated_move(address, 300_000, 400_000, false) });
     assert!(!unsafe { repeated_move(address, 300_001, 400_000, false) });
     assert!(!unsafe { repeated_move(address, 300_000, 400_000, true) });
     for action in [0usize, 1, 3, 4, 5, 6] {
-        bytes[0x70..0x78].copy_from_slice(&action.to_le_bytes());
+        bytes[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&action.to_le_bytes());
         assert!(!unsafe { repeated_move(address, 300_000, 400_000, false) });
     }
-    bytes[0x70..0x78].copy_from_slice(&2usize.to_le_bytes());
+    bytes[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&2usize.to_le_bytes());
     let mut effect = [0u8; 0x28];
     effect[..4].copy_from_slice(&10u32.to_le_bytes());
-    bytes[0x2c0..0x2c8].copy_from_slice(&(effect.as_ptr() as usize).to_le_bytes());
-    bytes[0x2c8..0x2d0].copy_from_slice(&1usize.to_le_bytes());
+    bytes[UNIT_EFFECTS..UNIT_EFFECTS + 0x8]
+        .copy_from_slice(&(effect.as_ptr() as usize).to_le_bytes());
+    bytes[UNIT_EFFECTS + 8..UNIT_EFFECTS + 8 + 0x8].copy_from_slice(&1usize.to_le_bytes());
     assert!(!unsafe { repeated_move(address, 300_000, 400_000, false) });
 }
 static RECEIVED: std::sync::Mutex<Vec<u64>> = std::sync::Mutex::new(Vec::new());
@@ -564,48 +601,65 @@ unsafe extern "system" fn fake_step(
 }
 #[test]
 fn attack_commit_observer_rejects_unaccepted_attacks_and_preserves_entity() {
-    let mut bytes = [0u8; 0x6c0];
+    let mut bytes = [0u8; UNIT_TEST_SIZE];
     let mut queue = [0usize; 7];
     queue[2] = 5;
-    bytes[0x68..0x6c].copy_from_slice(&15u32.to_le_bytes());
-    bytes[0x70..0x78].copy_from_slice(&3usize.to_le_bytes());
-    bytes[0x2a0..0x2a8].copy_from_slice(&1usize.to_le_bytes());
-    bytes[0x2a8..0x2b0].copy_from_slice(&(queue.as_ptr() as usize).to_le_bytes());
-    bytes[0x2b0..0x2b8].copy_from_slice(&1usize.to_le_bytes());
+    bytes[UNIT_KIND..UNIT_KIND + 0x4].copy_from_slice(&15u32.to_le_bytes());
+    bytes[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&3usize.to_le_bytes());
+    bytes[UNIT_QUEUE..UNIT_QUEUE + 0x8].copy_from_slice(&1usize.to_le_bytes());
+    bytes[UNIT_QUEUE + 8..UNIT_QUEUE + 8 + 0x8]
+        .copy_from_slice(&(queue.as_ptr() as usize).to_le_bytes());
+    bytes[UNIT_QUEUE + 0x10..UNIT_QUEUE + 0x10 + 0x8].copy_from_slice(&1usize.to_le_bytes());
     // Queued-branch entry: delay readable, but it is not a locked attack.
     let actor = bytes.as_ptr() as usize;
     assert_eq!(unsafe { queued_attack_delay(actor, 0) }, Some(5));
     assert_eq!(unsafe { locked_attack_hit_tick(actor, 0) }, None);
     // Locked branch as traced for Ninja: no new entry, start 13, factor 100.
-    bytes[0x2b0..0x2b8].copy_from_slice(&0usize.to_le_bytes());
-    bytes[0x80..0x88].copy_from_slice(&100usize.to_le_bytes());
-    bytes[0x4a8..0x4b0].copy_from_slice(&13usize.to_le_bytes());
+    bytes[UNIT_QUEUE + 0x10..UNIT_QUEUE + 0x10 + 0x8].copy_from_slice(&0usize.to_le_bytes());
+    bytes[UNIT_ACTION + 0x10..UNIT_ACTION + 0x10 + 0x8].copy_from_slice(&100usize.to_le_bytes());
+    bytes[UNIT_ATTACK + 0x20..UNIT_ATTACK + 0x20 + 0x8].copy_from_slice(&13usize.to_le_bytes());
     let before = bytes;
     assert_eq!(unsafe { locked_attack_hit_tick(actor, 0) }, Some(13));
-    bytes[0x80..0x88].copy_from_slice(&130usize.to_le_bytes());
+    bytes[UNIT_ACTION + 0x10..UNIT_ACTION + 0x10 + 0x8].copy_from_slice(&130usize.to_le_bytes());
     assert_eq!(unsafe { locked_attack_hit_tick(actor, 0) }, Some(10));
-    bytes[0x80..0x88].copy_from_slice(&100usize.to_le_bytes());
+    bytes[UNIT_ACTION + 0x10..UNIT_ACTION + 0x10 + 0x8].copy_from_slice(&100usize.to_le_bytes());
     assert_eq!(bytes, before);
     assert!(unsafe { can_stop_action(actor, 3) });
     // Not BaseAttack, absent declared timing, zero factor, started
     // earlier (elapsed != 0) or a queue entry from this call: no proof.
     for (range, value) in [
-        (0x4b4..0x4b8, 1u32.to_le_bytes().to_vec()),
-        (0x4b8..0x4bc, (-1i32).to_le_bytes().to_vec()),
-        (0x80..0x88, 0usize.to_le_bytes().to_vec()),
-        (0x78..0x80, 1usize.to_le_bytes().to_vec()),
-        (0x2b0..0x2b8, 1usize.to_le_bytes().to_vec()),
+        (
+            UNIT_ATTACK + 0x2c..UNIT_ATTACK + 0x2c + 0x4,
+            1u32.to_le_bytes().to_vec(),
+        ),
+        (
+            UNIT_ATTACK + 0x30..UNIT_ATTACK + 0x30 + 0x4,
+            (-1i32).to_le_bytes().to_vec(),
+        ),
+        (
+            UNIT_ACTION + 0x10..UNIT_ACTION + 0x10 + 0x8,
+            0usize.to_le_bytes().to_vec(),
+        ),
+        (
+            UNIT_ACTION + 8..UNIT_ACTION + 8 + 0x8,
+            1usize.to_le_bytes().to_vec(),
+        ),
+        (
+            UNIT_QUEUE + 0x10..UNIT_QUEUE + 0x10 + 0x8,
+            1usize.to_le_bytes().to_vec(),
+        ),
     ] {
         let mut changed = before;
         changed[range].copy_from_slice(&value);
         let entity = changed.as_ptr() as usize;
         assert_eq!(unsafe { locked_attack_hit_tick(entity, 0) }, None);
     }
-    bytes[0x78..0x80].copy_from_slice(&1usize.to_le_bytes());
+    bytes[UNIT_ACTION + 8..UNIT_ACTION + 8 + 0x8].copy_from_slice(&1usize.to_le_bytes());
     let mut effect = [0u8; 0x28];
     effect[..4].copy_from_slice(&10u32.to_le_bytes());
-    bytes[0x2c0..0x2c8].copy_from_slice(&(effect.as_ptr() as usize).to_le_bytes());
-    bytes[0x2c8..0x2d0].copy_from_slice(&1usize.to_le_bytes());
+    bytes[UNIT_EFFECTS..UNIT_EFFECTS + 0x8]
+        .copy_from_slice(&(effect.as_ptr() as usize).to_le_bytes());
+    bytes[UNIT_EFFECTS + 8..UNIT_EFFECTS + 8 + 0x8].copy_from_slice(&1usize.to_le_bytes());
     assert!(!unsafe { can_stop_action(actor, 3) });
 }
 unsafe extern "system" fn fake_attack(a: usize, b: usize, c: usize) {
@@ -631,7 +685,7 @@ fn native_observer_refreshes_spent_cooldown_before_charge_readiness() {
     assert!(unsafe { observe_owned_abilities(&shared, bytes.as_ptr() as usize, (1, 33, 1), 7) });
     assert_eq!(shared.abilities.hud_skills().uses[0], Some(3));
     assert_eq!(bytes, before);
-    bytes[0xb8..0xc0].copy_from_slice(&360usize.to_le_bytes());
+    bytes[UNIT_COOLDOWNS + 8..UNIT_COOLDOWNS + 8 + 0x8].copy_from_slice(&360usize.to_le_bytes());
     let after = bytes;
     assert!(unsafe { observe_owned_abilities(&shared, bytes.as_ptr() as usize, (1, 33, 1), 7) });
     assert_eq!(shared.abilities.hud_skills().uses[0], Some(0));
@@ -640,12 +694,16 @@ fn native_observer_refreshes_spent_cooldown_before_charge_readiness() {
 }
 #[test]
 fn native_effect_reader_uses_three_skill_slots_and_rejects_absent_effects() {
-    let mut bytes = [0xccu8; 0x6c0];
+    let mut bytes = [0xccu8; UNIT_TEST_SIZE];
     // Set distinct metadata with deliberately meaningless Arc/vtable
     // bytes: the reader must never dereference or clone those fields.
-    bytes[0x5c0..0x5c8].copy_from_slice(&3u64.to_le_bytes());
-    bytes[0x430..0x438].copy_from_slice(&2_000u64.to_le_bytes());
-    for (slot, offset) in [0x4c0, 0x4f8, 0x530].into_iter().enumerate() {
+    bytes[UNIT_LEVEL..UNIT_LEVEL + 0x8].copy_from_slice(&3u64.to_le_bytes());
+    bytes[UNIT_LEVEL_BONUS..UNIT_LEVEL_BONUS + 0x8].copy_from_slice(&2_000u64.to_le_bytes());
+    for (slot, offset) in [0, 1, 2]
+        .map(|i| UNIT_SKILLS + UNIT_SKILL_STRIDE * i)
+        .into_iter()
+        .enumerate()
+    {
         bytes[offset + 0x10..offset + 0x18]
             .copy_from_slice(&(70_000u64 + slot as u64 * 10_000).to_le_bytes());
         bytes[offset + 0x18..offset + 0x20].copy_from_slice(&5_000u64.to_le_bytes());
@@ -663,21 +721,21 @@ fn native_effect_reader_uses_three_skill_slots_and_rejects_absent_effects() {
             }
         );
     }
-    bytes[0x4f0..0x4f4].copy_from_slice(&u32::MAX.to_le_bytes());
+    bytes[UNIT_SKILLS + 0x30..UNIT_SKILLS + 0x30 + 0x4].copy_from_slice(&u32::MAX.to_le_bytes());
     assert!(unsafe { read_ability_metadata(bytes.as_ptr() as usize) }[0].is_none());
 }
 #[test]
 fn basic_attack_metadata_uses_current_effect_growth_and_bonus_without_pointer_calls() {
-    let mut bytes = [0xccu8; 0x6c0];
-    bytes[0x5c0..0x5c8].copy_from_slice(&3u64.to_le_bytes());
-    bytes[0x430..0x438].copy_from_slice(&2_000u64.to_le_bytes());
-    bytes[0x498..0x4a0].copy_from_slice(&60_000u64.to_le_bytes());
-    bytes[0x4a0..0x4a8].copy_from_slice(&5_000u64.to_le_bytes());
-    bytes[0x4b0..0x4b4].copy_from_slice(&6u32.to_le_bytes());
-    bytes[0x4b8..0x4bc].copy_from_slice(&0u32.to_le_bytes());
+    let mut bytes = [0xccu8; UNIT_TEST_SIZE];
+    bytes[UNIT_LEVEL..UNIT_LEVEL + 0x8].copy_from_slice(&3u64.to_le_bytes());
+    bytes[UNIT_LEVEL_BONUS..UNIT_LEVEL_BONUS + 0x8].copy_from_slice(&2_000u64.to_le_bytes());
+    bytes[UNIT_ATTACK + 0x10..UNIT_ATTACK + 0x10 + 0x8].copy_from_slice(&60_000u64.to_le_bytes());
+    bytes[UNIT_ATTACK + 0x18..UNIT_ATTACK + 0x18 + 0x8].copy_from_slice(&5_000u64.to_le_bytes());
+    bytes[UNIT_ATTACK + 0x28..UNIT_ATTACK + 0x28 + 0x4].copy_from_slice(&6u32.to_le_bytes());
+    bytes[UNIT_ATTACK + 0x30..UNIT_ATTACK + 0x30 + 0x4].copy_from_slice(&0u32.to_le_bytes());
     let entity = bytes.as_ptr() as usize;
     assert_eq!(
-        unsafe { read_effect_metadata(entity, 0x488) }
+        unsafe { read_effect_metadata(entity, UNIT_ATTACK) }
             .unwrap()
             .range,
         72_000
@@ -687,11 +745,11 @@ fn basic_attack_metadata_uses_current_effect_growth_and_bonus_without_pointer_ca
         Some(115_000)
     );
     assert_eq!(unsafe { read_attack_maximum(entity, None) }, None);
-    bytes[0x498..0x4a0].copy_from_slice(&u64::MAX.to_le_bytes());
-    assert!(unsafe { read_effect_metadata(bytes.as_ptr() as usize, 0x488) }.is_none());
-    bytes[0x498..0x4a0].copy_from_slice(&60_000u64.to_le_bytes());
-    bytes[0x4b8..0x4bc].copy_from_slice(&u32::MAX.to_le_bytes());
-    assert!(unsafe { read_effect_metadata(bytes.as_ptr() as usize, 0x488) }.is_none());
+    bytes[UNIT_ATTACK + 0x10..UNIT_ATTACK + 0x10 + 0x8].copy_from_slice(&u64::MAX.to_le_bytes());
+    assert!(unsafe { read_effect_metadata(bytes.as_ptr() as usize, UNIT_ATTACK) }.is_none());
+    bytes[UNIT_ATTACK + 0x10..UNIT_ATTACK + 0x10 + 0x8].copy_from_slice(&60_000u64.to_le_bytes());
+    bytes[UNIT_ATTACK + 0x30..UNIT_ATTACK + 0x30 + 0x4].copy_from_slice(&u32::MAX.to_le_bytes());
+    assert!(unsafe { read_effect_metadata(bytes.as_ptr() as usize, UNIT_ATTACK) }.is_none());
 }
 #[allow(clippy::too_many_arguments)]
 unsafe extern "system" fn fake_view(
@@ -989,26 +1047,26 @@ fn windows_hash_rel32_and_forwarding_abi() {
 }
 #[test]
 fn stop_gate_preserves_nonmovement_actions_and_forced_movement() {
-    let mut actor = vec![0u64; 0x6c0 / 8];
+    let mut actor = vec![0u64; UNIT_TEST_SIZE / 8];
     let address = actor.as_mut_ptr() as usize;
     let mut effects = [0u64; 5];
     unsafe {
-        std::ptr::write_unaligned((address + 0x68) as *mut u32, 15);
+        std::ptr::write_unaligned((address + UNIT_KIND) as *mut u32, 15);
         for action in 0..7 {
-            std::ptr::write_unaligned((address + 0x70) as *mut usize, action);
+            std::ptr::write_unaligned((address + UNIT_ACTION) as *mut usize, action);
             assert_eq!(can_stop_movement(address), action == 2);
         }
-        std::ptr::write_unaligned((address + 0x70) as *mut usize, 2);
+        std::ptr::write_unaligned((address + UNIT_ACTION) as *mut usize, 2);
         std::ptr::write_unaligned(
-            (address + 0x2c0) as *mut usize,
+            (address + UNIT_EFFECTS) as *mut usize,
             effects.as_mut_ptr() as usize,
         );
-        std::ptr::write_unaligned((address + 0x2c8) as *mut usize, 1);
+        std::ptr::write_unaligned((address + UNIT_EFFECTS + 8) as *mut usize, 1);
         std::ptr::write_unaligned(effects.as_mut_ptr(), 6);
         assert!(!can_stop_movement(address));
         std::ptr::write_unaligned(effects.as_mut_ptr(), 3);
         assert!(can_stop_movement(address));
-        std::ptr::write_unaligned((address + 0x68) as *mut u32, 0);
+        std::ptr::write_unaligned((address + UNIT_KIND) as *mut u32, 0);
         assert!(!can_stop_movement(address));
     }
 }
@@ -1018,26 +1076,26 @@ fn stop_emits_native_event_once_and_clears_only_movement() {
         let seen = &mut *(events as *mut Vec<usize>);
         seen.push(actor);
     }
-    let mut entity = vec![0u64; 0x6c0 / 8];
+    let mut entity = vec![0u64; UNIT_TEST_SIZE / 8];
     let address = entity.as_mut_ptr() as usize;
     let mut seen = Vec::<usize>::new();
     let events = &mut seen as *mut Vec<usize> as usize;
     unsafe {
-        std::ptr::write_unaligned((address + 0x68) as *mut u32, 15);
-        std::ptr::write_unaligned((address + 0x70) as *mut usize, 2);
+        std::ptr::write_unaligned((address + UNIT_KIND) as *mut u32, 15);
+        std::ptr::write_unaligned((address + UNIT_ACTION) as *mut usize, 2);
         assert!(stop_movement(address, 17, events, notify));
         assert_eq!(
-            std::ptr::read_unaligned((address + 0x70) as *const usize),
+            std::ptr::read_unaligned((address + UNIT_ACTION) as *const usize),
             0
         );
         assert_eq!(seen, vec![17]);
         assert!(stop_movement(address, 17, events, notify));
         assert_eq!(seen, vec![17]);
         for action in 3..7 {
-            std::ptr::write_unaligned((address + 0x70) as *mut usize, action);
+            std::ptr::write_unaligned((address + UNIT_ACTION) as *mut usize, action);
             assert!(!stop_movement(address, 17, events, notify));
             assert_eq!(
-                std::ptr::read_unaligned((address + 0x70) as *const usize),
+                std::ptr::read_unaligned((address + UNIT_ACTION) as *const usize),
                 action
             );
         }
@@ -1058,28 +1116,28 @@ fn stop_ticket_is_single_use_and_scoped_to_actor_and_match() {
 }
 #[test]
 fn a_started_attack_tells_a_locking_champion_from_one_free_to_move() {
-    let mut bytes = [0u8; 0x6c0];
+    let mut bytes = [0u8; UNIT_TEST_SIZE];
     let mut queue = [0usize; 7];
     queue[2] = 14;
     let entity = bytes.as_ptr() as usize;
     let mut set = |offset: usize, value: usize| {
         bytes[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
     };
-    set(0x2a0, 1);
-    set(0x2a8, queue.as_ptr() as usize);
+    set(UNIT_QUEUE, 1);
+    set(UNIT_QUEUE + 8, queue.as_ptr() as usize);
     // Gunner as traced: still moving (action 2), one effect queued, cooldown set.
-    set(0x70, 2);
-    set(0x2b0, 1);
-    set(0xb0, 40);
+    set(UNIT_ACTION, 2);
+    set(UNIT_QUEUE + 0x10, 1);
+    set(UNIT_COOLDOWNS, 40);
     assert_eq!(unsafe { started_attack_locks(entity, 0, 0) }, Some(false));
     // The same call while the cooldown did not rise started no attack.
     assert_eq!(unsafe { started_attack_locks(entity, 0, 40) }, None);
     // Ninja as traced: action 3, nothing queued.
-    set(0x70, 3);
-    set(0x2b0, 0);
+    set(UNIT_ACTION, 3);
+    set(UNIT_QUEUE + 0x10, 0);
     assert_eq!(unsafe { started_attack_locks(entity, 0, 0) }, Some(true));
     // Cooldown rose but neither locked nor queued: no evidence either way.
-    set(0x70, 2);
+    set(UNIT_ACTION, 2);
     assert_eq!(unsafe { started_attack_locks(entity, 0, 0) }, None);
 }
 #[test]
@@ -1087,10 +1145,10 @@ fn recall_stop_emits_once_and_preserves_timer_effects_and_other_actions() {
     unsafe extern "system" fn notify(events: usize, actor: usize) {
         (&mut *(events as *mut Vec<usize>)).push(actor);
     }
-    let mut entity = vec![0xccu8; 0x6c0];
+    let mut entity = vec![0xccu8; UNIT_TEST_SIZE];
     let addr = entity.as_mut_ptr() as usize;
-    entity[0x68..0x6c].copy_from_slice(&15u32.to_le_bytes());
-    entity[0x70..0x78].copy_from_slice(&1usize.to_le_bytes());
+    entity[UNIT_KIND..UNIT_KIND + 0x4].copy_from_slice(&15u32.to_le_bytes());
+    entity[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&1usize.to_le_bytes());
     let before = entity.clone();
     let mut seen = Vec::<usize>::new();
     let events = &mut seen as *mut Vec<usize> as usize;
@@ -1098,17 +1156,17 @@ fn recall_stop_emits_once_and_preserves_timer_effects_and_other_actions() {
         assert!(stop_recall(addr, 17, events, notify));
         assert_eq!(seen, vec![17]);
         assert_eq!(
-            usize::from_le_bytes(entity[0x70..0x78].try_into().unwrap()),
+            usize::from_le_bytes(entity[UNIT_ACTION..UNIT_ACTION + 0x8].try_into().unwrap()),
             0
         );
-        assert_eq!(&entity[..0x70], &before[..0x70]);
-        assert_eq!(&entity[0x78..], &before[0x78..]);
+        assert_eq!(&entity[..UNIT_ACTION], &before[..UNIT_ACTION]);
+        assert_eq!(&entity[UNIT_ACTION + 8..], &before[UNIT_ACTION + 8..]);
         assert!(!stop_recall(addr, 17, events, notify));
         for action in [2usize, 3, 4, 5, 6] {
-            std::ptr::write_unaligned((addr + 0x70) as *mut usize, action);
+            std::ptr::write_unaligned((addr + UNIT_ACTION) as *mut usize, action);
             assert!(!stop_recall(addr, 17, events, notify));
             assert_eq!(
-                std::ptr::read_unaligned((addr + 0x70) as *const usize),
+                std::ptr::read_unaligned((addr + UNIT_ACTION) as *const usize),
                 action
             );
         }
@@ -1246,10 +1304,10 @@ fn an_inline_cancel_event_is_built_the_way_the_game_builds_it() {
 }
 #[test]
 fn a_status_that_blocks_moving_stops_the_mod_too() {
-    let mut entity = vec![0u8; 0x6c0];
+    let mut entity = vec![0u8; UNIT_TEST_SIZE];
     let addr = entity.as_mut_ptr() as usize;
-    entity[0x68..0x6c].copy_from_slice(&15u32.to_le_bytes());
-    entity[0x70..0x78].copy_from_slice(&2usize.to_le_bytes());
+    entity[UNIT_KIND..UNIT_KIND + 0x4].copy_from_slice(&15u32.to_le_bytes());
+    entity[UNIT_ACTION..UNIT_ACTION + 0x8].copy_from_slice(&2usize.to_le_bytes());
     let Some(status) = MOVE_BLOCK_STATUS else {
         assert!(unsafe { !move_blocked(addr) && can_stop_movement(addr) });
         return;
@@ -1278,6 +1336,36 @@ fn a_status_that_blocks_moving_stops_the_mod_too() {
     }
 }
 #[test]
+fn the_cast_rules_read_the_effects_name_and_keep_their_exceptions() {
+    let Some(rule) = CAST_RULE else {
+        return;
+    };
+    let name = b"goblin_skill2";
+    let mut effect = vec![0u8; rule.name_len + 8];
+    let put = |effect: &mut Vec<u8>, pointer: usize, len: usize| {
+        effect[rule.name_ptr..rule.name_ptr + 8].copy_from_slice(&pointer.to_le_bytes());
+        effect[rule.name_len..rule.name_len + 8].copy_from_slice(&len.to_le_bytes());
+    };
+    put(&mut effect, name.as_ptr() as usize, name.len());
+    let addr = effect.as_ptr() as usize;
+    unsafe {
+        assert_eq!(effect_name(&rule, addr), Some(&name[..]));
+        // No effect, no name, or an implausible length: the game decides.
+        assert_eq!(effect_name(&rule, 0), None);
+        put(&mut effect, 0, name.len());
+        assert_eq!(effect_name(&rule, addr), None);
+        put(&mut effect, name.as_ptr() as usize, 0);
+        assert_eq!(effect_name(&rule, addr), None);
+        put(&mut effect, name.as_ptr() as usize, 65);
+        assert_eq!(effect_name(&rule, addr), None);
+    }
+    // The kept rules: Skeleton's R, Witch's Q and Ferryman's R.
+    for kept in ["skeleton_ult", "witch_skill1", "ferryman_ult"] {
+        assert!(rule.kept.contains(&kept), "{kept}");
+    }
+    assert!(!rule.kept.contains(&"goblin_skill2"));
+}
+#[test]
 fn the_assets_check_covers_the_fields_each_version_reads() {
     // Before asking for champion text, the tooltip reader checks that this
     // much of the game's Assets context is readable. Beta 2's context grew:
@@ -1287,9 +1375,14 @@ fn the_assets_check_covers_the_fields_each_version_reads() {
     // instruction, so the same fields (docs/migration-0.7.0.md).
     // 0.7.1 and 0.7.2: the getter and its callee are 0.7.0's instruction for
     // instruction, field offsets included (docs/migration-0.7.2.md); 0.7.3:
-    // 0.7.2's, the same fields (docs/migration-0.7.3.md).
+    // 0.7.2's, the same fields (docs/migration-0.7.3.md); 0.7.4's and
+    // 0.8.0 Beta 1's too (docs/migration-0.8.0.md).
+    // A version whose tooltips are off never reads the context.
+    if ENABLED & crate::native_profile::family::TOOLTIPS == 0 {
+        return;
+    }
     let furthest_getter_field = match GAME {
-        "0.7.3" | "0.7.4" => 0x4b8,
+        "0.7.3" | "0.7.4" | "0.8.0b1" => 0x4b8,
         other => panic!("no Assets measurement for {other}"),
     };
     let size = TOOLTIP_ASSETS_READ_SIZE;

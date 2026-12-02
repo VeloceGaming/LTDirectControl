@@ -124,10 +124,14 @@ pub(crate) struct TeamCall {
     /// The damage a tick predicted on the monster (`obj_pred_dpt`, by 8; 0
     /// none): the "too late" refusal reads it.
     pub pred_dpt: usize,
-    /// Body 1's call of the strength check while a hunt runs (the same
-    /// function as `strength`; k second, the player state fourth).
+    /// Body 1's call of the strength check while a hunt runs (k second, the
+    /// player state fourth). Up to 0.7.4 the same function as `strength`;
+    /// 0.8.0 calls the strength check through a one-argument closure at
+    /// `strength_site`, so `hold` names the six-argument check itself.
     pub hold_site: usize,
     pub hold_bytes: [u8; 5],
+    pub hold: usize,
+    pub hold_prologue: &'static [u8],
 }
 
 // ---- The window word ----

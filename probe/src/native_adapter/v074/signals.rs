@@ -478,6 +478,13 @@ pub(crate) const CALL_PRED_DPT: usize = 0xe88;
 /// play; k in rdx, the player state in r9).
 pub(crate) const CALL_HOLD_SITE: usize = 0xeb4fa4;
 pub(crate) const CALL_HOLD_BYTES: [u8; 5] = [0xe8, 0x97, 0x12, 0xff, 0xff];
+/// The hold's target: the strength check itself on this version (0.8.0
+/// calls it through a closure at the strength site, so the two differ there).
+pub(crate) const CALL_HOLD: usize = 0xea6240;
+pub(crate) const CALL_HOLD_PROLOGUE: [u8; 19] = [
+    0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x18,
+    0x01, 0x00, 0x00,
+];
 
 pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> =
     Some(crate::native_adapter::team_call::TeamCall {
@@ -520,4 +527,6 @@ pub(crate) const TEAM_CALL: Option<crate::native_adapter::team_call::TeamCall> =
         pred_dpt: CALL_PRED_DPT,
         hold_site: CALL_HOLD_SITE,
         hold_bytes: CALL_HOLD_BYTES,
+        hold: CALL_HOLD,
+        hold_prologue: &CALL_HOLD_PROLOGUE,
     });

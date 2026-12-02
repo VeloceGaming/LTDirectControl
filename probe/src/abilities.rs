@@ -374,66 +374,9 @@ impl State {
 /// for one near the cursor (the author, 2026-10-20: Nullifier's W after R's
 /// 0.3 s stun "never comes off"; League-style buffering, option A).
 const CONTROLLED_HOLD: Duration = Duration::from_millis(500);
-/// Skill target kinds that require the target to be under crowd control.
-fn needs_control(kind: u32) -> bool {
-    matches!(kind, 2 | 8)
-}
-/// The eligible unit under the cursor, else the nearest one within
-/// `combat::SKILL_NEARBY_RADIUS`, with its source: "cursor", "nearby",
-/// "uncontrolled" (only a unit that would qualify if it were under crowd
-/// control) or "none"; `usize::MAX` when nothing qualifies.
-fn unit_at_cursor(
-    aim: Aim,
-    units: &[Unit],
-    actor: usize,
-    kind: u32,
-    champion_only: bool,
-) -> (usize, &'static str) {
-    let find = |kind: u32| {
-        crate::combat::clicked_units(aim.frame, aim.cursor, units, champion_only)
-            .into_iter()
-            .find(|id| {
-                units
-                    .iter()
-                    .any(|u| u.id == *id && eligible(kind, actor, u))
-            })
-            .map(|id| (id, "cursor"))
-            .or_else(|| {
-                crate::combat::nearby_unit(aim.frame, aim.cursor, units, champion_only, |u| {
-                    eligible(kind, actor, u)
-                })
-                .map(|id| (id, "nearby"))
-            })
-    };
-    find(kind).unwrap_or_else(|| {
-        let uncontrolled = match kind {
-            2 => find(1).is_some(),
-            8 => find(7).is_some(),
-            _ => false,
-        };
-        (
-            usize::MAX,
-            if uncontrolled { "uncontrolled" } else { "none" },
-        )
-    })
-}
-fn eligible(kind: u32, actor: usize, u: &Unit) -> bool {
-    match kind {
-        0 => u.friendly,
-        1 => u.friendly && u.is_champion,
-        2 => u.friendly && u.is_champion && u.in_cc,
-        3 => u.friendly && u.id != actor,
-        4 => u.id == actor,
-        5 => !u.friendly,
-        6 => !u.friendly && !u.is_tower,
-        7 | 9 => !u.friendly && u.is_champion,
-        8 => !u.friendly && u.is_champion && u.in_cc,
-        10 => true,
-        11 => !u.is_tower,
-        12 => u.is_champion,
-        _ => false,
-    }
-}
+#[path = "ability_targets.rs"]
+mod targets;
+use targets::{eligible, needs_control, unit_at_cursor};
 fn request_has_target(
     request: CastRequest,
     desc: Descriptor,
@@ -1083,6 +1026,8 @@ impl Abilities {
             }
         }
         let mut approaching = None;
+        // Caster to bound unit, for the refusal log (world units x 1000).
+        let mut distance: Option<u64> = None;
         let busy = native.is_some_and(|action| action > 2);
         let charged = charge.map_or(cooldown == 0, |c| c.remaining(cooldown) > 0);
         // Never send a skill that is not learned yet: the game's own input
@@ -1113,12 +1058,14 @@ impl Abilities {
                                 reason = "aim-unavailable";
                                 None
                             })?;
-                            let hits = crate::combat::clicked_units(
+                            let mut hits = crate::combat::clicked_units(
                                 aim.frame,
                                 aim.cursor,
                                 units,
                                 request.champion_only,
                             );
+                            // The caster last, as in `unit_at_cursor`.
+                            hits.sort_by_key(|id| *id == actor);
                             // Try native-valid overlaps first; only semantically
                             // eligible hits may become a busy/approach intent.
                             let id = hits
@@ -1205,6 +1152,7 @@ impl Abilities {
                 let reach = d.range.saturating_add(unit.radius);
                 let dx = position.0.abs_diff(unit.position.0) as u128;
                 let dy = position.1.abs_diff(unit.position.1) as u128;
+                distance = Some((dx * dx + dy * dy).isqrt() as u64);
                 // Recently-attacked restrictions have no stable query. Never
                 // start chasing such a target from an unvalidated request.
                 if d.target != 9 && dx * dx + dy * dy > u128::from(reach).pow(2) {
@@ -1298,7 +1246,7 @@ impl Abilities {
         }
         if !retain {
             log.write(&format!(
-                "ABILITY RESULT {} trace_id={} reason={reason} native_action={:?} cooldown={cooldown} charged={charged} learned={learned} waiting={} bound={:?} normal_cast={} self_cast={} champion_only={} descriptor={desc:?} input={result:?} aim_world={:?} actor_position={position:?}; dispatched requests await native acknowledgement",
+                "ABILITY RESULT {} trace_id={} reason={reason} native_action={:?} cooldown={cooldown} charged={charged} learned={learned} waiting={} bound={:?} normal_cast={} self_cast={} champion_only={} descriptor={desc:?} input={result:?} aim_world={:?} actor_position={position:?} target_distance={distance:?}; dispatched requests await native acknowledgement",
                 NAMES[request.slot], request.stamp.id, native, request.waiting, request.bound, request.normal_cast, request.self_cast, request.champion_only, request.aim.map(|a| a.world)
             ));
         }
@@ -2671,6 +2619,35 @@ mod tests {
         );
         a.update(keys(true, false), true, &c, &log);
         assert!(take(&a, &[], |_| true, &log).is_none());
+    }
+    fn unit_at(id: usize, position: (u64, u64), friendly: bool) -> Unit {
+        Unit {
+            id,
+            position,
+            radius: 10_000,
+            is_champion: true,
+            is_minion: false,
+            friendly,
+            in_cc: false,
+            is_tower: false,
+            body: None,
+        }
+    }
+    #[test]
+    fn ally_skill_prefers_another_unit_over_the_caster_under_the_cursor() {
+        let (a, c, log) = setup(0, 0);
+        let units = [
+            unit_at(7, (300_000, 200_000), true),
+            unit_at(5, (300_000, 200_000), true),
+        ];
+        a.update(keys(true, false), true, &c, &log);
+        let cast = take(&a, &units, |_| true, &log).unwrap();
+        assert_eq!(cast.target.target_id, 5);
+        // Alone under the cursor, the caster is still picked.
+        let (a, c, log) = setup(0, 0);
+        a.update(keys(true, false), true, &c, &log);
+        let cast = take(&a, &units[..1], |_| true, &log).unwrap();
+        assert_eq!(cast.target.target_id, 7);
     }
     #[test]
     fn target_skills_validate_only_cursor_hits_and_self_and_none_are_distinct() {

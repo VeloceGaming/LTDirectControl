@@ -38,15 +38,15 @@ pub(crate) unsafe fn attack_ranges(
     if entity == 0 || owned_entity(shared, entity).map(|(_, id)| id) != Some(actor) {
         return None;
     }
-    let current = read_effect_metadata(entity, 0x488)?.range;
+    let current = read_effect_metadata(entity, UNIT_ATTACK)?.range;
     let maximum = read_attack_maximum(entity, crate::acquisition::cap());
     Some((current, maximum))
 }
 /// The same fingerprinted AA descriptor used above: no new pointer or hook.
 pub(crate) unsafe fn read_attack_maximum(entity: usize, cap: Option<u64>) -> Option<u64> {
     crate::acquisition::maximum(
-        std::ptr::read_unaligned((entity + 0x498) as *const u64),
-        std::ptr::read_unaligned((entity + 0x4a0) as *const u64),
+        std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x10) as *const u64),
+        std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x18) as *const u64),
         cap,
     )
 }
@@ -121,6 +121,60 @@ pub(crate) unsafe extern "system" fn aim_hook(
         }
     }
 }
+pub(crate) static ORIGINAL_CAST_RULE: AtomicUsize = AtomicUsize::new(0);
+static CAST_RULES_SKIPPED: AtomicUsize = AtomicUsize::new(0);
+pub(crate) type CastRuleFn = unsafe extern "system" fn(usize, usize, usize, usize, usize) -> u64;
+/// The effect's name, borrowed for this call only.
+pub(crate) unsafe fn effect_name<'a>(
+    rule: &crate::native_adapter::CastRule,
+    effect: usize,
+) -> Option<&'a [u8]> {
+    if effect == 0 {
+        return None;
+    }
+    let name = std::ptr::read_unaligned((effect + rule.name_ptr) as *const usize);
+    let len = std::ptr::read_unaligned((effect + rule.name_len) as *const usize);
+    (name != 0 && (1..=64).contains(&len))
+        .then(|| std::slice::from_raw_parts(name as *const u8, len))
+}
+/// The game's per-champion cast rules (`layout::CAST_RULE`): the
+/// controlled athlete passes them, except the rules the table keeps; every
+/// other unit, and anything this cannot read, gets the game's answer.
+pub(crate) unsafe extern "system" fn cast_rule_hook(
+    effect: usize,
+    world: usize,
+    context: usize,
+    caster: usize,
+    target: usize,
+) -> u64 {
+    let skip = catch_unwind(AssertUnwindSafe(|| {
+        let rule = CAST_RULE?;
+        let shared = SHARED.get()?;
+        PATCHES.get()?;
+        if caster == 0 {
+            return None;
+        }
+        owned_entity(shared, caster)?;
+        let name = effect_name(&rule, effect)?;
+        if rule.kept.iter().any(|kept| kept.as_bytes() == name) {
+            return None;
+        }
+        let count = CAST_RULES_SKIPPED.fetch_add(1, Ordering::Relaxed) + 1;
+        if count <= 30 {
+            shared.logger.write(&format!(
+                "CAST RULE SKIPPED effect={} count={count}",
+                String::from_utf8_lossy(name)
+            ));
+        }
+        Some(())
+    }))
+    .unwrap_or(None);
+    if skip.is_some() {
+        return 1;
+    }
+    let original: CastRuleFn = std::mem::transmute(ORIGINAL_CAST_RULE.load(Ordering::Acquire));
+    original(effect, world, context, caster, target)
+}
 /// Copy scalar state from the live worker only; never retain native objects.
 pub(crate) unsafe fn observe_owned_abilities(
     shared: &Shared,
@@ -143,20 +197,22 @@ pub(crate) unsafe fn observe_owned_abilities(
         key,
         Some(actor),
         Some((
-            std::ptr::read_unaligned((entity + 0x658) as *const u64),
-            std::ptr::read_unaligned((entity + 0x660) as *const u64),
+            std::ptr::read_unaligned((entity + UNIT_POSITION) as *const u64),
+            std::ptr::read_unaligned((entity + UNIT_POSITION + 8) as *const u64),
         )),
-        [0xb8, 0xc0, 0xc8].map(|o| std::ptr::read_unaligned((entity + o) as *const usize)),
+        [1, 2, 3]
+            .map(|i| std::ptr::read_unaligned((entity + UNIT_COOLDOWNS + 8 * i) as *const usize)),
     );
     shared.abilities.observe_level(
         key,
         actor,
-        std::ptr::read_unaligned((entity + 0x5c0) as *const usize),
+        std::ptr::read_unaligned((entity + UNIT_LEVEL) as *const usize),
     );
     let metadata = read_ability_metadata(entity);
     shared
         .abilities
         .observe_metadata(key, actor, metadata, &shared.logger);
+    log_skill_checks(shared, entity, key, actor);
     if let Some(base) =
         family_base(family::COMBAT).filter(|_| shared.abilities.geometry_due(key, actor))
     {
@@ -216,15 +272,15 @@ pub(crate) unsafe fn observe_owned_abilities(
     shared.abilities.observe_native(
         key,
         actor,
-        std::ptr::read_unaligned((entity + 0x70) as *const usize),
+        std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize),
     );
     shared.movement.observe_action(
-        std::ptr::read_unaligned((entity + 0x70) as *const usize),
+        std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize),
         &shared.logger,
     );
     shared.movement.observe_attack_range(
         key,
-        read_effect_metadata(entity, 0x488)
+        read_effect_metadata(entity, UNIT_ATTACK)
             .map(|d| d.range)
             .filter(|r| *r > 0),
         &shared.logger,
@@ -234,17 +290,63 @@ pub(crate) unsafe fn observe_owned_abilities(
     crate::skill_preview::set_reach_active(super::movement::move_blocked(entity));
     true
 }
+/// Diagnostic (1.7.14-dev4, 0.8.0 only): where each of Q/W/R's own cast
+/// check lives, as offsets in the executable, once per controlled champion.
+/// Goblin's W and R are refused by a check of their own; this names it.
+/// Reads two words of the game's static tables; changes nothing.
+unsafe fn log_skill_checks(
+    shared: &Shared,
+    entity: usize,
+    key: crate::native_timing::MatchKey,
+    actor: usize,
+) {
+    static LOGGED: std::sync::Mutex<Option<(crate::native_timing::MatchKey, usize)>> =
+        std::sync::Mutex::new(None);
+    let Some(slots) = UNIT_SKILL_CHECKS else {
+        return;
+    };
+    let Some(base) = family_base(family::COMBAT) else {
+        return;
+    };
+    match LOGGED.lock() {
+        Ok(mut last) if *last != Some((key, actor)) => *last = Some((key, actor)),
+        _ => return,
+    }
+    // The executable's mapped size, from its own header.
+    let header = base + std::ptr::read_unaligned((base + 0x3c) as *const u32) as usize;
+    let size = std::ptr::read_unaligned((header + 0x50) as *const u32) as usize;
+    let inside = |address: usize| address >= base && address < base + size;
+    let mut line = format!("SKILL CHECK DIAGNOSTIC actor={actor}");
+    for (name, slot) in ["Q", "W", "R"].iter().zip(slots) {
+        let vtable = std::ptr::read_unaligned((entity + slot + 8) as *const usize);
+        let check = (inside(vtable) && inside(vtable + SKILL_CHECK_METHOD + 8))
+            .then(|| std::ptr::read_unaligned((vtable + SKILL_CHECK_METHOD) as *const usize));
+        line.push_str(&format!(
+            " {name}: vtable={} check={}",
+            rva(base, inside, vtable),
+            check.map_or("unreadable".into(), |c| rva(base, inside, c))
+        ));
+    }
+    shared.logger.write(&line);
+}
+fn rva(base: usize, inside: impl Fn(usize) -> bool, address: usize) -> String {
+    if inside(address) {
+        format!("{:#x}", address - base)
+    } else {
+        "outside".into()
+    }
+}
 pub(crate) unsafe fn read_ability_metadata(
     entity: usize,
 ) -> [Option<crate::abilities::Descriptor>; 3] {
-    [0x4c0, 0x4f8, 0x530].map(|offset| read_effect_metadata(entity, offset))
+    [0, 1, 2].map(|i| read_effect_metadata(entity, UNIT_SKILLS + UNIT_SKILL_STRIDE * i))
 }
 pub(crate) unsafe fn read_effect_metadata(
     entity: usize,
     offset: usize,
 ) -> Option<crate::abilities::Descriptor> {
-    let level = std::ptr::read_unaligned((entity + 0x5c0) as *const u64);
-    let bonus = std::ptr::read_unaligned((entity + 0x430) as *const u64);
+    let level = std::ptr::read_unaligned((entity + UNIT_LEVEL) as *const u64);
+    let bonus = std::ptr::read_unaligned((entity + UNIT_LEVEL_BONUS) as *const u64);
     let data = entity + offset;
     let casting = std::ptr::read_unaligned((data + 0x30) as *const u32);
     if casting > 3 {
@@ -295,8 +397,8 @@ pub(crate) unsafe fn attack_hook_from(source: &str, entity: usize, input: usize,
                 shared,
                 key,
                 actor,
-                std::ptr::read_unaligned((entity + 0x2b0) as *const usize),
-                std::ptr::read_unaligned((entity + 0xb0) as *const usize),
+                std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize),
+                std::ptr::read_unaligned((entity + UNIT_COOLDOWNS) as *const usize),
                 attack_snapshot(entity),
             ))
         }))
@@ -314,10 +416,12 @@ pub(crate) unsafe fn attack_hook_from(source: &str, entity: usize, input: usize,
             let start = crate::attack_trace::Start {
                 before,
                 after,
-                kind: std::ptr::read_unaligned((entity + 0x4b4) as *const u32),
-                start_timing: (std::ptr::read_unaligned((entity + 0x4b8) as *const i32) != -1)
-                    .then(|| std::ptr::read_unaligned((entity + 0x4a8) as *const u64)),
-                speed: std::ptr::read_unaligned((entity + 0x3f4) as *const i32),
+                kind: std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x2c) as *const u32),
+                start_timing: (std::ptr::read_unaligned(
+                    (entity + UNIT_ATTACK + 0x30) as *const i32,
+                ) != -1)
+                    .then(|| std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x20) as *const u64)),
+                speed: std::ptr::read_unaligned((entity + UNIT_ATTACK_SPEED) as *const i32),
                 queued_delay: queued_attack_delay(entity, previous_len),
             };
             for line in ATTACK_TRACE.start(key, actor, source, start) {
@@ -325,12 +429,14 @@ pub(crate) unsafe fn attack_hook_from(source: &str, entity: usize, input: usize,
             }
         }
         if let Some(hit) = locked_attack_hit_tick(entity, previous_len) {
-            let cooldown = std::ptr::read_unaligned((entity + 0xb0) as *const usize);
+            let cooldown = std::ptr::read_unaligned((entity + UNIT_COOLDOWNS) as *const usize);
             shared
                 .abilities
                 .observe_attack_started(key, actor, hit, cooldown);
             shared.logger.write(&format!("ATTACK START source={source} actor={actor} branch=locked hit_tick={hit} cooldown={cooldown}; release allowed only after the hit tick"));
-        } else if std::ptr::read_unaligned((entity + 0xb0) as *const usize) > before_cooldown {
+        } else if std::ptr::read_unaligned((entity + UNIT_COOLDOWNS) as *const usize)
+            > before_cooldown
+        {
             shared.logger.write(&format!("ATTACK OBSERVED source={source} actor={actor} pending-effect-unconfirmed; preserving native animation"));
         }
         if let Some(locks) = started_attack_locks(entity, previous_len, before_cooldown) {
@@ -350,10 +456,10 @@ pub(crate) unsafe fn started_attack_locks(
     previous_len: usize,
     before_cooldown: usize,
 ) -> Option<bool> {
-    if std::ptr::read_unaligned((entity + 0xb0) as *const usize) <= before_cooldown {
+    if std::ptr::read_unaligned((entity + UNIT_COOLDOWNS) as *const usize) <= before_cooldown {
         return None;
     }
-    if std::ptr::read_unaligned((entity + 0x70) as *const usize) == 3 {
+    if std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize) == 3 {
         return Some(true);
     }
     queued_attack_delay(entity, previous_len).map(|_| false)
@@ -365,16 +471,16 @@ pub(crate) unsafe fn started_attack_locks(
 /// -1) scaled by the action's attack-speed factor (+80 = 100 + bonus).
 /// Release later requires elapsed (+78) strictly beyond this tick.
 pub(crate) unsafe fn locked_attack_hit_tick(entity: usize, previous_len: usize) -> Option<usize> {
-    if std::ptr::read_unaligned((entity + 0x70) as *const usize) != 3
-        || std::ptr::read_unaligned((entity + 0x78) as *const usize) != 0
-        || std::ptr::read_unaligned((entity + 0x2b0) as *const usize) != previous_len
-        || std::ptr::read_unaligned((entity + 0x4b4) as *const u32) != 0
-        || std::ptr::read_unaligned((entity + 0x4b8) as *const i32) == -1
+    if std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize) != 3
+        || std::ptr::read_unaligned((entity + UNIT_ACTION + 8) as *const usize) != 0
+        || std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize) != previous_len
+        || std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x2c) as *const u32) != 0
+        || std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x30) as *const i32) == -1
     {
         return None;
     }
-    let start = std::ptr::read_unaligned((entity + 0x4a8) as *const usize);
-    let factor = std::ptr::read_unaligned((entity + 0x80) as *const usize);
+    let start = std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x20) as *const usize);
+    let factor = std::ptr::read_unaligned((entity + UNIT_ACTION + 0x10) as *const usize);
     if !(1..=10_000).contains(&factor) || start > 3600 {
         return None;
     }
@@ -383,9 +489,9 @@ pub(crate) unsafe fn locked_attack_hit_tick(entity: usize, previous_len: usize) 
 }
 /// Delay of the entry appended by this call, if exactly one was appended.
 pub(crate) unsafe fn queued_attack_delay(entity: usize, previous_len: usize) -> Option<usize> {
-    let ptr = std::ptr::read_unaligned((entity + 0x2a8) as *const usize);
-    let cap = std::ptr::read_unaligned((entity + 0x2a0) as *const usize);
-    let len = std::ptr::read_unaligned((entity + 0x2b0) as *const usize);
+    let ptr = std::ptr::read_unaligned((entity + UNIT_QUEUE + 8) as *const usize);
+    let cap = std::ptr::read_unaligned((entity + UNIT_QUEUE) as *const usize);
+    let len = std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize);
     if ptr == 0
         || !ptr.is_multiple_of(8)
         || cap > 4096
@@ -401,11 +507,11 @@ pub(crate) unsafe fn queued_attack_delay(entity: usize, previous_len: usize) -> 
 /// queue length and attack cooldown (0.6.3 EntityData layout).
 pub(crate) unsafe fn attack_snapshot(entity: usize) -> crate::attack_trace::Snapshot {
     crate::attack_trace::Snapshot {
-        action: std::ptr::read_unaligned((entity + 0x70) as *const usize),
-        elapsed: std::ptr::read_unaligned((entity + 0x78) as *const usize),
-        counter: std::ptr::read_unaligned((entity + 0x80) as *const usize),
-        queue: std::ptr::read_unaligned((entity + 0x2b0) as *const usize),
-        cooldown: std::ptr::read_unaligned((entity + 0xb0) as *const usize),
+        action: std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize),
+        elapsed: std::ptr::read_unaligned((entity + UNIT_ACTION + 8) as *const usize),
+        counter: std::ptr::read_unaligned((entity + UNIT_ACTION + 0x10) as *const usize),
+        queue: std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize),
+        cooldown: std::ptr::read_unaligned((entity + UNIT_COOLDOWNS) as *const usize),
     }
 }
 
@@ -420,7 +526,7 @@ pub(crate) unsafe fn skill_hook(slot: usize, entity: usize, input: usize, events
         })
     }))
     .unwrap_or(None);
-    let offset = [0xb8, 0xc0, 0xc8][slot];
+    let offset = UNIT_COOLDOWNS + 8 * (slot + 1);
     let trace = selected
         .and_then(|(shared, _, _)| {
             shared
@@ -432,7 +538,7 @@ pub(crate) unsafe fn skill_hook(slot: usize, entity: usize, input: usize, events
             let words = std::array::from_fn::<_, 3, _>(|i| {
                 std::ptr::read_unaligned((input + i * 8) as *const u64)
             });
-            let length = std::ptr::read_unaligned((entity + 0x2b0) as *const usize);
+            let length = std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize);
             (stamp.id, words, length)
         });
     let before = selected.map(|_| std::ptr::read_unaligned((entity + offset) as *const usize));
@@ -440,15 +546,15 @@ pub(crate) unsafe fn skill_hook(slot: usize, entity: usize, input: usize, events
     if let (Some((shared, key, actor)), Some(before)) = (selected, before) {
         if catch_unwind(AssertUnwindSafe(|| {
             if let Some((trace_id, words, previous_len)) = trace {
-                let ptr = std::ptr::read_unaligned((entity + 0x2a8) as *const usize);
-                let cap = std::ptr::read_unaligned((entity + 0x2a0) as *const usize);
-                let len = std::ptr::read_unaligned((entity + 0x2b0) as *const usize);
+                let ptr = std::ptr::read_unaligned((entity + UNIT_QUEUE + 8) as *const usize);
+                let cap = std::ptr::read_unaligned((entity + UNIT_QUEUE) as *const usize);
+                let len = std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize);
                 let queued = (ptr != 0 && ptr.is_multiple_of(8) && cap <= 4096 && len <= cap && len == previous_len + 1)
                     .then(|| std::array::from_fn::<_, 3, _>(|i| std::ptr::read_unaligned((ptr + previous_len * 0x38 + 0x20 + i * 8) as *const u64)));
                 shared.logger.write(&format!("ABILITY NATIVE_AIM trace_id={trace_id} slot={slot} actor={actor} input_words={words:?} queued_words={queued:?} queue_before={previous_len} queue_after={len}; queued intent, not projectile trajectory"));
             }
             let after = std::ptr::read_unaligned((entity + offset) as *const usize);
-            let action = std::ptr::read_unaligned((entity + 0x70) as *const usize);
+            let action = std::ptr::read_unaligned((entity + UNIT_ACTION) as *const usize);
             shared.abilities.acknowledge_native(
                 key,
                 actor,
@@ -491,8 +597,8 @@ pub(crate) unsafe fn finish_attack_backswing(
     events: usize,
 ) -> bool {
     if !can_stop_action(entity, 3)
-        || std::ptr::read_unaligned((entity + 0x4b4) as *const u32) != 0 // BaseAttack only
-        || std::ptr::read_unaligned((entity + 0x2b0) as *const usize) != 0
+        || std::ptr::read_unaligned((entity + UNIT_ATTACK + 0x2c) as *const u32) != 0 // BaseAttack only
+        || std::ptr::read_unaligned((entity + UNIT_QUEUE + 0x10) as *const usize) != 0
     {
         return false;
     }
@@ -500,8 +606,8 @@ pub(crate) unsafe fn finish_attack_backswing(
     if crate::settings::option("attack_cancel") != 1. {
         return false;
     }
-    let elapsed = std::ptr::read_unaligned((entity + 0x78) as *const usize);
-    let cooldown = std::ptr::read_unaligned((entity + 0xb0) as *const usize);
+    let elapsed = std::ptr::read_unaligned((entity + UNIT_ACTION + 8) as *const usize);
+    let cooldown = std::ptr::read_unaligned((entity + UNIT_COOLDOWNS) as *const usize);
     let reason = if shared
         .abilities
         .attack_interrupt(key, actor, elapsed, cooldown)
@@ -518,7 +624,7 @@ pub(crate) unsafe fn finish_attack_backswing(
     };
     let notify: StopEventFn = std::mem::transmute(NOTIFY_STOP.load(Ordering::Acquire));
     notify(events, actor);
-    std::ptr::write_unaligned((entity + 0x70) as *mut usize, 0);
+    std::ptr::write_unaligned((entity + UNIT_ACTION) as *mut usize, 0);
     shared.logger.write(&format!("ATTACK COMMITTED_INTERRUPT actor={actor} reason={reason} elapsed={elapsed} cooldown={cooldown}; hit tick passed, empty pending queue, animation released, cooldown retained"));
     true
 }

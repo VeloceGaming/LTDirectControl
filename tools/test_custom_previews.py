@@ -26,6 +26,19 @@ class CustomPreviews(unittest.TestCase):
             entry = {'type': 'custom', 'pieces': [{'kind': 'circle', 'radius': source, 'at': 'aim'}]}
             self.assertEqual(viewer.validate({'x Q': entry})[1], [], source)
 
+    def test_a_cone_opens_by_a_game_angle_or_an_older_cosine(self):
+        for opening in ({'degrees': {'name': 'fan_angle', 'unit': 'degrees', 'recorded': 100}},
+                        {'degrees': {'fixed': 100}}, {'cosine': {'fixed': 0.643}}):
+            entry = {'type': 'custom', 'pieces': [dict({'kind': 'cone', 'radius': {'fixed': 75},
+                                                        'at': 'caster'}, **opening)]}
+            self.assertEqual(viewer.validate({'x R': entry})[1], [], opening)
+        for reason, pieces in (
+                ('degrees missing', [{'kind': 'cone', 'radius': {'fixed': 75}, 'at': 'caster'}]),
+                ('degrees or cosine, not both', [{'kind': 'cone', 'radius': {'fixed': 75}, 'degrees': {'fixed': 100},
+                                                  'cosine': {'fixed': 0.643}, 'at': 'caster'}])):
+            entry = {'type': 'custom', 'pieces': pieces}
+            self.assertEqual(viewer.validate({'x R': entry})[1], [f'x R: piece 1: {reason}'])
+
     def test_what_the_mod_cannot_draw_is_refused_with_a_reason(self):
         cases = {
             'piece 1: unknown block segment': [{'kind': 'segment', 'at': 'caster'}],

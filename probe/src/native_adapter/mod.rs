@@ -50,6 +50,26 @@ pub(crate) struct InlineEvent {
     /// The payload's first word.
     pub kind: u64,
 }
+/// The game's per-champion cast rules for unit-targeted skills (0.8.0
+/// Beta 1): one function the cast check calls before its side and range
+/// tests. They read like the AI's own judgement (Goblin's W only near an
+/// enemy, Mimic's Q only below an execution line on minions), so the
+/// controlled athlete skips them, except for the rules named in `kept`.
+/// The mod replaces the one call at `site` (bytes `bytes`) to the rules at
+/// `original` (entry bytes `prologue`). The effect's name is a pointer at
+/// `name_ptr` and a length at `name_len` in the rules' first argument.
+#[cfg_attr(not(all(windows, target_arch = "x86_64")), allow(dead_code))]
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CastRule {
+    pub site: usize,
+    pub bytes: [u8; 5],
+    pub original: usize,
+    pub prologue: [u8; 19],
+    pub name_ptr: usize,
+    pub name_len: usize,
+    /// Effect names whose rule still applies to the controlled athlete.
+    pub kept: &'static [&'static str],
+}
 /// A status that stops a champion from moving (Beta 2: Bombardier
 /// deployed): entries of `entry` bytes in the list at `list` (pointer, then
 /// length at `list + 8`), with the kind at +0 and the name at +4.
@@ -70,6 +90,7 @@ macro_rules! hooks {
         match ACTIVE.load(Ordering::Acquire) {
             1 => v074::windows::$($call)+,
             2 => v073::windows::$($call)+,
+            3 => v080b1::windows::$($call)+,
             _ => $default,
         }
     };
@@ -467,6 +488,10 @@ pub fn install(skip: u32) -> Result<(&'static str, u32), String> {
             ACTIVE.store(2, Ordering::Release);
             let families = v073::windows::install(&sha, skip)?;
             Ok((v073::identity::GAME, families))
+        } else if sha == v080b1::identity::EXPECTED_SHA {
+            ACTIVE.store(3, Ordering::Release);
+            let families = v080b1::windows::install(&sha, skip)?;
+            Ok((v080b1::identity::GAME, families))
         } else {
             Err("Executable fingerprint differs; no hooks installed".into())
         }
@@ -615,6 +640,25 @@ mod v073 {
 }
 #[cfg(all(windows, target_arch = "x86_64"))]
 mod v074 {
+    use super::*;
+    // The live reader's tables: research builds only (stage C).
+    #[cfg(feature = "research")]
+    mod effects;
+    pub(super) mod identity;
+    mod items;
+    mod layout;
+    // The signal tables: the ping orders (1.7.1-dev13) and, in research
+    // builds, the signal probe (1.7.1-dev4), whose entries public builds
+    // leave unused.
+    #[cfg_attr(not(feature = "research"), allow(dead_code))]
+    mod signals;
+    mod stat_sites;
+    #[allow(clippy::duplicate_mod)]
+    #[path = "../windows/mod.rs"]
+    pub(super) mod windows;
+}
+#[cfg(all(windows, target_arch = "x86_64"))]
+mod v080b1 {
     use super::*;
     // The live reader's tables: research builds only (stage C).
     #[cfg(feature = "research")]

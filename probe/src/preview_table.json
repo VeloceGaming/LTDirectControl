@@ -24,11 +24,15 @@
     "kind": "data_action"
    },
    "R": {
-    "from": "live",
-    "shapes": [
+    "from": "custom",
+    "pieces": [
      {
-      "at": "aim",
-      "kind": "dash"
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 120
+      },
+      "at": "aim"
      }
     ],
     "kind": "data_action"
@@ -1128,6 +1132,22 @@
     "kind": "circus_blade_skill2"
    }
   },
+  "clockmaker": {
+   "R": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 50
+      },
+      "at": "caster"
+     }
+    ],
+    "kind": "clockmaker_ult"
+   }
+  },
   "clown": {
    "R": {
     "from": "no_area",
@@ -1851,8 +1871,8 @@
        "name": "range",
        "recorded": 45
       },
-      "cosine": {
-       "fixed": 0.8191520442889918
+      "degrees": {
+       "fixed": 70
       },
       "at": "caster"
      }
@@ -1881,6 +1901,61 @@
     "from": "custom",
     "pieces": [],
     "kind": "gladiator_ult"
+   }
+  },
+  "gorgon": {
+   "Q": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "shot",
+      "radius": {
+       "name": "line_width",
+       "recorded": 8
+      },
+      "length": {
+       "name": "range",
+       "recorded": 85
+      },
+      "at": "caster",
+      "projectile": true,
+      "rounded": true
+     }
+    ],
+    "kind": "gorgon_skill1"
+   },
+   "W": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 40
+      },
+      "at": "caster"
+     }
+    ],
+    "kind": "gorgon_skill2"
+   },
+   "R": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "cone",
+      "radius": {
+       "name": "range",
+       "recorded": 75
+      },
+      "degrees": {
+       "name": "fan_angle",
+       "unit": "degrees",
+       "recorded": 100
+      },
+      "at": "caster"
+     }
+    ],
+    "kind": "gorgon_ult"
    }
   },
   "guardian_spirit": {
@@ -2530,6 +2605,15 @@
     "from": "no_area"
    }
   },
+  "mimic": {
+   "W": {
+    "from": "assigned",
+    "assigned": {
+     "type": "no_preview"
+    },
+    "kind": "mimic_skill2"
+   }
+  },
   "mistguide": {
    "Q": {
     "from": "no_area",
@@ -2712,6 +2796,22 @@
    "R": {
     "from": "no_area",
     "kind": "data_action"
+   }
+  },
+  "octopus_general": {
+   "W": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 30
+      },
+      "at": "caster"
+     }
+    ],
+    "kind": "octopus_general_skill2"
    }
   },
   "ogre": {
@@ -3076,6 +3176,41 @@
      }
     ],
     "kind": "sand_mage_ult"
+   }
+  },
+  "scarecrow": {
+   "Q": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "cone",
+      "radius": {
+       "name": "range",
+       "recorded": 36
+      },
+      "degrees": {
+       "name": "fan_angle",
+       "unit": "degrees",
+       "recorded": 90
+      },
+      "at": "caster"
+     }
+    ],
+    "kind": "scarecrow_skill1"
+   },
+   "R": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 45
+      },
+      "at": "caster"
+     }
+    ],
+    "kind": "scarecrow_ult"
    }
   },
   "shadowmancer": {
@@ -3781,6 +3916,36 @@
      }
     ],
     "kind": "wind_mage_skill2"
+   }
+  },
+  "witch": {
+   "Q": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 25.875
+      },
+      "at": "aim"
+     }
+    ],
+    "kind": "witch_skill1"
+   },
+   "R": {
+    "from": "custom",
+    "pieces": [
+     {
+      "kind": "circle",
+      "radius": {
+       "name": "radius",
+       "recorded": 32
+      },
+      "at": "aim"
+     }
+    ],
+    "kind": "witch_ult"
    }
   },
   "witness": {

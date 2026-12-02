@@ -181,8 +181,8 @@ fn hooks(t: &TeamCall) -> [Hook; 10] {
         Hook {
             site: t.hold_site,
             bytes: t.hold_bytes,
-            original: t.strength,
-            prologue: t.strength_prologue,
+            original: t.hold,
+            prologue: t.hold_prologue,
             hook: hold_hook as *const () as usize,
             slot: &HOLD,
         },
@@ -596,7 +596,9 @@ unsafe extern "system" fn threat_hook(a: usize, b: usize, c: usize, d: usize, e:
     }
     result
 }
-/// The final strength check. Forced: true (refusal 11 is false).
+/// The final strength check. Forced: true (refusal 11 is false). On 0.8.0
+/// the site calls a one-argument closure around the check; the six
+/// arguments are passed through as they came, so the closure reads its one.
 unsafe extern "system" fn strength_hook(
     a: usize,
     b: usize,

@@ -280,8 +280,11 @@ def site_fields(code, sites, index, constants):
     ins, at, span = span_of(code, rva, len(data), entry_ok=kind in ('AccuracyProducer', 'DodgingProducer'))
     first, memory, base_of = span[0], code.memory, code.base_of
     where = f'{rva:#x}'
+    # The version's field offsets (0.8.0 moved the unit's).
+    dodge = constants['STAT_DERIVED_DODGING']
+    ids = f"({constants['STAT_ENTITY_ID']:#x}|{constants['STAT_PROJECTILE_CASTER']:#x})"
     if kind == 'Collision':
-        assert first.mnemonic == 'sub' and memory(first) and memory(first).mem.disp == 0x6a0, where
+        assert first.mnemonic == 'sub' and memory(first) and memory(first).mem.disp == dodge, where
         out = first.op_str.split(',')[0].strip()
         previous = ins[at - 1]
         assert previous.mnemonic == 'add' and previous.op_str.startswith(out + ',') and memory(previous), where
@@ -298,7 +301,7 @@ def site_fields(code, sites, index, constants):
         assert first.mnemonic == 'cmp' and first.op_str == f'{out}, 0x1389' and len(span) == 1, where
         previous = ins[at - 1]
         assert previous.mnemonic == 'sub' and previous.op_str.startswith(out + ',') \
-            and memory(previous) and memory(previous).mem.disp == 0x6a0, where
+            and memory(previous) and memory(previous).mem.disp == dodge, where
         after = ins[at + 1:at + 3]
         floor = next(i for i in after if i.mnemonic.startswith('cmov'))
         target, source = [o.strip() for o in floor.op_str.split(',')]
@@ -326,7 +329,7 @@ def site_fields(code, sites, index, constants):
         low = max(at - 60, 0)
         lookups = []
         for k, i in enumerate(ins[low:at]):
-            m = re.match(r'mov (\w+), qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$', f'{i.mnemonic} {i.op_str}')
+            m = re.match(rf'mov (\w+), qword ptr \[(\w+) \+ {ids}\]$', f'{i.mnemonic} {i.op_str}')
             if m and (m[1] == 'rdx' or any(f'{j.mnemonic} {j.op_str}' == f'mov rdx, {m[1]}'
                                            for j in ins[low + k + 1:low + k + 8])):
                 lookups.append((low + k, m))
@@ -338,7 +341,7 @@ def site_fields(code, sites, index, constants):
             read = max(n for n in range(low, at) if ins[n].op_str.endswith('+ 0x1f0]'))
             call = max(n for n in range(low, read) if ins[n].mnemonic == 'call')
             load = defining(code, ins, call, 'rdx')
-            m = load is not None and re.match(r'mov (rdx), qword ptr \[(\w+) \+ (0x5b8|0xf8)\]$',
+            m = load is not None and re.match(rf'mov (rdx), qword ptr \[(\w+) \+ {ids}\]$',
                                               f'{ins[load].mnemonic} {ins[load].op_str}')
             assert m, f'{where}: no caster id loaded for the player lookup'
             lookups.append((load, m))
@@ -349,7 +352,7 @@ def site_fields(code, sites, index, constants):
         # jump tables included), else checked over the instructions between.
         reaching = defining(code, ins, lookup, obj), defining(code, ins, at, obj)
         kept = reaching[0] is not None and reaching[0] == reaching[1]
-        projectile = found[3] == '0xf8'
+        projectile = int(found[3], 16) == constants['STAT_PROJECTILE_CASTER']
         name = 'STAT_PROJECTILE_CASTER' if projectile else 'STAT_ENTITY_ID'
         assert constants[name] == int(found[3], 16), where
         after = at + len(span)
@@ -416,7 +419,7 @@ def site_fields(code, sites, index, constants):
         assert first.mnemonic == 'imul' and first.op_str.endswith(('0x96', '0xc8')), where
         assert int(first.op_str.split(',')[-1], 16) == constants['STAT_DODGING_FACTOR'],             f'{where}: the code multiplies by {first.op_str.split(",")[-1].strip()}'
         store = ins[at + 1]
-        assert store.mnemonic == 'mov' and memory(store) and memory(store).mem.disp == 0x6a0, where
+        assert store.mnemonic == 'mov' and memory(store) and memory(store).mem.disp == dodge, where
         out = first.op_str.split(',')[0].strip()
         assert store.op_str.endswith(', ' + out), where
         return [('output', reg(out)), ('entity', reg(base_of(store)))]
@@ -491,13 +494,24 @@ def site_fields(code, sites, index, constants):
         seed = ins[at + 1].op_str.split(',')[0].strip()
         tail = ins[at + 1:at + 40]
         n = next(n for n, i in enumerate(tail) if i.mnemonic == 'inc')
-        skip, mul, add, move, end = tail[n + 1:n + 6]
-        assert tail[n].op_str == width and skip.mnemonic == 'je' and mul.mnemonic == 'mul', where
+        assert tail[n].op_str == width, where
+        if tail[n + 1].mnemonic == 'jne':
+            # 0.8.0 lays the two paths out apart: `inc RANGE; jne scaled;
+            # add OUT, EXTRA; ...` then `scaled: mul H; add LOW, rdx;
+            # mov OUT, LOW; add OUT, EXTRA`. The same values either way.
+            wrapped = tail[n + 2]
+            scaled = next(k for k, i in enumerate(tail)
+                          if i.address - code.image.base == code.target(tail[n + 1]))
+            mul, add, move, end = tail[scaled:scaled + 4]
+            assert wrapped.mnemonic == 'add' and wrapped.op_str == end.op_str, where
+        else:
+            skip, mul, add, move, end = tail[n + 1:n + 6]
+            assert skip.mnemonic == 'je' and code.target(skip) == end.address - code.image.base, where
+        assert mul.mnemonic == 'mul', where
         assert add.mnemonic == 'add' and add.op_str == f'{low}, rdx', where
         assert move.mnemonic == 'mov' and move.op_str.endswith(f', {low}'), where
         out = move.op_str.split(',')[0].strip()
         assert end.mnemonic == 'add' and end.op_str.startswith(out + ','), where
-        assert code.target(skip) == end.address - code.image.base, where
         extra = end.op_str.split(',')[1].strip()
         assert len({seed, low, width, extra, 'rdx'}) == 5, where
         # The hash itself leaves the band's registers alone.
@@ -643,7 +657,7 @@ def verify(profile, image, folder):
     return len(parse_table(folder))
 
 
-def census(image):
+def census(image, dodge=0x6a0):
     """{kind: [rva]}: every instruction of the executable shaped like a stat
     site. `Capture` and `Band` list the gate-shaped uses of the gates' hash
     constant (the constant itself is a common hash; a gate also squares a
@@ -651,10 +665,11 @@ def census(image):
     reads Accuracy. `Capture` gates end in `shr 0x11; add r, rax` (0.6.4);
     `Band` gates roll in a band, `inc; je; mul` after the hash (0.6.5). The
     `Inputs` site of a band gate is found by hand. `Unclassified` lists
-    Dodging subtractions that are neither consumer shape."""
+    Dodging subtractions that are neither consumer shape. `dodge` is the
+    version's derived Dodging offset (`STAT_DERIVED_DODGING`)."""
     code = Code(image)
     text, start = image.text, image.text_rva
-    patterns = [rb'\xa0\x06\x00\x00',                          # [reg + 0x6a0]
+    patterns = [re.escape(dodge.to_bytes(4, 'little')),        # [reg + dodge]
                 rb'[\x48-\x4f]\x6b[\xc0-\xff]\x46',             # imul r64, r64, 0x46
                 rb'[\x48-\x4f]\x69[\xc0-\xff][\x96\xc8]\x00\x00\x00']  # imul r64, r64, 0x96 or 0xc8
     functions = set()
@@ -689,7 +704,7 @@ def census(image):
             nxt = ins[n + 1] if n + 1 < len(ins) else None
             prev = ins[n - 1] if n else None
             mem = code.memory(i)
-            if i.mnemonic == 'sub' and mem and mem.mem.disp == 0x6a0 and code.image.cs.reg_name(mem.mem.base) != 'rip':
+            if i.mnemonic == 'sub' and mem and mem.mem.disp == dodge and code.image.cs.reg_name(mem.mem.base) != 'rip':
                 out = i.op_str.split(',')[0].strip()
                 if nxt and nxt.mnemonic == 'cmp' and nxt.op_str == f'{out}, 0x1389':
                     found['FlooredCollision'].append(nxt.address - image.base)
@@ -708,6 +723,6 @@ def census(image):
                 # becomes Some: ecx = 1) up to a jump to its store.
                 found['AccuracyProducer'].append(rva)
             elif i.mnemonic == 'imul' and i.op_str.endswith((', 0x96', ', 0xc8')) and nxt and nxt.mnemonic == 'mov' \
-                    and code.memory(nxt) and code.memory(nxt).mem.disp == 0x6a0:
+                    and code.memory(nxt) and code.memory(nxt).mem.disp == dodge:
                 found['DodgingProducer'].append(rva)
     return {k: sorted(set(v)) for k, v in found.items()}

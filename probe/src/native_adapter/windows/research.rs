@@ -85,8 +85,8 @@ pub(super) unsafe fn log(shared: &Shared, entity: usize, base: usize) {
         return;
     };
     let code = |address: usize| (base..end).contains(&address);
-    let actor = std::ptr::read_unaligned((entity + 0x5b8) as *const usize);
-    let level = std::ptr::read_unaligned((entity + 0x5c0) as *const usize);
+    let actor = std::ptr::read_unaligned((entity + UNIT_ID) as *const usize);
+    let level = std::ptr::read_unaligned((entity + UNIT_LEVEL) as *const usize);
     for slot in 0..3 {
         if level < UNLOCK[slot] {
             continue;
@@ -194,11 +194,16 @@ unsafe fn inventory(shared: &Shared, entity: usize) {
     let Some(base) = family_base(family::READERS).filter(|_| fresh) else {
         return;
     };
-    let actor = std::ptr::read_unaligned((entity + 0x5b8) as *const usize);
+    let actor = std::ptr::read_unaligned((entity + UNIT_ID) as *const usize);
     // What the reader makes of each skill, for tools/audit_previews.py; the
     // PREVIEW ROSTER line before it names the actor's champion.
     if viewed && COVERAGE_LINES.fetch_add(1, Ordering::Relaxed) < COVERAGE_LIMIT {
-        let slots = [("Q", 0x4c0), ("W", 0x4f8), ("R", 0x530)].map(|(slot, offset)| {
+        let slots = [
+            ("Q", UNIT_SKILLS),
+            ("W", UNIT_SKILLS + UNIT_SKILL_STRIDE),
+            ("R", UNIT_SKILLS + 2 * UNIT_SKILL_STRIDE),
+        ]
+        .map(|(slot, offset)| {
             let readable = preview::dump(base, entity, offset, &|a, n| {
                 super::tooltips::accessible(a, n, false)
             })
@@ -218,7 +223,11 @@ unsafe fn inventory(shared: &Shared, entity: usize) {
     if lines.load(Ordering::Relaxed) >= limit {
         return;
     }
-    for (slot, offset) in [("Q", 0x4c0), ("W", 0x4f8), ("R", 0x530)] {
+    for (slot, offset) in [
+        ("Q", UNIT_SKILLS),
+        ("W", UNIT_SKILLS + UNIT_SKILL_STRIDE),
+        ("R", UNIT_SKILLS + 2 * UNIT_SKILL_STRIDE),
+    ] {
         let Some(tree) = preview::dump(base, entity, offset, &|a, n| {
             super::tooltips::accessible(a, n, false)
         }) else {
@@ -241,7 +250,7 @@ unsafe fn record_shapes(shared: &Shared, entity: usize) {
     let Some(base) = family_base(family::READERS) else {
         return;
     };
-    let actor = std::ptr::read_unaligned((entity + 0x5b8) as *const usize);
+    let actor = std::ptr::read_unaligned((entity + UNIT_ID) as *const usize);
     let Some(name) = crate::shape_record::wanted(actor) else {
         return;
     };

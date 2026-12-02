@@ -350,6 +350,27 @@ addition (not to be copied).
     known whether earlier versions did the same. To do: find how the match
     end can be recognised (the official interface or the game's code), then
     hand the camera back at that moment.
+23. **Preview viewer limits** (noted 2026-12-03, the author: fix later, not
+    now). Found while making a cone's opening a game number (1.7.14-dev8).
+    Read from the viewer's and the mod's code:
+    - every piece faces the aim: no turning (a wall across the aim, a cone
+      facing backwards, a line at an angle);
+    - the Cast part (where the preview starts, how it aims) comes from the
+      game and cannot be changed;
+    - a size is one game number times a factor, or two multiplied: no
+      adding (radius + 10, base + bonus) and no dividing one by another;
+    - counts and angles (lines, blades, spread, opening) take a typed
+      number or a game number as it is: no factor;
+    - every game number used as a distance is divided by 1000 (right for
+      distances; anything else needs a factor of 1000);
+    - "length 0 means the cast range" holds for Line and Fan of lines, not
+      for Shot and Blades;
+    - the projectile flag (stat-rule margin) is offered only on lines,
+      shots and fans, not on a circle where a projectile lands;
+    - the level slider changes only the cast range in the drawing (guess:
+      whether game numbers grow by level);
+    - changes reach the game only after a restart.
+    Likely worst: turning, the number maths and the length-0 rule.
 ## Done
 
 - The outline next to the dense-sprite engine (1.7.12, 2026-11-30; seen in game by the author on 0.7.4 with League Heroes: Dragons & Baron): `native_adapter/windows/shared_renderer.rs`. Old design leftovers gone from the package (1.7.12-dev1).

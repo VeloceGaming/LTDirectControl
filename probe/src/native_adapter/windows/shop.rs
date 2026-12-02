@@ -270,10 +270,12 @@ pub(crate) unsafe fn install_shop(base: usize) -> Result<(), String> {
             return Err(format!("buyer thunk 0x{site:x} differs (another mod?)"));
         }
     }
-    for (slot, thunk) in SHOP_SLOTS {
-        if std::ptr::read_unaligned((base + slot) as *const usize) != base + thunk {
+    // Each controller slot must still hold the function the version's table
+    // names: the thunk itself, or (0.8.0) a wrapper that ends in the jump.
+    for (slot, function) in SHOP_SLOTS {
+        if std::ptr::read_unaligned((base + slot) as *const usize) != base + function {
             return Err(format!(
-                "controller slot 0x{slot:x} no longer uses its thunk"
+                "controller slot 0x{slot:x} no longer holds the reviewed function"
             ));
         }
     }

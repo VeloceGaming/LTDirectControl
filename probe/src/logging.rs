@@ -240,6 +240,8 @@ mod tests {
         "SHOP",
         "SIGNAL",
         "SIM",
+        // Normal: once per controlled champion (1.7.14-dev4 diagnostic).
+        "SKILL",
         "SOMETHING",
         "SOUND",
         "SPECTATOR",

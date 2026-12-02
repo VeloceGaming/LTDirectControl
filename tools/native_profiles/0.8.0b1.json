@@ -1,0 +1,3838 @@
+{
+  "schema": 1,
+  "game_version": "0.8.0b1",
+  "executable_sha256": "2eac6113c30d17c0da875035f2c0f3f7dc2167c06f3869df857377e529ec5da3",
+  "timestamp": "0x6b0f74cf",
+  "size_of_image": "0x6149000",
+  "image_base": "0x140000000",
+  "reviewed": true,
+  "families": [
+    "session",
+    "camera",
+    "minimap",
+    "movement",
+    "combat",
+    "shop",
+    "outline",
+    "tooltips",
+    "signals",
+    "stats"
+  ],
+  "review_notes": [
+    "0.8.0 Beta 1, drafted from 0.7.4 and reviewed by hand family by family: docs/migration-0.8.0.md."
+  ],
+  "native_game_test": "none",
+  "anchors": {
+    "WORKER_BYTES": {
+      "rva": "0x86166c",
+      "bytes": "e8bfbd0200",
+      "target": "0x88d430"
+    },
+    "VIEW_BYTES": {
+      "rva": "0xeb1b90",
+      "bytes": "e81ba1adff",
+      "target": "0x98bcb0"
+    },
+    "INPUT_BYTES": {
+      "rva": "0xee10a9",
+      "bytes": "e86291f3ff",
+      "target": "0xe1a210"
+    },
+    "WORKER_PROLOGUE": {
+      "rva": "0x88d430",
+      "bytes": "5541574156415541545657534881ecb8050000"
+    },
+    "VIEW_PROLOGUE": {
+      "rva": "0x98bcb0",
+      "bytes": "5541574156415541545657534881ec58010000"
+    },
+    "INPUT_PROLOGUE": {
+      "rva": "0xe1a210",
+      "bytes": "5541574156415541545657534881ec88010000"
+    },
+    "WORKER_EXTRA_BYTES_0": {
+      "rva": "0x8618b2",
+      "bytes": "e879bb0200",
+      "target": "0x88d430"
+    },
+    "VIEW_DELAY_BYTES_0": {
+      "rva": "0x86123d",
+      "bytes": "488b9008130000"
+    },
+    "MOVE_BYTES": {
+      "rva": "0x1b9801e",
+      "bytes": "e98def1000",
+      "target": "0x1ca6fb0"
+    },
+    "MOVE_PROLOGUE": {
+      "rva": "0x1ca6fb0",
+      "bytes": "565783792001751748837930000f841b"
+    },
+    "STOP_PROLOGUE": {
+      "rva": "0x1af1750",
+      "bytes": "5657534883ec20488b314885f67438bf"
+    },
+    "STEER_CALL": {
+      "rva": "0x1ca31ec",
+      "bytes": "e85f2f0000",
+      "target": "0x1ca6150"
+    },
+    "STEER_PROLOGUE": {
+      "rva": "0x1ca6150",
+      "bytes": "5541574156415541545657534883ec58"
+    },
+    "DIRECT_STEP_PROLOGUE": {
+      "rva": "0x1c99170",
+      "bytes": "5541574156415541545657534883ec38"
+    },
+    "ATTACK_BYTES": {
+      "rva": "0x1b98063",
+      "bytes": "e868f50f00",
+      "target": "0x1c975d0"
+    },
+    "ATTACK_PROLOGUE": {
+      "rva": "0x1c975d0",
+      "bytes": "5541574156415541545657534881ec88000000"
+    },
+    "SKILL_Q_CALL": {
+      "rva": "0x1b981a2",
+      "bytes": "e849f41000",
+      "target": "0x1ca75f0"
+    },
+    "SKILL_Q_PROLOGUE": {
+      "rva": "0x1ca75f0",
+      "bytes": "5541574156415541545657534881eca8"
+    },
+    "SKILL_Q_QUEUE_LAYOUT": {
+      "rva": "0x1ca79c2",
+      "bytes": "488b8308030000486bce38"
+    },
+    "SKILL_W_CALL": {
+      "rva": "0x1b980fe",
+      "bytes": "e89df80f00",
+      "target": "0x1c979a0"
+    },
+    "SKILL_W_PROLOGUE": {
+      "rva": "0x1c979a0",
+      "bytes": "5541574156415541545657534881eca8"
+    },
+    "SKILL_W_QUEUE_LAYOUT": {
+      "rva": "0x1c97da2",
+      "bytes": "488b8308030000486bce38"
+    },
+    "SKILL_R_CALL": {
+      "rva": "0x1b98246",
+      "bytes": "e895e61000",
+      "target": "0x1ca68e0"
+    },
+    "SKILL_R_PROLOGUE": {
+      "rva": "0x1ca68e0",
+      "bytes": "5541574156415541545657534881eca8"
+    },
+    "SKILL_R_QUEUE_LAYOUT": {
+      "rva": "0x1ca6d22",
+      "bytes": "488b8308030000486bce38"
+    },
+    "AUTO_ATTACK_CALL": {
+      "rva": "0x1c9f2d2",
+      "bytes": "e8f982ffff",
+      "target": "0x1c975d0"
+    },
+    "AIM_CORRECTION_CALL": {
+      "rva": "0x1ca0bda",
+      "bytes": "e8618b0000",
+      "target": "0x1ca9740"
+    },
+    "AIM_CORRECTION_PROLOGUE": {
+      "rva": "0x1ca9740",
+      "bytes": "4157415641554154565755534881ec98010000"
+    },
+    "CAST_RULE_CALL": {
+      "rva": "0x1dc5714",
+      "bytes": "e8c735faff",
+      "target": "0x1d68ce0"
+    },
+    "CAST_RULE_PROLOGUE": {
+      "rva": "0x1d68ce0",
+      "bytes": "56574883ec284c8b5424604c8b59284983c3f7"
+    },
+    "AIM_POINT_WRITE": {
+      "rva": "0x1caa110",
+      "bytes": "48895808"
+    },
+    "AIM_DIRECTION_WRITE": {
+      "rva": "0x1caa121",
+      "bytes": "48895808"
+    },
+    "SHADER_PROLOGUE": {
+      "rva": "0x1d3ab0",
+      "bytes": "5541574156415541545657534881ec38030000"
+    },
+    "SIGNAL_STEP_CALL": {
+      "rva": "0x10b406f",
+      "bytes": "e88cf5ffff",
+      "target": "0x10b3600"
+    },
+    "SIGNAL_BROADCAST_PROLOGUE": {
+      "rva": "0x10b3600",
+      "bytes": "5541574156415541545657534881ec88010000"
+    },
+    "SIGNAL_STEP_ARGUMENTS": {
+      "rva": "0x10b404c",
+      "bytes": "4c8b20488b40084889856003000048894424204889d9488b95800300004989f84d89e1"
+    },
+    "SIGNAL_TICK_READ": {
+      "rva": "0x10b37b7",
+      "bytes": "498b8590030000"
+    },
+    "SIGNAL_IDENTITY_READ": {
+      "rva": "0x10b3640",
+      "bytes": "498b9080080000"
+    },
+    "SIGNAL_INDEX_READ": {
+      "rva": "0x10b3928",
+      "bytes": "458bbf10090000"
+    },
+    "SIGNAL_DELAY_READ": {
+      "rva": "0xff38d0",
+      "bytes": "498b442408488b80f81200004c01f0483b8790030000"
+    },
+    "SIGNAL_QUEUE_A_GROW": {
+      "rva": "0x10b3dd9",
+      "bytes": "4c8bb8582600004c3bb848260000"
+    },
+    "SIGNAL_QUEUE_A_APPEND": {
+      "rva": "0x10b3983",
+      "bytes": "488b82502600004b8d0cbf4c892cc8897cc808f30f6f45b0f30f6f4dbcf30f7f44c80cf30f7f4cc81849ffc74c89ba58260000"
+    },
+    "SIGNAL_QUEUE_B_GROW": {
+      "rva": "0x10b3d62",
+      "bytes": "4c8bb8102600004c3bb800260000"
+    },
+    "SIGNAL_QUEUE_B_APPEND": {
+      "rva": "0x10b3d85",
+      "bytes": "488b82082600004b8d0cbf4c892cc8897cc808f30f6f45b0f30f6f4dbcf30f7f44c80cf30f7f4cc81849ffc74c89ba10260000"
+    },
+    "SIGNAL_LIST_C_GROW": {
+      "rva": "0xfb13a5",
+      "bytes": "488b9828260000483b9818260000"
+    },
+    "SIGNAL_LIST_C_APPEND": {
+      "rva": "0xfb13c9",
+      "bytes": "488b8220260000488d0c5bc604c80948c744c8080000000048ffc348899a28260000"
+    },
+    "SIGNAL_MODE_READ": {
+      "rva": "0xfe271d",
+      "bytes": "4c8b6008410fb64c2438"
+    },
+    "SIGNAL_HEARD_CALL_1": {
+      "rva": "0xfe2845",
+      "bytes": "e826140000",
+      "target": "0xfe3c70"
+    },
+    "SIGNAL_HEARD_CALL_2": {
+      "rva": "0xfe2a0f",
+      "bytes": "e85c120000",
+      "target": "0xfe3c70"
+    },
+    "SIGNAL_HEARD_PROLOGUE": {
+      "rva": "0xfe3c70",
+      "bytes": "4157415641554154565755534881ec88050000"
+    },
+    "SIGNAL_HANDLER_SIGNAL": {
+      "rva": "0xfe3c86",
+      "bytes": "488b842400060000"
+    },
+    "SIGNAL_HELP_CASE": {
+      "rva": "0xfe3ec4",
+      "bytes": "4c8b7008488b07488b8880030000488b80880300004d89cf4889d54d89c4ff50404d89e04889ea4d89f9b102"
+    },
+    "SIGNAL_SCENE_CALL": {
+      "rva": "0xfe3f13",
+      "bytes": "e8f8ecffff",
+      "target": "0xfe2c10"
+    },
+    "SIGNAL_SCENE_PROLOGUE": {
+      "rva": "0xfe2c10",
+      "bytes": "5541574156415541545657534881ece80b0000"
+    },
+    "SIGNAL_JOIN_FIRST": {
+      "rva": "0xfe2c73",
+      "bytes": "49ff842440150000"
+    },
+    "SIGNAL_JOIN_LAST": {
+      "rva": "0xfe39e8",
+      "bytes": "48ff8678150000"
+    },
+    "SIGNAL_ENV_KIND0_BODY": {
+      "rva": "0x1b99ac0",
+      "bytes": "488d91d047010031c0c3"
+    },
+    "SIGNAL_ENV_KIND1_BODY": {
+      "rva": "0x1bc0560",
+      "bytes": "488d9180470100b801000000c3"
+    },
+    "SIGNAL_ENV_KIND2_BODY": {
+      "rva": "0x1bdc2b0",
+      "bytes": "488d9180470100b802000000c3"
+    },
+    "SIGNAL_ENV_WRAPPER_BODY": {
+      "rva": "0x1bef460",
+      "bytes": "488b01488b51084889c148ff6240"
+    },
+    "SIGNAL_BATTLE_KIND_CHECK": {
+      "rva": "0xfe3d32",
+      "bytes": "488b07488b8880030000488b80880300004d89cf4889d54d89c4ff50404d89e04889ea4d89f9b1014885c00f8596010000"
+    },
+    "SIGNAL_DIVE_KIND_CHECK": {
+      "rva": "0xfe3e5e",
+      "bytes": "488b07488b8880030000488b80880300004d89cf4889d54d89c4ff50404d89e04889ea4d89f9b1034885c0756e"
+    },
+    "SIGNAL_HELP_KIND_CHECK": {
+      "rva": "0xfe3ec8",
+      "bytes": "488b07488b8880030000488b80880300004d89cf4889d54d89c4ff50404d89e04889ea4d89f9b1024885c00f8439030000"
+    },
+    "SIGNAL_SCENE_KIND_READ": {
+      "rva": "0xfe2e11",
+      "bytes": "488b86d01b0000418b8d100900004f8d04a4488b95380b00004a8d14c24c8bb4ca10020000"
+    },
+    "SIGNAL_IN_BATTLE_WRITE": {
+      "rva": "0xfe2eae",
+      "bytes": "498b824006000048c786d01b000001000000488986d81b0000"
+    },
+    "SIGNAL_UNIT_POS_READ": {
+      "rva": "0xfe2e58",
+      "bytes": "498b82e0060000498b8ae8060000498b96e00600004d8b86e8060000"
+    },
+    "SIGNAL_UNIT_HP_READ": {
+      "rva": "0xfe3327",
+      "bytes": "498b8ec00600004885c90f84a40800004c89d04809c848c1e8200f84d60000004c89d031d248f7f14989c0498b8ea80600004885c94c8b95500b00000f84d5000000496b86f0060000644889c24809ca48c1ea200f84cb00000031d248f7f1"
+    },
+    "SIGNAL_REPLY_OK_PUSH": {
+      "rva": "0xfe39a2",
+      "bytes": "488b9e28260000483b9e182600007514488d8e18260000c6855f0b000001e8ebe94a0390488b8620260000488d0c5bc604c80948c744c8080000000048ffc348899e2826000048ff8678150000"
+    },
+    "SIGNAL_SCENE_WRITE": {
+      "rva": "0xff132e",
+      "bytes": "48c786a0180000010000004c89bea818000048c786b01800000000000048c786c818000000000000488986e01800004c89b6e8180000488986f0180000488b8c244801000048898ef8180000488b842450010000488986001900004889be0819000048c786101900000000000048898e18190000488986201900000f57c00f118628190000889e38190000c786391900000000ff04"
+    },
+    "SIGNAL_HELP_TARGET_READ": {
+      "rva": "0xfe3ec4",
+      "bytes": "4c8b7008"
+    },
+    "SIGNAL_OBJECTIVE_PROLOGUE": {
+      "rva": "0x1139670",
+      "bytes": "55415741565657534881ec08010000488dac248000000048c78580000000"
+    },
+    "SIGNAL_OBJECTIVE_TRACE_TEST": {
+      "rva": "0x11396a1",
+      "bytes": "80b908080000000f84ca010000"
+    },
+    "SIGNAL_OBJECTIVE_STORES": {
+      "rva": "0x1139878",
+      "bytes": "80fa0274150fb6c23dff000000754948c7863808000000000000c686e30e000000c686e70e0000ff48c78658080000000000000fb6457e8886eb0e00000fb7457c668986e90e00004881c4080100005b5f5e415e415f5dc348c786380800000000000080fa0874b9c686e30e00000080fa0575adebbd"
+    },
+    "SIGNAL_HANDLER_DISPATCH": {
+      "rva": "0xfe3c8e",
+      "bytes": "0fb608ffc983f90a0f87960500004c8bac24080600008b9c24f8050000488bbc24f00500004c8d1532fe700349630c8a4c01d1ffe1"
+    },
+    "SIGNAL_HIDE_CASE": {
+      "rva": "0xfe3cc3",
+      "bytes": "0fb6580183bed01b000003"
+    },
+    "SIGNAL_HIDE_OBJECTIVE": {
+      "rva": "0xfe41d7",
+      "bytes": "80bee90f0000ff7552418b8910090000b81d0000000fa3c87341c1e10348b8000001020200000048d3e838c3752d488d8e000100000fb6d3c1e20883ca064c8d0564957003e84f541500488b07488b8090030000488986c00e0000"
+    },
+    "SIGNAL_VISION_BASE": {
+      "rva": "0x113ea05",
+      "bytes": "488b85100300004c8db8880c00004c89bdf0020000"
+    },
+    "SIGNAL_VISION_STORES": {
+      "rva": "0x113ec37",
+      "bytes": "458b8810090000488d0489488d04c64a8b04c84885c00f84d900000041803a007521498b4a084883f9010f87b3190000488d0c494883bcc880000000000f85690100004c89eb498b8e900300004c8bbd100300004b898ccf000d00004b898ccf280d0000488b88e0060000488b90e80600004c89d64d8b92e00600004989cb4d29d34929ca4d0f42d34989f54c8b9ee80600004889d64c29de4929d34c0f42de4d0fafd24d0fafdb4d01d34f899ccf500d00004c8bbdf00200004589ca41c1e2044b890c174b89541708488b88a80600004885c90f84fb180000486b80f0060000644889c24809ca48c1ea20745331d248f7f1eb50498b8690030000488b95100300004a8984ca000d00004a8984ca280d000048b80010a5d4e80000004a8984ca500d0000498b84cea00100004885c07431488d90e00600004805e8060000eb5631d2f7f1498db610020000"
+    },
+    "SIGNAL_REASON_MODE_GATE": {
+      "rva": "0x1125cac",
+      "bytes": "41c686c800000020"
+    },
+    "SIGNAL_REASON_SERPEN": {
+      "rva": "0x1125d8d",
+      "bytes": "c681c800000021"
+    },
+    "SIGNAL_PLAN_DISPATCH": {
+      "rva": "0xff456b",
+      "bytes": "488b014883e80241b8070000004c0f43c04889d6488d0536f86f034a6314804801c2ffe2"
+    },
+    "SIGNAL_PLAN_CASE_PASSIVE_LINE": {
+      "rva": "0xff4889",
+      "bytes": "4883c10848894c2428488b3e4c8b76084d8b7e18488d1514836f0341b80b0000004889f941ffd7b30184c00f85de060000f64612800f859e040000488d1546df5d0341b8010000004889f941ffd784c00f85b9060000488d4c24284889f2e894452400"
+    },
+    "SIGNAL_PLAN_CASE_SINGLE_LINE": {
+      "rva": "0xff4755",
+      "bytes": "4883c10848894c2428488b3e4c8b76084d8b7e18488d15c4c06f0341b80e0000004889f941ffd7b30184c00f8512080000f64612800f859d040000488d157ae05d0341b8010000004889f941ffd784c00f85ed070000488d4c24284889f2e8b8452400"
+    },
+    "SIGNAL_PLAN_CASE_LINE_GANKER": {
+      "rva": "0xff4a29",
+      "bytes": "4883c10848894c2428488b3e4c8b76084d8b7e18488d1562976f0341b80a0000004889f941ffd7b30184c00f853e050000f64612800f8597040000488d15a6dd5d0341b8010000004889f941ffd784c00f8519050000488d4c24284889f2e8d4102700"
+    },
+    "SIGNAL_PLAN_CASE_ATTACK_NEXUS": {
+      "rva": "0xff45b5",
+      "bytes": "4883c10848894c2428488b3e4c8b76084d8b7e18488d15a6966f0341b80b0000004889f941ffd7b30184c00f85b2090000f64612800f85a1040000488d151ae25d0341b8010000004889f941ffd784c00f858d090000488d4c24284889f2e838e50e00"
+    },
+    "SIGNAL_LANE_PASSIVE_LINE": {
+      "rva": "0x1238e80",
+      "bytes": "4157415641554154565755534881ecf80100004989d6488b094c8d995d020000488d7168"
+    },
+    "SIGNAL_LANE_SINGLE_LINE": {
+      "rva": "0x1238d70",
+      "bytes": "5657534883ec404889d7488b31488d5e19"
+    },
+    "SIGNAL_LANE_LINE_GANKER": {
+      "rva": "0x1265b60",
+      "bytes": "4157415641554154565755534881ece80000004989d7488b01488d90b3000000"
+    },
+    "SIGNAL_LANE_ATTACK_NEXUS": {
+      "rva": "0x10e2b50",
+      "bytes": "56574883ec484889d6488b39488d4708"
+    },
+    "SIGNAL_REASON_TICK_MODE_GATE": {
+      "rva": "0x1125cb4",
+      "bytes": "498986d0000000"
+    },
+    "SIGNAL_REASON_TICK_SERPEN": {
+      "rva": "0x1125d94",
+      "bytes": "488981d0000000"
+    },
+    "SIGNAL_MIA_CASE": {
+      "rva": "0xfe3e90",
+      "bytes": "8b5804488b3f488b8f80030000488b8788030000ff50404885c00f8482030000488b8790030000488984ded80d0000"
+    },
+    "SIGNAL_STOP_CASE": {
+      "rva": "0xfe3f1d",
+      "bytes": "488b3f488b8f80030000488b8788030000ff50404885c00f84f802000089d8488b8f9003000048c1e00448c78406680900000100000048898c0670090000"
+    },
+    "SIGNAL_OBJECTIVE_FIELDS": {
+      "rva": "0x10f0e6f",
+      "bytes": "488d79014883c10248894c2448"
+    },
+    "SIGNAL_OBJECTIVE_FIELD_NAMES": {
+      "rva": "0x10f108f",
+      "bytes": "488d05a26161034889442420488d15bd616103488d74243041b8050000004889f14989f9e8681ff7fe488d05613d61034889442420488d15996161034c8d4c244841b80b000000"
+    },
+    "SIGNAL_REGROUP_READ": {
+      "rva": "0x12029ee",
+      "bytes": "80ba5b02000000"
+    },
+    "SIGNAL_HOLD_READ": {
+      "rva": "0x1202a3a",
+      "bytes": "80ba5702000000"
+    },
+    "SIGNAL_HOLD_BUILDER_WRITE": {
+      "rva": "0xfd12b9",
+      "bytes": "66c786570200000101"
+    },
+    "SIGNAL_PUSH_BASIS_WRITE": {
+      "rva": "0xfd12d3",
+      "bytes": "c7865e020000ffff0500"
+    },
+    "SIGNAL_SUPPORT_SLOT": {
+      "rva": "0xfb6c54",
+      "bytes": "83bdc032000004"
+    },
+    "SIGNAL_SUPPORT_MODE_READ": {
+      "rva": "0xfb6c84",
+      "bytes": "0fb65138"
+    },
+    "SIGNAL_SUPPORT_MODE_MASK": {
+      "rva": "0xfb6cf4",
+      "bytes": "b8ab010000"
+    },
+    "SIGNAL_SUPPORT_SIM_A": {
+      "rva": "0xfb6d09",
+      "bytes": "4883b8f001000000"
+    },
+    "SIGNAL_SUPPORT_SIM_B": {
+      "rva": "0xfb6d1a",
+      "bytes": "4883b8f801000000"
+    },
+    "SIGNAL_SUPPORT_PLAN": {
+      "rva": "0xfb6d28",
+      "bytes": "488b850033000083b8d01b000003"
+    },
+    "SIGNAL_SUPPORT_SPLIT": {
+      "rva": "0xfb6d59",
+      "bytes": "488b850033000080b8311e000000"
+    },
+    "SIGNAL_SUPPORT_OBJECTIVE": {
+      "rva": "0xfb6d6d",
+      "bytes": "488b85003300000fb688e90f00000fb680ea0f0000"
+    },
+    "SIGNAL_SUPPORT_LANE": {
+      "rva": "0xfb6d8c",
+      "bytes": "488b8d003300003a81351e0000"
+    },
+    "SIGNAL_SUPPORT_HOLD_WRITE": {
+      "rva": "0xfb6ee4",
+      "bytes": "488b8d003300004088b92f1e00004189dd0f84ea00000080b9381e0000070f95c0e9dd000000"
+    },
+    "SIGNAL_SUPPORT_WAIT_WRITE": {
+      "rva": "0xfb6fe7",
+      "bytes": "8881301e0000"
+    },
+    "SIGNAL_RUNAWAY_SET": {
+      "rva": "0xf43d58",
+      "bytes": "488b80f8120000488d04804903879003000049c745200100000049894528"
+    },
+    "SIGNAL_RUNAWAY_TAG_READ": {
+      "rva": "0xf4412e",
+      "bytes": "488b8d9802000080792000"
+    },
+    "SIGNAL_RUNAWAY_TICK_READ": {
+      "rva": "0xf4413f",
+      "bytes": "498b8790030000483b4128"
+    },
+    "SIGNAL_RUNAWAY_CLEAR": {
+      "rva": "0xf4470c",
+      "bytes": "48c7412000000000"
+    },
+    "SIGNAL_BATTLE_DONE": {
+      "rva": "0x1116df3",
+      "bytes": "83b91001000004"
+    },
+    "SIGNAL_WALK_WORLD": {
+      "rva": "0x119109a",
+      "bytes": "4d8b6220418b842468710000"
+    },
+    "SIGNAL_WALK_RALLY": {
+      "rva": "0x11910b2",
+      "bytes": "498bb41c08710000498b9c1c10710000"
+    },
+    "SIGNAL_WALK_SPAWN": {
+      "rva": "0x11910e6",
+      "bytes": "4c8b92e001000031ff4d2b942490030000"
+    },
+    "SIGNAL_WALK_ALIVE": {
+      "rva": "0x111e17d",
+      "bytes": "4883bad801000000"
+    },
+    "SIGNAL_WALK_MORGARD_WORLD": {
+      "rva": "0x122ec1b",
+      "bytes": "498b7c24208b8768710000"
+    },
+    "SIGNAL_WALK_MORGARD_RALLY": {
+      "rva": "0x122ec36",
+      "bytes": "4a8b9c2fe87000004e8bac2ff0700000"
+    },
+    "SIGNAL_WALK_MORGARD_SPAWN": {
+      "rva": "0x122ec6d",
+      "bytes": "488bbab0010000"
+    },
+    "SIGNAL_ENV_KIND0_OBJECT": {
+      "rva": "0x1b99ac0",
+      "bytes": "488d91d0470100"
+    },
+    "CALL_COMMIT_FRAME": {
+      "rva": "0x1122dc3",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_HUNT_FRAME": {
+      "rva": "0x111dbf3",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_COMMIT_CALL_A": {
+      "rva": "0x11386fc",
+      "bytes": "e8afa6feff",
+      "target": "0x1122db0"
+    },
+    "CALL_COMMIT_CALL_B": {
+      "rva": "0x1138446",
+      "bytes": "e865a9feff",
+      "target": "0x1122db0"
+    },
+    "CALL_COMMIT_ARGS_A": {
+      "rva": "0x11386e8",
+      "bytes": "4c89f94c89e24c8b85d00600004c8b8d60070000"
+    },
+    "CALL_COMMIT_ARGS_B": {
+      "rva": "0x1138432",
+      "bytes": "4c89f94c89e24c8b85d00600004c8b8d60070000"
+    },
+    "CALL_COMMIT_RESULT_A": {
+      "rva": "0x1138701",
+      "bytes": "84c00f851de4ffff"
+    },
+    "CALL_COMMIT_RESULT_B": {
+      "rva": "0x1138452",
+      "bytes": "84c00f85cce6ffff"
+    },
+    "CALL_COMMIT_PLAYER": {
+      "rva": "0x113846a",
+      "bytes": "488b85d0060000488b88800800004883f9020f83ba0900008b9810090000"
+    },
+    "CALL_COMMIT_PROLOGUE": {
+      "rva": "0x1122db0",
+      "bytes": "5541574156415541545657534881ec18070000"
+    },
+    "CALL_COMMIT_LAST_ARG": {
+      "rva": "0x112335e",
+      "bytes": "488b8d10070000"
+    },
+    "CALL_HUNT_CALL": {
+      "rva": "0x1123855",
+      "bytes": "e886a3ffff",
+      "target": "0x111dbe0"
+    },
+    "CALL_HUNT_ARGS": {
+      "rva": "0x1123847",
+      "bytes": "ba010000004889f14531c04c89cf"
+    },
+    "CALL_HUNT_RESULT": {
+      "rva": "0x112385a",
+      "bytes": "89c1b00184c90f85500a0000"
+    },
+    "CALL_HUNT_PROLOGUE": {
+      "rva": "0x111dbe0",
+      "bytes": "5541574156415541545657534881ec28070000"
+    },
+    "CALL_HUNT_LAST_ARG": {
+      "rva": "0x111f1b0",
+      "bytes": "488b8d48070000"
+    },
+    "CALL_DETOUR_CALL": {
+      "rva": "0x11237ad",
+      "bytes": "e82ea4ffff",
+      "target": "0x111dbe0"
+    },
+    "CALL_DETOUR_ARGS": {
+      "rva": "0x11237a2",
+      "bytes": "41b8010000004889f131d2"
+    },
+    "CALL_DETOUR_RESULT": {
+      "rva": "0x11237b2",
+      "bytes": "9084c0"
+    },
+    "CALL_ENEMIES_CALL": {
+      "rva": "0x111e999",
+      "bytes": "e822b1ffff",
+      "target": "0x1119ac0"
+    },
+    "CALL_ENEMIES_ARGS": {
+      "rva": "0x111e981",
+      "bytes": "4889f10fb6959f0600004c8b85280700004c8b8d30070000"
+    },
+    "CALL_ENEMIES_RESULT": {
+      "rva": "0x111e99e",
+      "bytes": "9083f8020f86a2000000"
+    },
+    "CALL_ENEMIES_REFUSE": {
+      "rva": "0x111e9c2",
+      "bytes": "c6840e0005000009"
+    },
+    "CALL_ENEMIES_PROLOGUE": {
+      "rva": "0x1119ac0",
+      "bytes": "4157415641554154565755534883ec38"
+    },
+    "CALL_HOLD_CALL": {
+      "rva": "0x112b723",
+      "bytes": "e84802ffff",
+      "target": "0x111b970"
+    },
+    "CALL_HOLD_ARGS": {
+      "rva": "0x112b709",
+      "bytes": "4c896424284c897c24204889d94889f24c8b85e00700004d89f1"
+    },
+    "CALL_HOLD_RESULT": {
+      "rva": "0x112b728",
+      "bytes": "84c07527"
+    },
+    "CALL_STRENGTH_CALL": {
+      "rva": "0x111edb0",
+      "bytes": "e80b6bffff",
+      "target": "0x11158c0"
+    },
+    "CALL_STRENGTH_ARGS": {
+      "rva": "0x111eda9",
+      "bytes": "488d8d48050000"
+    },
+    "CALL_STRENGTH_RESULT": {
+      "rva": "0x111edb5",
+      "bytes": "904c8b859006000084c00f84ba040000"
+    },
+    "CALL_STRENGTH_REFUSE": {
+      "rva": "0x111f292",
+      "bytes": "42c68406000500000b"
+    },
+    "CALL_STRENGTH_PROLOGUE": {
+      "rva": "0x11158c0",
+      "bytes": "4883ec484c8b1141833a01"
+    },
+    "CALL_STRENGTH_FRAME": {
+      "rva": "0x111b983",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_ANSWER_CODE": {
+      "rva": "0x111de2f",
+      "bytes": "4280bc26d20e000002755d498b869003000049c1e4044a898426f80400006642c78426000500000400"
+    },
+    "CALL_ANSWER_TICK": {
+      "rva": "0x111e9b6",
+      "bytes": "48c1e1044889840ef8040000"
+    },
+    "CALL_ANSWER_SUCCESS": {
+      "rva": "0x111edd3",
+      "bytes": "4889840ef8040000c6840e000500000c"
+    },
+    "CALL_THREAT_CALL": {
+      "rva": "0x111ec16",
+      "bytes": "e865330000",
+      "target": "0x1121f80"
+    },
+    "CALL_THREAT_ARGS": {
+      "rva": "0x111ebe4",
+      "bytes": "488b95900600004c8b8528060000488b858806000048898568060000488b853007000048894424204889f14c8b8d28070000"
+    },
+    "CALL_THREAT_RESULT": {
+      "rva": "0x111ec1b",
+      "bytes": "9034018b8d5006000008c80f8507010000"
+    },
+    "CALL_THREAT_REFUSE": {
+      "rva": "0x111ed0f",
+      "bytes": "42c68406000500000a"
+    },
+    "CALL_THREAT_PROLOGUE": {
+      "rva": "0x1121f80",
+      "bytes": "4157415641554154565755534883ec68"
+    },
+    "CALL_THREAT_LAST_ARG": {
+      "rva": "0x1121f96",
+      "bytes": "488b9c24d0000000"
+    },
+    "CALL_SERPEN_HUNT_CALL": {
+      "rva": "0x1123895",
+      "bytes": "e846a3ffff",
+      "target": "0x111dbe0"
+    },
+    "CALL_SERPEN_HUNT_ARGS": {
+      "rva": "0x112388d",
+      "bytes": "4889f131d24531c0"
+    },
+    "CALL_COMMIT_ENTRY": {
+      "rva": "0x1122df2",
+      "bytes": "4d89c54889d74889ce"
+    },
+    "CALL_HUNT_ENTRY": {
+      "rva": "0x111dc14",
+      "bytes": "4989d44889ce"
+    },
+    "CALL_RECORD_NONE": {
+      "rva": "0x111eedd",
+      "bytes": "c68416d00e00000131c04885d20f95c0c1e00580bc066b0b000002"
+    },
+    "CALL_RULE_CALL": {
+      "rva": "0x111de22",
+      "bytes": "e8f9391100",
+      "target": "0x1231820"
+    },
+    "CALL_RULE_PROLOGUE": {
+      "rva": "0x1231820",
+      "bytes": "4157415641554154565755534883ec68"
+    },
+    "CALL_RULE_ARGS": {
+      "rva": "0x111de12",
+      "bytes": "4c89f94889fa4c8b85300700004989f1"
+    },
+    "CALL_RULE_RESULT": {
+      "rva": "0x111de27",
+      "bytes": "84c00f8470020000"
+    },
+    "CALL_RULE_REFUSE": {
+      "rva": "0x111e0ad",
+      "bytes": "66c786000500000300"
+    },
+    "CALL_HOLD_PROLOGUE": {
+      "rva": "0x111b970",
+      "bytes": "5541574156415541545657534881ecf8000000"
+    },
+    "CALL_HOLD_FRAME": {
+      "rva": "0x111b983",
+      "bytes": "488dac2480000000"
+    },
+    "CALL_HOLD_LAST_ARG": {
+      "rva": "0x111b99f",
+      "bytes": "488bbde8000000"
+    },
+    "SIGNAL_RUNAWAY_PLAN_SLOT": {
+      "rva": "0xf43cfc",
+      "bytes": "4c8bad9802000041c685c40400000041c685e3040000ff41c685cf0400000141c685ec0400000341c685f20400000641c785c00400006904000049c785100100000300000041c685d604000000488b8510030000488b4008488b4008"
+    },
+    "CALL_STRENGTH_INNER": {
+      "rva": "0x1115934",
+      "bytes": "e837600000",
+      "target": "0x111b970"
+    },
+    "SIGNAL_ENV_472F380_DROP": {
+      "rva": "0x472f380",
+      "pointer_target": "0x1297960"
+    },
+    "SIGNAL_ENV_472F380_LAYOUT": {
+      "rva": "0x472f388",
+      "bytes": "a8000000000000000800000000000000"
+    },
+    "SIGNAL_ENV_472F380_KIND": {
+      "rva": "0x472f3c0",
+      "pointer_target": "0x1bef460"
+    },
+    "SIGNAL_ENV_483ED80_DROP": {
+      "rva": "0x483ed80",
+      "pointer_target": "0x1f9af50"
+    },
+    "SIGNAL_ENV_483ED80_LAYOUT": {
+      "rva": "0x483ed88",
+      "bytes": "d04b0100000000000800000000000000"
+    },
+    "SIGNAL_ENV_483ED80_KIND": {
+      "rva": "0x483edc0",
+      "pointer_target": "0x1b99ac0"
+    },
+    "SIGNAL_ENV_479DC50_DROP": {
+      "rva": "0x479dc50",
+      "pointer_target": "0x1ae3470"
+    },
+    "SIGNAL_ENV_479DC50_LAYOUT": {
+      "rva": "0x479dc58",
+      "bytes": "d04b0100000000000800000000000000"
+    },
+    "SIGNAL_ENV_479DC50_KIND": {
+      "rva": "0x479dc90",
+      "pointer_target": "0x1b99ac0"
+    },
+    "SIGNAL_ENV_483F120_DROP": {
+      "rva": "0x483f120",
+      "pointer_target": "0x1f9af40"
+    },
+    "SIGNAL_ENV_483F120_LAYOUT": {
+      "rva": "0x483f128",
+      "bytes": "98470100000000000800000000000000"
+    },
+    "SIGNAL_ENV_483F120_KIND": {
+      "rva": "0x483f160",
+      "pointer_target": "0x1bc0560"
+    },
+    "SIGNAL_ENV_483F478_DROP": {
+      "rva": "0x483f478",
+      "pointer_target": "0x1f9af40"
+    },
+    "SIGNAL_ENV_483F478_LAYOUT": {
+      "rva": "0x483f480",
+      "bytes": "98470100000000000800000000000000"
+    },
+    "SIGNAL_ENV_483F478_KIND": {
+      "rva": "0x483f4b8",
+      "pointer_target": "0x1bdc2b0"
+    },
+    "SIGNAL_ENV_479D5A0_DROP": {
+      "rva": "0x479d5a0",
+      "pointer_target": "0x1ae3460"
+    },
+    "SIGNAL_ENV_479D5A0_LAYOUT": {
+      "rva": "0x479d5a8",
+      "bytes": "98470100000000000800000000000000"
+    },
+    "SIGNAL_ENV_479D5A0_KIND": {
+      "rva": "0x479d5e0",
+      "pointer_target": "0x1bdc2b0"
+    },
+    "SIGNAL_HANDLER_TAGS": {
+      "rva": "0x46f3aec",
+      "bytes": "a4038ffc42028ffc6e038ffcd8038ffc31048ffcd7018ffcd7018ffc46078ffc46078ffc46078ffc7c028ffc"
+    },
+    "SIGNAL_PLAN_TABLE": {
+      "rva": "0x46f3dbc",
+      "bytes": "d30790fccd0a90fc990990fc010a90fc610890fc350b90fc9d0b90fc690a90fc6d0c90fc310990fc050c90fcf90790fcc90890fc"
+    },
+    "SIGNAL_OBJECTIVE_NAME_STRINGS": {
+      "rva": "0x470725f",
+      "bytes": "7068617365776974685f626174746c65"
+    },
+    "STATS_SITE_0": {
+      "rva": "0x11e51d1",
+      "bytes": "41b864000000"
+    },
+    "STATS_SITE_1": {
+      "rva": "0x11e52cc",
+      "bytes": "48ba157c4a7fb979379e"
+    },
+    "STATS_SITE_2": {
+      "rva": "0x11d134a",
+      "bytes": "89d00fafc0"
+    },
+    "STATS_SITE_3": {
+      "rva": "0x11d1412",
+      "bytes": "48ba157c4a7fb979379e"
+    },
+    "STATS_SITE_4": {
+      "rva": "0x11d176b",
+      "bytes": "89d00fafc0"
+    },
+    "STATS_SITE_5": {
+      "rva": "0x11d1842",
+      "bytes": "48ba157c4a7fb979379e"
+    },
+    "STATS_SITE_6": {
+      "rva": "0x118784d",
+      "bytes": "ba64000000"
+    },
+    "STATS_SITE_7": {
+      "rva": "0x1187947",
+      "bytes": "48ba157c4a7fb979379e"
+    },
+    "STATS_SITE_8": {
+      "rva": "0x11ce22a",
+      "bytes": "488b8990030000"
+    },
+    "STATS_SITE_9": {
+      "rva": "0x11ce355",
+      "bytes": "48ba157c4a7fb979379e"
+    },
+    "STATS_SITE_10": {
+      "rva": "0x1c85eb3",
+      "bytes": "486bc046b901000000"
+    },
+    "STATS_SITE_11": {
+      "rva": "0x1c86079",
+      "bytes": "486bc046b901000000"
+    },
+    "STATS_SITE_12": {
+      "rva": "0x1c86119",
+      "bytes": "486bc046b901000000"
+    },
+    "STATS_SITE_13": {
+      "rva": "0x1c861b9",
+      "bytes": "486bc046b901000000"
+    },
+    "STATS_SITE_14": {
+      "rva": "0x1c86259",
+      "bytes": "486bc046b901000000"
+    },
+    "STATS_SITE_15": {
+      "rva": "0x1c86468",
+      "bytes": "486bc046b901000000"
+    },
+    "STATS_SITE_16": {
+      "rva": "0x1c9d5c9",
+      "bytes": "486bc04648898590010000"
+    },
+    "STATS_SITE_17": {
+      "rva": "0x1c9d76b",
+      "bytes": "486bc04648898590010000"
+    },
+    "STATS_SITE_18": {
+      "rva": "0x1bcf23b",
+      "bytes": "4869d6c8000000"
+    },
+    "STATS_SITE_19": {
+      "rva": "0x1337614",
+      "bytes": "492b942458070000"
+    },
+    "STATS_SITE_20": {
+      "rva": "0x1337864",
+      "bytes": "492b942458070000"
+    },
+    "STATS_SITE_21": {
+      "rva": "0x1c75171",
+      "bytes": "482b9558070000"
+    },
+    "STATS_SITE_22": {
+      "rva": "0x1c753b5",
+      "bytes": "482b9658070000"
+    },
+    "STATS_SITE_23": {
+      "rva": "0x1c75677",
+      "bytes": "482b9358070000"
+    },
+    "STATS_SITE_24": {
+      "rva": "0x1c758e6",
+      "bytes": "492b942458070000"
+    },
+    "STATS_SITE_25": {
+      "rva": "0x1c9ded2",
+      "bytes": "492b8758070000"
+    },
+    "STATS_SITE_26": {
+      "rva": "0x1c9e478",
+      "bytes": "492b8758070000"
+    },
+    "STATS_SITE_27": {
+      "rva": "0x1c9ee1b",
+      "bytes": "492b942458070000"
+    },
+    "STATS_SITE_28": {
+      "rva": "0x1c9f670",
+      "bytes": "492b942458070000"
+    },
+    "STATS_SITE_29": {
+      "rva": "0x1337c93",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_30": {
+      "rva": "0x1337ddb",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_31": {
+      "rva": "0x13381f3",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_32": {
+      "rva": "0x133834b",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_33": {
+      "rva": "0x1338845",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_34": {
+      "rva": "0x1338a72",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_35": {
+      "rva": "0x133d718",
+      "bytes": "4981fe89130000"
+    },
+    "STATS_SITE_36": {
+      "rva": "0x133d874",
+      "bytes": "4981fe89130000"
+    },
+    "STATS_SITE_37": {
+      "rva": "0x1c87641",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_38": {
+      "rva": "0x1c8788c",
+      "bytes": "4881f989130000"
+    },
+    "STATS_SITE_39": {
+      "rva": "0x1cbba70",
+      "bytes": "483d89130000"
+    },
+    "GOLD_GETTER_BYTES": {
+      "rva": "0x3a08930",
+      "bytes": "564883ec204885d274204889ce48ffcae81b8206004885c074104889f14889c24883c4205ee95686060031c04883c4205ec3"
+    },
+    "BUILD_LEN_BYTES": {
+      "rva": "0x103b242",
+      "bytes": "4c8ba280030000"
+    },
+    "BUILD_PTR_BYTES": {
+      "rva": "0x103b23b",
+      "bytes": "488b9a78030000"
+    },
+    "ITEM_AI_CONTEXT_SETTINGS": {
+      "rva": "0x104233b",
+      "bytes": "498b4008"
+    },
+    "ITEM_BUY_CONTEXT_SETTINGS": {
+      "rva": "0x103a469",
+      "bytes": "498b4108"
+    },
+    "ITEM_AI_PLAYER": {
+      "rva": "0x3a50ed0",
+      "bytes": "4885c9740c488b4108488b8078080000c3"
+    },
+    "ITEM_AI_CONTEXT": {
+      "rva": "0x3a51be5",
+      "bytes": "488b4110488b00488b8090030000c3"
+    },
+    "ITEM_REGISTERED_VEC": {
+      "rva": "0x103a46d",
+      "bytes": "488b4030488b58084c8b7010"
+    },
+    "ITEM_STAT_GETTER": {
+      "rva": "0x1a86da4",
+      "bytes": "488b87e800000048898688000000899690000000"
+    },
+    "ITEM_STAT_GETTER_CRIT": {
+      "rva": "0x1a86e13",
+      "bytes": "488b875c010000488986fc00000044898e04010000"
+    },
+    "ITEM_NEXT_GETTER": {
+      "rva": "0x103a7ad",
+      "bytes": "ff9080000000"
+    },
+    "ITEM_NEXT_BORROW": {
+      "rva": "0x1760200",
+      "bytes": "488d4130c3"
+    },
+    "ITEM_NEXT_CACHE_CALL": {
+      "rva": "0x3a9cc44",
+      "bytes": "ff5350"
+    },
+    "ITEM_NEXT_CACHE_STORE": {
+      "rva": "0x3a9ccaa",
+      "bytes": "0f114630"
+    }
+  },
+  "layout_anchors": {
+    "VIEW_LAYOUT_FOLLOW_SNAP_READ": {
+      "rva": "0x2f30965",
+      "bytes": "440fb6ae38030000"
+    },
+    "VIEW_LAYOUT_FOLLOW_SNAP_WRITE": {
+      "rva": "0x2f31369",
+      "bytes": "888e38030000"
+    },
+    "VIEW_LAYOUT_FOLLOW_SNAP_TEST": {
+      "rva": "0x2f315df",
+      "bytes": "83fb0174674584ed7562"
+    },
+    "VIEW_LAYOUT_PAUSE": {
+      "rva": "0x98be1b",
+      "bytes": "807f5000"
+    },
+    "VIEW_LAYOUT_UI_DOWNCAST": {
+      "rva": "0xbd5f37",
+      "bytes": "488b85a80e0100488b8830020000488b8038020000ff5050904889c64889d0488d8d601500004889f2ff5018904885f60f847be3010048b99d5e728c06aa9f32488b85601500004831c848bab02e135758b33d0f488b8d68150000"
+    },
+    "VIEW_LAYOUT_UI_WIDE_BINDING": {
+      "rva": "0x30ee3a9",
+      "bytes": "488d9174920000488995f8080000"
+    },
+    "VIEW_LAYOUT_CONTROLS_HIDE": {
+      "rva": "0x30f2624",
+      "bytes": "4c8d05ede2810141b90e000000488b95280b0000e823200300904885c00f844a6e0000c6806002000000"
+    },
+    "VIEW_LAYOUT_INGAME_ARGUMENT": {
+      "rva": "0xeb1aa6",
+      "bytes": "488d057a4d8203"
+    },
+    "VIEW_LAYOUT_INGAME_NODE_ARGUMENT": {
+      "rva": "0xeb1b29",
+      "bytes": "e8e22731ff4989c5"
+    },
+    "VIEW_LAYOUT_NATIVE_TOGGLE": {
+      "rva": "0xe1b74d",
+      "bytes": "418a5c246580f30141885c246580b67492000001"
+    },
+    "VIEW_LAYOUT_UI_CONFIG_LINK": {
+      "rva": "0xadd8d2",
+      "bytes": "488b879091000048837810000f859e02000040886865"
+    },
+    "VIEW_LAYOUT_FULL_WIDTH": {
+      "rva": "0x2f3666a",
+      "bytes": "440fb6704d"
+    },
+    "VIEW_LAYOUT_COMPACT_SIDE": {
+      "rva": "0x2f366a6",
+      "bytes": "80784e01"
+    },
+    "VISION_RENDER_FIELD": {
+      "rva": "0x2f33f5f",
+      "bytes": "0fb64053"
+    },
+    "VISION_FOG_ARGUMENT": {
+      "rva": "0x2f339ab",
+      "bytes": "440fb64853"
+    },
+    "VISION_UI_FIELD": {
+      "rva": "0x30ee62a",
+      "bytes": "418a596b"
+    },
+    "ENTITY_KIND_POSITION": {
+      "rva": "0x1ca708a",
+      "bytes": "83b9c80000000f754b83b9d00000000277424c8b91e00600004c8b99e8060000"
+    },
+    "ENTITY_EFFECT_GATE": {
+      "rva": "0x1ca6fd9",
+      "bytes": "4c8b91280300004d85d27431488b812003000049c1e2034f8d14924531dbbeb8030000"
+    },
+    "ENTITY_ATTACK_TYPE": {
+      "rva": "0x1c9cd24",
+      "bytes": "83ba2c05000000"
+    },
+    "ENTITY_ULT_CDR": {
+      "rva": "0x1ca695a",
+      "bytes": "8b8b700400008b93dc04000001ca"
+    },
+    "ENTITY_AA_RANGE": {
+      "rva": "0x1c9f102",
+      "bytes": "488b9a4806000048ffcb480faf9a18050000"
+    },
+    "ENTITY_AA_RANGE_BASE": {
+      "rva": "0x1c9f134",
+      "bytes": "4803ba10050000"
+    },
+    "ENTITY_ID": {
+      "rva": "0x1c976c8",
+      "bytes": "488b9740060000"
+    },
+    "ENTITY_LEVEL_RANGE": {
+      "rva": "0x1ca779d",
+      "bytes": "488bbb4806000048ffcf480fafbb50050000488b83380500004c8b8340050000498b481048ffc94883e1f04801c14883c1104803b348050000"
+    },
+    "ENTITY_ATTACK_ACTION": {
+      "rva": "0x1c97742",
+      "bytes": "48c787d00000000300000048c787d8000000000000004c89a7e0000000"
+    },
+    "ENTITY_ATTACK_BUDGET": {
+      "rva": "0x1ca2a8b",
+      "bytes": "498b97100100004c0f42c84c8d52ff4c39d64c0f42d64883fa014c0f42d0498b87d00000004d8997100100004d898f180100004d89872001000049898f28010000"
+    },
+    "ENTITY_SKILL_ACTION_CDR": {
+      "rva": "0x1ca761c",
+      "bytes": "488b8900060000488b83080600004889daff90900000008b9370040000"
+    },
+    "VIEW_LAYOUT_ANNOUNCE_BINDINGS": {
+      "rva": "0x30f03eb",
+      "bytes": "488b8db00900004881c17392000048898db005000048898dc0050000488b8df808000048898dc8050000"
+    },
+    "VIEW_LAYOUT_ANNOUNCE_CALL": {
+      "rva": "0x30f043b",
+      "bytes": "e8c0aa0e00"
+    },
+    "VIEW_LAYOUT_KILLS_BINDINGS": {
+      "rva": "0x30f0464",
+      "bytes": "4883c030488b8db005000048898dc0050000488b8df808000048898dc8050000"
+    },
+    "VIEW_LAYOUT_KILLS_CALL": {
+      "rva": "0x30f049c",
+      "bytes": "e80fad0e00"
+    },
+    "VIEW_LAYOUT_ANNOUNCE_WIDE": {
+      "rva": "0x31daf00",
+      "bytes": "4c8b420841803800"
+    },
+    "VIEW_LAYOUT_KILLS_WIDE": {
+      "rva": "0x31db1b0",
+      "bytes": "4c8b420841803800"
+    },
+    "ENTITY_BORROW_GETTER": {
+      "rva": "0x3a075b7",
+      "bytes": "48ffcae8519506004989c64889d94889c2e843a4060084c07424488d4c24284889da4d89f0e80f950600"
+    },
+    "ENTITY_BORROW_CALL": {
+      "rva": "0x3a70b22",
+      "bytes": "488b014c8b41084889c141ff900802000090"
+    },
+    "ENTITY_BORROW_POSITION": {
+      "rva": "0x3a70af8",
+      "bytes": "410f1080e0060000"
+    },
+    "ENTITY_SKILL_PATCH_NAME_CODE": {
+      "rva": "0x1f74830",
+      "bytes": "488d0525a08a02ba0f000000c3"
+    },
+    "ENTITY_SKILL_PATCH_GET_CODE": {
+      "rva": "0x1f74650",
+      "bytes": "31c04983c0fa4983f8070f87c8000000"
+    },
+    "ENTITY_SKILL_COOLDOWN_CODE": {
+      "rva": "0x15da280",
+      "bytes": "488b4130c3"
+    },
+    "SKILL_PATCH_NAME_SLOT": {
+      "rva": "0x4818168",
+      "pointer_target": "0x1f74830"
+    },
+    "SKILL_PATCH_GET_SLOT": {
+      "rva": "0x4818170",
+      "pointer_target": "0x1f74650"
+    },
+    "SKILL_COOLDOWN_SLOT": {
+      "rva": "0x48181e0",
+      "pointer_target": "0x15da280"
+    },
+    "ITEM_AI_SETTINGS_ENTRY": {
+      "rva": "0x3a51be0",
+      "bytes": "4885c9740f488b4110488b00488b8090030000c3"
+    },
+    "GOLD_GETTER_PLAYER_CALL": {
+      "rva": "0x3a70b7c",
+      "bytes": "41ff9058010000"
+    }
+  },
+  "minimap": {
+    "reviewed": true,
+    "map_size": 352,
+    "padding": 4,
+    "wide_origin": [
+      1560,
+      720
+    ],
+    "narrow_origins": [
+      [
+        565,
+        711
+      ],
+      [
+        995,
+        711
+      ]
+    ],
+    "operands": [
+      {
+        "name": "render_wide_origin",
+        "rva": "0x2f374ba",
+        "bytes": "f20f103d0e5e9c01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          1560,
+          720,
+          0,
+          0
+        ],
+        "data_rva": "0x48fd2d0",
+        "data_bytes": "0020c34400003444"
+      },
+      {
+        "name": "frame_rounding",
+        "rva": "0x2f37537",
+        "bytes": "48b80000000000004041",
+        "offset": 6,
+        "kind": "immediate",
+        "value": "00004040",
+        "width": 4
+      },
+      {
+        "name": "frame_warm_base",
+        "rva": "0x2f37578",
+        "bytes": "0f280561bc7601",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          0,
+          0.10980392156862745,
+          0.10196078431372549,
+          0.09411764705882353
+        ],
+        "data_rva": "0x46a31e0",
+        "data_bytes": "00000000b1b0b03db9b8b83d8584043e"
+      },
+      {
+        "name": "render_inset",
+        "rva": "0x2f3760f",
+        "bytes": "0f583d3a5f7901",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          4,
+          4,
+          0,
+          0
+        ],
+        "data_rva": "0x46cd550",
+        "data_bytes": "0000a0410000a0410000000000000000"
+      },
+      {
+        "name": "map_dimension_0x2441593",
+        "rva": "0x2f37645",
+        "bytes": "c74424380000a043",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "0000b043",
+        "width": 4
+      },
+      {
+        "name": "map_dimension_0x244159b",
+        "rva": "0x2f3764d",
+        "bytes": "c74424300000a043",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "0000b043",
+        "width": 4
+      },
+      {
+        "name": "fog_cell_pitch",
+        "rva": "0x2f37818",
+        "bytes": "48b8abaa2a4164000000",
+        "offset": 2,
+        "kind": "immediate",
+        "value": "bcbb3b41",
+        "width": 4
+      },
+      {
+        "name": "marker_world_scale",
+        "rva": "0x2f37951",
+        "bytes": "440f281587b67901",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          2.727272727272727,
+          2.727272727272727,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fe0",
+        "data_bytes": "00004040000040400000000000000000"
+      },
+      {
+        "name": "camera_origin_scale",
+        "rva": "0x2f398bf",
+        "bytes": "0f5e051a977901",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          2.727272727272727,
+          2.727272727272727,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fe0",
+        "data_bytes": "00004040000040400000000000000000"
+      },
+      {
+        "name": "camera_extent_scale",
+        "rva": "0x2f398ce",
+        "bytes": "0f5e0d3b3b9c01",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          0,
+          0,
+          2.727272727272727,
+          2.727272727272727
+        ],
+        "data_rva": "0x48fd410",
+        "data_bytes": "00000000000000000000404000004040"
+      },
+      {
+        "name": "marker_visual_0x2441c5c",
+        "rva": "0x2f37962",
+        "bytes": "440f2835065a9c01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -15.400000000000002,
+          -15.400000000000002,
+          30.800000000000004,
+          30.800000000000004
+        ],
+        "data_rva": "0x48fd370",
+        "data_bytes": "000060c1000060c10000e0410000e041"
+      },
+      {
+        "name": "marker_visual_0x2442264",
+        "rva": "0x2f37f61",
+        "bytes": "0f580578329701",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          -16.5,
+          -16.5,
+          0.0,
+          0.0
+        ],
+        "data_rva": "0x48ab1e0",
+        "data_bytes": "000070c1000070c10000000000000000"
+      },
+      {
+        "name": "marker_visual_0x244226b",
+        "rva": "0x2f37f68",
+        "bytes": "660f1405f0539c01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          33.0,
+          33.0,
+          0.0,
+          0.0
+        ],
+        "data_rva": "0x48fd360",
+        "data_bytes": "0000f0410000f0410000000000000000"
+      },
+      {
+        "name": "marker_visual_0x2442c8c",
+        "rva": "0x2f389b7",
+        "bytes": "f30f100d55df6d01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -4.4,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x4616914",
+        "data_bytes": "000080c0"
+      },
+      {
+        "name": "marker_visual_0x2442e98",
+        "rva": "0x2f38bd9",
+        "bytes": "f30f100d7fa57601",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -9.9,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46a3160",
+        "data_bytes": "000010c1"
+      },
+      {
+        "name": "marker_visual_0x24430a3",
+        "rva": "0x2f38df4",
+        "bytes": "f30f581d58628101",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -7.700000000000001,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x474f054",
+        "data_bytes": "0000e0c0"
+      },
+      {
+        "name": "marker_visual_0x24430b0",
+        "rva": "0x2f38e01",
+        "bytes": "f30f580557a37601",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -9.9,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46a3160",
+        "data_bytes": "000010c1"
+      },
+      {
+        "name": "marker_visual_0x2443314",
+        "rva": "0x2f39065",
+        "bytes": "f30f100db3d86d01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -6.6000000000000005,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x4616920",
+        "data_bytes": "0000c0c0"
+      },
+      {
+        "name": "marker_visual_0x2443639",
+        "rva": "0x2f3937b",
+        "bytes": "f20f1005fd3f9c01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -0.0,
+          105.60000000000001,
+          0,
+          0
+        ],
+        "data_rva": "0x48fd380",
+        "data_bytes": "000000800000c042"
+      },
+      {
+        "name": "marker_visual_0x2443644",
+        "rva": "0x2f39386",
+        "bytes": "0f580503409c01",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          105.60000000000001,
+          2.2,
+          0.0,
+          0.0
+        ],
+        "data_rva": "0x48fd390",
+        "data_bytes": "0000c042000000400000000000000000"
+      },
+      {
+        "name": "marker_visual_0x2443685",
+        "rva": "0x2f393c9",
+        "bytes": "0f5805d03f9c01",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          -44.0,
+          -16.5,
+          88.0,
+          33.0
+        ],
+        "data_rva": "0x48fd3a0",
+        "data_bytes": "000020c2000070c10000a0420000f041"
+      },
+      {
+        "name": "marker_visual_0x2443896",
+        "rva": "0x2f395e5",
+        "bytes": "f20f1005c33d9c01",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          -0.0,
+          246.400016784668,
+          0,
+          0
+        ],
+        "data_rva": "0x48fd3b0",
+        "data_bytes": "0000008001006043"
+      },
+      {
+        "name": "marker_visual_0x24438a1",
+        "rva": "0x2f395f0",
+        "bytes": "0f5805c93d9c01",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          246.400016784668,
+          2.2,
+          0.0,
+          0.0
+        ],
+        "data_rva": "0x48fd3c0",
+        "data_bytes": "01006043000000400000000000000000"
+      },
+      {
+        "name": "marker_visual_0x24438e5",
+        "rva": "0x2f39634",
+        "bytes": "0f580d653d9c01",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          -44.0,
+          -16.5,
+          88.0,
+          33.0
+        ],
+        "data_rva": "0x48fd3a0",
+        "data_bytes": "000020c2000070c10000a0420000f041"
+      },
+      {
+        "name": "portrait_ring_rounding",
+        "rva": "0x2f37f27",
+        "bytes": "48b80000000000007041",
+        "offset": 6,
+        "kind": "immediate",
+        "value": "00008441",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x24428a4",
+        "rva": "0x2f385c0",
+        "bytes": "c74424380000e041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "6666f641",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x24428ac",
+        "rva": "0x2f385c8",
+        "bytes": "c74424300000e041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "6666f641",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x2442cc8",
+        "rva": "0x2f389f3",
+        "bytes": "c744243800000041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "cdcc0c41",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x2442cd0",
+        "rva": "0x2f389fb",
+        "bytes": "c744243000000041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "cdcc0c41",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x2442ed4",
+        "rva": "0x2f38c15",
+        "bytes": "c744243800009041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "66669e41",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x2442edc",
+        "rva": "0x2f38c1d",
+        "bytes": "c744243000009041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "66669e41",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x24430e3",
+        "rva": "0x2f38e34",
+        "bytes": "c744243800009041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "66669e41",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x24430eb",
+        "rva": "0x2f38e3c",
+        "bytes": "c744243000006041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "66667641",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x2443350",
+        "rva": "0x2f390a1",
+        "bytes": "c744243800004041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "33335341",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x2443358",
+        "rva": "0x2f390a9",
+        "bytes": "c744243000004041",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "33335341",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x24436cb",
+        "rva": "0x2f3941b",
+        "bytes": "c744243864000000",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "66669e41",
+        "width": 4
+      },
+      {
+        "name": "marker_image_or_text_0x244392b",
+        "rva": "0x2f39686",
+        "bytes": "c744243864000000",
+        "offset": 4,
+        "kind": "immediate",
+        "value": "66669e41",
+        "width": 4
+      },
+      {
+        "name": "input_wide_pair_0xa3b191",
+        "rva": "0xe1a746",
+        "bytes": "f20f100d52888b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          1564,
+          724,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fa0",
+        "data_bytes": "00a0c54400003944"
+      },
+      {
+        "name": "input_wide_pair_0xa3b263",
+        "rva": "0xe1a815",
+        "bytes": "f20f100d83878b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          1564,
+          724,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fa0",
+        "data_bytes": "00a0c54400003944"
+      },
+      {
+        "name": "input_wide_y_0xa3b199",
+        "rva": "0xe1a74e",
+        "bytes": "f30f10155a888b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          724,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fb0",
+        "data_bytes": "00003944"
+      },
+      {
+        "name": "input_wide_y_0xa3b26b",
+        "rva": "0xe1a81d",
+        "bytes": "f30f10158b878b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          724,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fb0",
+        "data_bytes": "00003944"
+      },
+      {
+        "name": "input_wide_x_0xa3b1a1",
+        "rva": "0xe1a756",
+        "bytes": "f30f101d56888b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          1564,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fb4",
+        "data_bytes": "00a0c544"
+      },
+      {
+        "name": "input_wide_x_0xa3b273",
+        "rva": "0xe1a825",
+        "bytes": "f30f101d87878b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          1564,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fb4",
+        "data_bytes": "00a0c544"
+      },
+      {
+        "name": "input_narrow_right_x_0xa3b7a2",
+        "rva": "0xe1ad52",
+        "bytes": "f30f101d62828b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          569,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fbc",
+        "data_bytes": "00401244"
+      },
+      {
+        "name": "input_narrow_right_x_0xa3ba36",
+        "rva": "0xe1af4f",
+        "bytes": "f30f101d65808b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          569,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fbc",
+        "data_bytes": "00401244"
+      },
+      {
+        "name": "input_narrow_left_x_0xa3b90b",
+        "rva": "0xe1aea5",
+        "bytes": "f30f101d0b818b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          999,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fb8",
+        "data_bytes": "00c07d44"
+      },
+      {
+        "name": "input_narrow_left_x_0xa3bb57",
+        "rva": "0xe1b0ec",
+        "bytes": "f30f101dc47e8b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          999,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fb8",
+        "data_bytes": "00c07d44"
+      },
+      {
+        "name": "input_narrow_pair_0xa3b913",
+        "rva": "0xe1aead",
+        "bytes": "0f280d0c818b03",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          0,
+          715,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fc0",
+        "data_bytes": "0000000000c036440000000000000000"
+      },
+      {
+        "name": "input_narrow_pair_0xa3bb5f",
+        "rva": "0xe1b0f4",
+        "bytes": "0f280dc57e8b03",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          0,
+          715,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fc0",
+        "data_bytes": "0000000000c036440000000000000000"
+      },
+      {
+        "name": "input_narrow_y_0xa3b91e",
+        "rva": "0xe1aeb8",
+        "bytes": "f30f101510818b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          715,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fd0",
+        "data_bytes": "00c03644"
+      },
+      {
+        "name": "input_narrow_y_0xa3bb6a",
+        "rva": "0xe1b0ff",
+        "bytes": "f30f1015c97e8b03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          715,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fd0",
+        "data_bytes": "00c03644"
+      },
+      {
+        "name": "input_bounds_0xa3b933",
+        "rva": "0xe1aece",
+        "bytes": "f30f102532d77f03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          352,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x4618608",
+        "data_bytes": "0000a043"
+      },
+      {
+        "name": "input_bounds_0xa3bb7f",
+        "rva": "0xe1b115",
+        "bytes": "f30f1025ebd47f03",
+        "offset": 4,
+        "kind": "rip_f32x4",
+        "values": [
+          352,
+          0,
+          0,
+          0
+        ],
+        "data_rva": "0x4618608",
+        "data_bytes": "0000a043"
+      },
+      {
+        "name": "input_world_scale",
+        "rva": "0xe1b169",
+        "bytes": "0f593d707e8b03",
+        "offset": 3,
+        "kind": "rip_f32x4",
+        "values": [
+          2.727272727272727,
+          2.727272727272727,
+          0,
+          0
+        ],
+        "data_rva": "0x46d2fe0",
+        "data_bytes": "00004040000040400000000000000000"
+      }
+    ]
+  },
+  "camera": {
+    "reviewed": true,
+    "note": "The camera update clamps its centre to the map plus a margin (movss xmm3, 0.8.0: xmm4, [rip+disp]; then divided by max(zoom, 1)). The camera family points these two loads at the mod's own floats: the game's values outside a takeover session, a margin the clamp never reaches inside one (1.7.2-dev4, read from the code).",
+    "margin_loads": [
+      {
+        "name": "margin_normal",
+        "rva": "0x2f313b1",
+        "bytes": "f30f102577447501",
+        "offset": 4,
+        "data_rva": "0x4685830",
+        "data_bytes": "0000b442",
+        "game_value": 90.0
+      },
+      {
+        "name": "margin_full_width",
+        "rva": "0x2f313bb",
+        "bytes": "f30f10256d1d7a01",
+        "offset": 4,
+        "data_rva": "0x46d3130",
+        "data_bytes": "0000b443",
+        "game_value": 360.0
+      }
+    ],
+    "battlefield_note": "The full-width battlefield window: the renderer's size and top and the camera update's view clamp read the game's (1920, 974) and (50, 1920), each the only readers of their constant. The camera family points the three loads at the mod's block: the game's values outside a takeover session, the whole 1920 x 1080 inside one (1.7.7-dev2, read from the code).",
+    "battlefield_loads": [
+      {
+        "name": "size_clamp",
+        "rva": "0x2f313f6",
+        "bytes": "660fdb1582bd9c01",
+        "offset": 4,
+        "data_rva": "0x48fd180",
+        "data_bytes": "0000f04400807344",
+        "game_value": [
+          1920.0,
+          974.0
+        ],
+        "block_offset": 0
+      },
+      {
+        "name": "size_render",
+        "rva": "0x2f36674",
+        "bytes": "f20f103d046b9c01",
+        "offset": 4,
+        "data_rva": "0x48fd180",
+        "data_bytes": "0000f04400807344",
+        "game_value": [
+          1920.0,
+          974.0
+        ],
+        "block_offset": 0
+      },
+      {
+        "name": "top_render",
+        "rva": "0x2f3667c",
+        "bytes": "f20f1005ec6b9c01",
+        "offset": 4,
+        "data_rva": "0x48fd270",
+        "data_bytes": "000048420000f044",
+        "game_value": [
+          50.0,
+          1920.0
+        ],
+        "block_offset": 16
+      }
+    ]
+  },
+  "tooltip_anchors": {
+    "TOOLTIP_INFO_LOOKUP_ENTRY": {
+      "rva": "0x1eb9040",
+      "bytes": "5541574156415541545657534881ec88000000488dac2480000000"
+    },
+    "TOOLTIP_ARC_DROP_ENTRY": {
+      "rva": "0x28b50",
+      "bytes": "5556574883ec40488d6c244048c745f8feffffff488b01488945f0488b4908488b01"
+    },
+    "TOOLTIP_ILLUSION_Q_ENTRY": {
+      "rva": "0x1dc7790",
+      "bytes": "555657534883ec38488d6c243048c74500feffffff4c89c74889d34889ce"
+    },
+    "TOOLTIP_ILLUSION_W_ENTRY": {
+      "rva": "0x1dc7870",
+      "bytes": "555657534883ec38488d6c243048c74500feffffff4c89c74889d34889ce"
+    },
+    "TOOLTIP_ILLUSION_R_ENTRY": {
+      "rva": "0x1dc76c0",
+      "bytes": "555657534883ec38488d6c243048c74500feffffff4c89c74889d34889ce"
+    },
+    "TOOLTIP_MOD_Q_ENTRY": {
+      "rva": "0x1ee66d0",
+      "bytes": "55415741565657534881ecf8080000488dac248000000048c78570080000feffffff4c89c7"
+    },
+    "TOOLTIP_MOD_W_ENTRY": {
+      "rva": "0x1ee6b80",
+      "bytes": "5541574156415541545657534881ec08060000488dac2480000000"
+    },
+    "TOOLTIP_MOD_R_ENTRY": {
+      "rva": "0x1ee62d0",
+      "bytes": "5541574156415541545657534881ec08060000488dac2480000000"
+    },
+    "TOOLTIP_DATA_Q_ENTRY": {
+      "rva": "0x1d8ba20",
+      "bytes": "554157415641545657534881ecc0000000488dac248000000048c74538feffffff"
+    },
+    "TOOLTIP_DATA_RESOLVER_ENTRY": {
+      "rva": "0x1d36ed0",
+      "bytes": "5541574156415541545657534881ec28020000488dac2480000000"
+    },
+    "TOOLTIP_LOOKUP_CONSUMER": {
+      "rva": "0xbf341f",
+      "bytes": "488d157245ac0341b820000000488b8df00d0100e808390a00904885c00f849a0000004d8b8620fdffff4d8b8e28fdffffc685160f010000c685150f0100004889c1488b95f00d0100e8d35b2c01"
+    },
+    "TOOLTIP_ARC_CONSUMER": {
+      "rva": "0xbf3493",
+      "bytes": "488b421048ffc84883e0f04801c14883c110ff92d8000000904989c44889d3488b85f00c0100f048ff087520c685160f010000c685150f010000488d8d60150000e8775643ff"
+    },
+    "TOOLTIP_Q_DISPATCH": {
+      "rva": "0x35357b2",
+      "bytes": "ff93e0000000"
+    },
+    "TOOLTIP_W_DISPATCH": {
+      "rva": "0x3535d22",
+      "bytes": "ff93e8000000"
+    },
+    "TOOLTIP_R_DISPATCH": {
+      "rva": "0x353627f",
+      "bytes": "ff93f0000000"
+    },
+    "TOOLTIP_STRING_FREE": {
+      "rva": "0x28c9762",
+      "bytes": "4983b96001000000741b488bbe68010000ff15a7b5cf014889c131d24989f8ff1591b5cf01"
+    },
+    "TOOLTIP_BUILTIN_LOOKUP_ENTRY": {
+      "rva": "0x1ea60a0",
+      "bytes": "55415741565657534881ec48060000488dac248000000048c785c0050000feffffff4c89c7"
+    },
+    "TOOLTIP_SHEET_GETTER_ENTRY": {
+      "rva": "0xc96d40",
+      "bytes": "5541574156415541545657534881eca8000000488dac2480000000"
+    },
+    "TOOLTIP_ILLUSION_LAYOUT": {
+      "rva": "0x480da88",
+      "bytes": "e8010000000000000800000000000000"
+    },
+    "TOOLTIP_ILLUSION_DROP_POINTER": {
+      "rva": "0x480da80",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_ILLUSION_Q_POINTER": {
+      "rva": "0x480db60",
+      "pointer_target": "0x1dc7790"
+    },
+    "TOOLTIP_ILLUSION_W_POINTER": {
+      "rva": "0x480db68",
+      "pointer_target": "0x1dc7870"
+    },
+    "TOOLTIP_ILLUSION_R_POINTER": {
+      "rva": "0x480db70",
+      "pointer_target": "0x1dc76c0"
+    },
+    "TOOLTIP_MOD_LAYOUT": {
+      "rva": "0x4803080",
+      "bytes": "380f0000000000000800000000000000"
+    },
+    "TOOLTIP_MOD_DROP_POINTER": {
+      "rva": "0x4803078",
+      "pointer_target": "0x1e83d90"
+    },
+    "TOOLTIP_MOD_Q_POINTER": {
+      "rva": "0x4803158",
+      "pointer_target": "0x1ee66d0"
+    },
+    "TOOLTIP_MOD_W_POINTER": {
+      "rva": "0x4803160",
+      "pointer_target": "0x1ee6b80"
+    },
+    "TOOLTIP_MOD_R_POINTER": {
+      "rva": "0x4803168",
+      "pointer_target": "0x1ee62d0"
+    },
+    "TOOLTIP_BUILTIN_480E050_LAYOUT": {
+      "rva": "0x480e058",
+      "bytes": "18020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E050_DROP_POINTER": {
+      "rva": "0x480e050",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480E050_Q_POINTER": {
+      "rva": "0x480e130",
+      "pointer_target": "0x1f8a690"
+    },
+    "TOOLTIP_BUILTIN_480E050_W_POINTER": {
+      "rva": "0x480e138",
+      "pointer_target": "0x1f8a770"
+    },
+    "TOOLTIP_BUILTIN_480E050_R_POINTER": {
+      "rva": "0x480e140",
+      "pointer_target": "0x1f8a5a0"
+    },
+    "TOOLTIP_BUILTIN_480E050_LOOKUP_RETURN": {
+      "rva": "0x1ea61a0",
+      "bytes": "488d15a97e9602e944ffffff"
+    },
+    "TOOLTIP_BUILTIN_480D798_LAYOUT": {
+      "rva": "0x480d7a0",
+      "bytes": "00020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D798_DROP_POINTER": {
+      "rva": "0x480d798",
+      "pointer_target": "0x2a4040"
+    },
+    "TOOLTIP_BUILTIN_480D798_Q_POINTER": {
+      "rva": "0x480d878",
+      "pointer_target": "0x1f892a0"
+    },
+    "TOOLTIP_BUILTIN_480D798_W_POINTER": {
+      "rva": "0x480d880",
+      "pointer_target": "0x1ec1610"
+    },
+    "TOOLTIP_BUILTIN_480D798_R_POINTER": {
+      "rva": "0x480d888",
+      "pointer_target": "0x1f891c0"
+    },
+    "TOOLTIP_BUILTIN_480D798_LOOKUP_RETURN": {
+      "rva": "0x1ea622d",
+      "bytes": "488d1564759602e9b7feffff"
+    },
+    "TOOLTIP_BUILTIN_480D988_LAYOUT": {
+      "rva": "0x480d990",
+      "bytes": "38020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D988_DROP_POINTER": {
+      "rva": "0x480d988",
+      "pointer_target": "0x2a3fa0"
+    },
+    "TOOLTIP_BUILTIN_480D988_Q_POINTER": {
+      "rva": "0x480da68",
+      "pointer_target": "0x1dc99c0"
+    },
+    "TOOLTIP_BUILTIN_480D988_W_POINTER": {
+      "rva": "0x480da70",
+      "pointer_target": "0x1dc9a70"
+    },
+    "TOOLTIP_BUILTIN_480D988_R_POINTER": {
+      "rva": "0x480da78",
+      "pointer_target": "0x1dc98e0"
+    },
+    "TOOLTIP_BUILTIN_480D988_LOOKUP_RETURN": {
+      "rva": "0x1ea62d3",
+      "bytes": "488d15ae769602e911feffff"
+    },
+    "TOOLTIP_BUILTIN_480D1C8_LAYOUT": {
+      "rva": "0x480d1d0",
+      "bytes": "d8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D1C8_DROP_POINTER": {
+      "rva": "0x480d1c8",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480D1C8_Q_POINTER": {
+      "rva": "0x480d2a8",
+      "pointer_target": "0x1dd6630"
+    },
+    "TOOLTIP_BUILTIN_480D1C8_W_POINTER": {
+      "rva": "0x480d2b0",
+      "pointer_target": "0x1dd6710"
+    },
+    "TOOLTIP_BUILTIN_480D1C8_R_POINTER": {
+      "rva": "0x480d2b8",
+      "pointer_target": "0x1dd6550"
+    },
+    "TOOLTIP_BUILTIN_480D1C8_LOOKUP_RETURN": {
+      "rva": "0x1ea63c9",
+      "bytes": "488d15f86d9602e91bfdffff"
+    },
+    "TOOLTIP_BUILTIN_480E148_LAYOUT": {
+      "rva": "0x480e150",
+      "bytes": "30020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E148_DROP_POINTER": {
+      "rva": "0x480e148",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480E148_Q_POINTER": {
+      "rva": "0x480e228",
+      "pointer_target": "0x1dcae60"
+    },
+    "TOOLTIP_BUILTIN_480E148_W_POINTER": {
+      "rva": "0x480e230",
+      "pointer_target": "0x1dcaf60"
+    },
+    "TOOLTIP_BUILTIN_480E148_R_POINTER": {
+      "rva": "0x480e238",
+      "pointer_target": "0x1dcad60"
+    },
+    "TOOLTIP_BUILTIN_480E148_LOOKUP_RETURN": {
+      "rva": "0x1ea645d",
+      "bytes": "488d15e47c9602e987fcffff"
+    },
+    "TOOLTIP_BUILTIN_480CCF0_LAYOUT": {
+      "rva": "0x480ccf8",
+      "bytes": "f8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CCF0_DROP_POINTER": {
+      "rva": "0x480ccf0",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480CCF0_Q_POINTER": {
+      "rva": "0x480cdd0",
+      "pointer_target": "0x1e56620"
+    },
+    "TOOLTIP_BUILTIN_480CCF0_W_POINTER": {
+      "rva": "0x480cdd8",
+      "pointer_target": "0x1e568d0"
+    },
+    "TOOLTIP_BUILTIN_480CCF0_R_POINTER": {
+      "rva": "0x480cde0",
+      "pointer_target": "0x1e7fef0"
+    },
+    "TOOLTIP_BUILTIN_480CCF0_LOOKUP_RETURN": {
+      "rva": "0x1ea6551",
+      "bytes": "488d1598679602e993fbffff"
+    },
+    "TOOLTIP_BUILTIN_480CB00_LAYOUT": {
+      "rva": "0x480cb08",
+      "bytes": "00020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CB00_DROP_POINTER": {
+      "rva": "0x480cb00",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480CB00_Q_POINTER": {
+      "rva": "0x480cbe0",
+      "pointer_target": "0x1f882f0"
+    },
+    "TOOLTIP_BUILTIN_480CB00_W_POINTER": {
+      "rva": "0x480cbe8",
+      "pointer_target": "0x1f883c0"
+    },
+    "TOOLTIP_BUILTIN_480CB00_R_POINTER": {
+      "rva": "0x480cbf0",
+      "pointer_target": "0x1f88210"
+    },
+    "TOOLTIP_BUILTIN_480CB00_LOOKUP_RETURN": {
+      "rva": "0x1ea65d3",
+      "bytes": "488d1526659602e911fbffff"
+    },
+    "TOOLTIP_BUILTIN_480D3B8_LAYOUT": {
+      "rva": "0x480d3c0",
+      "bytes": "f8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D3B8_DROP_POINTER": {
+      "rva": "0x480d3b8",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480D3B8_Q_POINTER": {
+      "rva": "0x480d498",
+      "pointer_target": "0x1dd4230"
+    },
+    "TOOLTIP_BUILTIN_480D3B8_W_POINTER": {
+      "rva": "0x480d4a0",
+      "pointer_target": "0x1dd4320"
+    },
+    "TOOLTIP_BUILTIN_480D3B8_R_POINTER": {
+      "rva": "0x480d4a8",
+      "pointer_target": "0x1dd4150"
+    },
+    "TOOLTIP_BUILTIN_480D3B8_LOOKUP_RETURN": {
+      "rva": "0x1ea66a4",
+      "bytes": "488d150d6d9602e940faffff"
+    },
+    "TOOLTIP_BUILTIN_480CA08_LAYOUT": {
+      "rva": "0x480ca10",
+      "bytes": "e0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CA08_DROP_POINTER": {
+      "rva": "0x480ca08",
+      "pointer_target": "0x2a4320"
+    },
+    "TOOLTIP_BUILTIN_480CA08_Q_POINTER": {
+      "rva": "0x480cae8",
+      "pointer_target": "0x1d42550"
+    },
+    "TOOLTIP_BUILTIN_480CA08_W_POINTER": {
+      "rva": "0x480caf0",
+      "pointer_target": "0x1dd0a70"
+    },
+    "TOOLTIP_BUILTIN_480CA08_R_POINTER": {
+      "rva": "0x480caf8",
+      "pointer_target": "0x1dd0990"
+    },
+    "TOOLTIP_BUILTIN_480CA08_LOOKUP_RETURN": {
+      "rva": "0x1ea67fc",
+      "bytes": "488d1505629602e9e8f8ffff"
+    },
+    "TOOLTIP_BUILTIN_480D2C0_LAYOUT": {
+      "rva": "0x480d2c8",
+      "bytes": "18040000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D2C0_DROP_POINTER": {
+      "rva": "0x480d2c0",
+      "pointer_target": "0x2a4140"
+    },
+    "TOOLTIP_BUILTIN_480D2C0_Q_POINTER": {
+      "rva": "0x480d3a0",
+      "pointer_target": "0x20e5700"
+    },
+    "TOOLTIP_BUILTIN_480D2C0_W_POINTER": {
+      "rva": "0x480d3a8",
+      "pointer_target": "0x21136b0"
+    },
+    "TOOLTIP_BUILTIN_480D2C0_R_POINTER": {
+      "rva": "0x480d3b0",
+      "pointer_target": "0x21135b0"
+    },
+    "TOOLTIP_BUILTIN_480D2C0_LOOKUP_RETURN": {
+      "rva": "0x1ea68c8",
+      "bytes": "488d15f1699602e91cf8ffff"
+    },
+    "TOOLTIP_BUILTIN_480CEE0_LAYOUT": {
+      "rva": "0x480cee8",
+      "bytes": "30020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CEE0_DROP_POINTER": {
+      "rva": "0x480cee0",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480CEE0_Q_POINTER": {
+      "rva": "0x480cfc0",
+      "pointer_target": "0x1f82490"
+    },
+    "TOOLTIP_BUILTIN_480CEE0_W_POINTER": {
+      "rva": "0x480cfc8",
+      "pointer_target": "0x1f82570"
+    },
+    "TOOLTIP_BUILTIN_480CEE0_R_POINTER": {
+      "rva": "0x480cfd0",
+      "pointer_target": "0x1f823b0"
+    },
+    "TOOLTIP_BUILTIN_480CEE0_LOOKUP_RETURN": {
+      "rva": "0x1ea6989",
+      "bytes": "488d1550659602e95bf7ffff"
+    },
+    "TOOLTIP_BUILTIN_480CFD8_LAYOUT": {
+      "rva": "0x480cfe0",
+      "bytes": "40020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CFD8_DROP_POINTER": {
+      "rva": "0x480cfd8",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480CFD8_Q_POINTER": {
+      "rva": "0x480d0b8",
+      "pointer_target": "0x1641050"
+    },
+    "TOOLTIP_BUILTIN_480CFD8_W_POINTER": {
+      "rva": "0x480d0c0",
+      "pointer_target": "0x15d5070"
+    },
+    "TOOLTIP_BUILTIN_480CFD8_R_POINTER": {
+      "rva": "0x480d0c8",
+      "pointer_target": "0x1640f60"
+    },
+    "TOOLTIP_BUILTIN_480CFD8_LOOKUP_RETURN": {
+      "rva": "0x1ea6bad",
+      "bytes": "488d1524649602e937f5ffff"
+    },
+    "TOOLTIP_BUILTIN_480F1C0_LAYOUT": {
+      "rva": "0x480f1c8",
+      "bytes": "e8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F1C0_DROP_POINTER": {
+      "rva": "0x480f1c0",
+      "pointer_target": "0x128f0"
+    },
+    "TOOLTIP_BUILTIN_480F1C0_Q_POINTER": {
+      "rva": "0x480f2a0",
+      "pointer_target": "0x1f86fb0"
+    },
+    "TOOLTIP_BUILTIN_480F1C0_W_POINTER": {
+      "rva": "0x480f2a8",
+      "pointer_target": "0x1ec0d10"
+    },
+    "TOOLTIP_BUILTIN_480F1C0_R_POINTER": {
+      "rva": "0x480f2b0",
+      "pointer_target": "0x1f86ee0"
+    },
+    "TOOLTIP_BUILTIN_480F1C0_LOOKUP_RETURN": {
+      "rva": "0x1ea6ec5",
+      "bytes": "488d15f4829602e91ff2ffff"
+    },
+    "TOOLTIP_BUILTIN_4810048_LAYOUT": {
+      "rva": "0x4810050",
+      "bytes": "f8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_4810048_DROP_POINTER": {
+      "rva": "0x4810048",
+      "pointer_target": "0x2a44c0"
+    },
+    "TOOLTIP_BUILTIN_4810048_Q_POINTER": {
+      "rva": "0x4810128",
+      "pointer_target": "0x21b4ea0"
+    },
+    "TOOLTIP_BUILTIN_4810048_W_POINTER": {
+      "rva": "0x4810130",
+      "pointer_target": "0x21b4f70"
+    },
+    "TOOLTIP_BUILTIN_4810048_R_POINTER": {
+      "rva": "0x4810138",
+      "pointer_target": "0x21b4dd0"
+    },
+    "TOOLTIP_BUILTIN_4810048_LOOKUP_RETURN": {
+      "rva": "0x1ea6f2e",
+      "bytes": "488d1513919602e9b6f1ffff"
+    },
+    "TOOLTIP_BUILTIN_480E908_LAYOUT": {
+      "rva": "0x480e910",
+      "bytes": "40020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E908_DROP_POINTER": {
+      "rva": "0x480e908",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480E908_Q_POINTER": {
+      "rva": "0x480e9e8",
+      "pointer_target": "0x16425a0"
+    },
+    "TOOLTIP_BUILTIN_480E908_W_POINTER": {
+      "rva": "0x480e9f0",
+      "pointer_target": "0x16426a0"
+    },
+    "TOOLTIP_BUILTIN_480E908_R_POINTER": {
+      "rva": "0x480e9f8",
+      "pointer_target": "0x16424b0"
+    },
+    "TOOLTIP_BUILTIN_480E908_LOOKUP_RETURN": {
+      "rva": "0x1ea6f8c",
+      "bytes": "488d1575799602e958f1ffff"
+    },
+    "TOOLTIP_BUILTIN_480FC68_LAYOUT": {
+      "rva": "0x480fc70",
+      "bytes": "e0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480FC68_DROP_POINTER": {
+      "rva": "0x480fc68",
+      "pointer_target": "0x128f0"
+    },
+    "TOOLTIP_BUILTIN_480FC68_Q_POINTER": {
+      "rva": "0x480fd48",
+      "pointer_target": "0x1f93ee0"
+    },
+    "TOOLTIP_BUILTIN_480FC68_W_POINTER": {
+      "rva": "0x480fd50",
+      "pointer_target": "0x1f93fb0"
+    },
+    "TOOLTIP_BUILTIN_480FC68_R_POINTER": {
+      "rva": "0x480fd58",
+      "pointer_target": "0x1f93df0"
+    },
+    "TOOLTIP_BUILTIN_480FC68_LOOKUP_RETURN": {
+      "rva": "0x1ea71b9",
+      "bytes": "488d15a88a9602e92befffff"
+    },
+    "TOOLTIP_BUILTIN_480FB70_LAYOUT": {
+      "rva": "0x480fb78",
+      "bytes": "f8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480FB70_DROP_POINTER": {
+      "rva": "0x480fb70",
+      "pointer_target": "0x2a40c0"
+    },
+    "TOOLTIP_BUILTIN_480FB70_Q_POINTER": {
+      "rva": "0x480fc50",
+      "pointer_target": "0x1dcc0a0"
+    },
+    "TOOLTIP_BUILTIN_480FB70_W_POINTER": {
+      "rva": "0x480fc58",
+      "pointer_target": "0x1dcc170"
+    },
+    "TOOLTIP_BUILTIN_480FB70_R_POINTER": {
+      "rva": "0x480fc60",
+      "pointer_target": "0x1dcbfc0"
+    },
+    "TOOLTIP_BUILTIN_480FB70_LOOKUP_RETURN": {
+      "rva": "0x1ea7217",
+      "bytes": "488d1552899602e9cdeeffff"
+    },
+    "TOOLTIP_BUILTIN_4810238_LAYOUT": {
+      "rva": "0x4810240",
+      "bytes": "d8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_4810238_DROP_POINTER": {
+      "rva": "0x4810238",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_4810238_Q_POINTER": {
+      "rva": "0x4810318",
+      "pointer_target": "0x1f8cd00"
+    },
+    "TOOLTIP_BUILTIN_4810238_W_POINTER": {
+      "rva": "0x4810320",
+      "pointer_target": "0x1f8cde0"
+    },
+    "TOOLTIP_BUILTIN_4810238_R_POINTER": {
+      "rva": "0x4810328",
+      "pointer_target": "0x1f8cc30"
+    },
+    "TOOLTIP_BUILTIN_4810238_LOOKUP_RETURN": {
+      "rva": "0x1ea746a",
+      "bytes": "488d15c78d9602e97aecffff"
+    },
+    "TOOLTIP_BUILTIN_4810140_LAYOUT": {
+      "rva": "0x4810148",
+      "bytes": "c0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_4810140_DROP_POINTER": {
+      "rva": "0x4810140",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_4810140_Q_POINTER": {
+      "rva": "0x4810220",
+      "pointer_target": "0x207d5c0"
+    },
+    "TOOLTIP_BUILTIN_4810140_W_POINTER": {
+      "rva": "0x4810228",
+      "pointer_target": "0x207d680"
+    },
+    "TOOLTIP_BUILTIN_4810140_R_POINTER": {
+      "rva": "0x4810230",
+      "pointer_target": "0x207d4e0"
+    },
+    "TOOLTIP_BUILTIN_4810140_LOOKUP_RETURN": {
+      "rva": "0x1ea76b6",
+      "bytes": "488d15838a9602e92eeaffff"
+    },
+    "TOOLTIP_BUILTIN_480F888_LAYOUT": {
+      "rva": "0x480f890",
+      "bytes": "d8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F888_DROP_POINTER": {
+      "rva": "0x480f888",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480F888_Q_POINTER": {
+      "rva": "0x480f968",
+      "pointer_target": "0x1dce3b0"
+    },
+    "TOOLTIP_BUILTIN_480F888_W_POINTER": {
+      "rva": "0x480f970",
+      "pointer_target": "0x1dce490"
+    },
+    "TOOLTIP_BUILTIN_480F888_R_POINTER": {
+      "rva": "0x480f978",
+      "pointer_target": "0x1dce2e0"
+    },
+    "TOOLTIP_BUILTIN_480F888_LOOKUP_RETURN": {
+      "rva": "0x1ea7714",
+      "bytes": "488d156d819602e9d0e9ffff"
+    },
+    "TOOLTIP_BUILTIN_480FA78_LAYOUT": {
+      "rva": "0x480fa80",
+      "bytes": "48020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480FA78_DROP_POINTER": {
+      "rva": "0x480fa78",
+      "pointer_target": "0x2a39e0"
+    },
+    "TOOLTIP_BUILTIN_480FA78_Q_POINTER": {
+      "rva": "0x480fb58",
+      "pointer_target": "0x1f81290"
+    },
+    "TOOLTIP_BUILTIN_480FA78_W_POINTER": {
+      "rva": "0x480fb60",
+      "pointer_target": "0x1f81340"
+    },
+    "TOOLTIP_BUILTIN_480FA78_R_POINTER": {
+      "rva": "0x480fb68",
+      "pointer_target": "0x1f811e0"
+    },
+    "TOOLTIP_BUILTIN_480FA78_LOOKUP_RETURN": {
+      "rva": "0x1ea7772",
+      "bytes": "488d15ff829602e972e9ffff"
+    },
+    "TOOLTIP_BUILTIN_480F5A0_LAYOUT": {
+      "rva": "0x480f5a8",
+      "bytes": "f0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F5A0_DROP_POINTER": {
+      "rva": "0x480f5a0",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480F5A0_Q_POINTER": {
+      "rva": "0x480f680",
+      "pointer_target": "0x1f836d0"
+    },
+    "TOOLTIP_BUILTIN_480F5A0_W_POINTER": {
+      "rva": "0x480f688",
+      "pointer_target": "0x1f837b0"
+    },
+    "TOOLTIP_BUILTIN_480F5A0_R_POINTER": {
+      "rva": "0x480f690",
+      "pointer_target": "0x1f83600"
+    },
+    "TOOLTIP_BUILTIN_480F5A0_LOOKUP_RETURN": {
+      "rva": "0x1ea77d0",
+      "bytes": "488d15c97d9602e914e9ffff"
+    },
+    "TOOLTIP_BUILTIN_480EA00_LAYOUT": {
+      "rva": "0x480ea08",
+      "bytes": "38020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480EA00_DROP_POINTER": {
+      "rva": "0x480ea00",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480EA00_Q_POINTER": {
+      "rva": "0x480eae0",
+      "pointer_target": "0x2112100"
+    },
+    "TOOLTIP_BUILTIN_480EA00_W_POINTER": {
+      "rva": "0x480eae8",
+      "pointer_target": "0x21121e0"
+    },
+    "TOOLTIP_BUILTIN_480EA00_R_POINTER": {
+      "rva": "0x480eaf0",
+      "pointer_target": "0x2112000"
+    },
+    "TOOLTIP_BUILTIN_480EA00_LOOKUP_RETURN": {
+      "rva": "0x1ea782e",
+      "bytes": "488d15cb719602e9b6e8ffff"
+    },
+    "TOOLTIP_BUILTIN_480F790_LAYOUT": {
+      "rva": "0x480f798",
+      "bytes": "08020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F790_DROP_POINTER": {
+      "rva": "0x480f790",
+      "pointer_target": "0x2a3f20"
+    },
+    "TOOLTIP_BUILTIN_480F790_Q_POINTER": {
+      "rva": "0x480f870",
+      "pointer_target": "0x1f84900"
+    },
+    "TOOLTIP_BUILTIN_480F790_W_POINTER": {
+      "rva": "0x480f878",
+      "pointer_target": "0x1f849b0"
+    },
+    "TOOLTIP_BUILTIN_480F790_R_POINTER": {
+      "rva": "0x480f880",
+      "pointer_target": "0x1f84830"
+    },
+    "TOOLTIP_BUILTIN_480F790_LOOKUP_RETURN": {
+      "rva": "0x1ea788c",
+      "bytes": "488d15fd7e9602e958e8ffff"
+    },
+    "TOOLTIP_BUILTIN_480F980_LAYOUT": {
+      "rva": "0x480f988",
+      "bytes": "38020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F980_DROP_POINTER": {
+      "rva": "0x480f980",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480F980_Q_POINTER": {
+      "rva": "0x480fa60",
+      "pointer_target": "0x1f8f250"
+    },
+    "TOOLTIP_BUILTIN_480F980_W_POINTER": {
+      "rva": "0x480fa68",
+      "pointer_target": "0x1f8f320"
+    },
+    "TOOLTIP_BUILTIN_480F980_R_POINTER": {
+      "rva": "0x480fa70",
+      "pointer_target": "0x1f8f150"
+    },
+    "TOOLTIP_BUILTIN_480F980_LOOKUP_RETURN": {
+      "rva": "0x1ea78ea",
+      "bytes": "488d158f809602e9fae7ffff"
+    },
+    "TOOLTIP_BUILTIN_480F698_LAYOUT": {
+      "rva": "0x480f6a0",
+      "bytes": "c0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F698_DROP_POINTER": {
+      "rva": "0x480f698",
+      "pointer_target": "0x128f0"
+    },
+    "TOOLTIP_BUILTIN_480F698_Q_POINTER": {
+      "rva": "0x480f778",
+      "pointer_target": "0x1f91aa0"
+    },
+    "TOOLTIP_BUILTIN_480F698_W_POINTER": {
+      "rva": "0x480f780",
+      "pointer_target": "0x1f91b70"
+    },
+    "TOOLTIP_BUILTIN_480F698_R_POINTER": {
+      "rva": "0x480f788",
+      "pointer_target": "0x1f919d0"
+    },
+    "TOOLTIP_BUILTIN_480F698_LOOKUP_RETURN": {
+      "rva": "0x1ea7948",
+      "bytes": "488d15497d9602e99ce7ffff"
+    },
+    "TOOLTIP_BUILTIN_480F3B0_LAYOUT": {
+      "rva": "0x480f3b8",
+      "bytes": "90010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F3B0_DROP_POINTER": {
+      "rva": "0x480f3b0",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480F3B0_Q_POINTER": {
+      "rva": "0x480f490",
+      "pointer_target": "0x1b80270"
+    },
+    "TOOLTIP_BUILTIN_480F3B0_W_POINTER": {
+      "rva": "0x480f498",
+      "pointer_target": "0x1c05810"
+    },
+    "TOOLTIP_BUILTIN_480F3B0_R_POINTER": {
+      "rva": "0x480f4a0",
+      "pointer_target": "0x1c05740"
+    },
+    "TOOLTIP_BUILTIN_480F3B0_LOOKUP_RETURN": {
+      "rva": "0x1ea79a6",
+      "bytes": "488d15037a9602e93ee7ffff"
+    },
+    "TOOLTIP_BUILTIN_480FE58_LAYOUT": {
+      "rva": "0x480fe60",
+      "bytes": "08020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480FE58_DROP_POINTER": {
+      "rva": "0x480fe58",
+      "pointer_target": "0x2a4380"
+    },
+    "TOOLTIP_BUILTIN_480FE58_Q_POINTER": {
+      "rva": "0x480ff38",
+      "pointer_target": "0x15d6190"
+    },
+    "TOOLTIP_BUILTIN_480FE58_W_POINTER": {
+      "rva": "0x480ff40",
+      "pointer_target": "0x16474f0"
+    },
+    "TOOLTIP_BUILTIN_480FE58_R_POINTER": {
+      "rva": "0x480ff48",
+      "pointer_target": "0x1647440"
+    },
+    "TOOLTIP_BUILTIN_480FE58_LOOKUP_RETURN": {
+      "rva": "0x1ea7a0f",
+      "bytes": "488d1542849602e9d5e6ffff"
+    },
+    "TOOLTIP_BUILTIN_480FF50_LAYOUT": {
+      "rva": "0x480ff58",
+      "bytes": "40020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480FF50_DROP_POINTER": {
+      "rva": "0x480ff50",
+      "pointer_target": "0x2a4200"
+    },
+    "TOOLTIP_BUILTIN_480FF50_Q_POINTER": {
+      "rva": "0x4810030",
+      "pointer_target": "0x1dcf5d0"
+    },
+    "TOOLTIP_BUILTIN_480FF50_W_POINTER": {
+      "rva": "0x4810038",
+      "pointer_target": "0x1dcf6b0"
+    },
+    "TOOLTIP_BUILTIN_480FF50_R_POINTER": {
+      "rva": "0x4810040",
+      "pointer_target": "0x1dcf520"
+    },
+    "TOOLTIP_BUILTIN_480FF50_LOOKUP_RETURN": {
+      "rva": "0x1ea7a78",
+      "bytes": "488d15d1849602e96ce6ffff"
+    },
+    "TOOLTIP_BUILTIN_480EBF0_LAYOUT": {
+      "rva": "0x480ebf8",
+      "bytes": "d0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480EBF0_DROP_POINTER": {
+      "rva": "0x480ebf0",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480EBF0_Q_POINTER": {
+      "rva": "0x480ecd0",
+      "pointer_target": "0x1f8b960"
+    },
+    "TOOLTIP_BUILTIN_480EBF0_W_POINTER": {
+      "rva": "0x480ecd8",
+      "pointer_target": "0x1f8ba40"
+    },
+    "TOOLTIP_BUILTIN_480EBF0_R_POINTER": {
+      "rva": "0x480ece0",
+      "pointer_target": "0x1f8b890"
+    },
+    "TOOLTIP_BUILTIN_480EBF0_LOOKUP_RETURN": {
+      "rva": "0x1ea7ad6",
+      "bytes": "488d1513719602e90ee6ffff"
+    },
+    "TOOLTIP_BUILTIN_480E810_LAYOUT": {
+      "rva": "0x480e818",
+      "bytes": "08020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E810_DROP_POINTER": {
+      "rva": "0x480e810",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480E810_Q_POINTER": {
+      "rva": "0x480e8f0",
+      "pointer_target": "0x1dc4500"
+    },
+    "TOOLTIP_BUILTIN_480E810_W_POINTER": {
+      "rva": "0x480e8f8",
+      "pointer_target": "0x1dc4600"
+    },
+    "TOOLTIP_BUILTIN_480E810_R_POINTER": {
+      "rva": "0x480e900",
+      "pointer_target": "0x1dc4410"
+    },
+    "TOOLTIP_BUILTIN_480E810_LOOKUP_RETURN": {
+      "rva": "0x1ea7b34",
+      "bytes": "488d15d56c9602e9b0e5ffff"
+    },
+    "TOOLTIP_BUILTIN_480F2B8_LAYOUT": {
+      "rva": "0x480f2c0",
+      "bytes": "e0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F2B8_DROP_POINTER": {
+      "rva": "0x480f2b8",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480F2B8_Q_POINTER": {
+      "rva": "0x480f398",
+      "pointer_target": "0x1dc6570"
+    },
+    "TOOLTIP_BUILTIN_480F2B8_W_POINTER": {
+      "rva": "0x480f3a0",
+      "pointer_target": "0x1dc6650"
+    },
+    "TOOLTIP_BUILTIN_480F2B8_R_POINTER": {
+      "rva": "0x480f3a8",
+      "pointer_target": "0x1dc6490"
+    },
+    "TOOLTIP_BUILTIN_480F2B8_LOOKUP_RETURN": {
+      "rva": "0x1ea7b92",
+      "bytes": "488d151f779602e952e5ffff"
+    },
+    "TOOLTIP_BUILTIN_480E718_LAYOUT": {
+      "rva": "0x480e720",
+      "bytes": "d8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E718_DROP_POINTER": {
+      "rva": "0x480e718",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480E718_Q_POINTER": {
+      "rva": "0x480e7f8",
+      "pointer_target": "0x207b2e0"
+    },
+    "TOOLTIP_BUILTIN_480E718_W_POINTER": {
+      "rva": "0x480e800",
+      "pointer_target": "0x207b3b0"
+    },
+    "TOOLTIP_BUILTIN_480E718_R_POINTER": {
+      "rva": "0x480e808",
+      "pointer_target": "0x207b200"
+    },
+    "TOOLTIP_BUILTIN_480E718_LOOKUP_RETURN": {
+      "rva": "0x1ea7bf0",
+      "bytes": "488d15216b9602e9f4e4ffff"
+    },
+    "TOOLTIP_BUILTIN_480EFD0_LAYOUT": {
+      "rva": "0x480efd8",
+      "bytes": "e0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480EFD0_DROP_POINTER": {
+      "rva": "0x480efd0",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480EFD0_Q_POINTER": {
+      "rva": "0x480f0b0",
+      "pointer_target": "0x1dc8830"
+    },
+    "TOOLTIP_BUILTIN_480EFD0_W_POINTER": {
+      "rva": "0x480f0b8",
+      "pointer_target": "0x1dc8910"
+    },
+    "TOOLTIP_BUILTIN_480EFD0_R_POINTER": {
+      "rva": "0x480f0c0",
+      "pointer_target": "0x1dc8750"
+    },
+    "TOOLTIP_BUILTIN_480EFD0_LOOKUP_RETURN": {
+      "rva": "0x1ea7c4e",
+      "bytes": "488d157b739602e996e4ffff"
+    },
+    "TOOLTIP_BUILTIN_480EED8_LAYOUT": {
+      "rva": "0x480eee0",
+      "bytes": "70020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480EED8_DROP_POINTER": {
+      "rva": "0x480eed8",
+      "pointer_target": "0x2a4440"
+    },
+    "TOOLTIP_BUILTIN_480EED8_Q_POINTER": {
+      "rva": "0x480efb8",
+      "pointer_target": "0x1f90490"
+    },
+    "TOOLTIP_BUILTIN_480EED8_W_POINTER": {
+      "rva": "0x480efc0",
+      "pointer_target": "0x1f90540"
+    },
+    "TOOLTIP_BUILTIN_480EED8_R_POINTER": {
+      "rva": "0x480efc8",
+      "pointer_target": "0x1f903a0"
+    },
+    "TOOLTIP_BUILTIN_480EED8_LOOKUP_RETURN": {
+      "rva": "0x1ea7cac",
+      "bytes": "488d1525729602e938e4ffff"
+    },
+    "TOOLTIP_BUILTIN_480DD68_LAYOUT": {
+      "rva": "0x480dd70",
+      "bytes": "20020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480DD68_DROP_POINTER": {
+      "rva": "0x480dd68",
+      "pointer_target": "0x2a3fa0"
+    },
+    "TOOLTIP_BUILTIN_480DD68_Q_POINTER": {
+      "rva": "0x480de48",
+      "pointer_target": "0x1f92cd0"
+    },
+    "TOOLTIP_BUILTIN_480DD68_W_POINTER": {
+      "rva": "0x480de50",
+      "pointer_target": "0x1f92db0"
+    },
+    "TOOLTIP_BUILTIN_480DD68_R_POINTER": {
+      "rva": "0x480de58",
+      "pointer_target": "0x1f92c00"
+    },
+    "TOOLTIP_BUILTIN_480DD68_LOOKUP_RETURN": {
+      "rva": "0x1ea7d0a",
+      "bytes": "488d1557609602e9dae3ffff"
+    },
+    "TOOLTIP_BUILTIN_480E240_LAYOUT": {
+      "rva": "0x480e248",
+      "bytes": "38020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E240_DROP_POINTER": {
+      "rva": "0x480e240",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480E240_Q_POINTER": {
+      "rva": "0x480e320",
+      "pointer_target": "0x1e7da40"
+    },
+    "TOOLTIP_BUILTIN_480E240_W_POINTER": {
+      "rva": "0x480e328",
+      "pointer_target": "0x1e7db20"
+    },
+    "TOOLTIP_BUILTIN_480E240_R_POINTER": {
+      "rva": "0x480e330",
+      "pointer_target": "0x1e7d940"
+    },
+    "TOOLTIP_BUILTIN_480E240_LOOKUP_RETURN": {
+      "rva": "0x1ea7d68",
+      "bytes": "488d15d1649602e97ce3ffff"
+    },
+    "TOOLTIP_BUILTIN_480EDE0_LAYOUT": {
+      "rva": "0x480ede8",
+      "bytes": "40020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480EDE0_DROP_POINTER": {
+      "rva": "0x480ede0",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480EDE0_Q_POINTER": {
+      "rva": "0x480eec0",
+      "pointer_target": "0x1645b70"
+    },
+    "TOOLTIP_BUILTIN_480EDE0_W_POINTER": {
+      "rva": "0x480eec8",
+      "pointer_target": "0x1645c70"
+    },
+    "TOOLTIP_BUILTIN_480EDE0_R_POINTER": {
+      "rva": "0x480eed0",
+      "pointer_target": "0x1645a90"
+    },
+    "TOOLTIP_BUILTIN_480EDE0_LOOKUP_RETURN": {
+      "rva": "0x1ea7dc6",
+      "bytes": "488d1513709602e91ee3ffff"
+    },
+    "TOOLTIP_BUILTIN_480FD60_LAYOUT": {
+      "rva": "0x480fd68",
+      "bytes": "18020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480FD60_DROP_POINTER": {
+      "rva": "0x480fd60",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480FD60_Q_POINTER": {
+      "rva": "0x480fe40",
+      "pointer_target": "0x1dd2ff0"
+    },
+    "TOOLTIP_BUILTIN_480FD60_W_POINTER": {
+      "rva": "0x480fe48",
+      "pointer_target": "0x1dd30d0"
+    },
+    "TOOLTIP_BUILTIN_480FD60_R_POINTER": {
+      "rva": "0x480fe50",
+      "pointer_target": "0x1dd2f00"
+    },
+    "TOOLTIP_BUILTIN_480FD60_LOOKUP_RETURN": {
+      "rva": "0x1ea7e2f",
+      "bytes": "488d152a7f9602e9b5e2ffff"
+    },
+    "TOOLTIP_BUILTIN_480DF58_LAYOUT": {
+      "rva": "0x480df60",
+      "bytes": "c0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480DF58_DROP_POINTER": {
+      "rva": "0x480df58",
+      "pointer_target": "0x128f0"
+    },
+    "TOOLTIP_BUILTIN_480DF58_Q_POINTER": {
+      "rva": "0x480e038",
+      "pointer_target": "0x1643a90"
+    },
+    "TOOLTIP_BUILTIN_480DF58_W_POINTER": {
+      "rva": "0x480e040",
+      "pointer_target": "0x1643b70"
+    },
+    "TOOLTIP_BUILTIN_480DF58_R_POINTER": {
+      "rva": "0x480e048",
+      "pointer_target": "0x16439d0"
+    },
+    "TOOLTIP_BUILTIN_480DF58_LOOKUP_RETURN": {
+      "rva": "0x1ea8051",
+      "bytes": "488d15005f9602e993e0ffff"
+    },
+    "TOOLTIP_BUILTIN_480E620_LAYOUT": {
+      "rva": "0x480e628",
+      "bytes": "00020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E620_DROP_POINTER": {
+      "rva": "0x480e620",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480E620_Q_POINTER": {
+      "rva": "0x480e700",
+      "pointer_target": "0x1c04600"
+    },
+    "TOOLTIP_BUILTIN_480E620_W_POINTER": {
+      "rva": "0x480e708",
+      "pointer_target": "0x1c046d0"
+    },
+    "TOOLTIP_BUILTIN_480E620_R_POINTER": {
+      "rva": "0x480e710",
+      "pointer_target": "0x1c04500"
+    },
+    "TOOLTIP_BUILTIN_480E620_LOOKUP_RETURN": {
+      "rva": "0x1ea80af",
+      "bytes": "488d156a659602e935e0ffff"
+    },
+    "TOOLTIP_BUILTIN_480D890_LAYOUT": {
+      "rva": "0x480d898",
+      "bytes": "e8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D890_DROP_POINTER": {
+      "rva": "0x480d890",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480D890_Q_POINTER": {
+      "rva": "0x480d970",
+      "pointer_target": "0x1cf3230"
+    },
+    "TOOLTIP_BUILTIN_480D890_W_POINTER": {
+      "rva": "0x480d978",
+      "pointer_target": "0x1cf3320"
+    },
+    "TOOLTIP_BUILTIN_480D890_R_POINTER": {
+      "rva": "0x480d980",
+      "pointer_target": "0x1cf3130"
+    },
+    "TOOLTIP_BUILTIN_480D890_LOOKUP_RETURN": {
+      "rva": "0x1ea810d",
+      "bytes": "488d157c579602e9d7dfffff"
+    },
+    "TOOLTIP_BUILTIN_480D6A0_LAYOUT": {
+      "rva": "0x480d6a8",
+      "bytes": "10020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D6A0_DROP_POINTER": {
+      "rva": "0x480d6a0",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480D6A0_Q_POINTER": {
+      "rva": "0x480d780",
+      "pointer_target": "0x1f85b20"
+    },
+    "TOOLTIP_BUILTIN_480D6A0_W_POINTER": {
+      "rva": "0x480d788",
+      "pointer_target": "0x1f85c10"
+    },
+    "TOOLTIP_BUILTIN_480D6A0_R_POINTER": {
+      "rva": "0x480d790",
+      "pointer_target": "0x1f85a30"
+    },
+    "TOOLTIP_BUILTIN_480D6A0_LOOKUP_RETURN": {
+      "rva": "0x1ea816b",
+      "bytes": "488d152e559602e979dfffff"
+    },
+    "TOOLTIP_BUILTIN_480ECE8_LAYOUT": {
+      "rva": "0x480ecf0",
+      "bytes": "e0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480ECE8_DROP_POINTER": {
+      "rva": "0x480ece8",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480ECE8_Q_POINTER": {
+      "rva": "0x480edc8",
+      "pointer_target": "0x1f8df40"
+    },
+    "TOOLTIP_BUILTIN_480ECE8_W_POINTER": {
+      "rva": "0x480edd0",
+      "pointer_target": "0x1f8e010"
+    },
+    "TOOLTIP_BUILTIN_480ECE8_R_POINTER": {
+      "rva": "0x480edd8",
+      "pointer_target": "0x1f8de60"
+    },
+    "TOOLTIP_BUILTIN_480ECE8_LOOKUP_RETURN": {
+      "rva": "0x1ea81c9",
+      "bytes": "488d15186b9602e91bdfffff"
+    },
+    "TOOLTIP_BUILTIN_480CDE8_LAYOUT": {
+      "rva": "0x480cdf0",
+      "bytes": "40020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CDE8_DROP_POINTER": {
+      "rva": "0x480cde8",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480CDE8_Q_POINTER": {
+      "rva": "0x480cec8",
+      "pointer_target": "0x1f95040"
+    },
+    "TOOLTIP_BUILTIN_480CDE8_W_POINTER": {
+      "rva": "0x480ced0",
+      "pointer_target": "0x1f95130"
+    },
+    "TOOLTIP_BUILTIN_480CDE8_R_POINTER": {
+      "rva": "0x480ced8",
+      "pointer_target": "0x1f94f40"
+    },
+    "TOOLTIP_BUILTIN_480CDE8_LOOKUP_RETURN": {
+      "rva": "0x1ea8227",
+      "bytes": "488d15ba4b9602e9bddeffff"
+    },
+    "TOOLTIP_BUILTIN_480EAF8_LAYOUT": {
+      "rva": "0x480eb00",
+      "bytes": "e8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480EAF8_DROP_POINTER": {
+      "rva": "0x480eaf8",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480EAF8_Q_POINTER": {
+      "rva": "0x480ebd8",
+      "pointer_target": "0x1dd5400"
+    },
+    "TOOLTIP_BUILTIN_480EAF8_W_POINTER": {
+      "rva": "0x480ebe0",
+      "pointer_target": "0x1dd54e0"
+    },
+    "TOOLTIP_BUILTIN_480EAF8_R_POINTER": {
+      "rva": "0x480ebe8",
+      "pointer_target": "0x1dd5310"
+    },
+    "TOOLTIP_BUILTIN_480EAF8_LOOKUP_RETURN": {
+      "rva": "0x1ea8285",
+      "bytes": "488d156c689602e95fdeffff"
+    },
+    "TOOLTIP_BUILTIN_480F4A8_LAYOUT": {
+      "rva": "0x480f4b0",
+      "bytes": "d8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F4A8_DROP_POINTER": {
+      "rva": "0x480f4a8",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480F4A8_Q_POINTER": {
+      "rva": "0x480f588",
+      "pointer_target": "0x1dd1dc0"
+    },
+    "TOOLTIP_BUILTIN_480F4A8_W_POINTER": {
+      "rva": "0x480f590",
+      "pointer_target": "0x1dd1ea0"
+    },
+    "TOOLTIP_BUILTIN_480F4A8_R_POINTER": {
+      "rva": "0x480f598",
+      "pointer_target": "0x1dd1ce0"
+    },
+    "TOOLTIP_BUILTIN_480F4A8_LOOKUP_RETURN": {
+      "rva": "0x1ea82e3",
+      "bytes": "488d15be719602e901deffff"
+    },
+    "TOOLTIP_BUILTIN_480DB78_LAYOUT": {
+      "rva": "0x480db80",
+      "bytes": "c8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480DB78_DROP_POINTER": {
+      "rva": "0x480db78",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480DB78_Q_POINTER": {
+      "rva": "0x480dc58",
+      "pointer_target": "0x1d41e60"
+    },
+    "TOOLTIP_BUILTIN_480DB78_W_POINTER": {
+      "rva": "0x480dc60",
+      "pointer_target": "0x1dcd270"
+    },
+    "TOOLTIP_BUILTIN_480DB78_R_POINTER": {
+      "rva": "0x480dc68",
+      "pointer_target": "0x1dcd1b0"
+    },
+    "TOOLTIP_BUILTIN_480DB78_LOOKUP_RETURN": {
+      "rva": "0x1ea8341",
+      "bytes": "488d1530589602e9a3ddffff"
+    },
+    "TOOLTIP_BUILTIN_480E338_LAYOUT": {
+      "rva": "0x480e340",
+      "bytes": "c0020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E338_DROP_POINTER": {
+      "rva": "0x480e338",
+      "pointer_target": "0x2a3e80"
+    },
+    "TOOLTIP_BUILTIN_480E338_Q_POINTER": {
+      "rva": "0x480e418",
+      "pointer_target": "0x1cf1ea0"
+    },
+    "TOOLTIP_BUILTIN_480E338_W_POINTER": {
+      "rva": "0x480e420",
+      "pointer_target": "0x1cf1f60"
+    },
+    "TOOLTIP_BUILTIN_480E338_R_POINTER": {
+      "rva": "0x480e428",
+      "pointer_target": "0x1cf1dc0"
+    },
+    "TOOLTIP_BUILTIN_480E338_LOOKUP_RETURN": {
+      "rva": "0x1ea839f",
+      "bytes": "488d15925f9602e945ddffff"
+    },
+    "TOOLTIP_BUILTIN_480D4B0_LAYOUT": {
+      "rva": "0x480d4b8",
+      "bytes": "d0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D4B0_DROP_POINTER": {
+      "rva": "0x480d4b0",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480D4B0_Q_POINTER": {
+      "rva": "0x480d590",
+      "pointer_target": "0x1cf4770"
+    },
+    "TOOLTIP_BUILTIN_480D4B0_W_POINTER": {
+      "rva": "0x480d598",
+      "pointer_target": "0x1cf4870"
+    },
+    "TOOLTIP_BUILTIN_480D4B0_R_POINTER": {
+      "rva": "0x480d5a0",
+      "pointer_target": "0x1cf4680"
+    },
+    "TOOLTIP_BUILTIN_480D4B0_LOOKUP_RETURN": {
+      "rva": "0x1ea83fd",
+      "bytes": "488d15ac509602e9e7dcffff"
+    },
+    "TOOLTIP_BUILTIN_480C910_LAYOUT": {
+      "rva": "0x480c918",
+      "bytes": "10020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480C910_DROP_POINTER": {
+      "rva": "0x480c910",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480C910_Q_POINTER": {
+      "rva": "0x480c9f0",
+      "pointer_target": "0x21b1600"
+    },
+    "TOOLTIP_BUILTIN_480C910_W_POINTER": {
+      "rva": "0x480c9f8",
+      "pointer_target": "0x21b16f0"
+    },
+    "TOOLTIP_BUILTIN_480C910_R_POINTER": {
+      "rva": "0x480ca00",
+      "pointer_target": "0x21b1500"
+    },
+    "TOOLTIP_BUILTIN_480C910_LOOKUP_RETURN": {
+      "rva": "0x1ea845b",
+      "bytes": "488d15ae449602e989dcffff"
+    },
+    "TOOLTIP_BUILTIN_480E528_LAYOUT": {
+      "rva": "0x480e530",
+      "bytes": "28020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E528_DROP_POINTER": {
+      "rva": "0x480e528",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480E528_Q_POINTER": {
+      "rva": "0x480e608",
+      "pointer_target": "0x21b6250"
+    },
+    "TOOLTIP_BUILTIN_480E528_W_POINTER": {
+      "rva": "0x480e610",
+      "pointer_target": "0x21b6330"
+    },
+    "TOOLTIP_BUILTIN_480E528_R_POINTER": {
+      "rva": "0x480e618",
+      "pointer_target": "0x21b6150"
+    },
+    "TOOLTIP_BUILTIN_480E528_LOOKUP_RETURN": {
+      "rva": "0x1ea84b9",
+      "bytes": "488d1568609602e92bdcffff"
+    },
+    "TOOLTIP_BUILTIN_480F0C8_LAYOUT": {
+      "rva": "0x480f0d0",
+      "bytes": "c0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480F0C8_DROP_POINTER": {
+      "rva": "0x480f0c8",
+      "pointer_target": "0x2a42a0"
+    },
+    "TOOLTIP_BUILTIN_480F0C8_Q_POINTER": {
+      "rva": "0x480f1a8",
+      "pointer_target": "0x203e290"
+    },
+    "TOOLTIP_BUILTIN_480F0C8_W_POINTER": {
+      "rva": "0x480f1b0",
+      "pointer_target": "0x203e540"
+    },
+    "TOOLTIP_BUILTIN_480F0C8_R_POINTER": {
+      "rva": "0x480f1b8",
+      "pointer_target": "0x207c450"
+    },
+    "TOOLTIP_BUILTIN_480F0C8_LOOKUP_RETURN": {
+      "rva": "0x1ea8517",
+      "bytes": "488d15aa6b9602e9cddbffff"
+    },
+    "TOOLTIP_BUILTIN_480E430_LAYOUT": {
+      "rva": "0x480e438",
+      "bytes": "e0010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480E430_DROP_POINTER": {
+      "rva": "0x480e430",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480E430_Q_POINTER": {
+      "rva": "0x480e510",
+      "pointer_target": "0x21b3ca0"
+    },
+    "TOOLTIP_BUILTIN_480E430_W_POINTER": {
+      "rva": "0x480e518",
+      "pointer_target": "0x21b3d70"
+    },
+    "TOOLTIP_BUILTIN_480E430_R_POINTER": {
+      "rva": "0x480e520",
+      "pointer_target": "0x21b3bb0"
+    },
+    "TOOLTIP_BUILTIN_480E430_LOOKUP_RETURN": {
+      "rva": "0x1ea8575",
+      "bytes": "488d15b45e9602e96fdbffff"
+    },
+    "TOOLTIP_BUILTIN_480DE60_LAYOUT": {
+      "rva": "0x480de68",
+      "bytes": "d8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480DE60_DROP_POINTER": {
+      "rva": "0x480de60",
+      "pointer_target": "0x128f0"
+    },
+    "TOOLTIP_BUILTIN_480DE60_Q_POINTER": {
+      "rva": "0x480df40",
+      "pointer_target": "0x15d5b20"
+    },
+    "TOOLTIP_BUILTIN_480DE60_W_POINTER": {
+      "rva": "0x480df48",
+      "pointer_target": "0x15d5ce0"
+    },
+    "TOOLTIP_BUILTIN_480DE60_R_POINTER": {
+      "rva": "0x480df50",
+      "pointer_target": "0x1644ef0"
+    },
+    "TOOLTIP_BUILTIN_480DE60_LOOKUP_RETURN": {
+      "rva": "0x1ea85d3",
+      "bytes": "488d1586589602e911dbffff"
+    },
+    "TOOLTIP_BUILTIN_480DC70_LAYOUT": {
+      "rva": "0x480dc78",
+      "bytes": "c8010000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480DC70_DROP_POINTER": {
+      "rva": "0x480dc70",
+      "pointer_target": "0x2a3980"
+    },
+    "TOOLTIP_BUILTIN_480DC70_Q_POINTER": {
+      "rva": "0x480dd50",
+      "pointer_target": "0x1cf5960"
+    },
+    "TOOLTIP_BUILTIN_480DC70_W_POINTER": {
+      "rva": "0x480dd58",
+      "pointer_target": "0x1cf5a40"
+    },
+    "TOOLTIP_BUILTIN_480DC70_R_POINTER": {
+      "rva": "0x480dd60",
+      "pointer_target": "0x1cf5860"
+    },
+    "TOOLTIP_BUILTIN_480DC70_LOOKUP_RETURN": {
+      "rva": "0x1ea8631",
+      "bytes": "488d1538569602e9b3daffff"
+    },
+    "TOOLTIP_BUILTIN_480D5A8_LAYOUT": {
+      "rva": "0x480d5b0",
+      "bytes": "10020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D5A8_DROP_POINTER": {
+      "rva": "0x480d5a8",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480D5A8_Q_POINTER": {
+      "rva": "0x480d688",
+      "pointer_target": "0x21147e0"
+    },
+    "TOOLTIP_BUILTIN_480D5A8_W_POINTER": {
+      "rva": "0x480d690",
+      "pointer_target": "0x21148c0"
+    },
+    "TOOLTIP_BUILTIN_480D5A8_R_POINTER": {
+      "rva": "0x480d698",
+      "pointer_target": "0x21146f0"
+    },
+    "TOOLTIP_BUILTIN_480D5A8_LOOKUP_RETURN": {
+      "rva": "0x1ea868f",
+      "bytes": "488d15124f9602e955daffff"
+    },
+    "TOOLTIP_BUILTIN_480D0D0_LAYOUT": {
+      "rva": "0x480d0d8",
+      "bytes": "28020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480D0D0_DROP_POINTER": {
+      "rva": "0x480d0d0",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480D0D0_Q_POINTER": {
+      "rva": "0x480d1b0",
+      "pointer_target": "0x1e7ed90"
+    },
+    "TOOLTIP_BUILTIN_480D0D0_W_POINTER": {
+      "rva": "0x480d1b8",
+      "pointer_target": "0x1e55dd0"
+    },
+    "TOOLTIP_BUILTIN_480D0D0_R_POINTER": {
+      "rva": "0x480d1c0",
+      "pointer_target": "0x1e7eca0"
+    },
+    "TOOLTIP_BUILTIN_480D0D0_LOOKUP_RETURN": {
+      "rva": "0x1ea86ed",
+      "bytes": "488d15dc499602e9f7d9ffff"
+    },
+    "TOOLTIP_BUILTIN_480CBF8_LAYOUT": {
+      "rva": "0x480cc00",
+      "bytes": "08020000000000000800000000000000"
+    },
+    "TOOLTIP_BUILTIN_480CBF8_DROP_POINTER": {
+      "rva": "0x480cbf8",
+      "pointer_target": "0x2a3aa0"
+    },
+    "TOOLTIP_BUILTIN_480CBF8_Q_POINTER": {
+      "rva": "0x480ccd8",
+      "pointer_target": "0x21b2a50"
+    },
+    "TOOLTIP_BUILTIN_480CBF8_W_POINTER": {
+      "rva": "0x480cce0",
+      "pointer_target": "0x21b2b40"
+    },
+    "TOOLTIP_BUILTIN_480CBF8_R_POINTER": {
+      "rva": "0x480cce8",
+      "pointer_target": "0x21b2970"
+    },
+    "TOOLTIP_BUILTIN_480CBF8_LOOKUP_RETURN": {
+      "rva": "0x1ea874b",
+      "bytes": "488d15a6449602e999d9ffff"
+    },
+    "TOOLTIP_DATA_A_LAYOUT": {
+      "rva": "0x473b3e8",
+      "bytes": "080e0000000000000800000000000000"
+    },
+    "TOOLTIP_DATA_A_DROP_POINTER": {
+      "rva": "0x473b3e0",
+      "pointer_target": "0x13d56d0"
+    },
+    "TOOLTIP_DATA_A_Q_POINTER": {
+      "rva": "0x473b4c0",
+      "pointer_target": "0x1d8ba20"
+    },
+    "TOOLTIP_DATA_A_W_POINTER": {
+      "rva": "0x473b4c8",
+      "pointer_target": "0x1d8bcd0"
+    },
+    "TOOLTIP_DATA_A_R_POINTER": {
+      "rva": "0x473b4d0",
+      "pointer_target": "0x1d8b8f0"
+    },
+    "TOOLTIP_DATA_C_LAYOUT": {
+      "rva": "0x4810360",
+      "bytes": "080e0000000000000800000000000000"
+    },
+    "TOOLTIP_DATA_C_DROP_POINTER": {
+      "rva": "0x4810358",
+      "pointer_target": "0x1e84710"
+    },
+    "TOOLTIP_DATA_C_Q_POINTER": {
+      "rva": "0x4810438",
+      "pointer_target": "0x1d8ba20"
+    },
+    "TOOLTIP_DATA_C_W_POINTER": {
+      "rva": "0x4810440",
+      "pointer_target": "0x1d8bcd0"
+    },
+    "TOOLTIP_DATA_C_R_POINTER": {
+      "rva": "0x4810448",
+      "pointer_target": "0x1d8b8f0"
+    },
+    "TOOLTIP_DATA_B_LAYOUT": {
+      "rva": "0x48335e8",
+      "bytes": "080e0000000000000800000000000000"
+    },
+    "TOOLTIP_DATA_B_DROP_POINTER": {
+      "rva": "0x48335e0",
+      "pointer_target": "0x1f9fa20"
+    },
+    "TOOLTIP_DATA_B_Q_POINTER": {
+      "rva": "0x48336c0",
+      "pointer_target": "0x1d8ba20"
+    },
+    "TOOLTIP_DATA_B_W_POINTER": {
+      "rva": "0x48336c8",
+      "pointer_target": "0x1d8bcd0"
+    },
+    "TOOLTIP_DATA_B_R_POINTER": {
+      "rva": "0x48336d0",
+      "pointer_target": "0x1d8b8f0"
+    },
+    "TOOLTIP_DATA_D_LAYOUT": {
+      "rva": "0x49999f0",
+      "bytes": "080e0000000000000800000000000000"
+    },
+    "TOOLTIP_DATA_D_DROP_POINTER": {
+      "rva": "0x49999e8",
+      "pointer_target": "0x39fe790"
+    },
+    "TOOLTIP_DATA_D_Q_POINTER": {
+      "rva": "0x4999ac8",
+      "pointer_target": "0x1d8ba20"
+    },
+    "TOOLTIP_DATA_D_W_POINTER": {
+      "rva": "0x4999ad0",
+      "pointer_target": "0x1d8bcd0"
+    },
+    "TOOLTIP_DATA_D_R_POINTER": {
+      "rva": "0x4999ad8",
+      "pointer_target": "0x1d8b8f0"
+    },
+    "TOOLTIP_DATA_W_ENTRY": {
+      "rva": "0x1d8bcd0",
+      "bytes": "5541574156415541545657534883ec48488d6c244048c74500feffffff4c89c34889ce4c8db20006000048"
+    },
+    "TOOLTIP_DATA_R_ENTRY": {
+      "rva": "0x1d8b8f0",
+      "bytes": "5541574156415541545657534883ec48488d6c244048c74500feffffff4889ce4883ba28090000ff0f84920000004c89"
+    },
+    "TOOLTIP_VIEW_ASSETS": {
+      "rva": "0x98c313",
+      "bytes": "4885c0741e48897c24204889d9488b95480100004d89e84c8b8d58010000e88a952400"
+    },
+    "TOOLTIP_ITEM_SHEET_GETTER_ENTRY": {
+      "rva": "0x3c00a0",
+      "bytes": "5541574156415541545657534881eca8000000488dac2480000000"
+    },
+    "TOOLTIP_ITEM_LIST_ENTRY": {
+      "rva": "0x212f580",
+      "bytes": "5541574156415541545657534881ec78"
+    },
+    "TOOLTIP_ITEM_LIST_DROP_ENTRY": {
+      "rva": "0x17f0f0",
+      "bytes": "55415741565657534883ec48488d6c24"
+    },
+    "TOOLTIP_ITEM_TEXT_CALL": {
+      "rva": "0x2f07c78",
+      "bytes": "ff9090000000"
+    },
+    "TOOLTIP_ITEM_4763240_KEY_POINTER": {
+      "rva": "0x4763298",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4763240_TEXT_POINTER": {
+      "rva": "0x47632d0",
+      "pointer_target": "0x215b9a0"
+    },
+    "TOOLTIP_ITEM_4831A78_KEY_POINTER": {
+      "rva": "0x4831ad0",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4831A78_TEXT_POINTER": {
+      "rva": "0x4831b08",
+      "pointer_target": "0x1a86ba0"
+    },
+    "TOOLTIP_ITEM_4831BC8_KEY_POINTER": {
+      "rva": "0x4831c20",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4831BC8_TEXT_POINTER": {
+      "rva": "0x4831c58",
+      "pointer_target": "0x1641c00"
+    },
+    "TOOLTIP_ITEM_4831D18_KEY_POINTER": {
+      "rva": "0x4831d70",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4831D18_TEXT_POINTER": {
+      "rva": "0x4831da8",
+      "pointer_target": "0x20e8420"
+    },
+    "TOOLTIP_ITEM_4831E68_KEY_POINTER": {
+      "rva": "0x4831ec0",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4831E68_TEXT_POINTER": {
+      "rva": "0x4831ef8",
+      "pointer_target": "0x20e89a0"
+    },
+    "TOOLTIP_ITEM_4831FB8_KEY_POINTER": {
+      "rva": "0x4832010",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4831FB8_TEXT_POINTER": {
+      "rva": "0x4832048",
+      "pointer_target": "0x1a86fc0"
+    },
+    "TOOLTIP_ITEM_4832108_KEY_POINTER": {
+      "rva": "0x4832160",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4832108_TEXT_POINTER": {
+      "rva": "0x4832198",
+      "pointer_target": "0x1cb0810"
+    },
+    "TOOLTIP_ITEM_4832258_KEY_POINTER": {
+      "rva": "0x48322b0",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4832258_TEXT_POINTER": {
+      "rva": "0x48322e8",
+      "pointer_target": "0x15d8970"
+    },
+    "TOOLTIP_ITEM_48323A8_KEY_POINTER": {
+      "rva": "0x4832400",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_48323A8_TEXT_POINTER": {
+      "rva": "0x4832438",
+      "pointer_target": "0x1a87320"
+    },
+    "TOOLTIP_ITEM_48324F8_KEY_POINTER": {
+      "rva": "0x4832550",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_48324F8_TEXT_POINTER": {
+      "rva": "0x4832588",
+      "pointer_target": "0x15d8c80"
+    },
+    "TOOLTIP_ITEM_4832648_KEY_POINTER": {
+      "rva": "0x48326a0",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4832648_TEXT_POINTER": {
+      "rva": "0x48326d8",
+      "pointer_target": "0x15d8f90"
+    },
+    "TOOLTIP_ITEM_4832798_KEY_POINTER": {
+      "rva": "0x48327f0",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4832798_TEXT_POINTER": {
+      "rva": "0x4832828",
+      "pointer_target": "0x1a87960"
+    },
+    "TOOLTIP_ITEM_48328E8_KEY_POINTER": {
+      "rva": "0x4832940",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_48328E8_TEXT_POINTER": {
+      "rva": "0x4832978",
+      "pointer_target": "0x214a700"
+    },
+    "TOOLTIP_ITEM_4840600_KEY_POINTER": {
+      "rva": "0x4840658",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4840600_TEXT_POINTER": {
+      "rva": "0x4840690",
+      "pointer_target": "0x2049a40"
+    },
+    "TOOLTIP_ITEM_48620C8_KEY_POINTER": {
+      "rva": "0x4862120",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_48620C8_TEXT_POINTER": {
+      "rva": "0x4862158",
+      "pointer_target": "0x215ceb0"
+    },
+    "TOOLTIP_ITEM_4862218_KEY_POINTER": {
+      "rva": "0x4862270",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4862218_TEXT_POINTER": {
+      "rva": "0x48622a8",
+      "pointer_target": "0x214a700"
+    },
+    "TOOLTIP_ITEM_4862368_KEY_POINTER": {
+      "rva": "0x48623c0",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_4862368_TEXT_POINTER": {
+      "rva": "0x48623f8",
+      "pointer_target": "0x15d8f90"
+    },
+    "TOOLTIP_ITEM_48624B8_KEY_POINTER": {
+      "rva": "0x4862510",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_48624B8_TEXT_POINTER": {
+      "rva": "0x4862548",
+      "pointer_target": "0x1a87960"
+    },
+    "TOOLTIP_ITEM_49AC3D0_KEY_POINTER": {
+      "rva": "0x49ac428",
+      "pointer_target": "0x17601b0"
+    },
+    "TOOLTIP_ITEM_49AC3D0_TEXT_POINTER": {
+      "rva": "0x49ac460",
+      "pointer_target": "0x3aa2c50"
+    }
+  }
+}

@@ -3,6 +3,121 @@
 Every build of LT Direct Control, newest first. Entries are the technical
 notes recorded when each build was verified; dates are build dates (UTC+8).
 
+## 1.7.14 — 2026-12-03
+
+Release of 1.7.13-dev1 to dev4 and 1.7.14-dev1 to dev9 below (the author: "Go with 1.7.14"). One DLL for game 0.7.3, 0.7.4 and 0.8.0 Beta 1. Nothing changed between 1.7.14-dev9 and this build apart from the version number, this entry and `README.md`. Seen in game by the author: dev9 on 0.8.0 Beta 1 ("All looking good"); the release candidate on 0.7.4 ("all looks fine"). Not seen: this DLL on 0.7.3; the 12 new 0.8.0 items in the shop (guess: read live from the game).
+
+- **Game 0.8.0 Beta 1** (1.7.14-dev1 to dev6): every family, with skill icons for the 8 new champions.
+- **The 0.8.0 per-champion cast rules are skipped for the controlled athlete** (dev9), except Skeleton's R, Witch's Q and Ferryman's R.
+- **Pings** (1.7.13-dev1 to dev4): Defend at a pit lets go when an enemy champion is near the walker; "on it" for a Take only in its Assemble or Hunt phase; a Take is held for its window; quieter Normal logs.
+- **The shop's "Manual shopping is off" hint** points to Settings › Advanced › General (dev7).
+- **Preview viewer** (dev8): a cone's opening can be a game number.
+- **Known issue:** the camera may not fly to the nexus when it explodes while you control your athlete (`docs/backlog.md` 22).
+
+## 1.7.14-dev9 (development) — 2026-12-03
+
+Development build: dev8 with one 0.8.0 change, asked by the author. Not yet seen in game. 0.7.3 and 0.7.4 unchanged.
+
+- **Your athlete skips the game's hidden per-champion cast rules** (0.8.0 Beta 1, combat family). 0.8.0 added a layer of rules to the cast check of unit-targeted skills. They read like the AI's own judgement, are not in the skill texts, and refuse a player's cast: Goblin's W only near an enemy, Mimic's Q only below an execution line on minions, Scarecrow's R only with enough enemies around, Clockmaker's distance tests. The reading pass is in `docs/migration-0.8.0.md` ("Reading pass: every per-champion cast rule", "Reading pass for option B").
+  - The mod replaces the one call from the cast check to these rules (0x1dc5714 → 0x1d68ce0). For the controlled athlete it answers "allowed"; every other unit, AI teammates and enemies included, gets the game's answer.
+  - **Removed for your athlete:** Goblin W and R; Mimic Q, W and R; Skeleton Q and W; Clockmaker Q, W and R; Scarecrow W and R; Octopus General Q, W and R.
+  - **Kept:** Skeleton's R (the game casts it when Skeleton dies), Witch's Q (not on herself) and Ferryman's R (an ally at the health line its text names).
+  - The game's own side and range checks come after these rules and still apply. A skill with no unit target (a point or a direction) never went through them.
+  - The log names the first 30 skipped rules (`CAST RULE SKIPPED effect=…`).
+  - No settings toggle: new toggles wait for the settings window design.
+- **The checker** (`tools/verify_native_profile.py`) matches `CAST_RULE` against two new 0.8.0 anchors (`CAST_RULE_CALL`, `CAST_RULE_PROLOGUE`) and requires `None` on 0.7.3 and 0.7.4.
+
+## 1.7.14-dev8 (development) — 2026-12-02
+
+Development build: dev7 with one preview viewer change, asked by the author. Installed and played by the author (2026-12-03): everything looked fine.
+
+- **A cone's opening can now be a game number** (preview viewer and the mod's preview table). Before, a cone's opening could only be typed: the viewer kept it as the cosine of half the angle, and the mod read nothing else there. Now a cone's piece keeps its full opening in degrees, like a fan's spread, and the source can be a typed number or a game number by name, such as Gorgon R's `fan_angle` (100: read from the code, 50° to each side). The mod halves it and works out the cosine when it draws, so the opening follows the game's balance patches.
+- **Cones saved before keep working.** The mod still draws a piece that holds the cosine. The viewer shows such a cone in degrees and saves it that way on the next Save.
+
+## 1.7.14-dev7 (development) — 2026-12-02
+
+Development build: dev6 with one text fix. Not yet seen in game.
+
+- **The shop's "Manual shopping is off" hint** pointed to Settings › Combat & casting; the toggle is in Settings › Advanced › General. Fixed in the shop window, the plan band and My builds, and in all 16 translations (each built from that language's own "Advanced" and "General").
+
+## 1.7.14-dev6 (development) — 2026-12-02
+
+Development build: step 2 of the game 0.8.0 Beta 1 migration, the last family. dev5 in game (the author): everything looked right; the log confirmed the 40 stat sites and the pings' guess (`by=player+0x8`). On 0.8.0 the shop is now on: Manual shopping, the item catalogue, item progress and the game's item descriptions. Every 0.8.0 family is now on. 0.7.3 and 0.7.4 unchanged. Every 0.8.0 value was read from the code. Not yet seen in game.
+
+- **The shop on 0.8.0** (shop family): gold, the buyer's gates, payments and decisions, read again (`docs/migration-0.8.0.md`, The shop).
+  - Gold moved to +0x8e8. The mod still reads it through the SDK, now with the player call it relies on guarded (`GOLD_GETTER_PLAYER_CALL`).
+  - The "buy a new item?" slot now holds a small wrapper that ends in a jump to the decision. The mod hooks that jump, so the wrapper's own bookkeeping still runs. `SHOP_SLOTS`/`BUYER_SLOTS` name the function each slot holds; the shared install check says so.
+  - The AI's own planning step also calls the new-item decision directly (6 places). On 0.7.4 that planning worked out the game's answer without the hook too, so nothing changes there.
+- **The item catalogue on 0.8.0:** the AI bridge is the SDK's (settings owner +0x878). 0.7.4's stat-getter guard has no 0.8.0 counterpart; it is replaced by two guards in one item's own stat getter, on the output fields the mod reads.
+- **The 12 new items** (six tier-5 effect items, six Support items) live in the game's code, not in `item_setting`. The mod reads items live from the game, so the shop, item progress and recipes should show them by themselves (guess until seen).
+- **Item descriptions on 0.8.0** (`docs/investigation-item-text.md`): 19 item tables reviewed. 12 of their text methods are 0.7.4's; the 4 new ones are safe under the same rule. Six small tables of the new items' effect parts (shields, auras, frost) are left out.
+- **The three Accuracy sites new in 0.8.0 stay unhooked, now on purpose** (supersedes dev5's "needs a new hook shape before release"). Read from the code: they are reached only from the AI's decision step and the SDK AI's run-away and recall choices. They are how the AI weighs a fight, not whether the player's hit lands.
+- **The checker** (`tools/verify_native_profile.py`) also matches `GOLD_GETTER_PLAYER_CALL` against the table. All three versions verify.
+
+## 1.7.14-dev5 (development) — 2026-12-02
+
+Development build: build B of step 1 of the game 0.8.0 Beta 1 migration. dev4 in game (the author): Goblin's W and R still refused. Its log showed they are refused by the game's own rule for those skills (`docs/migration-0.8.0.md`, Goblin); the author chose to leave that to the game for now. On 0.8.0 the skill descriptions, the pings and the athlete stat rules are now on; the shop stays off until step 2. 0.7.3 and 0.7.4 unchanged. Every 0.8.0 value was read from the code. Not yet seen in game.
+
+- **Skill descriptions on 0.8.0** (tooltips family): the base champions' description builders, checked against 0.8.0's.
+- **Pings and team calls on 0.8.0** (signals family):
+  - the call, hunt, threat and strength checks and the hold, read again;
+  - 0.8.0 calls the strength check through a small helper, so the hold hook now names its own target (`TeamCall::hold`; 0.7.3 and 0.7.4 point it at the strength check as before);
+  - the brain's own champion at +0x8 is a guess that it did not move: if wrong, pings find no brain for the player.
+- **Athlete stat rules on 0.8.0** (stats family):
+  - the 40 sites of 0.7.4 found again;
+  - the unit's Dodging, id, action state and seed moved: +0x758, +0x640, +0x378, +0x878;
+  - one band gate is laid out on two paths, with the same values.
+- **Not hooked yet: three Accuracy sites new in 0.8.0** (0xf7b509, 0x1260c39, 0x102a48c). They work out Accuracy without the lookup the mod marks. No hooked site feeds them, so they behave as in the base game: there the player's own Accuracy and the target's Dodging decide. Which skills use them is unknown. Needs a new hook shape before release.
+- **The checkers** (`tools/verify_native_profile.py`, `tools/verify_stat_sites.py`) take each version's Dodging offset and the shapes 0.8.0 compiles to. 0.7.3 and 0.7.4 verify unchanged.
+- Kept from dev4: the `SKILL CHECK DIAGNOSTIC` log line (0.8.0 only, reads only).
+
+## 1.7.14-dev4 (development) — 2026-12-02
+
+Diagnostic build. dev3 in game on 0.8.0 Beta 1 (the author): the new champions' icons show; Goblin's W (champion and minion) and R are still refused; Candy Gel W and Ferryman R work. dev3's `target_distance`: refused at 5 to 10 from the target (W range 35, R range 50), so dev3's range guess is rejected. Goblin's W and R have a cast check of their own. Not yet seen in game.
+
+- **Log, 0.8.0 only:** `SKILL CHECK DIAGNOSTIC`, once per controlled champion: where each of Q/W/R's own cast check lives (offsets in the executable), read from the unit's skill objects at +0x600/+0x610/+0x620 (read from the code: the game's input check 0x1b9be10). It only reads.
+- **Removed:** dev3's walk to the plain range for refused ally targets (built on the rejected guess). Kept: the caster picked last under the cursor, `target_distance`, and `ability_targets.rs`.
+
+## 1.7.14-dev3 (development) — 2026-12-02
+
+Development build. dev2 in game on 0.8.0 Beta 1 (the author): clicks, casts, cursor, outline and camera keys work. For the new champions there were no skill icons and no previews, and Goblin's W and R did nothing; Bombardier not yet tested. Not yet seen in game.
+
+- **Skill icons for the 8 new champions** (`hud_assets.json`): Clockmaker, Goblin, Gorgon, Mimic, Octopus General, Scarecrow, Skeleton and Witch, read from 0.8.0's `skill_icon` sheet. Nothing is removed (0.7.3 and 0.7.4 still use every entry). Previews for them stay in step 3.
+- **Ally-aimed skills the game refuses walk closer:** dev2's log had the game refusing every Goblin W and R (`native-validation-rejected`). In most refusals with a known ally position, Goblin stood 40 to 50 from the ally: past W's range of 35 but inside range plus the ally's body, where the mod stopped walking. Now, after a refusal, an ally target is approached to the skill's plain range. Enemy targets keep range plus body. Skills the game accepts are unchanged. Guess: Goblin's own rule counts no body (not read in the code).
+- **The caster loses to another unit under the cursor** for unit-target skills: it is picked only when no other eligible unit is there (dev2 once picked Goblin himself for W).
+- **Log:** `ABILITY RESULT` now has `target_distance`.
+
+## 1.7.14-dev2 (development) — 2026-12-02
+
+Development build. dev1 in game on 0.8.0 Beta 1 (the author): right-clicks, Q/W/R, the mod's cursor, the outline, Y and Space did nothing; B (recall) and dragging the minimap worked. The log: every click `MANUAL CLICK ignored ... camera unavailable`. The hooks had installed (`PATCH_READBACK ... verified=true`). Not yet seen in game.
+
+- **The camera read on 0.8.0** (`windows/view.rs` `camera_frame`): it still read zoom, centre and extent at 0.7.4's offsets (`f(0x110)` to `f(0x120)`), missed when the camera fields became names. The frame was invalid, so no click, cast, hover or camera key could map to the map. Now `VIEW_ZOOM`, `VIEW_CENTER` and the new `VIEW_EXTENT` (0.7.x `0x11c`, 0.8.0 `0x12c`).
+- **Two more camera fields carried from 0.7.4 by the draft:** the frame clock `0x2f0 -> 0x330` and the pan velocity `0x3f0 -> 0x430` (read from the code: `tools/field_shifts.py` over the viewer, the camera update and the input handler). dev1 wrote zeros at 0.7.4's offsets on 0.8.0.
+- **Checked for more of the same:** every field offset left in the 0.8.0 folder equal to 0.7.4's is now confirmed or belongs to the shop (off on 0.8.0); every bare number left in the shared hook code is a confirmed field or a draw command field (see `docs/migration-0.8.0.md`, Outline).
+
+## 1.7.14-dev1 (development) — 2026-12-02
+
+Development build: build A of step 1 of the game 0.8.0 Beta 1 migration (the author: "Two builds, go ahead"; 0.7.3 kept). One DLL for 0.7.3, 0.7.4 and 0.8.0 Beta 1. On 0.8.0 the session, camera, minimap, movement, combat and outline work; stat rules, skill tooltips, pings and the shop stay off there until build B and step 2. 0.7.3 and 0.7.4 keep every feature. Every 0.8.0 value was read from the code (`docs/migration-0.8.0.md` section 3). Not yet seen in game.
+
+- **Game 0.8.0 Beta 1** (`native_adapter/v080b1/`, `tools/native_profiles/0.8.0b1.json`, `ACTIVE` 3):
+  - **Session:** the worker, viewer and input hooks.
+  - **Camera:** the margins, the full battlefield and the follow snap.
+  - **Minimap:** all 54 operands.
+  - **Movement:**
+    - move 0x1ca6fb0, with the Bombardier status list at +0x350;
+    - steer 0x1ca31ec -> 0x1ca6150 and direct step 0x1c99170.
+  - **Combat:**
+    - attack, auto attack, Q, W and R, aim correction and the skill queue reads;
+    - the entity getter 0x3a075a0 and Hammerer W's skill methods.
+  - **Outline:**
+    - renderer 0x2f22030 and its 15 calls;
+    - shader setters 0x2ecdfa0 and 0x2ecd4e0;
+    - command clean-up 0x1cf6d0;
+    - the unit view's id, centre and scale at +0x1a0, +0x23c and +0x274.
+- **0.8.0 moved the unit record's fields:** the hook code now reads them through names in each version's `layout.rs` (`UNIT_*`, `VIEW_*`, `INGAME_*`, `VIEW_UNIT_ID`, `VIEW_UNIT_CENTER`). 0.7.3 and 0.7.4 keep their old values.
+- **New in 0.8.0, left to the game:** a unit state the move refuses in walks toward another unit by itself, on a second steer path the mod does not hook (`docs/migration-0.8.0.md`, Movement).
+- **The checker** (`tools/verify_native_profile.py`) checks only the families a version enables, and accepts 0.8.0's shapes of the clamp and the follow snap.
+
 ## 1.7.13-dev4 (development) — 2026-12-02
 
 Development build, never for the Workshop. dev3 in game (the author): "Tested"; the hold acted (14 changed answers in one window). The author asked whether Normal logging keeping every ping line was intended; "go ahead"; 1.7.13 will not be released on the Workshop. Not yet seen in game.

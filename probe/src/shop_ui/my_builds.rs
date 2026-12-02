@@ -472,7 +472,7 @@ impl ShopUi {
         if !view.manual {
             crate::ui_sound::denied();
             self.say(tr(
-                "Manual shopping is off: turn it on in Settings › Combat & casting",
+                "Manual shopping is off: turn it on in Settings › Advanced › General",
             ));
             return;
         }

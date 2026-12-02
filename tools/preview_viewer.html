@@ -870,14 +870,13 @@ function changed(card,keepEditor){if(!keepEditor)card.build();card.untick();card
 /* ---------- custom previews built from pieces (1.5.2-dev2) ---------- */
 /// The blocks the mod draws (probe/src/preview_table.rs `footprint`): each
 /// size as [field, label, role]. Roles: d a distance (any source), c a count
-/// and a an angle (typed or a game number as it is), cos a cone's opening
-/// (typed in degrees, kept as the cosine the mod reads).
+/// and a an angle in degrees (typed or a game number as it is).
 const BLOCKS={
   circle:{label:'Circle',sizes:[['radius','Radius','d']],at:'aim'},
   strip:{label:'Line',sizes:[['radius','Width each side','d'],['length','Length (0: cast range)','d']],at:'caster',projectile:true,rounded:true},
   shot:{label:'Shot',sizes:[['radius','Width each side','d'],['length','Length','d']],at:'caster',projectile:true,pierce:true,rounded:true},
   rectangle:{label:'Rectangle',sizes:[['width','Width','d'],['height','Depth','d']],at:'aim'},
-  cone:{label:'Cone',sizes:[['radius','Radius','d'],['cosine','Opening (degrees)','cos']],at:'caster'},
+  cone:{label:'Cone',sizes:[['radius','Radius','d'],['degrees','Opening (degrees)','a']],at:'caster'},
   spread:{label:'Fan of lines',sizes:[['count','Lines','c'],['radius','Width each side','d'],['length','Length (0: cast range)','d'],['degrees','Total spread (degrees)','a']],at:'caster',projectile:true,rounded:true},
   fan:{label:'Blades (Dancer R)',sizes:[['count','Blades','c'],['radius','Width each side','d'],['length','Length','d']],at:'caster',projectile:true,rounded:true},
   dash:{label:'Dash path',sizes:[],at:'aim',places:['aim','end'],noAllies:true},
@@ -916,7 +915,18 @@ function sourceValue(src,champ,slot,cast,level1){
 function resolvePieces(a,champ,slot,cast){
   return(a.pieces||[]).map(p=>{const out={};for(const[k,v]of Object.entries(p)){
     if(k==='at')out.at=typeof v==='object'&&v?{[placeOf(v)]:sourceValue(Object.values(v)[0],champ,slot,cast)}:v;
-    else out[k]=v&&typeof v==='object'?sourceValue(v,champ,slot,cast):v}return out});
+    else out[k]=v&&typeof v==='object'?sourceValue(v,champ,slot,cast):v}
+    // A cone opens by its full angle; it is drawn by the cosine of half.
+    if(out.kind==='cone'&&out.degrees!==undefined)out.cosine=Math.cos(Math.min(out.degrees,360)/2*Math.PI/180);
+    return out});
+}
+const degreesOf=cosine=>Math.acos(Math.max(-1,Math.min(1,cosine)))*360/Math.PI;
+/// Cone pieces saved before 1.7.14-dev8 keep their opening as the cosine of
+/// half the angle: as typed degrees, so the opening can take any source.
+function upgradeCones(map){
+  for(const a of Object.values(map||{}))for(const p of a?.pieces||[])
+    if(p.kind==='cone'&&p.degrees===undefined&&p.cosine!==undefined){p.degrees=fixed(degreesOf(sourceValue(p.cosine)));delete p.cosine}
+  return map;
 }
 /// The recorded value of every source that names a number or the cast
 /// range: what the mod uses until it has read the game's number.
@@ -933,7 +943,7 @@ function customProblems(key,a){
     for(const[field,,role]of b.sizes){const src=p[field];
       if(src===undefined){if(!(field==='length'&&['strip','spread'].includes(p.kind)))out.push(`piece ${i+1}: ${field} missing`);continue}
       const v=sourceValue(src,champ,slot,cast);
-      if(role==='cos'?!(v>=-1&&v<=1):!(v>=0&&v<=100000))out.push(`piece ${i+1}: ${field} is not a size`)}
+      if(!(v>=0&&v<=100000))out.push(`piece ${i+1}: ${field} is not a size`)}
     if(p.at&&typeof p.at==='object'&&!(sourceValue(Object.values(p.at)[0],champ,slot,cast)>=0))out.push(`piece ${i+1}: distance is not a size`)});
   return out;
 }
@@ -941,8 +951,8 @@ const fixed=v=>({fixed:+(+v).toFixed(3)});
 /// A new piece of this block with sizes to start from.
 function newPiece(kind,old){
   const b=BLOCKS[kind],p={kind,at:b.at},keep=old&&(b.places||Object.keys(PLACE_LABELS)).includes(placeOf(old.at));
-  const start={radius:20,length:0,width:40,height:20,count:3,degrees:30,extra:20};
-  for(const[field,,role]of b.sizes)p[field]=role==='cos'?fixed(Math.cos(Math.PI/6)):field==='radius'&&['strip','shot','spread','fan'].includes(kind)?fixed(10):fixed(start[field]??20);
+  const start={radius:20,length:0,width:40,height:20,count:3,degrees:kind==='cone'?60:30,extra:20};
+  for(const[field]of b.sizes)p[field]=field==='radius'&&['strip','shot','spread','fan'].includes(kind)?fixed(10):fixed(start[field]??20);
   if(kind==='backstep')p.length=fixed(30);
   if(kind==='shot'){p.length={cast_range:true};p.pierce=true}
   if(keep)p.at=clone(old.at);
@@ -973,7 +983,9 @@ function piecesOf(p,champ,slot){
   (p.shapes||[]).forEach((f,i)=>{
     if(!BLOCKS[f.kind]||out.length>=MAX_PIECES)return; // a segment has absolute points: it cannot be shipped
     const piece={kind:f.kind};
-    for(const[field,,role]of BLOCKS[f.kind].sizes){if(f[field]===undefined)continue;piece[field]=role==='cos'?{fixed:f[field]}:src(`${i}.${field}`,f[field])}
+    for(const[field]of BLOCKS[f.kind].sizes){
+      if(field==='degrees'&&f.kind==='cone'&&f.degrees===undefined&&f.cosine!==undefined){piece.degrees=fixed(degreesOf(f.cosine));continue}
+      if(f[field]!==undefined)piece[field]=src(`${i}.${field}`,f[field])}
     piece.at=f.at&&typeof f.at==='object'?{[placeOf(f.at)]:src(`${i}.at.${placeOf(f.at)}`,Object.values(f.at)[0])}:(f.at||BLOCKS[f.kind].at);
     for(const flag of['allies','projectile','pierce','rounded'])if(f[flag])piece[flag]=true;
     out.push(piece)});
@@ -999,7 +1011,7 @@ function legacyPieces(champ,slot,s,a){
     case'aim_rectangle':put({kind:'rectangle',width:src('width'),height:src('depth'),at:'aim'});break;
     case'line':put({kind:'strip',radius:half(src('width')),length:a.length!==undefined?src('length'):{fixed:0},at:'caster'});break;
     case'fan':put({kind:'spread',count:src('count'),radius:half(src('width')),length:a.length!==undefined?src('length'):{fixed:0},degrees:src('spread'),at:'caster'});break;
-    case'cone':put({kind:'cone',radius:src('radius'),cosine:{fixed:Math.cos(a.angle/2*Math.PI/180)},at:'caster'});break;
+    case'cone':put({kind:'cone',radius:src('radius'),degrees:src('angle'),at:'caster'});break;
     case'dash':put({kind:a.blink?'blink':'dash',at:a.distance>0?{end:src('distance')}:'aim'});break;
     case'jump_back':put({kind:'backstep',length:src('distance'),at:'caster'});break;
     case'attack_reach':put({kind:'reach',extra:src('extra'),at:'caster'});break;
@@ -1075,7 +1087,7 @@ function castSummary(c){
 function sizeRow(card,label,src,role,set,quiet,redo){
   const {champ,slot,s}=card,cast=s.cast,row=document.createElement('div');row.className='size-row';
   const name=document.createElement('span');name.textContent=label;
-  const modes=role==='d'?['typed','number','two','cast']:role==='cos'?['typed']:['typed','number'];
+  const modes=role==='d'?['typed','number','two','cast']:['typed','number'];
   const mode=document.createElement('select');mode.setAttribute('aria-label',`${label}: source`);
   mode.innerHTML=modes.map(m=>`<option value="${m}">${esc(SOURCE_MODES[m])}</option>`).join('');mode.value=modeOf(src);
   const names=Object.keys(rawNumbers(champ,slot)).sort(),twice=repeated(champ,slot);
@@ -1098,13 +1110,13 @@ function sizeRow(card,label,src,role,set,quiet,redo){
     i.oninput=()=>{const v=parseFloat(i.value);if(isNaN(v)||v===1)delete src.times;else src.times=v;changedSize()};return i};
   const m=modeOf(src);
   if(m==='typed'){const i=document.createElement('input');i.type='number';i.step='any';i.setAttribute('aria-label',`${label}: value`);
-    i.value=role==='cos'?+(Math.acos(Math.max(-1,Math.min(1,src.fixed)))*360/Math.PI).toFixed(2):src.fixed;
-    i.oninput=()=>{const v=parseFloat(i.value);src.fixed=isNaN(v)?NaN:role==='cos'?+Math.cos(v/2*Math.PI/180).toFixed(6):v;changedSize()};inputs.append(i)}
+    i.value=src.fixed;
+    i.oninput=()=>{const v=parseFloat(i.value);src.fixed=isNaN(v)?NaN:v;changedSize()};inputs.append(i)}
   else if(m==='number'){inputs.append(numberSelect(src.name,`${label}: game number`,n=>src.name=n));if(role==='d')inputs.append('×',factor())}
   else if(m==='two'){inputs.append(numberSelect(src.name,`${label}: first number`,n=>src.name=n),'×',numberSelect(src.by,`${label}: second number`,n=>src.by=n),'×',factor())}
-  function changedSize(initial){const v=sourceValue(src,champ,slot,cast),bad=role==='cos'?!(v>=-1&&v<=1):!(v>=0&&v<=100000);
+  function changedSize(initial){const v=sourceValue(src,champ,slot,cast),bad=!(v>=0&&v<=100000);
     inputs.querySelectorAll?.('input').forEach(i=>i.classList.toggle('invalid',bad));
-    const shown=role==='cos'?`${+(Math.acos(Math.max(-1,Math.min(1,v)))*360/Math.PI).toFixed(1)}°`:Number.isFinite(v)?+v.toFixed(2):'?';
+    const shown=Number.isFinite(v)?+v.toFixed(2)+(role==='a'?'°':''):'?';
     note.className='size-note small '+(bad?'bad':'muted');
     note.textContent=bad?'Not a size: enter a value':m==='typed'?`= ${shown} · fixed: does not follow patches`:m==='cast'?`= ${shown} · follows level and patches`
       :`= ${shown}`+(m==='two'?` (${src.name} ÷ 1000 × ${src.by}${src.times?` × ${src.times}`:''})`:role==='d'?` (${src.name} ÷ 1000${src.times?` × ${src.times}`:''})`:'')+' · follows edits and patches'
@@ -1404,7 +1416,7 @@ async function start(){
   catch(e){$('list').innerHTML='<div class="empty">The viewer could not load its data. Start it again with tools\\preview_viewer.cmd.</div>';return}
   TABLE=D.table||{};TABLE.champions=TABLE.champions||{};ST=D.style;NUMBERS=D.numbers||{};ATTACK=D.attack_ranges||{};NAMES=D.names||{};SOURCE=D.source||{};USES=D.number_uses||{};
   learn();
-  saved=clone(D.saved||{});assigned=clone(saved);
+  saved=upgradeCones(clone(D.saved||{}));assigned=clone(saved);
   SOURCES=D.sources||{};picks=clone(D.picks||{});
   checked=new Set(SERVER?(D.checked||[]):store.get('checked',[]));
   const miss=D.missing||[];
@@ -1413,10 +1425,10 @@ async function start(){
   // Unsaved work from the first viewer version (one key, no "Save").
   try{const old=JSON.parse(localStorage.getItem('lt-assignments')||'null');
     if(old&&!store.get('draft',null))store.set('draft',Object.assign(clone(saved),old));localStorage.removeItem('lt-assignments')}catch(e){}
-  const draft=store.get('draft',null);
+  const draft=upgradeCones(store.get('draft',null));
   if(draft&&!same(draft,saved)){const b=$('restore');b.hidden=false;
     b.innerHTML=`<span>You have unsaved changes from last time (${Object.keys(draft).length} assignment(s)).</span><button id="restoreYes">Restore them</button><button id="restoreNo">Discard</button>`;
-    $('restoreYes').onclick=()=>{assigned=clone(draft);showConverted(convertLegacy());b.hidden=true;render();refreshSources(true)};$('restoreNo').onclick=()=>{store.del('draft');b.hidden=true}}
+    $('restoreYes').onclick=()=>{assigned=upgradeCones(clone(draft));showConverted(convertLegacy());b.hidden=true;render();refreshSources(true)};$('restoreNo').onclick=()=>{store.del('draft');b.hidden=true}}
   const f=store.get('filters',{});
   $('find').value=f.q||'';view.level=f.level||1;view.span=Math.min(SPAN_MAX,Math.max(SPAN_MIN,+f.span||SPAN_DEFAULT));$('level').value=view.level;$('levelValue').textContent=view.level;$('zoom').value=zoomOf(view.span);$('zoomValue').textContent=`${Math.round(view.span)} units across`;
   // Keep guidance available on demand; the drawings lead on first load.

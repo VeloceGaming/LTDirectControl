@@ -338,11 +338,11 @@ pub(crate) unsafe extern "system" fn outline_hook(
     if targets.hover.is_none() && targets.attack.is_none() {
         return result;
     }
-    // 0.6.3's EntityView shifted 0x18 bytes from the preserved type map:
-    // its own id is +0x100, while the hash-map key at view-8 is only valid
-    // for the map-owned instance, not every champion-specific view copy.
-    let x = std::ptr::read_unaligned((view + 0x17c) as *const f32);
-    let y = std::ptr::read_unaligned((view + 0x180) as *const f32);
+    // The view's own id (`VIEW_UNIT_ID`): the hash-map key at view-8 is
+    // only valid for the map-owned instance, not every champion-specific
+    // view copy.
+    let x = std::ptr::read_unaligned((view + VIEW_UNIT_CENTER) as *const f32);
+    let y = std::ptr::read_unaligned((view + VIEW_UNIT_CENTER + 4) as *const f32);
     let near = |unit: crate::combat::Unit| {
         x.is_finite()
             && y.is_finite()
@@ -356,7 +356,7 @@ pub(crate) unsafe extern "system" fn outline_hook(
     {
         return result;
     }
-    let id = std::ptr::read_unaligned((view + 0x100) as *const usize);
+    let id = std::ptr::read_unaligned((view + VIEW_UNIT_ID) as *const usize);
     let Some((unit, role, weight)) = targets.for_unit(id, std::time::Instant::now()) else {
         OUTLINE_ID_MISSES.fetch_add(1, Ordering::Relaxed);
         return result;
@@ -507,8 +507,11 @@ unsafe fn record_draw(out: usize, view: usize) {
         count += 1;
     }
     let sprites = &sprites[..count];
-    let id = std::ptr::read_unaligned((view + 0x100) as *const usize);
-    let center = (f32_at(view + 0x17c), f32_at(view + 0x180));
+    let id = std::ptr::read_unaligned((view + VIEW_UNIT_ID) as *const usize);
+    let center = (
+        f32_at(view + VIEW_UNIT_CENTER),
+        f32_at(view + VIEW_UNIT_CENTER + 4),
+    );
     if sprites.is_empty() || !center.0.is_finite() || !center.1.is_finite() {
         return;
     }

@@ -249,9 +249,14 @@ fn footprint(s: &Value, live: &Live) -> Option<(Shape, Placement)> {
             width: n("width")?,
             height: n("height")?,
         },
+        // The opening as a full angle in degrees, any source (1.7.14-dev8),
+        // or as the cosine of half of it (recorded shapes and older pieces).
         "cone" => Shape::Cone {
             radius: n("radius")?,
-            cosine: s.get("cosine")?.as_f64()?.clamp(-1., 1.) as f32,
+            cosine: match n("degrees") {
+                Some(degrees) => (degrees.min(360.) / 2.).to_radians().cos(),
+                None => s.get("cosine")?.as_f64()?.clamp(-1., 1.) as f32,
+            },
         },
         "dash" => Shape::Movement { blink: false },
         "blink" => Shape::Movement { blink: true },
@@ -496,6 +501,29 @@ mod tests {
             &mut names,
         );
         assert_eq!(names, ["rush_speed", "ticks"]);
+    }
+    #[test]
+    fn a_cones_opening_follows_the_games_angle() {
+        // Gorgon R: fan_angle 100 is the full opening, 50 degrees each side.
+        let entry = json!({"from": "custom", "pieces": [{"kind": "cone",
+            "radius": {"fixed": 75}, "degrees": {"name": "fan_angle", "unit": "degrees",
+            "recorded": 100}, "at": "caster"}]});
+        let cosine = |g: Geometry| match g.footprints[0].shape {
+            Shape::Cone { cosine, .. } => cosine,
+            other => panic!("not a cone: {other:?}"),
+        };
+        let numbers = HashMap::from([("fan_angle".to_owned(), 120)]);
+        let live = Live {
+            numbers: Some(&numbers),
+            ..Live::default()
+        };
+        assert!((cosine(geometry_of(entry.clone(), &live).unwrap()) - 0.5).abs() < 1e-4);
+        let recorded = cosine(geometry_of(entry, &Live::default()).unwrap());
+        assert!((recorded - 50f32.to_radians().cos()).abs() < 1e-4);
+        // An older piece kept as the cosine still draws.
+        let old = json!({"from": "custom", "pieces": [{"kind": "cone",
+            "radius": {"fixed": 45}, "cosine": {"fixed": 0.819}, "at": "caster"}]});
+        assert!((cosine(geometry_of(old, &Live::default()).unwrap()) - 0.819).abs() < 1e-4);
     }
     #[test]
     fn names_and_recorded_assignments_are_found() {
